@@ -1,15 +1,14 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useScopedEducatorId, type PanelScope } from '@/features/auth/useScopedEducator';
+import { useScopedEducatorId, type PanelScope } from '@/features/auth';
 import { useCourse, useSaveCourse } from '@/features/courses/queries/courses';
-import { useEducators } from '@/features/people/queries/educators';
+import { useEducators, type Educator } from '@/features/people';
 import { useToast } from '@/shared/ui/Toast';
 import QueryState from '@/shared/ui/QueryState';
 import EmptyState from '@/shared/ui/EmptyState';
 import CourseForm from '@/features/courses/components/CourseForm';
 import type { Course, CourseInput } from '@/features/courses/types';
-import type { Educator } from '@/features/people/types';
 
 interface CourseEditorViewProps {
   scope: PanelScope;

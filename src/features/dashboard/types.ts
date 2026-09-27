@@ -1,7 +1,7 @@
 // Dashboard types as the frontend receives them from the API —
 // part of the contract the backend must satisfy.
 
-import type { Enrollment, Payment } from '@/features/enrollments/types';
+import type { Enrollment, Payment } from '@/features/enrollments';
 
 export interface AdminDashboard {
   totalCourses: number;

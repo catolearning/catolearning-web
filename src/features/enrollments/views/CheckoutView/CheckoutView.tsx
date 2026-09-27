@@ -3,15 +3,13 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useRouter, notFound } from 'next/navigation';
-import { calculateCourseDuration, calculateNoOfLessons } from '@/features/courses/lib/courseStats';
-import RequireRole from '@/features/auth/components/RequireRole';
-import { useCourse } from '@/features/courses/queries/courses';
+import { calculateCourseDuration, calculateNoOfLessons, useCourse, type Course } from '@/features/courses';
+import { RequireRole } from '@/features/auth';
 import { useCheckout, useMyEnrollments } from '@/features/enrollments/queries/enrollments';
 import { useToast } from '@/shared/ui/Toast';
 import QueryState from '@/shared/ui/QueryState';
 import OrderSummary from '@/features/enrollments/components/OrderSummary';
 import PaymentMethodPicker from '@/features/enrollments/components/PaymentMethodPicker';
-import type { Course } from '@/features/courses/types';
 import type { PaymentMethod } from '@/features/enrollments/types';
 import styles from './CheckoutView.module.css';
 

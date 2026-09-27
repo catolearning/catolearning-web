@@ -1,9 +1,9 @@
 'use client';
 
-import RequireRole from '@/features/auth/components/RequireRole';
+import { RequireRole } from '@/features/auth';
 import QueryState from '@/shared/ui/QueryState';
 import EnrollmentsTable from '@/features/enrollments/components/EnrollmentsTable';
-import { useCourses } from '@/features/courses/queries/courses';
+import { useCourses } from '@/features/courses';
 import { useMyEnrollments } from '@/features/enrollments/queries/enrollments';
 import { useMyProgress } from '@/features/enrollments/queries/progress';
 import styles from './MyEnrollmentsView.module.css';

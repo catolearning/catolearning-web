@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { assets } from '@/assets/assets';
-import { useAuth } from '@/features/auth/authStore';
+import { useAuth } from '@/features/auth';
 import { IconDashboard } from '@/shared/ui/icons';
 import cx from '@/shared/lib/cx';
 import type { Role } from '@/shared/types';

@@ -1,6 +1,6 @@
 'use client';
 
-import { useScopedEducatorId, type PanelScope } from '@/features/auth/useScopedEducator';
+import { useScopedEducatorId, type PanelScope } from '@/features/auth';
 import { useCourses } from '@/features/courses/queries/courses';
 import QueryState from '@/shared/ui/QueryState';
 import CoursesTable from '@/features/courses/components/CoursesTable';

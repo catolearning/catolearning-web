@@ -7,7 +7,7 @@ import Input from '@/shared/ui/Input';
 import Select from '@/shared/ui/Select';
 import Textarea from '@/shared/ui/Textarea';
 import type { Course } from '@/features/courses/types';
-import type { Educator } from '@/features/people/types';
+import type { Educator } from '@/features/people';
 import { THUMBNAIL_PICKS } from '../courseFormUtils';
 import ThumbnailPicker from '../ThumbnailPicker';
 import styles from './DetailsStep.module.css';

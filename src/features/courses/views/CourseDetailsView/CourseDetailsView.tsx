@@ -3,10 +3,9 @@
 import { useState } from 'react';
 import { notFound, useRouter } from 'next/navigation';
 import { useToast } from '@/shared/ui/Toast';
-import { useAuth } from '@/features/auth/authStore';
-import { useSignInModal } from '@/features/auth/components/SignInModal';
+import { useAuth, useSignInModal } from '@/features/auth';
 import { useCourse } from '@/features/courses/queries/courses';
-import { useMyEnrollments } from '@/features/enrollments/queries/enrollments';
+import { useMyEnrollments } from '@/features/enrollments';
 import QueryState from '@/shared/ui/QueryState';
 import CourseHeader from '@/features/courses/components/CourseHeader';
 import CourseSyllabus from '@/features/courses/components/CourseSyllabus';

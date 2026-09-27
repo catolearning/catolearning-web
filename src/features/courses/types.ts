@@ -1,7 +1,7 @@
 // Course types as the frontend receives them from the API —
 // part of the contract the backend must satisfy.
 
-import type { VideoMeta } from '@/features/library/types';
+import type { VideoMeta } from '@/features/library';
 import type { ISODate, Id, PersonSummary } from '@/shared/types';
 
 // Course content is three levels deep: modules > submodules > lessons. Every

@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { useScopedEducatorId, type PanelScope } from '@/features/auth/useScopedEducator';
-import { useEducators } from '@/features/people/queries/educators';
+import { useScopedEducatorId, type PanelScope } from '@/features/auth';
+import { useEducators } from '@/features/people';
 import QueryState from '@/shared/ui/QueryState';
 import VideoLibrary from '@/features/library/components/VideoLibrary';
 

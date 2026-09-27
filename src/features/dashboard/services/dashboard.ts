@@ -1,7 +1,7 @@
 import type { AdminDashboard, InstructorDashboard } from '@/features/dashboard/types';
 import { db, mockRequest } from '@/api/mock/db';
 import { newestFirst, toEnrollment, toPayment } from '@/api/mock/relations';
-import { calculateRating } from '@/features/courses/lib/courseStats';
+import { calculateRating } from '@/features/courses';
 
 // Backend: GET /dashboard/admin, GET /dashboard/instructor/:educatorId.
 

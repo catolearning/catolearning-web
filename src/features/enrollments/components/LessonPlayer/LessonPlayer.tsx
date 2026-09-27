@@ -1,7 +1,6 @@
 import LessonEmbed from '@/shared/ui/LessonEmbed';
 import cx from '@/shared/lib/cx';
-import type { Lesson } from '@/features/courses/types';
-import type { LessonPosition } from '@/features/courses/components/CourseSyllabus';
+import type { Lesson, LessonPosition } from '@/features/courses';
 import styles from './LessonPlayer.module.css';
 
 // Video for the selected lesson, titled with its "module.submodule.lesson"

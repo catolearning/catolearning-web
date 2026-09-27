@@ -1,8 +1,7 @@
 import Link from 'next/link';
-import { discountedPrice } from '@/features/courses/lib/courseStats';
+import { discountedPrice, type Course } from '@/features/courses';
 import { formatPrice } from '@/shared/lib/format';
 import cx from '@/shared/lib/cx';
-import type { Course } from '@/features/courses/types';
 import styles from './OrderSummary.module.css';
 
 // Price breakdown + pay button for the checkout page.

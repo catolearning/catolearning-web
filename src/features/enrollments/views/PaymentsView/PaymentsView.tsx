@@ -1,17 +1,15 @@
 'use client';
 
-import { useCourses } from '@/features/courses/queries/courses';
+import { useCourses, type Course } from '@/features/courses';
 import { useCreatePayment, useDeletePayment, usePayments, useUpdatePayment } from '@/features/enrollments/queries/payments';
-import { useStudents } from '@/features/people/queries/students';
+import { useStudents, type Student } from '@/features/people';
 import { formatCurrency, formatDate } from '@/shared/lib/format';
 import QueryState from '@/shared/ui/QueryState';
 import PaymentStatusBadge from '@/features/enrollments/components/PaymentStatusBadge';
 import type { Column } from '@/shared/data-table/CollectionTable';
 import CrudCollection from '@/shared/data-table/CrudCollection';
 import type { FieldSchema, FormValues } from '@/shared/data-table/RecordDrawer';
-import type { Course } from '@/features/courses/types';
 import type { Payment, PaymentInput, PaymentMethod, PaymentStatus } from '@/features/enrollments/types';
-import type { Student } from '@/features/people/types';
 import styles from './PaymentsView.module.css';
 
 const STATUS_OPTIONS: { value: PaymentStatus; label: string }[] = [

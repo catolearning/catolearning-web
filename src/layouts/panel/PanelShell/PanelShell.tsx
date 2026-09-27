@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
-import RequireRole from '@/features/auth/components/RequireRole';
+import { RequireRole } from '@/features/auth';
 import type { Role } from '@/shared/types';
 import PanelSidebar, { type NavItem } from '../PanelSidebar';
 import Topbar from '../Topbar';

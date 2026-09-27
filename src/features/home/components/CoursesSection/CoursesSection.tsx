@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { assets } from '@/assets/assets';
-import { useCourses } from '@/features/courses/queries/courses';
+import { useCourses } from '@/features/courses';
 import QueryState from '@/shared/ui/QueryState';
 import FeaturedCoursesCarousel from '../FeaturedCoursesCarousel';
 import SectionHeader from '../SectionHeader';

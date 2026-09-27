@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { ToastProvider } from '@/shared/ui/Toast';
-import { SignInModalProvider } from '@/features/auth/components/SignInModal';
-import { AuthProvider } from '@/features/auth/authStore';
+import { SignInModalProvider, AuthProvider } from '@/features/auth';
 import QueryProvider from '@/shared/query/QueryProvider';
 
 // App-wide context stack. Order matters: auth clears the query cache on

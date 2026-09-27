@@ -1,6 +1,6 @@
-import type { Course, CourseSummary } from '@/features/courses/types';
-import type { Enrollment, Payment } from '@/features/enrollments/types';
-import type { Educator, Student } from '@/features/people/types';
+import type { Course, CourseSummary } from '@/features/courses';
+import type { Enrollment, Payment } from '@/features/enrollments';
+import type { Educator, Student } from '@/features/people';
 import type { PersonSummary } from '@/shared/types';
 import { db } from './db';
 import type { CourseRecord, EducatorRecord, EnrollmentRecord, PaymentRecord, StudentRecord } from './types';

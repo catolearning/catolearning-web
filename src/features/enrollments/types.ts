@@ -1,7 +1,7 @@
 // Enrollment, payment and progress types as the frontend receives them from the API —
 // part of the contract the backend must satisfy.
 
-import type { CourseSummary } from '@/features/courses/types';
+import type { CourseSummary } from '@/features/courses';
 import type { ISODate, Id, PersonSummary } from '@/shared/types';
 
 export interface Enrollment {

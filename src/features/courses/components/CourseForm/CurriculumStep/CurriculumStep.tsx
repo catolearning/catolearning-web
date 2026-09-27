@@ -3,11 +3,10 @@
 import { useMemo } from 'react';
 import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import VideoPoolPanel, { PoolVideoCard } from '@/features/library/components/VideoPoolPanel';
+import { VideoPoolPanel, PoolVideoCard, type Library, type Video } from '@/features/library';
 import Button from '@/shared/ui/Button';
 import Card from '@/shared/ui/Card';
 import { IconPlus } from '@/shared/ui/icons';
-import type { Library, Video } from '@/features/library/types';
 import { collisionDetectionStrategy } from '../courseFormUtils';
 import type { Curriculum } from '../useCurriculum';
 import ModuleCard from '../ModuleCard';

@@ -1,8 +1,8 @@
-import type { Course } from '@/features/courses/types';
-import type { Enrollment, Payment } from '@/features/enrollments/types';
-import type { Testimonial } from '@/features/home/types';
-import type { Library, Video } from '@/features/library/types';
-import type { Educator, Student } from '@/features/people/types';
+import type { Course } from '@/features/courses';
+import type { Enrollment, Payment } from '@/features/enrollments';
+import type { Testimonial } from '@/features/home';
+import type { Library, Video } from '@/features/library';
+import type { Educator, Student } from '@/features/people';
 import type { Id } from '@/shared/types';
 
 // Rows as the mock database stores them: normalized, holding ids only.

@@ -1,8 +1,8 @@
 'use client';
 
-import { useCourses } from '@/features/courses/queries/courses';
+import { useCourses, type Course } from '@/features/courses';
 import { useCreateEnrollment, useDeleteEnrollment, useEnrollments, useUpdateEnrollment } from '@/features/enrollments/queries/enrollments';
-import { useStudents } from '@/features/people/queries/students';
+import { useStudents, type Student } from '@/features/people';
 import { formatDate } from '@/shared/lib/format';
 import QueryState from '@/shared/ui/QueryState';
 import PersonCell from '@/shared/data-table/PersonCell';
@@ -10,9 +10,7 @@ import type { Column } from '@/shared/data-table/CollectionTable';
 import CrudCollection from '@/shared/data-table/CrudCollection';
 import type { FieldSchema, FormValues } from '@/shared/data-table/RecordDrawer';
 import { assets } from '@/assets/assets';
-import type { Course } from '@/features/courses/types';
 import type { Enrollment, EnrollmentInput } from '@/features/enrollments/types';
-import type { Student } from '@/features/people/types';
 
 const COLUMNS: Column<Enrollment>[] = [
   {

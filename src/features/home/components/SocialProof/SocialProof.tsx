@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { assets } from '@/assets/assets';
-import { usePlatformStats } from '@/features/courses/queries/courses';
+import { usePlatformStats } from '@/features/courses';
 import styles from './SocialProof.module.css';
 
 // A handful of real avatar assets used purely as faces in the cluster — the

@@ -1,7 +1,7 @@
 import { assets } from '@/assets/assets';
-import type { CourseRating, Lesson, Submodule, Module } from '@/features/courses/types';
-import type { Testimonial } from '@/features/home/types';
-import type { Library, Video } from '@/features/library/types';
+import type { CourseRating, Lesson, Submodule, Module } from '@/features/courses';
+import type { Testimonial } from '@/features/home';
+import type { Library, Video } from '@/features/library';
 import type { CourseRecord, EducatorRecord, EnrollmentRecord, PaymentRecord, ProgressRecord, StudentRecord, Tables } from './types';
 
 // Seed rows for the in-memory mock database (./db.ts). Normalized like a

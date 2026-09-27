@@ -12,7 +12,7 @@ import Select from '@/shared/ui/Select';
 import { IconPlus } from '@/shared/ui/icons';
 import QueryState from '@/shared/ui/QueryState';
 import type { Library } from '@/features/library/types';
-import type { Educator } from '@/features/people/types';
+import type { Educator } from '@/features/people';
 import LibraryCard from '../LibraryCard';
 import styles from './VideoLibrary.module.css';
 

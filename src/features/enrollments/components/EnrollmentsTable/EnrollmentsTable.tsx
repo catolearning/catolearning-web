@@ -1,9 +1,8 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import ProgressBar from '@/shared/ui/ProgressBar';
-import { calculateCourseDuration, calculateNoOfLessons } from '@/features/courses/lib/courseStats';
+import { calculateCourseDuration, calculateNoOfLessons, type Course } from '@/features/courses';
 import cx from '@/shared/lib/cx';
-import type { Course } from '@/features/courses/types';
 import type { CourseProgress } from '@/features/enrollments/types';
 import styles from './EnrollmentsTable.module.css';
 
