@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import cx from '@/lib/cx';
+import cx from '@/shared/lib/cx';
 import styles from './RotatingWord.module.css';
 
 const WORDS = ['IES', 'UPSC', 'NET & SET', 'HSST'];

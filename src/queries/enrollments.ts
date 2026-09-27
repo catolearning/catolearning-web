@@ -3,8 +3,8 @@ import * as enrollmentsService from '@/services/enrollments';
 import type { EnrollmentFilters } from '@/services/enrollments';
 import type { EnrollmentInput, PaymentMethod } from '@/types/entities';
 import { useAuth } from '@/store/authStore';
-import { keys } from './keys';
-import { useApiMutation } from './useApiMutation';
+import { keys } from '@/shared/query/keys';
+import { useApiMutation } from '@/shared/query/useApiMutation';
 
 // Enrollment and payment writes (payments reuse this list) change
 // student/course counts, each other's rows (enrollment.paymentStatus) and

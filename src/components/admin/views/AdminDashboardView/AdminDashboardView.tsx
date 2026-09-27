@@ -1,12 +1,12 @@
 'use client';
 
 import { useAdminDashboard } from '@/queries/dashboard';
-import { formatCurrency } from '@/lib/format';
-import QueryState from '@/components/ui/QueryState';
+import { formatCurrency } from '@/shared/lib/format';
+import QueryState from '@/shared/ui/QueryState';
 import StatCard, { StatGrid } from '@/components/panel/StatCard';
 import DashboardPanel, { type DashboardColumn } from '@/components/panel/DashboardPanel';
-import PersonCell from '@/components/panel/PersonCell';
-import { IconCourses, IconStudents, IconPayments, IconEnrollments } from '@/components/ui/icons';
+import PersonCell from '@/shared/data-table/PersonCell';
+import { IconCourses, IconStudents, IconPayments, IconEnrollments } from '@/shared/ui/icons';
 import type { Enrollment, Payment } from '@/types/entities';
 import styles from './AdminDashboardView.module.css';
 

@@ -7,8 +7,8 @@ import { calculateCourseDuration, calculateNoOfLessons } from '@/lib/courseStats
 import RequireRole from '@/components/auth/RequireRole';
 import { useCourse } from '@/queries/courses';
 import { useCheckout, useMyEnrollments } from '@/queries/enrollments';
-import { useToast } from '@/components/ui/Toast';
-import QueryState from '@/components/ui/QueryState';
+import { useToast } from '@/shared/ui/Toast';
+import QueryState from '@/shared/ui/QueryState';
 import OrderSummary from '@/components/student/checkout/OrderSummary';
 import PaymentMethodPicker from '@/components/student/checkout/PaymentMethodPicker';
 import type { Course, PaymentMethod } from '@/types/entities';

@@ -5,8 +5,8 @@ import Image from 'next/image';
 import { assets } from '@/assets/assets';
 import { thumbnailFor } from '@/lib/bunny';
 import { calculateModuleTime } from '@/lib/courseStats';
-import cx from '@/lib/cx';
-import { formatLessonClock } from '@/lib/format';
+import cx from '@/shared/lib/cx';
+import { formatLessonClock } from '@/shared/lib/format';
 import type { Course, Lesson, Submodule } from '@/types/entities';
 import styles from './CourseSyllabus.module.css';
 

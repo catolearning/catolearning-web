@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import CourseCard from '@/components/student/course/CourseCard';
-import cx from '@/lib/cx';
+import cx from '@/shared/lib/cx';
 import type { Course } from '@/types/entities';
 import styles from './FeaturedCoursesCarousel.module.css';
 

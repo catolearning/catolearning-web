@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { IconMenu } from '@/components/ui/icons';
+import { IconMenu } from '@/shared/ui/icons';
 import styles from './Topbar.module.css';
 
 export default function Topbar({ title, onMenuClick }: { title: string; onMenuClick: () => void }) {

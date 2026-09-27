@@ -2,8 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import * as paymentsService from '@/services/payments';
 import type { PaymentInput } from '@/types/entities';
 import { ENROLLMENT_AFFECTED } from './enrollments';
-import { keys } from './keys';
-import { useApiMutation } from './useApiMutation';
+import { keys } from '@/shared/query/keys';
+import { useApiMutation } from '@/shared/query/useApiMutation';
 
 export const usePayments = () => useQuery({ queryKey: keys.payments.list, queryFn: paymentsService.listPayments });
 

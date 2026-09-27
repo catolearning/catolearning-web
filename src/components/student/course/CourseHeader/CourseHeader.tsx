@@ -1,6 +1,6 @@
 import { calculateRating } from '@/lib/courseStats';
-import StarRating from '../StarRating';
-import cx from '@/lib/cx';
+import StarRating from '@/shared/ui/StarRating';
+import cx from '@/shared/lib/cx';
 import type { Course } from '@/types/entities';
 import styles from './CourseHeader.module.css';
 

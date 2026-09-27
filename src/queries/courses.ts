@@ -2,8 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import * as coursesService from '@/services/courses';
 import type { CourseFilters } from '@/services/courses';
 import type { CourseInput } from '@/types/entities';
-import { keys } from './keys';
-import { useApiMutation } from './useApiMutation';
+import { keys } from '@/shared/query/keys';
+import { useApiMutation } from '@/shared/query/useApiMutation';
 
 // Course titles/counts also appear on educators, enrollments, payments and
 // dashboards, so course writes refresh those too.

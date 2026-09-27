@@ -1,7 +1,7 @@
 import { pointerWithin, closestCenter, type CollisionDetection } from '@dnd-kit/core';
 import { assets } from '@/assets/assets';
 import { bunnyEmbedUrl } from '@/lib/bunny';
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '@/shared/lib/format';
 import { getSignedEmbedUrl } from '@/services/videos';
 import type { Course, Lesson, VideoMeta } from '@/types/entities';
 

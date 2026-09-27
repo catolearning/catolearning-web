@@ -1,7 +1,7 @@
 'use client';
 
 import EducatorFooter from '@/components/instructor/EducatorFooter';
-import { IconDashboard, IconCourses, IconVideo, IconStudents } from '@/components/ui/icons';
+import { IconDashboard, IconCourses, IconVideo, IconStudents } from '@/shared/ui/icons';
 import type { ReactNode } from 'react';
 import PanelShell from '../PanelShell';
 import type { NavItem } from '../PanelSidebar';

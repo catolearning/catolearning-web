@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { IconComponent } from '@/components/ui/icons';
+import type { IconComponent } from '@/shared/ui/icons';
 import styles from './StatCard.module.css';
 
 // Dashboard KPI tile: icon badge + big value + label. Lay several out in a

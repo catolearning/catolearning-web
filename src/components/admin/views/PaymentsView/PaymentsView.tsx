@@ -3,12 +3,12 @@
 import { useCourses } from '@/queries/courses';
 import { useCreatePayment, useDeletePayment, usePayments, useUpdatePayment } from '@/queries/payments';
 import { useStudents } from '@/queries/students';
-import { formatCurrency, formatDate } from '@/lib/format';
-import QueryState from '@/components/ui/QueryState';
+import { formatCurrency, formatDate } from '@/shared/lib/format';
+import QueryState from '@/shared/ui/QueryState';
 import PaymentStatusBadge from '@/components/panel/PaymentStatusBadge';
-import type { Column } from '@/components/panel/CollectionTable';
-import CrudCollection from '@/components/admin/CrudCollection';
-import type { FieldSchema, FormValues } from '@/components/admin/RecordDrawer';
+import type { Column } from '@/shared/data-table/CollectionTable';
+import CrudCollection from '@/shared/data-table/CrudCollection';
+import type { FieldSchema, FormValues } from '@/shared/data-table/RecordDrawer';
 import type { Course, Payment, PaymentInput, PaymentMethod, PaymentStatus, Student } from '@/types/entities';
 import styles from './PaymentsView.module.css';
 

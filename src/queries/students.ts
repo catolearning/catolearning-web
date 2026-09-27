@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import * as studentsService from '@/services/students';
 import type { StudentInput } from '@/types/entities';
-import { keys } from './keys';
-import { useApiMutation } from './useApiMutation';
+import { keys } from '@/shared/query/keys';
+import { useApiMutation } from '@/shared/query/useApiMutation';
 
 // Student names/avatars are embedded on enrollment, payment and dashboard rows.
 const AFFECTED = [keys.students.all, keys.enrollments.all, keys.payments.all, keys.dashboard.all];

@@ -3,7 +3,7 @@
 // wherever a course/module/submodule is already in hand. Course content is
 // three levels deep: modules > submodules > lessons.
 import type { Course, Lesson, Module, Submodule } from '@/types/entities';
-import { formatDuration } from './format';
+import { formatDuration } from '@/shared/lib/format';
 
 const sumLessonMinutes = (lessons: Lesson[]) => lessons.reduce((total, lesson) => total + lesson.lessonDuration, 0);
 const sumModuleMinutes = (module: Module) => module.moduleContent.reduce((total, sub) => total + sumLessonMinutes(sub.submoduleContent), 0);

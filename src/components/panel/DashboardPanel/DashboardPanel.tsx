@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import cx from '@/lib/cx';
+import cx from '@/shared/lib/cx';
 import styles from './DashboardPanel.module.css';
 
 // "Latest X" card on the dashboards: title + "View all" link over a compact

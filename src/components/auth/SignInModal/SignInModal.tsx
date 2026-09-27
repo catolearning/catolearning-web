@@ -6,10 +6,10 @@
 // "Instructor" since that's evidently what the visitor was after.
 
 import { createContext, useContext, useState, type ReactNode } from 'react';
-import Logo from '@/components/Logo';
-import Modal from '@/components/ui/Modal';
+import Logo from '@/shared/ui/Logo';
+import Modal from '@/shared/ui/Modal';
 import { useAuth } from '@/store/authStore';
-import cx from '@/lib/cx';
+import cx from '@/shared/lib/cx';
 import type { Role } from '@/types/entities';
 import styles from './SignInModal.module.css';
 

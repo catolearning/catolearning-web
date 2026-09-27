@@ -3,11 +3,11 @@
 import { useMemo, useState } from 'react';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
-import { useToast } from '@/components/ui/Toast';
+import { useToast } from '@/shared/ui/Toast';
 import RequireRole from '@/components/auth/RequireRole';
 import CourseSyllabus, { type LessonPosition } from '@/components/student/course/CourseSyllabus';
 import LessonPlayer from '@/components/student/player/LessonPlayer';
-import QueryState from '@/components/ui/QueryState';
+import QueryState from '@/shared/ui/QueryState';
 import { useCourse } from '@/queries/courses';
 import { useMarkLessonComplete, useMyProgress } from '@/queries/progress';
 import type { Course, Lesson } from '@/types/entities';

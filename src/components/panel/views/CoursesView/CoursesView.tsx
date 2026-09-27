@@ -2,7 +2,7 @@
 
 import { useScopedEducatorId, type PanelScope } from '@/store/useScopedEducator';
 import { useCourses } from '@/queries/courses';
-import QueryState from '@/components/ui/QueryState';
+import QueryState from '@/shared/ui/QueryState';
 import CoursesTable from '@/components/panel/CoursesTable';
 
 // Course list for either panel. Admin sees every course (with an Educator

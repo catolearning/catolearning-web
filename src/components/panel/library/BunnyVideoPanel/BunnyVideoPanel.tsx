@@ -2,14 +2,14 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { MOCK_THUMBNAIL_FRAMES } from '@/lib/bunny';
-import { formatFileSize, formatNumber } from '@/lib/format';
+import { formatFileSize, formatNumber } from '@/shared/lib/format';
 import { getSignedEmbedUrl } from '@/services/videos';
 import { useVideoAnalytics } from '@/queries/library';
-import Drawer, { DrawerHeader, DrawerTitle, DrawerBody, DrawerFooter } from '@/components/ui/Drawer';
-import Button from '@/components/ui/Button';
-import Toggle from '@/components/ui/Toggle';
-import { IconClock, IconClosedCaptions, IconChart, IconTrash, IconPlus, type IconComponent } from '@/components/ui/icons';
-import cx from '@/lib/cx';
+import Drawer, { DrawerHeader, DrawerTitle, DrawerBody, DrawerFooter } from '@/shared/ui/Drawer';
+import Button from '@/shared/ui/Button';
+import Toggle from '@/shared/ui/Toggle';
+import { IconClock, IconClosedCaptions, IconChart, IconTrash, IconPlus, type IconComponent } from '@/shared/ui/icons';
+import cx from '@/shared/lib/cx';
 import type { CaptionTrack, ChapterMarker, SignedPlayback as SignedPlaybackSettings, VideoMeta } from '@/types/entities';
 import styles from './BunnyVideoPanel.module.css';
 

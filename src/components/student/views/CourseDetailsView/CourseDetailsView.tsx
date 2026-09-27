@@ -2,16 +2,16 @@
 
 import { useState } from 'react';
 import { notFound, useRouter } from 'next/navigation';
-import { useToast } from '@/components/ui/Toast';
+import { useToast } from '@/shared/ui/Toast';
 import { useAuth } from '@/store/authStore';
 import { useSignInModal } from '@/components/auth/SignInModal';
 import { useCourse } from '@/queries/courses';
 import { useMyEnrollments } from '@/queries/enrollments';
-import QueryState from '@/components/ui/QueryState';
+import QueryState from '@/shared/ui/QueryState';
 import CourseHeader from '@/components/student/course/CourseHeader';
 import CourseSyllabus from '@/components/student/course/CourseSyllabus';
 import PurchaseCard from '@/components/student/course/PurchaseCard';
-import cx from '@/lib/cx';
+import cx from '@/shared/lib/cx';
 import type { Course } from '@/types/entities';
 import styles from './CourseDetailsView.module.css';
 

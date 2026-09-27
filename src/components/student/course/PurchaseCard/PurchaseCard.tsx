@@ -1,8 +1,8 @@
 import Image from 'next/image';
 import { assets } from '@/assets/assets';
 import { calculateCourseDuration, calculateRating, calculateNoOfLessons, discountedPrice } from '@/lib/courseStats';
-import { formatPrice } from '@/lib/format';
-import LessonEmbed from '@/components/ui/LessonEmbed';
+import { formatPrice } from '@/shared/lib/format';
+import LessonEmbed from '@/shared/ui/LessonEmbed';
 import type { Course } from '@/types/entities';
 import styles from './PurchaseCard.module.css';
 

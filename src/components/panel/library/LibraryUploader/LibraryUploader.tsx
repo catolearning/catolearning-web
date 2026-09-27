@@ -2,8 +2,8 @@
 
 import { useState, type DragEvent } from 'react';
 import { useBunnyUploadQueue } from '@/hooks/useBunnyUploadQueue';
-import { IconUpload } from '@/components/ui/icons';
-import cx from '@/lib/cx';
+import { IconUpload } from '@/shared/ui/icons';
+import cx from '@/shared/lib/cx';
 import type { UploadedVideo } from '@/services/videos';
 import styles from './LibraryUploader.module.css';
 

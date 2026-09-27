@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { assets } from '@/assets/assets';
 import { useScrollEntrance } from '@/hooks/useScrollEntrance';
-import cx from '@/lib/cx';
+import cx from '@/shared/lib/cx';
 import styles from './TrustedByColleges.module.css';
 
 // Fixed height + auto width so the row stays visually even regardless of

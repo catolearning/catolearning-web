@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { discountedPrice } from '@/lib/courseStats';
-import { formatPrice } from '@/lib/format';
-import cx from '@/lib/cx';
+import { formatPrice } from '@/shared/lib/format';
+import cx from '@/shared/lib/cx';
 import type { Course } from '@/types/entities';
 import styles from './OrderSummary.module.css';
 

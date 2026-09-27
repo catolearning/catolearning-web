@@ -6,8 +6,8 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { assets } from '@/assets/assets';
 import { useAuth } from '@/store/authStore';
-import { IconDashboard } from '@/components/ui/icons';
-import cx from '@/lib/cx';
+import { IconDashboard } from '@/shared/ui/icons';
+import cx from '@/shared/lib/cx';
 import type { Role } from '@/types/entities';
 import styles from './MobileBottomBar.module.css';
 

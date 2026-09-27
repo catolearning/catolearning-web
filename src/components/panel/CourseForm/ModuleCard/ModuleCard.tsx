@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import { SortableContext, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { IconGrip, IconTrash, IconPlus, IconChevronUp, IconChevronDown } from '@/components/ui/icons';
-import cx from '@/lib/cx';
+import { IconGrip, IconTrash, IconPlus, IconChevronUp, IconChevronDown } from '@/shared/ui/icons';
+import cx from '@/shared/lib/cx';
 import { statsLabel, moduleStats, type EditorModule } from '../courseFormUtils';
 import type { CurriculumActions } from '../useCurriculum';
 import SubmoduleCard from '../SubmoduleCard';

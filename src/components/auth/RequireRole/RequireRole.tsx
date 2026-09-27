@@ -4,7 +4,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/store/authStore';
 import { useSignInModal } from '@/components/auth/SignInModal';
-import { useToast } from '@/components/ui/Toast';
+import { useToast } from '@/shared/ui/Toast';
 import type { Role } from '@/types/entities';
 
 // Client-side gate for pages scoped to one role (student / instructor /

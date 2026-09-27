@@ -1,11 +1,11 @@
 import type { ChangeEvent } from 'react';
-import Badge from '@/components/ui/Badge';
-import Button from '@/components/ui/Button';
-import Card from '@/components/ui/Card';
-import FormField from '@/components/ui/FormField';
-import Input from '@/components/ui/Input';
-import Select from '@/components/ui/Select';
-import Textarea from '@/components/ui/Textarea';
+import Badge from '@/shared/ui/Badge';
+import Button from '@/shared/ui/Button';
+import Card from '@/shared/ui/Card';
+import FormField from '@/shared/ui/FormField';
+import Input from '@/shared/ui/Input';
+import Select from '@/shared/ui/Select';
+import Textarea from '@/shared/ui/Textarea';
 import type { Course, Educator } from '@/types/entities';
 import { THUMBNAIL_PICKS } from '../courseFormUtils';
 import ThumbnailPicker from '../ThumbnailPicker';

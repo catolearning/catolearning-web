@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import * as educatorsService from '@/services/educators';
 import type { EducatorInput } from '@/types/entities';
-import { keys } from './keys';
-import { useApiMutation } from './useApiMutation';
+import { keys } from '@/shared/query/keys';
+import { useApiMutation } from '@/shared/query/useApiMutation';
 
 // Educator names/avatars are embedded on courses.
 const AFFECTED = [keys.educators.all, keys.courses.all];

@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { useLibraries, useVideos } from '@/queries/library';
-import QueryState from '@/components/ui/QueryState';
+import QueryState from '@/shared/ui/QueryState';
 import type { Course, CourseInput, Educator } from '@/types/entities';
 import { THUMBNAIL_PICKS, serializeLesson } from './courseFormUtils';
 import { useCurriculum } from './useCurriculum';

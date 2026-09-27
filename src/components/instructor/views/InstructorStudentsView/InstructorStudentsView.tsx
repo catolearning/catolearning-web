@@ -2,10 +2,10 @@
 
 import { useScopedEducatorId } from '@/store/useScopedEducator';
 import { useEnrollments } from '@/queries/enrollments';
-import { formatDate } from '@/lib/format';
-import QueryState from '@/components/ui/QueryState';
-import CollectionTable, { type Column } from '@/components/panel/CollectionTable';
-import PersonCell from '@/components/panel/PersonCell';
+import { formatDate } from '@/shared/lib/format';
+import QueryState from '@/shared/ui/QueryState';
+import CollectionTable, { type Column } from '@/shared/data-table/CollectionTable';
+import PersonCell from '@/shared/data-table/PersonCell';
 import PaymentStatusBadge from '@/components/panel/PaymentStatusBadge';
 import { assets } from '@/assets/assets';
 import type { Enrollment } from '@/types/entities';

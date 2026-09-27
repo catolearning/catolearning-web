@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import * as progressService from '@/services/progress';
 import { useAuth } from '@/store/authStore';
-import { keys } from './keys';
-import { useApiMutation } from './useApiMutation';
+import { keys } from '@/shared/query/keys';
+import { useApiMutation } from '@/shared/query/useApiMutation';
 
 // The signed-in student's watch progress; idle for anyone else.
 export function useMyProgress() {

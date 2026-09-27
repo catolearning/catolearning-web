@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import cx from '@/lib/cx';
+import cx from '@/shared/lib/cx';
 import styles from './StepIndicator.module.css';
 
 // Numbered wizard progress: "① Label — ② Label", current step highlighted.

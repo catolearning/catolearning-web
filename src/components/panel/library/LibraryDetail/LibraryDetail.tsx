@@ -16,14 +16,14 @@ import {
   useVideos,
 } from '@/queries/library';
 import type { UploadedVideo } from '@/services/videos';
-import { useToast } from '@/components/ui/Toast';
-import { formatDuration } from '@/lib/format';
-import ConfirmDialog from '@/components/ui/ConfirmDialog';
-import EmptyState from '@/components/ui/EmptyState';
-import QueryState from '@/components/ui/QueryState';
-import SearchInput from '@/components/ui/SearchInput';
-import Card from '@/components/ui/Card';
-import { IconTrash } from '@/components/ui/icons';
+import { useToast } from '@/shared/ui/Toast';
+import { formatDuration } from '@/shared/lib/format';
+import ConfirmDialog from '@/shared/ui/ConfirmDialog';
+import EmptyState from '@/shared/ui/EmptyState';
+import QueryState from '@/shared/ui/QueryState';
+import SearchInput from '@/shared/ui/SearchInput';
+import Card from '@/shared/ui/Card';
+import { IconTrash } from '@/shared/ui/icons';
 import type { Library, Video } from '@/types/entities';
 import BunnyVideoPanel from '../BunnyVideoPanel';
 import LibraryUploader from '../LibraryUploader';

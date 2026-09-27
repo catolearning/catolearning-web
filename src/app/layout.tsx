@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Outfit, Lora } from 'next/font/google';
 import '@/styles/tokens.css';
 import '@/styles/globals.css';
-import AppProviders from '@/components/AppProviders';
+import AppProviders from './providers';
 
 const outfit = Outfit({
   subsets: ['latin'],

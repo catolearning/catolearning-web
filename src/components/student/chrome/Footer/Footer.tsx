@@ -1,4 +1,4 @@
-import Logo from '@/components/Logo';
+import Logo from '@/shared/ui/Logo';
 import styles from './Footer.module.css';
 
 const COMPANY_LINKS = ['Home', 'About us', 'Contact us', 'Privacy policy'];

@@ -3,9 +3,9 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import Logo from '@/components/Logo';
-import { IconClose, type IconComponent } from '@/components/ui/icons';
-import cx from '@/lib/cx';
+import Logo from '@/shared/ui/Logo';
+import { IconClose, type IconComponent } from '@/shared/ui/icons';
+import cx from '@/shared/lib/cx';
 import styles from './PanelSidebar.module.css';
 
 export interface NavItem {

@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { formatDuration } from '@/lib/format';
-import { IconTrash } from '@/components/ui/icons';
+import { formatDuration } from '@/shared/lib/format';
+import { IconTrash } from '@/shared/ui/icons';
 import type { Library, Video } from '@/types/entities';
 import LibraryCover from '../LibraryCover';
 import styles from './LibraryCard.module.css';

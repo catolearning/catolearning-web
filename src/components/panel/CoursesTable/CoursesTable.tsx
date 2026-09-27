@@ -2,12 +2,12 @@
 
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { useToast } from '@/components/ui/Toast';
-import Badge from '@/components/ui/Badge';
-import CollectionTable, { type Column } from '@/components/panel/CollectionTable';
+import { useToast } from '@/shared/ui/Toast';
+import Badge from '@/shared/ui/Badge';
+import CollectionTable, { type Column } from '@/shared/data-table/CollectionTable';
 import { useDeleteCourse } from '@/queries/courses';
 import { calculateRating, discountedPrice } from '@/lib/courseStats';
-import { formatCurrency } from '@/lib/format';
+import { formatCurrency } from '@/shared/lib/format';
 import type { Course } from '@/types/entities';
 import styles from './CoursesTable.module.css';
 

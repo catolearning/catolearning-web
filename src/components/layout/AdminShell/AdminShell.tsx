@@ -8,7 +8,7 @@ import {
   IconEnrollments,
   IconPayments,
   IconVideo,
-} from '@/components/ui/icons';
+} from '@/shared/ui/icons';
 import type { ReactNode } from 'react';
 import PanelShell from '../PanelShell';
 import type { NavItem } from '../PanelSidebar';

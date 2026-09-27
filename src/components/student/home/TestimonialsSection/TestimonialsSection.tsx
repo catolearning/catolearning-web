@@ -2,9 +2,9 @@
 
 import Image from 'next/image';
 import { useTestimonials } from '@/queries/testimonials';
-import StarRating from '@/components/student/course/StarRating';
+import StarRating from '@/shared/ui/StarRating';
 import SectionHeader from '../SectionHeader';
-import cx from '@/lib/cx';
+import cx from '@/shared/lib/cx';
 import type { Testimonial } from '@/types/entities';
 import styles from './TestimonialsSection.module.css';
 

@@ -1,4 +1,4 @@
-import Badge, { type BadgeTone } from '@/components/ui/Badge';
+import Badge, { type BadgeTone } from '@/shared/ui/Badge';
 import type { PaymentStatus } from '@/types/entities';
 import styles from './PaymentStatusBadge.module.css';
 

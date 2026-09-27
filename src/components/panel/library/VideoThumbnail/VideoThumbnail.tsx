@@ -1,7 +1,7 @@
 import type { ComponentPropsWithoutRef, ElementType } from 'react';
 import { thumbnailFor } from '@/lib/bunny';
-import { formatClock } from '@/lib/format';
-import cx from '@/lib/cx';
+import { formatClock } from '@/shared/lib/format';
+import cx from '@/shared/lib/cx';
 import type { VideoMeta } from '@/types/entities';
 import styles from './VideoThumbnail.module.css';
 

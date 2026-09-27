@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { assets } from '@/assets/assets';
 import { useCourses } from '@/queries/courses';
-import QueryState from '@/components/ui/QueryState';
+import QueryState from '@/shared/ui/QueryState';
 import FeaturedCoursesCarousel from '../FeaturedCoursesCarousel';
 import SectionHeader from '../SectionHeader';
 import styles from './CoursesSection.module.css';

@@ -1,4 +1,4 @@
-import cx from '@/lib/cx';
+import cx from '@/shared/lib/cx';
 import styles from './ThumbnailPicker.module.css';
 
 // Quick-pick swatches for a course thumbnail; the chosen one is outlined.

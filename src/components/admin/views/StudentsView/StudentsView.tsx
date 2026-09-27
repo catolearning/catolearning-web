@@ -1,12 +1,12 @@
 'use client';
 
 import { useCreateStudent, useDeleteStudent, useStudents, useUpdateStudent } from '@/queries/students';
-import { formatDate } from '@/lib/format';
-import QueryState from '@/components/ui/QueryState';
-import PersonCell from '@/components/panel/PersonCell';
-import type { Column } from '@/components/panel/CollectionTable';
-import CrudCollection from '@/components/admin/CrudCollection';
-import type { FieldSchema, FormValues } from '@/components/admin/RecordDrawer';
+import { formatDate } from '@/shared/lib/format';
+import QueryState from '@/shared/ui/QueryState';
+import PersonCell from '@/shared/data-table/PersonCell';
+import type { Column } from '@/shared/data-table/CollectionTable';
+import CrudCollection from '@/shared/data-table/CrudCollection';
+import type { FieldSchema, FormValues } from '@/shared/data-table/RecordDrawer';
 import { assets } from '@/assets/assets';
 import type { Student, StudentInput } from '@/types/entities';
 

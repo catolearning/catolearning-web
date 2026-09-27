@@ -4,9 +4,9 @@ import { useRouter } from 'next/navigation';
 import { useScopedEducatorId, type PanelScope } from '@/store/useScopedEducator';
 import { useCourse, useSaveCourse } from '@/queries/courses';
 import { useEducators } from '@/queries/educators';
-import { useToast } from '@/components/ui/Toast';
-import QueryState from '@/components/ui/QueryState';
-import EmptyState from '@/components/ui/EmptyState';
+import { useToast } from '@/shared/ui/Toast';
+import QueryState from '@/shared/ui/QueryState';
+import EmptyState from '@/shared/ui/EmptyState';
 import CourseForm from '@/components/panel/CourseForm';
 import type { Course, CourseInput, Educator } from '@/types/entities';
 

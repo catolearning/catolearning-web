@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { assets } from '@/assets/assets';
-import cx from '@/lib/cx';
+import cx from '@/shared/lib/cx';
 import styles from './PlatformFlow.module.css';
 
 const STEPS = [

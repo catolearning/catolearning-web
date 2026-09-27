@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useState } from 'react';
-import cx from '@/lib/cx';
+import cx from '@/shared/lib/cx';
 import type { Role, User } from '@/types/entities';
 import styles from './AvatarMenu.module.css';
 

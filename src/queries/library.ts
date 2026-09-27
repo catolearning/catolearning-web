@@ -3,8 +3,8 @@ import * as librariesService from '@/services/libraries';
 import * as videosService from '@/services/videos';
 import type { UploadedVideo, VideoFilters } from '@/services/videos';
 import type { Library, VideoPatch } from '@/types/entities';
-import { keys } from './keys';
-import { useApiMutation } from './useApiMutation';
+import { keys } from '@/shared/query/keys';
+import { useApiMutation } from '@/shared/query/useApiMutation';
 
 // Libraries hold ordered video ids, so any write to either can change both.
 const AFFECTED = [keys.libraries.all, keys.videos.all];

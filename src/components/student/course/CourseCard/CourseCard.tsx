@@ -1,9 +1,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { calculateRating, discountedPrice } from '@/lib/courseStats';
-import { formatPrice } from '@/lib/format';
+import { formatPrice } from '@/shared/lib/format';
 import type { Course } from '@/types/entities';
-import StarRating from '../StarRating';
+import StarRating from '@/shared/ui/StarRating';
 import styles from './CourseCard.module.css';
 
 // Mobile (single-column grid) gets the compact horizontal row from the

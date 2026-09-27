@@ -3,9 +3,9 @@
 import { useState } from 'react';
 import type { Library, Video } from '@/types/entities';
 import { useDraggable } from '@dnd-kit/core';
-import SearchInput from '@/components/ui/SearchInput';
-import { IconChevronUp, IconChevronDown, IconVideo } from '@/components/ui/icons';
-import cx from '@/lib/cx';
+import SearchInput from '@/shared/ui/SearchInput';
+import { IconChevronUp, IconChevronDown, IconVideo } from '@/shared/ui/icons';
+import cx from '@/shared/lib/cx';
 import VideoThumbnail from '../VideoThumbnail';
 import styles from './VideoPoolPanel.module.css';
 

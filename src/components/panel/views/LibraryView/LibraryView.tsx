@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useScopedEducatorId, type PanelScope } from '@/store/useScopedEducator';
 import { useEducators } from '@/queries/educators';
-import QueryState from '@/components/ui/QueryState';
+import QueryState from '@/shared/ui/QueryState';
 import VideoLibrary from '@/components/panel/library/VideoLibrary';
 
 // Video Library list for either panel: an instructor sees only their own
