@@ -1,6 +1,6 @@
 'use client';
 
-import { useScopedEducatorId, type PanelScope } from '@/store/useScopedEducator';
+import { useScopedEducatorId, type PanelScope } from '@/features/auth/useScopedEducator';
 import LibraryDetail from '@/components/panel/library/LibraryDetail';
 
 // One library's page for either panel (instructor: only their own).

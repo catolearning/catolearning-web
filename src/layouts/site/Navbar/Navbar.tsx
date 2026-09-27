@@ -2,8 +2,8 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { useAuth } from '@/store/authStore';
-import { useSignInModal } from '@/components/auth/SignInModal';
+import { useAuth } from '@/features/auth/authStore';
+import { useSignInModal } from '@/features/auth/components/SignInModal';
 import Logo from '@/shared/ui/Logo';
 import cx from '@/shared/lib/cx';
 import AvatarMenu from '../AvatarMenu';

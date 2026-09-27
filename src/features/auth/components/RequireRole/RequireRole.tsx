@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/store/authStore';
-import { useSignInModal } from '@/components/auth/SignInModal';
+import { useAuth } from '@/features/auth/authStore';
+import { useSignInModal } from '@/features/auth/components/SignInModal';
 import { useToast } from '@/shared/ui/Toast';
 import type { Role } from '@/types/entities';
 

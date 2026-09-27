@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useAuth } from '@/store/authStore';
+import { useAuth } from '@/features/auth/authStore';
 import { useEducator } from '@/queries/educators';
 import styles from './EducatorFooter.module.css';
 

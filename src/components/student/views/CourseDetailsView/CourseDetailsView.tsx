@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import { notFound, useRouter } from 'next/navigation';
 import { useToast } from '@/shared/ui/Toast';
-import { useAuth } from '@/store/authStore';
-import { useSignInModal } from '@/components/auth/SignInModal';
+import { useAuth } from '@/features/auth/authStore';
+import { useSignInModal } from '@/features/auth/components/SignInModal';
 import { useCourse } from '@/queries/courses';
 import { useMyEnrollments } from '@/queries/enrollments';
 import QueryState from '@/shared/ui/QueryState';

@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useScopedEducatorId, type PanelScope } from '@/store/useScopedEducator';
+import { useScopedEducatorId, type PanelScope } from '@/features/auth/useScopedEducator';
 import { useCourse, useSaveCourse } from '@/queries/courses';
 import { useEducators } from '@/queries/educators';
 import { useToast } from '@/shared/ui/Toast';

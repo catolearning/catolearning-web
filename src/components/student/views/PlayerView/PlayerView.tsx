@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { useToast } from '@/shared/ui/Toast';
-import RequireRole from '@/components/auth/RequireRole';
+import RequireRole from '@/features/auth/components/RequireRole';
 import CourseSyllabus, { type LessonPosition } from '@/components/student/course/CourseSyllabus';
 import LessonPlayer from '@/components/student/player/LessonPlayer';
 import QueryState from '@/shared/ui/QueryState';

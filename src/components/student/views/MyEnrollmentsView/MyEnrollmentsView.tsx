@@ -1,6 +1,6 @@
 'use client';
 
-import RequireRole from '@/components/auth/RequireRole';
+import RequireRole from '@/features/auth/components/RequireRole';
 import QueryState from '@/shared/ui/QueryState';
 import EnrollmentsTable from '@/components/student/enrollments/EnrollmentsTable';
 import { useCourses } from '@/queries/courses';

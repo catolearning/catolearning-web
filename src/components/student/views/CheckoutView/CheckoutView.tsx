@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useRouter, notFound } from 'next/navigation';
 import { calculateCourseDuration, calculateNoOfLessons } from '@/lib/courseStats';
-import RequireRole from '@/components/auth/RequireRole';
+import RequireRole from '@/features/auth/components/RequireRole';
 import { useCourse } from '@/queries/courses';
 import { useCheckout, useMyEnrollments } from '@/queries/enrollments';
 import { useToast } from '@/shared/ui/Toast';

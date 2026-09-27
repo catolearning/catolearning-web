@@ -1,6 +1,6 @@
 'use client';
 
-import { useScopedEducatorId } from '@/store/useScopedEducator';
+import { useScopedEducatorId } from '@/features/auth/useScopedEducator';
 import { useInstructorDashboard } from '@/queries/dashboard';
 import { formatCurrency } from '@/shared/lib/format';
 import QueryState from '@/shared/ui/QueryState';

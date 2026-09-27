@@ -8,7 +8,7 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import Logo from '@/shared/ui/Logo';
 import Modal from '@/shared/ui/Modal';
-import { useAuth } from '@/store/authStore';
+import { useAuth } from '@/features/auth/authStore';
 import cx from '@/shared/lib/cx';
 import type { Role } from '@/types/entities';
 import styles from './SignInModal.module.css';
