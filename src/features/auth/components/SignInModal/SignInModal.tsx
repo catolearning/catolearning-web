@@ -1,32 +1,22 @@
 'use client';
 
-// Global mock "Sign in with Google" modal. Any component can call
-// useSignInModal().open() to summon it — optionally passing which role
-// tab to preselect, e.g. a gate on /instructor opens it pointed at
-// "Instructor" since that's evidently what the visitor was after.
+// Global "Sign in with Google" modal. Any component can call
+// useSignInModal().open() to summon it. There's no role choice: the role
+// comes from the account.
 
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import Logo from '@/shared/ui/Logo';
 import Modal from '@/shared/ui/Modal';
 import { useAuth } from '@/features/auth/authStore';
-import cx from '@/shared/lib/cx';
-import type { Role } from '@/shared/types';
 import styles from './SignInModal.module.css';
 
 interface SignInModalContextValue {
   isOpen: boolean;
-  /** Opens the modal with `preferredRole` preselected (student by default). */
-  open: (preferredRole?: Role) => void;
+  open: () => void;
   close: () => void;
 }
 
 const SignInModalContext = createContext<SignInModalContextValue | null>(null);
-
-const ROLES: { id: Role; label: string }[] = [
-  { id: 'student', label: 'Student' },
-  { id: 'instructor', label: 'Instructor' },
-  { id: 'admin', label: 'Admin' },
-];
 
 const GoogleLogo = () => (
   <svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -56,20 +46,17 @@ export function SignInModalProvider({ children }: { children: ReactNode }) {
   const { signInWithGoogle } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [isSigningIn, setIsSigningIn] = useState(false);
-  const [role, setRole] = useState<Role>('student');
 
   const close = () => setIsOpen(false);
-  const open = (preferredRole: Role = 'student') => {
-    setRole(preferredRole);
-    setIsOpen(true);
-  };
+  const open = () => setIsOpen(true);
 
+  // Navigates away to Google on success, so the button stays in its
+  // "Signing in…" state until the page unloads.
   const handleSignIn = async () => {
     setIsSigningIn(true);
     try {
-      await signInWithGoogle(role);
-      close();
-    } finally {
+      await signInWithGoogle();
+    } catch {
       setIsSigningIn(false);
     }
   };
@@ -84,26 +71,12 @@ export function SignInModalProvider({ children }: { children: ReactNode }) {
           </button>
           <Logo className={styles.logo} />
           <h2 className={styles.title}>Sign in to continue</h2>
-          <p className={styles.subtitle}>Pick a role to preview the app as.</p>
-
-          <div className={styles.roles}>
-            {ROLES.map((r) => (
-              <button
-                key={r.id}
-                type="button"
-                onClick={() => setRole(r.id)}
-                className={cx(styles.role, role === r.id && styles.roleActive)}
-              >
-                {r.label}
-              </button>
-            ))}
-          </div>
+          <p className={styles.subtitle}>Use your Google account to sign in or create one.</p>
 
           <button type="button" onClick={handleSignIn} disabled={isSigningIn} className={styles.google}>
             <GoogleLogo />
             {isSigningIn ? 'Signing in…' : 'Continue with Google'}
           </button>
-          <p className={styles.note}>Demo mode — in the real app your role comes from your account, not a picker.</p>
         </Modal>
       )}
     </SignInModalContext.Provider>

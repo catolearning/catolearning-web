@@ -60,11 +60,7 @@ export default function CourseForm({ initialCourse, educators, lockedEducatorId,
   // field validation (title/description) gates advancing with no extra
   // validation code. The two submit buttons on step 2 carry which one was
   // clicked (draft vs publish) as their value.
-  //
-  // Async because a lesson with signed playback enabled needs its URL
-  // signed before lessonUrl can be built — the submitter value is read
-  // synchronously first since it's only valid on the original event.
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (step === 1) {
       setStep(2);
@@ -72,21 +68,17 @@ export default function CourseForm({ initialCourse, educators, lockedEducatorId,
     }
     const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
     const isPublished = submitter?.value === 'publish';
-    const courseContent = await Promise.all(
-      curriculum.modules.map(async (mod, modIndex) => ({
-        moduleId: mod.moduleId,
-        moduleOrder: modIndex + 1,
-        moduleTitle: mod.moduleTitle,
-        moduleContent: await Promise.all(
-          mod.submodules.map(async (sub, subIndex) => ({
-            submoduleId: sub.submoduleId,
-            submoduleOrder: subIndex + 1,
-            submoduleTitle: sub.submoduleTitle,
-            submoduleContent: await Promise.all(sub.lessons.map((l, lIndex) => serializeLesson(l, sub.submoduleId, lIndex + 1))),
-          }))
-        ),
-      }))
-    );
+    const courseContent = curriculum.modules.map((mod, modIndex) => ({
+      moduleId: mod.moduleId,
+      moduleOrder: modIndex + 1,
+      moduleTitle: mod.moduleTitle,
+      moduleContent: mod.submodules.map((sub, subIndex) => ({
+        submoduleId: sub.submoduleId,
+        submoduleOrder: subIndex + 1,
+        submoduleTitle: sub.submoduleTitle,
+        submoduleContent: sub.lessons.map((l, lIndex) => serializeLesson(l, sub.submoduleId, lIndex + 1)),
+      })),
+    }));
 
     onSubmit({
       courseTitle: details.title,

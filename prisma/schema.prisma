@@ -1,0 +1,227 @@
+// Database schema. Response shapes live in each feature's types.ts;
+// src/server/serializers.ts maps these rows onto them.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  student
+  instructor
+  admin
+}
+
+enum PaymentStatus {
+  paid
+  pending
+  refunded
+  failed
+}
+
+enum PaymentMethod {
+  card
+  upi
+  netbanking
+}
+
+enum VideoStatus {
+  uploading
+  processing
+  ready
+  failed
+}
+
+// Educators are users with role instructor, students are role student.
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  role          Role      @default(student)
+  bio           String?
+  createdAt     DateTime  @default(now())
+
+  accounts    Account[]
+  sessions    Session[]
+  courses     Course[]
+  enrollments Enrollment[]
+  payments    Payment[]
+  progress    Progress[]
+  videos      Video[]
+  libraries   Library[]
+}
+
+// ---- Auth.js ------------------------------------------------------------
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @id
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+// ---- Catalogue ----------------------------------------------------------
+
+model Course {
+  id                String   @id @default(cuid())
+  courseTitle       String
+  courseDescription String
+  courseThumbnail   String
+  coursePrice       Float
+  discount          Float    @default(0)
+  isPublished       Boolean  @default(false)
+  /// Module[] tree (see features/courses/types.ts). Bunny lessons keep only
+  /// videoMeta; their lessonUrl is built per request.
+  courseContent     Json     @default("[]")
+  createdAt         DateTime @default(now())
+
+  educatorId String
+  educator   User   @relation(fields: [educatorId], references: [id], onDelete: Restrict)
+
+  ratings     CourseRating[]
+  enrollments Enrollment[]
+  payments    Payment[]
+  progress    Progress[]
+
+  @@index([educatorId])
+}
+
+model CourseRating {
+  id       String @id @default(cuid())
+  /// Not a foreign key: ratings outlive the accounts that left them.
+  userId   String
+  rating   Float
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, userId])
+}
+
+// ---- Enrollments, payments, progress ------------------------------------
+
+model Enrollment {
+  id         String   @id @default(cuid())
+  enrolledAt DateTime @default(now())
+
+  studentId String
+  student   User   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  courseId  String
+  course    Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, courseId])
+  @@index([courseId])
+}
+
+// Kept when the student or course is deleted, so revenue history survives.
+model Payment {
+  id                String        @id @default(cuid())
+  amount            Float
+  currency          String        @default("INR")
+  status            PaymentStatus
+  method            PaymentMethod
+  razorpayOrderId   String?       @unique
+  razorpayPaymentId String?
+  createdAt         DateTime      @default(now())
+
+  studentId String?
+  student   User?   @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  courseId  String?
+  course    Course? @relation(fields: [courseId], references: [id], onDelete: SetNull)
+
+  @@index([studentId, courseId])
+}
+
+model Progress {
+  id              String   @id @default(cuid())
+  lessonCompleted String[]
+
+  studentId String
+  student   User   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  courseId  String
+  course    Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, courseId])
+}
+
+// ---- Video library (Bunny Stream) ---------------------------------------
+
+model Video {
+  id              String      @id @default(cuid())
+  /// Bunny Stream video GUID.
+  videoId         String      @unique
+  fileName        String
+  durationSeconds Int         @default(0)
+  fileSizeBytes   Int         @default(0)
+  status          VideoStatus @default(uploading)
+  thumbnailFrame  Int         @default(0)
+  /// SignedPlayback
+  signedPlayback  Json        @default("{\"enabled\":false,\"expiresInMinutes\":60}")
+  /// ChapterMarker[]
+  chapters        Json        @default("[]")
+  /// CaptionTrack[]
+  captions        Json        @default("[]")
+  createdAt       DateTime    @default(now())
+
+  educatorId String
+  educator   User   @relation(fields: [educatorId], references: [id], onDelete: Cascade)
+
+  @@index([educatorId])
+}
+
+model Library {
+  id        String   @id @default(cuid())
+  name      String
+  /// Ordered Video ids.
+  videoIds  String[]
+  createdAt DateTime @default(now())
+
+  educatorId String
+  educator   User   @relation(fields: [educatorId], references: [id], onDelete: Cascade)
+
+  @@index([educatorId])
+}
+
+// ---- Landing page -------------------------------------------------------
+
+model Testimonial {
+  id       String @id @default(cuid())
+  position Int
+  name     String
+  role     String
+  image    String
+  rating   Float
+  feedback String
+}

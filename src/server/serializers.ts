@@ -1,0 +1,180 @@
+import 'server-only';
+import { assets } from '@/assets/assets';
+import type { Course, Lesson, Module } from '@/features/courses/types';
+import type { Enrollment, Payment, PaymentStatus } from '@/features/enrollments/types';
+import type { CaptionTrack, ChapterMarker, Library, SignedPlayback, Video } from '@/features/library/types';
+import type { Educator, Student } from '@/features/people/types';
+import type { PersonSummary } from '@/shared/types';
+import type { Prisma } from '@/generated/prisma/client';
+import { embedUrl } from './bunny';
+import type { Caller } from './guard';
+import { prisma } from './db';
+
+// Database rows -> the response shapes in each feature's types.ts. Each
+// `*Include` is the Prisma include its serializer needs.
+
+type UserRow = { id: string; name: string | null; email: string; image: string | null };
+
+/** Accounts without a photo (e.g. added by an admin) get the default avatar. */
+export const avatarOf = (image: string | null | undefined) => image || assets.profile_img;
+
+export const person = (user: UserRow | null): PersonSummary | null =>
+  user ? { _id: user.id, name: user.name ?? '', imageUrl: avatarOf(user.image) } : null;
+
+const user = (row: UserRow) => ({ _id: row.id, name: row.name ?? '', email: row.email, imageUrl: avatarOf(row.image) });
+
+const courseSummary = (course: { id: string; courseTitle: string } | null) => (course ? { _id: course.id, courseTitle: course.courseTitle } : null);
+
+// ---- Courses --------------------------------------------------------------
+
+export const courseInclude = {
+  educator: true,
+  ratings: true,
+  _count: { select: { enrollments: true } },
+} satisfies Prisma.CourseInclude;
+
+type CourseRow = Prisma.CourseGetPayload<{ include: typeof courseInclude }>;
+
+// Playback URLs are built per request: Bunny lessons get a fresh (signed,
+// if enabled) embed URL, and paid lessons only reach callers who can watch
+// the course — everyone else sees free previews only.
+function withLessonUrls(content: Module[], canWatch: boolean): Module[] {
+  const lessonUrl = (lesson: Lesson) => {
+    if (!canWatch && !lesson.isPreviewFree) return null;
+    const video = lesson.videoMeta;
+    if (!video?.videoId) return lesson.lessonUrl;
+    try {
+      return embedUrl(video.videoId, video.signedPlayback);
+    } catch (error) {
+      // Signed playback without a token key: unplayable, not a failed page.
+      console.error(error);
+      return null;
+    }
+  };
+  return content.map((mod) => ({
+    ...mod,
+    moduleContent: mod.moduleContent.map((sub) => ({
+      ...sub,
+      submoduleContent: sub.submoduleContent.map((lesson) => ({ ...lesson, lessonUrl: lessonUrl(lesson) })),
+    })),
+  }));
+}
+
+export const toCourse = (row: CourseRow, canWatch: boolean): Course => ({
+  _id: row.id,
+  courseTitle: row.courseTitle,
+  courseDescription: row.courseDescription,
+  courseThumbnail: row.courseThumbnail,
+  coursePrice: row.coursePrice,
+  discount: row.discount,
+  isPublished: row.isPublished,
+  educatorId: row.educatorId,
+  educator: person(row.educator),
+  courseContent: withLessonUrls(row.courseContent as unknown as Module[], canWatch),
+  courseRatings: row.ratings.map((r) => ({ userId: r.userId, rating: r.rating })),
+  enrollmentCount: row._count.enrollments,
+  createdAt: row.createdAt.toISOString(),
+});
+
+/** Ids of the given courses the caller may watch in full. */
+export async function watchableCourseIds(caller: Caller | null, courses: { id: string; educatorId: string }[]): Promise<Set<string>> {
+  if (!caller) return new Set();
+  if (caller.role === 'admin') return new Set(courses.map((c) => c.id));
+  const enrolled = await prisma.enrollment.findMany({
+    where: { studentId: caller.id, courseId: { in: courses.map((c) => c.id) } },
+    select: { courseId: true },
+  });
+  return new Set([...courses.filter((c) => c.educatorId === caller.id).map((c) => c.id), ...enrolled.map((e) => e.courseId)]);
+}
+
+export async function toCourses(rows: CourseRow[], caller: Caller | null): Promise<Course[]> {
+  const watchable = await watchableCourseIds(caller, rows);
+  return rows.map((row) => toCourse(row, watchable.has(row.id)));
+}
+
+// ---- People ---------------------------------------------------------------
+
+export const educatorInclude = { _count: { select: { courses: true } } } satisfies Prisma.UserInclude;
+export const studentInclude = { _count: { select: { enrollments: true } } } satisfies Prisma.UserInclude;
+
+export const toEducator = (row: Prisma.UserGetPayload<{ include: typeof educatorInclude }>): Educator => ({
+  ...user(row),
+  bio: row.bio ?? undefined,
+  courseCount: row._count.courses,
+});
+
+export const toStudent = (row: Prisma.UserGetPayload<{ include: typeof studentInclude }>): Student => ({
+  ...user(row),
+  joinedAt: row.createdAt.toISOString(),
+  enrollmentCount: row._count.enrollments,
+});
+
+// ---- Enrollments & payments ----------------------------------------------
+
+export const enrollmentInclude = { student: true, course: { select: { id: true, courseTitle: true } } } satisfies Prisma.EnrollmentInclude;
+type EnrollmentRow = Prisma.EnrollmentGetPayload<{ include: typeof enrollmentInclude }>;
+
+// Joins each enrollment to the latest payment for the same student + course.
+export async function toEnrollments(rows: EnrollmentRow[]): Promise<Enrollment[]> {
+  const payments = rows.length
+    ? await prisma.payment.findMany({
+        where: { OR: rows.map((e) => ({ studentId: e.studentId, courseId: e.courseId })) },
+        orderBy: { createdAt: 'asc' },
+        select: { studentId: true, courseId: true, status: true },
+      })
+    : [];
+  const statusOf = new Map(payments.map((p) => [`${p.studentId}:${p.courseId}`, p.status as PaymentStatus]));
+  return rows.map((row) => ({
+    _id: row.id,
+    studentId: row.studentId,
+    courseId: row.courseId,
+    enrolledAt: row.enrolledAt.toISOString(),
+    student: person(row.student),
+    course: courseSummary(row.course),
+    paymentStatus: statusOf.get(`${row.studentId}:${row.courseId}`) ?? null,
+  }));
+}
+
+export const toEnrollment = async (row: EnrollmentRow) => (await toEnrollments([row]))[0];
+
+export const paymentInclude = enrollmentInclude satisfies Prisma.PaymentInclude;
+
+export const toPayment = (row: Prisma.PaymentGetPayload<{ include: typeof paymentInclude }>): Payment => ({
+  _id: row.id,
+  studentId: row.studentId ?? '',
+  courseId: row.courseId ?? '',
+  amount: row.amount,
+  currency: 'INR',
+  status: row.status,
+  method: row.method,
+  createdAt: row.createdAt.toISOString(),
+  student: person(row.student),
+  course: courseSummary(row.course),
+});
+
+// ---- Video library --------------------------------------------------------
+
+type VideoRow = Prisma.VideoGetPayload<object>;
+
+export const toVideo = (row: VideoRow): Video => ({
+  _id: row.id,
+  educatorId: row.educatorId,
+  videoId: row.videoId,
+  fileName: row.fileName,
+  durationSeconds: row.durationSeconds,
+  fileSizeBytes: row.fileSizeBytes,
+  status: row.status,
+  thumbnailFrame: row.thumbnailFrame,
+  signedPlayback: row.signedPlayback as unknown as SignedPlayback,
+  chapters: row.chapters as unknown as ChapterMarker[],
+  captions: row.captions as unknown as CaptionTrack[],
+  createdAt: row.createdAt.toISOString(),
+});
+
+export const toLibrary = (row: Prisma.LibraryGetPayload<object>): Library => ({
+  _id: row.id,
+  educatorId: row.educatorId,
+  name: row.name,
+  videoIds: row.videoIds,
+  createdAt: row.createdAt.toISOString(),
+});

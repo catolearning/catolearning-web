@@ -1,15 +1,10 @@
-import type { Video, VideoMeta, VideoPatch } from '@/features/library/types';
-import { db, mockRequest } from '@/api/mock/db';
-import { bunnyEmbedUrl } from '@/features/library/lib/bunny';
+import * as tus from 'tus-js-client';
+import type { Video, VideoPatch, VideoStatus } from '@/features/library/types';
+import { http } from '@/api/http';
 
-// Bunny Stream + video pool. Backend: GET /videos?educatorId=&libraryId=,
-// POST /libraries/:id/videos, PATCH /videos/:id, DELETE /videos/:id,
-// POST /videos/uploads (returns a TUS upload URL; Bunny's webhook reports
-// encoding status), GET /videos/:id/analytics, POST /videos/:id/signed-url.
-//
-// Everything below is simulated client-side. A Bunny Stream API key and the
-// token-signing security key must never ship to the browser — both belong
-// in those server routes.
+// Video pool + Bunny Stream. Uploads go straight from the browser to Bunny
+// over TUS with short-lived credentials from the server; the Bunny API key
+// and token-signing key never reach the browser.
 
 export interface VideoFilters {
   educatorId?: string;
@@ -17,14 +12,7 @@ export interface VideoFilters {
   libraryId?: string;
 }
 
-export const listVideos = (filters: VideoFilters = {}) =>
-  mockRequest(() => {
-    const inLibrary = filters.libraryId ? new Set(db.find('libraries', filters.libraryId)?.videoIds) : null;
-    return db
-      .all('videos')
-      .filter((v) => !filters.educatorId || v.educatorId === filters.educatorId)
-      .filter((v) => !inLibrary || inLibrary.has(v._id));
-  });
+export const listVideos = (filters: VideoFilters = {}) => http.get<Video[]>('/videos', { educatorId: filters.educatorId, libraryId: filters.libraryId });
 
 export interface UploadedVideo {
   videoId: string;
@@ -33,75 +21,73 @@ export interface UploadedVideo {
   fileSizeBytes: number;
 }
 
-const DEFAULT_VIDEO_SETTINGS: Omit<VideoMeta, keyof UploadedVideo> = {
-  status: 'ready',
-  thumbnailFrame: 0,
-  signedPlayback: { enabled: false, expiresInMinutes: 60 },
-  chapters: [],
-  captions: [],
-};
-
 // Registers a finished upload as a pool video and appends it to the library.
 export const addVideoToLibrary = (libraryId: string, upload: UploadedVideo) =>
-  mockRequest(() => {
-    const library = db.get('libraries', libraryId);
-    const video = db.insert('videos', {
-      ...upload,
-      ...DEFAULT_VIDEO_SETTINGS,
-      educatorId: library.educatorId,
-      createdAt: new Date().toISOString(),
-    });
-    db.update('libraries', libraryId, { videoIds: [...library.videoIds, video._id] });
-    return video;
-  });
+  http.post<Video>(`/libraries/${libraryId}/videos`, { videoId: upload.videoId, fileName: upload.fileName });
 
-export const updateVideo = (id: string, patch: VideoPatch) => mockRequest((): Video => db.update('videos', id, patch));
+export const updateVideo = (id: string, patch: VideoPatch) => http.patch<Video>(`/videos/${id}`, patch);
 
-export const deleteVideo = (id: string) =>
-  mockRequest(() => {
-    db.remove('videos', id);
-    db.all('libraries')
-      .filter((l) => l.videoIds.includes(id))
-      .forEach((l) => db.update('libraries', l._id, { videoIds: l.videoIds.filter((vid) => vid !== id) }));
-  });
+export const deleteVideo = (id: string) => http.delete(`/videos/${id}`);
 
 // ---- Upload pipeline -----------------------------------------------------
-
-const genBunnyVideoId = () =>
-  [8, 4, 4, 4, 12].map((len) => Array.from({ length: len }, () => Math.floor(Math.random() * 16).toString(16)).join('')).join('-');
 
 export interface UploadCallbacks {
   onProgress: (percent: number) => void;
   onProcessing: () => void;
 }
 
-// Mimics Bunny's create-video -> TUS upload -> encode -> ready/failed
-// pipeline: onProgress fires during upload (0-100), onProcessing once the
-// upload completes, then the promise settles when encoding does — the same
-// stages a real integration learns about via a webhook instead of a timer.
-export function uploadVideoFile(file: File, { onProgress, onProcessing }: UploadCallbacks): Promise<UploadedVideo> {
-  return new Promise((resolve, reject) => {
-    let pct = 0;
-    const uploadTimer = setInterval(() => {
-      pct = Math.min(100, pct + 10 + Math.random() * 15);
-      onProgress(Math.round(pct));
-      if (pct < 100) return;
-      clearInterval(uploadTimer);
-      onProcessing();
-      setTimeout(() => {
-        if (Math.random() < 0.05) {
-          reject(new Error('Encoding failed'));
-          return;
-        }
-        resolve({
-          videoId: genBunnyVideoId(),
-          fileName: file.name,
-          durationSeconds: 60 + Math.floor(Math.random() * 1200),
-          fileSizeBytes: file.size,
-        });
-      }, 900);
-    }, 200);
+interface UploadCredentials {
+  libraryId: string;
+  videoId: string;
+  expires: number;
+  signature: string;
+}
+
+const TUS_ENDPOINT = 'https://video.bunnycdn.com/tusupload';
+const POLL_INTERVAL_MS = 3000;
+const ENCODING_TIMEOUT_MS = 60 * 60 * 1000;
+
+function tusUpload(file: File, credentials: UploadCredentials, onProgress: (percent: number) => void) {
+  return new Promise<void>((resolve, reject) => {
+    new tus.Upload(file, {
+      endpoint: TUS_ENDPOINT,
+      retryDelays: [0, 3000, 5000, 10000, 20000],
+      headers: {
+        AuthorizationSignature: credentials.signature,
+        AuthorizationExpire: String(credentials.expires),
+        VideoId: credentials.videoId,
+        LibraryId: credentials.libraryId,
+      },
+      metadata: { filetype: file.type, title: file.name },
+      onProgress: (sent, total) => onProgress(Math.round((sent / total) * 100)),
+      onError: reject,
+      onSuccess: () => resolve(),
+    }).start();
   });
+}
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function waitForEncoding(videoId: string) {
+  const deadline = Date.now() + ENCODING_TIMEOUT_MS;
+  while (Date.now() < deadline) {
+    const video = await http.get<{ status: VideoStatus; durationSeconds: number; fileSizeBytes: number }>(`/videos/bunny/${videoId}`);
+    if (video.status === 'ready') return video;
+    if (video.status === 'failed') throw new Error('Encoding failed');
+    await sleep(POLL_INTERVAL_MS);
+  }
+  throw new Error('Encoding timed out');
+}
+
+// Bunny's create-video -> TUS upload -> encode pipeline: onProgress fires
+// during upload (0-100), onProcessing once it completes, then the promise
+// settles when encoding does.
+export async function uploadVideoFile(file: File, { onProgress, onProcessing }: UploadCallbacks): Promise<UploadedVideo> {
+  const credentials = await http.post<UploadCredentials>('/videos/uploads', { fileName: file.name });
+  await tusUpload(file, credentials, onProgress);
+  onProcessing();
+  const encoded = await waitForEncoding(credentials.videoId);
+  return { videoId: credentials.videoId, fileName: file.name, durationSeconds: encoded.durationSeconds, fileSizeBytes: encoded.fileSizeBytes || file.size };
 }
 
 // ---- Analytics -----------------------------------------------------------
@@ -113,50 +99,14 @@ export interface VideoAnalytics {
   dailyViews: number[];
 }
 
-// Simple string hash -> seeded PRNG so re-opening the same video's analytics
-// shows stable numbers instead of re-rolling every time.
-function seedFromString(str: string) {
-  let h = 0;
-  for (let i = 0; i < str.length; i++) {
-    h = (Math.imul(31, h) + str.charCodeAt(i)) | 0;
-  }
-  return h >>> 0;
-}
-
-function mulberry32(seed: number) {
-  let a = seed;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-export const getVideoAnalytics = (videoId: string) =>
-  mockRequest((): VideoAnalytics => {
-    const rand = mulberry32(seedFromString(videoId));
-    const views = Math.round(50 + rand() * 1950);
-    const avgCompletionPercent = Math.round(30 + rand() * 65);
-    const watchMinutes = Math.round(views * (2 + rand() * 10) * (avgCompletionPercent / 100));
-    const dailyViews = Array.from({ length: 7 }, () => Math.round(views / 7 + (rand() - 0.5) * (views / 7)));
-    return { views, watchMinutes, avgCompletionPercent, dailyViews };
-  });
+/** Last 7 days, by Bunny video id. */
+export const getVideoAnalytics = (videoId: string) => http.get<VideoAnalytics>(`/videos/bunny/${videoId}/analytics`);
 
 // ---- Signed playback -----------------------------------------------------
 
-// Placeholder only: the real key lives in a server env var.
-const DEMO_TOKEN_SECURITY_KEY = 'demo-security-key';
-
-// Same shape as Bunny's token-authentication scheme:
-// token = hex(sha256(securityKey + videoId + expiresUnixSeconds)).
+// A signed URL preview for the video settings panel. Lesson playback URLs
+// are signed by the server when a course is loaded.
 export async function getSignedEmbedUrl(videoId: string, expiresInMinutes: number): Promise<string> {
-  const expires = Math.floor(Date.now() / 1000) + expiresInMinutes * 60;
-  const data = new TextEncoder().encode(`${DEMO_TOKEN_SECURITY_KEY}${videoId}${expires}`);
-  const digest = await crypto.subtle.digest('SHA-256', data);
-  const token = Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
-  return `${bunnyEmbedUrl(videoId)}?token=${token}&expires=${expires}`;
+  const { url } = await http.post<{ url: string }>(`/videos/bunny/${videoId}/signed-url`, { expiresInMinutes });
+  return url;
 }

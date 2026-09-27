@@ -1,46 +1,47 @@
 'use client';
 
-// Current session for the whole app. Mock auth only — there's no real
-// backend or Google OAuth yet, so the sign-in modal lets the visitor pick
-// which role to preview as (see services/auth).
-//
-// Read via useSyncExternalStore (rather than useState+useEffect) so the
-// hydration mismatch between the server ("signed out") and whatever's
-// actually stored in the browser is resolved by React itself, before paint.
+// Current session for the whole app, read from Auth.js (Google sign-in,
+// httpOnly session cookie). The role comes from the account in the database.
 
-import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { SessionProvider, useSession } from 'next-auth/react';
 import * as authService from '@/features/auth/services/auth';
 import type { Role, User } from '@/shared/types';
 
 interface AuthContextValue {
-  /** False during server render and hydration, before the session is read. */
+  /** False until the session has been fetched. */
   isReady: boolean;
   user: User | null;
   role: Role | null;
   isSignedIn: boolean;
-  signInWithGoogle: (role: Role) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-const subscribeNoop = () => () => {};
-
 export function AuthProvider({ children }: { children: ReactNode }) {
+  return (
+    <SessionProvider>
+      <AuthStateProvider>{children}</AuthStateProvider>
+    </SessionProvider>
+  );
+}
+
+function AuthStateProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
-  const role = useSyncExternalStore(authService.subscribeToRole, authService.readStoredRole, () => null);
-  // Flips to true in the same post-hydration render that reads the real
-  // role, so "signed out" during hydration is never mistaken for real.
-  const isReady = useSyncExternalStore(subscribeNoop, () => true, () => false);
+  const { data: session, status } = useSession();
 
   const value = useMemo<AuthContextValue>(() => {
-    const session = authService.sessionForRole(role);
+    const user: User | null = session?.user
+      ? { _id: session.user.id, name: session.user.name, email: session.user.email, imageUrl: session.user.image }
+      : null;
     return {
-      isReady,
-      user: session?.user ?? null,
-      role: session?.role ?? null,
-      isSignedIn: Boolean(session),
+      isReady: status !== 'loading',
+      user,
+      role: session?.user?.role ?? null,
+      isSignedIn: Boolean(user),
       signInWithGoogle: authService.signInWithGoogle,
       signOut: async () => {
         await authService.signOut();
@@ -48,7 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         queryClient.clear();
       },
     };
-  }, [role, isReady, queryClient]);
+  }, [session, status, queryClient]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

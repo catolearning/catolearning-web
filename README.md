@@ -1,20 +1,46 @@
 # CatoLearning
 
-Next.js (App Router) + TypeScript + TanStack Query. There is no backend
-yet: every request is served by an in-memory mock API that lives in the
-browser tab (a full page reload resets it to the seed data). The code is
-structured so the real backend can be dropped in by changing each
-feature's `services/` folder only.
+Next.js (App Router) + TypeScript + TanStack Query on the frontend; the
+backend is Next.js route handlers (`src/app/api`) over PostgreSQL with
+Prisma, Google sign-in via Auth.js, Razorpay for payments and Bunny Stream
+for video.
 
 ```bash
-npm install
-npm run dev      # http://localhost:3000
-npm run lint     # includes the architecture boundary checks
-npm run build    # also type-checks
+cp .env.example .env      # then fill in the keys (see below)
+docker run -d --name catolearning-web-db -e POSTGRES_DB=catolearning \
+  -e POSTGRES_PASSWORD=postgres -p 5434:5432 postgres:17-alpine
+npm install               # also generates the Prisma client
+npm run db:migrate        # create/update tables
+npm run db:seed           # demo courses, students, payments (empty DB only)
+npm run dev               # http://localhost:3000
+npm run lint              # includes the architecture boundary checks
+npm run build             # also type-checks
 ```
 
-Sign in with any role (student / instructor / admin) from the sign-in
-modal. It's a role picker standing in for real Google auth.
+### Environment
+
+| Variable | What it's for |
+|---|---|
+| `DATABASE_URL` | Postgres connection string |
+| `AUTH_SECRET` | Session signing — `npx auth secret` |
+| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Google OAuth client. Redirect URI: `<site>/api/auth/callback/google` |
+| `ADMIN_EMAILS` | Comma-separated emails that become admins on sign-in |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay API keys (test keys locally) |
+| `RAZORPAY_WEBHOOK_SECRET` | Secret of the webhook pointed at `/api/webhooks/razorpay` (events `payment.captured`, `payment.failed`) |
+| `BUNNY_LIBRARY_ID`, `NEXT_PUBLIC_BUNNY_LIBRARY_ID` | Bunny Stream video library id |
+| `BUNNY_API_KEY` | That library's API key |
+| `BUNNY_TOKEN_KEY` | Token authentication key, for signed playback. Turn on token auth in the library's security settings |
+
+Without Razorpay or Bunny keys the app still runs; checkout and uploads
+answer 503 until they're set.
+
+### Accounts and roles
+
+Everyone signs in with Google. New accounts are students; emails in
+`ADMIN_EMAILS` become admins. An admin makes someone an instructor by
+adding them on the Educators page by email, which also promotes an
+existing student account. Seeded demo users have example emails, so
+nobody can sign in as them.
 
 ## Structure: one folder per feature
 
@@ -41,7 +67,12 @@ src/
     query/          query keys, useApiMutation, QueryProvider
     lib/            cx, formatting, constants
     types.ts        Id, Role, User, Session…
-  api/              http client (for the real backend) and the mock API
+  api/              http client and ApiError
+  server/           server only: Prisma client, auth, route guard,
+                    serializers, Bunny and Razorpay clients
+  app/api/          API route handlers, one per endpoint
+  generated/        Prisma client (generated, git-ignored)
+prisma/             schema, migrations, seed
 ```
 
 Every feature has the same shape. Only the parts it needs exist:
@@ -60,23 +91,28 @@ features/<name>/
 ## How data flows
 
 ```
-view/component ──► queries/ ──► services/ ──► api/mock   (today)
-                                        └──► api/http.ts (later)
+view/component ──► queries/ ──► services/ ──► api/http.ts ──► app/api/**/route.ts ──► server/ ──► Postgres
 ```
 
-- **Components never import services or the mock API.** They call query
+- **Components never import services or the http client.** They call query
   hooks (`useCourses()`, `useCheckout()`…) and render `QueryState` for
   loading/error UI.
 - **Query hooks** wrap services in TanStack Query. Each mutation lists the
   resources it changes (`shared/query/keys.ts`), so related screens —
   even in other features — refresh automatically.
 - **Services** are async functions returning the feature's `types.ts`
-  shapes. They hold the rules a backend owns: checkout computes the price
-  server-side, deleting a library deletes its videos,
-  `listMyEnrollments()` reads the session instead of taking a user id.
-- **Mock API** (`src/api/mock/`): `seed.ts` (normalized seed rows), `db.ts`
-  (tables + simulated latency), `relations.ts` (the joins a backend would
-  do), `session.ts` (who's signed in).
+  shapes, one `http` call each (checkout and video upload also drive the
+  Razorpay widget and a TUS upload to Bunny).
+- **API routes** wrap their handler in `route()` (`src/server/guard.ts`),
+  which resolves the signed-in caller, enforces the allowed roles, and
+  turns thrown `ApiError`s and validation errors into `{ message }`
+  responses. Request bodies are validated with zod (`src/server/schemas.ts`);
+  rows are mapped to the `types.ts` shapes in `src/server/serializers.ts`.
+- **Security lives on the server.** `RequireRole` and the instructor
+  scoping in the UI are only UX: the routes check roles and ownership,
+  price checkout themselves, sanitize course descriptions, and only return
+  playback URLs for lessons the caller may watch. Those URLs are built and
+  signed per request.
 
 ## Rules (enforced by `npm run lint`)
 
@@ -84,7 +120,9 @@ view/component ──► queries/ ──► services/ ──► api/mock   (toda
 2. A feature imports another feature only through its public API:
    `import { useCourses } from '@/features/courses'`, never
    `'@/features/courses/queries/courses'`.
-3. Only a feature's `services/` may import `@/api/mock`.
+3. Only a feature's `services/` may import `@/api/http`, and only
+   `src/server/` and `src/app/api/` may import `@/server` or the
+   generated Prisma client.
 4. Routes in `app/` import feature views (`@/features/<name>/views/…`)
    and public APIs only.
 
@@ -96,23 +134,10 @@ view/component ──► queries/ ──► services/ ──► api/mock   (toda
 3. Export what other features need from `index.ts`, and nothing else.
 4. Add the route in `src/app/` rendering the view.
 
-## Connecting the backend
+### Adding an endpoint
 
-1. Implement the endpoints listed at the top of each
-   `src/features/*/services/*.ts` file, returning the shapes in that
-   feature's `types.ts`.
-2. Set `NEXT_PUBLIC_API_URL` (see `.env.example`) and swap each service
-   body to `http` from `src/api/http.ts`, e.g.
-   `export const listCourses = (f) => http.get<Course[]>('/courses', f)`.
-3. Replace mock auth: `features/auth/services/auth.ts` → real Google OAuth
-   + session cookie; `features/auth/authStore.tsx` then reads the session
-   from `GET /auth/me` instead of localStorage. The role comes from the
-   account, not the picker.
-4. Move video uploads, analytics and signed playback URLs
-   (`features/library/services/videos.ts`) behind server routes. The Bunny
-   API key and token-signing key must never ship to the browser.
-5. Sanitize `courseDescription` HTML on the server. It's rendered with
-   `dangerouslySetInnerHTML`.
-6. Enforce role checks server-side. `RequireRole` and the instructor
-   "own courses only" filters are UX, not security.
-7. Delete `src/api/mock/`.
+1. Add the route handler under `src/app/api/`, wrapped in `route()` with
+   the roles allowed to call it.
+2. Validate the body with a zod schema and return a serializer's output.
+3. Call it from the feature's service with `http`.
+4. Schema change: edit `prisma/schema.prisma`, then `npm run db:migrate`.

@@ -1,20 +1,33 @@
 import { assets } from '@/assets/assets';
-import type { CourseRating, Lesson, Submodule, Module } from '@/features/courses';
-import type { Testimonial } from '@/features/home';
-import type { Library, Video } from '@/features/library';
-import type { CourseRecord, EducatorRecord, EnrollmentRecord, PaymentRecord, ProgressRecord, StudentRecord, Tables } from './types';
+import type { Course, CourseRating, Lesson, Submodule, Module } from '@/features/courses/types';
+import type { Enrollment, Payment } from '@/features/enrollments/types';
+import type { Testimonial } from '@/features/home/types';
+import type { Library, Video } from '@/features/library/types';
+import type { Educator, Student } from '@/features/people/types';
 
-// Seed rows for the in-memory mock database (./db.ts). Normalized like a
-// real database: rows reference each other by id only.
+// Demo data loaded by prisma/seed.ts. Normalized like the database: rows
+// reference each other by id only.
+
+type CourseRecord = Omit<Course, 'educator' | 'enrollmentCount'>;
+type EducatorRecord = Omit<Educator, 'courseCount'>;
+type StudentRecord = Omit<Student, 'enrollmentCount'>;
+type EnrollmentRecord = Omit<Enrollment, 'student' | 'course' | 'paymentStatus'>;
+type PaymentRecord = Omit<Payment, 'student' | 'course'>;
+interface ProgressRecord {
+  _id: string;
+  studentId: string;
+  courseId: string;
+  lessonCompleted: string[];
+}
 
 // A single public-domain sample video used for every lesson so the
 // YouTube player in CourseDetails / Player actually plays something.
 const SAMPLE_VIDEO_ID = 'M7lc1UVf-VE';
 const sampleLessonUrl = () => `https://youtu.be/${SAMPLE_VIDEO_ID}`;
 
-// The one mock account every sign-in resolves to, whichever role is picked —
-// it exists as both a student and an educator below.
-export const mockUser = {
+// The founding instructor. In the old mock every sign-in resolved to this
+// account; here it's an instructor who also owns a couple of enrollments.
+const mockUser = {
   _id: 'user_001',
   name: 'Dr. Arjun Rao',
   email: 'arjun.rao@catolearning.com',
@@ -390,11 +403,8 @@ const testimonials: Testimonial[] = [
 
 // Hand-written students, each with one enrollment + payment below, so the
 // admin tables show a readable spread of names and payment statuses.
+// mockUser's own enrollments below attach to their instructor account.
 const namedStudents: StudentRecord[] = [
-  // The signed-in mock student (same identity used everywhere else in the
-  // app) — included here so checkout-driven enrollments/payments resolve
-  // to a real name/avatar in the admin and instructor panels.
-  { ...mockUser, joinedAt: '2025-04-15T00:00:00.000Z' },
   { _id: 'stu_richard', name: 'Richard Sanford', email: 'richard.sanford@example.com', imageUrl: assets.profile_img, joinedAt: '2025-06-02T00:00:00.000Z' },
   { _id: 'stu_enrique', name: 'Enrique Murphy', email: 'enrique.murphy@example.com', imageUrl: assets.profile_img2, joinedAt: '2025-06-05T00:00:00.000Z' },
   { _id: 'stu_alison', name: 'Alison Powell', email: 'alison.powell@example.com', imageUrl: assets.profile_img3, joinedAt: '2025-06-09T00:00:00.000Z' },
@@ -458,21 +468,19 @@ Object.entries(TARGET_ENROLLMENTS).forEach(([courseId, target]) => {
   }
 });
 
-// Watch progress for the mock student.
+// Watch progress for mockUser.
 const progress: ProgressRecord[] = [
   { _id: 'prog_me_ies', studentId: mockUser._id, courseId: 'course_ies', lessonCompleted: ['module1_sub1_lesson1'] },
 ];
 
-// A fresh copy on every call, so the mock DB can mutate its tables freely.
-export const createSeed = (): Tables =>
-  structuredClone({
-    courses,
-    educators,
-    students: [...namedStudents, ...generated.students],
-    enrollments: [...namedEnrollments, ...generated.enrollments],
-    payments: [...namedPayments, ...generated.payments],
-    videos,
-    libraries,
-    progress,
-    testimonials,
-  });
+export const seed = {
+  courses,
+  educators,
+  students: [...namedStudents, ...generated.students],
+  enrollments: [...namedEnrollments, ...generated.enrollments],
+  payments: [...namedPayments, ...generated.payments],
+  videos,
+  libraries,
+  progress,
+  testimonials,
+};

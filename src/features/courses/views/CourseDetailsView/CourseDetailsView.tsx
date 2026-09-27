@@ -42,7 +42,7 @@ function CourseDetails({ course }: { course: Course }) {
 
   const handleEnroll = () => {
     if (!isSignedIn) {
-      openSignIn('student');
+      openSignIn();
       return;
     }
     if (role !== 'student') {

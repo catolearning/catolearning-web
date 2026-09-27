@@ -11,9 +11,14 @@ const FEATURES = readdirSync(new URL('./src/features', import.meta.url), { withF
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name);
 
-const noMockApi = {
-  group: ['@/api/mock', '@/api/mock/**'],
-  message: "Only a feature's services/ may talk to the mock API — go through a query hook or service.",
+const noServer = {
+  group: ['@/server', '@/server/**', '@/generated/**'],
+  message: 'Server code (database, secrets) is only for src/server and the API routes in src/app/api.',
+};
+
+const noHttp = {
+  group: ['@/api/http'],
+  message: "Only a feature's services/ call the API — go through a query hook or service.",
 };
 
 // Deep imports ('@/features/x/…') of any feature other than `ownFeature`.
@@ -29,27 +34,30 @@ const boundaries = [
     files: ['src/shared/**'],
     rules: restrict(
       { group: ['@/features', '@/features/**', '@/layouts/**', '@/app/**'], message: 'shared/ must not depend on features, layouts or app.' },
-      noMockApi
+      noServer,
+      noHttp
     ),
   },
-  { files: ['src/layouts/**'], rules: restrict(onlyPublicApiOf(null), noMockApi) },
+  { files: ['src/layouts/**'], rules: restrict(onlyPublicApiOf(null), noServer, noHttp) },
   {
     files: ['src/app/**'],
+    ignores: ['src/app/api/**'],
     rules: restrict(
       {
         regex: '^@/features/[^/]+/(?!views/)',
         message: "Routes render a feature's view ('@/features/<name>/views/…') or use its public API.",
       },
-      noMockApi
+      noServer,
+      noHttp
     ),
   },
   ...FEATURES.flatMap((feature) => [
     {
       files: [`src/features/${feature}/**`],
       ignores: [`src/features/${feature}/services/**`],
-      rules: restrict(onlyPublicApiOf(feature), noMockApi),
+      rules: restrict(onlyPublicApiOf(feature), noServer, noHttp),
     },
-    { files: [`src/features/${feature}/services/**`], rules: restrict(onlyPublicApiOf(feature)) },
+    { files: [`src/features/${feature}/services/**`], rules: restrict(onlyPublicApiOf(feature), noServer) },
   ]),
 ];
 
@@ -57,7 +65,7 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   ...boundaries,
-  globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts']),
+  globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts', 'src/generated/**']),
 ]);
 
 export default eslintConfig;

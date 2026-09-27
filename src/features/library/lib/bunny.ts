@@ -1,6 +1,6 @@
 // Bunny Stream URL and thumbnail helpers — pure and safe for the browser.
 // Anything needing Bunny credentials (uploads, token signing, analytics)
-// lives behind src/services/videos.ts instead.
+// lives in src/server/bunny.ts instead.
 import type { Video, VideoMeta } from '@/features/library/types';
 
 export const BUNNY_LIBRARY_ID = process.env.NEXT_PUBLIC_BUNNY_LIBRARY_ID || 'demo-library';

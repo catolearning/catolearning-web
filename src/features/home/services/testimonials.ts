@@ -1,5 +1,4 @@
-import { db, mockRequest } from '@/api/mock/db';
+import type { Testimonial } from '@/features/home/types';
+import { http } from '@/api/http';
 
-// Backend: GET /testimonials (or keep as static CMS content).
-
-export const listTestimonials = () => mockRequest(() => db.all('testimonials'));
+export const listTestimonials = () => http.get<Testimonial[]>('/testimonials');

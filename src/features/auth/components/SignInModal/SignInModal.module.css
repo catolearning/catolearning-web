@@ -45,36 +45,6 @@
   text-align: center;
 }
 
-.roles {
-  width: 100%;
-  display: flex;
-  margin-bottom: 24px;
-  padding: 4px;
-  background: var(--color-gray-100);
-  border-radius: var(--radius-full);
-}
-
-.role {
-  flex: 1;
-  padding: 6px 0;
-  border-radius: var(--radius-full);
-  font-size: var(--text-xs);
-  line-height: var(--leading-xs);
-  font-weight: 500;
-  color: var(--color-gray-500);
-  transition: var(--transition);
-}
-
-.role:hover {
-  color: var(--color-gray-700);
-}
-
-.roleActive,
-.roleActive:hover {
-  background: var(--color-white);
-  color: var(--color-gray-800);
-  box-shadow: var(--shadow-sm);
-}
 
 .google {
   width: 100%;
@@ -101,10 +71,3 @@
   cursor: not-allowed;
 }
 
-.note {
-  margin-top: 24px;
-  font-size: var(--text-xs);
-  line-height: var(--leading-xs);
-  color: var(--color-gray-400);
-  text-align: center;
-}

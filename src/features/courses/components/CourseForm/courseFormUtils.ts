@@ -1,6 +1,6 @@
 import { pointerWithin, closestCenter, type CollisionDetection } from '@dnd-kit/core';
 import { assets } from '@/assets/assets';
-import { bunnyEmbedUrl, getSignedEmbedUrl, type VideoMeta } from '@/features/library';
+import type { VideoMeta } from '@/features/library';
 import { formatDuration } from '@/shared/lib/format';
 import type { Course, Lesson } from '@/features/courses/types';
 
@@ -61,14 +61,10 @@ export const genSubmoduleId = () => `submodule_${Date.now().toString(36)}${Math.
 export const genLessonKey = () => `lesson_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 // Turns an editor-local lesson into the shape saved on the course, its id
-// prefixed with the submodule's.
-export const serializeLesson = async (lesson: EditorLesson, idPrefix: string, order: number): Promise<Lesson> => {
-  const video = lesson.bunnyVideo;
-  const lessonUrl = video?.videoId
-    ? video.signedPlayback?.enabled
-      ? await getSignedEmbedUrl(video.videoId, video.signedPlayback.expiresInMinutes)
-      : bunnyEmbedUrl(video.videoId)
-    : SAMPLE_LESSON_URL;
+// prefixed with the submodule's. Bunny lessons carry no URL: the server
+// builds (and signs, if enabled) it each time the course is loaded.
+export const serializeLesson = (lesson: EditorLesson, idPrefix: string, order: number): Lesson => {
+  const lessonUrl = lesson.bunnyVideo?.videoId ? null : SAMPLE_LESSON_URL;
   return {
     lessonId: `${idPrefix}_lesson${order}`,
     lessonOrder: order,

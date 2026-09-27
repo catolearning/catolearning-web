@@ -1,15 +1,10 @@
-import type { StudentInput } from '@/features/people/types';
-import { db, mockRequest } from '@/api/mock/db';
-import { toStudent } from '@/api/mock/relations';
+import type { Student, StudentInput } from '@/features/people/types';
+import { http } from '@/api/http';
 
-// Backend: GET /students, POST /students, PATCH /students/:id,
-// DELETE /students/:id.
+export const listStudents = () => http.get<Student[]>('/students');
 
-export const listStudents = () => mockRequest(() => db.all('students').map(toStudent));
+export const createStudent = (input: StudentInput) => http.post<Student>('/students', input);
 
-export const createStudent = (input: StudentInput) =>
-  mockRequest(() => toStudent(db.insert('students', { ...input, joinedAt: new Date().toISOString() })));
+export const updateStudent = (id: string, input: Partial<StudentInput>) => http.patch<Student>(`/students/${id}`, input);
 
-export const updateStudent = (id: string, input: Partial<StudentInput>) => mockRequest(() => toStudent(db.update('students', id, input)));
-
-export const deleteStudent = (id: string) => mockRequest(() => db.remove('students', id));
+export const deleteStudent = (id: string) => http.delete(`/students/${id}`);

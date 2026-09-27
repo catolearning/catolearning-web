@@ -8,9 +8,9 @@ import { useToast } from '@/shared/ui/Toast';
 import type { Role } from '@/shared/types';
 
 // Client-side gate for pages scoped to one role (student / instructor /
-// admin). Signed-out visitors get the sign-in modal, preselected to this
-// role, popped in place; if they dismiss it without signing in, or they're
-// signed in as a different role, they're sent home.
+// admin). Signed-out visitors get the sign-in modal popped in place; if
+// they dismiss it without signing in, or they're signed in as a different
+// role, they're sent home.
 const RequireRole = ({ role, children }: { role: Role; children: ReactNode }) => {
   const { isReady, isSignedIn, role: currentRole } = useAuth();
   const { isOpen, open } = useSignInModal();
@@ -34,7 +34,7 @@ const RequireRole = ({ role, children }: { role: Role; children: ReactNode }) =>
       return;
     }
     hasPromptedRef.current = true;
-    open(role);
+    open();
   }, [isReady, isSignedIn, open, role, router]);
 
   useEffect(() => {

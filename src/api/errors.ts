@@ -1,6 +1,5 @@
-// The one error type services throw, whether the failure came from the mock
-// database or (later) a real HTTP response — so UI code only ever has to
-// handle ApiError.
+// The one error type services throw (from an HTTP response) and API routes
+// throw to pick a status code — so UI code only ever has to handle ApiError.
 export class ApiError extends Error {
   readonly status: number;
 

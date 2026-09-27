@@ -1,8 +1,8 @@
 import { ApiError } from './errors';
 
-// Thin fetch wrapper for the real backend. Nothing calls it yet — every
-// service in src/services talks to the mock database for now. When the
-// backend exists, swap a service's body for e.g. `http.get<Course[]>('/courses')`.
+// Thin fetch wrapper around the API routes in src/app/api. Only a feature's
+// services/ call it. Failed responses throw ApiError with the server's
+// { message }.
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? '/api';
 

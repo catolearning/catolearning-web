@@ -12,7 +12,8 @@ export interface Lesson {
   lessonTitle: string;
   /** Whole minutes. */
   lessonDuration: number;
-  lessonUrl: string;
+  /** Null when the caller may not watch it (paid lesson, not enrolled). */
+  lessonUrl: string | null;
   isPreviewFree: boolean;
   videoMeta?: VideoMeta;
 }

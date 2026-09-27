@@ -1,22 +1,13 @@
-import type { Role } from '@/shared/types';
-import { writeStoredRole } from '@/api/mock/session';
+import { signIn, signOut as authSignOut } from 'next-auth/react';
 
-// Backend: POST /auth/google (OAuth callback sets the session cookie),
-// POST /auth/logout, GET /auth/me. The role then comes from the account,
-// not the sign-in modal's picker.
-//
-// Session reads are synchronous (see store/authStore) so the signed-in UI
-// renders without a loading flash; only sign-in/out are requests.
+// Google OAuth via Auth.js. Sign-in is a full-page redirect to Google and
+// back to the current page; the session lives in an httpOnly cookie and the
+// role comes from the account (see src/server/auth.ts).
 
-const SIGN_IN_DELAY_MS = 700;
-
-export async function signInWithGoogle(role: Role): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, SIGN_IN_DELAY_MS));
-  writeStoredRole(role);
+export async function signInWithGoogle(): Promise<void> {
+  await signIn('google', { redirectTo: window.location.href });
 }
 
 export async function signOut(): Promise<void> {
-  writeStoredRole(null);
+  await authSignOut({ redirect: false });
 }
-
-export { readStoredRole, subscribeToRole, sessionForRole } from '@/api/mock/session';
