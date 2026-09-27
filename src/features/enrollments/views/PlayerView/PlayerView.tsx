@@ -6,10 +6,10 @@ import Image from 'next/image';
 import { useToast } from '@/shared/ui/Toast';
 import RequireRole from '@/features/auth/components/RequireRole';
 import CourseSyllabus, { type LessonPosition } from '@/features/courses/components/CourseSyllabus';
-import LessonPlayer from '@/components/student/player/LessonPlayer';
+import LessonPlayer from '@/features/enrollments/components/LessonPlayer';
 import QueryState from '@/shared/ui/QueryState';
 import { useCourse } from '@/features/courses/queries/courses';
-import { useMarkLessonComplete, useMyProgress } from '@/queries/progress';
+import { useMarkLessonComplete, useMyProgress } from '@/features/enrollments/queries/progress';
 import type { Course, Lesson } from '@/types/entities';
 import styles from './PlayerView.module.css';
 

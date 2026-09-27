@@ -6,7 +6,7 @@ import { useToast } from '@/shared/ui/Toast';
 import { useAuth } from '@/features/auth/authStore';
 import { useSignInModal } from '@/features/auth/components/SignInModal';
 import { useCourse } from '@/features/courses/queries/courses';
-import { useMyEnrollments } from '@/queries/enrollments';
+import { useMyEnrollments } from '@/features/enrollments/queries/enrollments';
 import QueryState from '@/shared/ui/QueryState';
 import CourseHeader from '@/features/courses/components/CourseHeader';
 import CourseSyllabus from '@/features/courses/components/CourseSyllabus';

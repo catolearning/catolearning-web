@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import * as progressService from '@/services/progress';
+import * as progressService from '@/features/enrollments/services/progress';
 import { useAuth } from '@/features/auth/authStore';
 import { keys } from '@/shared/query/keys';
 import { useApiMutation } from '@/shared/query/useApiMutation';

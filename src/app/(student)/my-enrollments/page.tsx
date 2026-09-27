@@ -1,4 +1,4 @@
-import MyEnrollmentsView from '@/components/student/views/MyEnrollmentsView';
+import MyEnrollmentsView from '@/features/enrollments/views/MyEnrollmentsView';
 
 export default function Page() {
   return <MyEnrollmentsView />;

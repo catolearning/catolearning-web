@@ -6,11 +6,11 @@ import { useRouter, notFound } from 'next/navigation';
 import { calculateCourseDuration, calculateNoOfLessons } from '@/features/courses/lib/courseStats';
 import RequireRole from '@/features/auth/components/RequireRole';
 import { useCourse } from '@/features/courses/queries/courses';
-import { useCheckout, useMyEnrollments } from '@/queries/enrollments';
+import { useCheckout, useMyEnrollments } from '@/features/enrollments/queries/enrollments';
 import { useToast } from '@/shared/ui/Toast';
 import QueryState from '@/shared/ui/QueryState';
-import OrderSummary from '@/components/student/checkout/OrderSummary';
-import PaymentMethodPicker from '@/components/student/checkout/PaymentMethodPicker';
+import OrderSummary from '@/features/enrollments/components/OrderSummary';
+import PaymentMethodPicker from '@/features/enrollments/components/PaymentMethodPicker';
 import type { Course, PaymentMethod } from '@/types/entities';
 import styles from './CheckoutView.module.css';
 

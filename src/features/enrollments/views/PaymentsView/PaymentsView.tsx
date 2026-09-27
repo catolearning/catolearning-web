@@ -1,11 +1,11 @@
 'use client';
 
 import { useCourses } from '@/features/courses/queries/courses';
-import { useCreatePayment, useDeletePayment, usePayments, useUpdatePayment } from '@/queries/payments';
+import { useCreatePayment, useDeletePayment, usePayments, useUpdatePayment } from '@/features/enrollments/queries/payments';
 import { useStudents } from '@/queries/students';
 import { formatCurrency, formatDate } from '@/shared/lib/format';
 import QueryState from '@/shared/ui/QueryState';
-import PaymentStatusBadge from '@/components/panel/PaymentStatusBadge';
+import PaymentStatusBadge from '@/features/enrollments/components/PaymentStatusBadge';
 import type { Column } from '@/shared/data-table/CollectionTable';
 import CrudCollection from '@/shared/data-table/CrudCollection';
 import type { FieldSchema, FormValues } from '@/shared/data-table/RecordDrawer';

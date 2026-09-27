@@ -1,12 +1,12 @@
 'use client';
 
 import { useScopedEducatorId } from '@/features/auth/useScopedEducator';
-import { useEnrollments } from '@/queries/enrollments';
+import { useEnrollments } from '@/features/enrollments/queries/enrollments';
 import { formatDate } from '@/shared/lib/format';
 import QueryState from '@/shared/ui/QueryState';
 import CollectionTable, { type Column } from '@/shared/data-table/CollectionTable';
 import PersonCell from '@/shared/data-table/PersonCell';
-import PaymentStatusBadge from '@/components/panel/PaymentStatusBadge';
+import PaymentStatusBadge from '@/features/enrollments/components/PaymentStatusBadge';
 import { assets } from '@/assets/assets';
 import type { Enrollment } from '@/types/entities';
 

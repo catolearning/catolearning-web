@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import * as paymentsService from '@/services/payments';
+import * as paymentsService from '@/features/enrollments/services/payments';
 import type { PaymentInput } from '@/types/entities';
 import { ENROLLMENT_AFFECTED } from './enrollments';
 import { keys } from '@/shared/query/keys';

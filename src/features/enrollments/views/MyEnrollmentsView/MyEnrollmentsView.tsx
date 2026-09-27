@@ -2,10 +2,10 @@
 
 import RequireRole from '@/features/auth/components/RequireRole';
 import QueryState from '@/shared/ui/QueryState';
-import EnrollmentsTable from '@/components/student/enrollments/EnrollmentsTable';
+import EnrollmentsTable from '@/features/enrollments/components/EnrollmentsTable';
 import { useCourses } from '@/features/courses/queries/courses';
-import { useMyEnrollments } from '@/queries/enrollments';
-import { useMyProgress } from '@/queries/progress';
+import { useMyEnrollments } from '@/features/enrollments/queries/enrollments';
+import { useMyProgress } from '@/features/enrollments/queries/progress';
 import styles from './MyEnrollmentsView.module.css';
 
 export default function MyEnrollmentsView() {

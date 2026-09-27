@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import * as enrollmentsService from '@/services/enrollments';
-import type { EnrollmentFilters } from '@/services/enrollments';
+import * as enrollmentsService from '@/features/enrollments/services/enrollments';
+import type { EnrollmentFilters } from '@/features/enrollments/services/enrollments';
 import type { EnrollmentInput, PaymentMethod } from '@/types/entities';
 import { useAuth } from '@/features/auth/authStore';
 import { keys } from '@/shared/query/keys';
