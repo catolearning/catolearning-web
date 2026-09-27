@@ -2,7 +2,7 @@
 
 import { useCourses } from '@/features/courses/queries/courses';
 import { useCreatePayment, useDeletePayment, usePayments, useUpdatePayment } from '@/features/enrollments/queries/payments';
-import { useStudents } from '@/queries/students';
+import { useStudents } from '@/features/people/queries/students';
 import { formatCurrency, formatDate } from '@/shared/lib/format';
 import QueryState from '@/shared/ui/QueryState';
 import PaymentStatusBadge from '@/features/enrollments/components/PaymentStatusBadge';

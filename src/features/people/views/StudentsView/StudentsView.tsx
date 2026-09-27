@@ -1,6 +1,6 @@
 'use client';
 
-import { useCreateStudent, useDeleteStudent, useStudents, useUpdateStudent } from '@/queries/students';
+import { useCreateStudent, useDeleteStudent, useStudents, useUpdateStudent } from '@/features/people/queries/students';
 import { formatDate } from '@/shared/lib/format';
 import QueryState from '@/shared/ui/QueryState';
 import PersonCell from '@/shared/data-table/PersonCell';

@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useAuth } from '@/features/auth/authStore';
-import { useEducator } from '@/queries/educators';
+import { useEducator } from '@/features/people/queries/educators';
 import styles from './EducatorFooter.module.css';
 
 // Sidebar footer for the instructor panel, identifying which educator it's

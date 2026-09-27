@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useScopedEducatorId, type PanelScope } from '@/features/auth/useScopedEducator';
-import { useEducators } from '@/queries/educators';
+import { useEducators } from '@/features/people/queries/educators';
 import QueryState from '@/shared/ui/QueryState';
 import VideoLibrary from '@/features/library/components/VideoLibrary';
 

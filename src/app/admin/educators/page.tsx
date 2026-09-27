@@ -1,4 +1,4 @@
-import EducatorsView from '@/components/admin/views/EducatorsView';
+import EducatorsView from '@/features/people/views/EducatorsView';
 
 export default function Page() {
   return <EducatorsView />;

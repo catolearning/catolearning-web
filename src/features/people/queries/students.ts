@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import * as studentsService from '@/services/students';
+import * as studentsService from '@/features/people/services/students';
 import type { StudentInput } from '@/types/entities';
 import { keys } from '@/shared/query/keys';
 import { useApiMutation } from '@/shared/query/useApiMutation';

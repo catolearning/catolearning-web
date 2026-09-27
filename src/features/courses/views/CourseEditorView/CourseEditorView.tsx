@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useScopedEducatorId, type PanelScope } from '@/features/auth/useScopedEducator';
 import { useCourse, useSaveCourse } from '@/features/courses/queries/courses';
-import { useEducators } from '@/queries/educators';
+import { useEducators } from '@/features/people/queries/educators';
 import { useToast } from '@/shared/ui/Toast';
 import QueryState from '@/shared/ui/QueryState';
 import EmptyState from '@/shared/ui/EmptyState';

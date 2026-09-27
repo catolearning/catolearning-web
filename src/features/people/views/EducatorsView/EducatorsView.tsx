@@ -1,6 +1,6 @@
 'use client';
 
-import { useCreateEducator, useDeleteEducator, useEducators, useUpdateEducator } from '@/queries/educators';
+import { useCreateEducator, useDeleteEducator, useEducators, useUpdateEducator } from '@/features/people/queries/educators';
 import QueryState from '@/shared/ui/QueryState';
 import PersonCell from '@/shared/data-table/PersonCell';
 import type { Column } from '@/shared/data-table/CollectionTable';
