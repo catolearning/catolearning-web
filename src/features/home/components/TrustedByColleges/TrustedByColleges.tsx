@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { assets } from '@/assets/assets';
-import { useScrollEntrance } from '@/hooks/useScrollEntrance';
+import { useScrollEntrance } from '@/features/home/hooks/useScrollEntrance';
 import cx from '@/shared/lib/cx';
 import styles from './TrustedByColleges.module.css';
 

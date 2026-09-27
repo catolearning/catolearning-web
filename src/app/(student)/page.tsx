@@ -1,4 +1,4 @@
-import HomeView from '@/components/student/views/HomeView';
+import HomeView from '@/features/home/views/HomeView';
 
 export default function Page() {
   return <HomeView />;

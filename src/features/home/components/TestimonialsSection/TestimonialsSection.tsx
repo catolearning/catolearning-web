@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useTestimonials } from '@/queries/testimonials';
+import { useTestimonials } from '@/features/home/queries/testimonials';
 import StarRating from '@/shared/ui/StarRating';
 import SectionHeader from '../SectionHeader';
 import cx from '@/shared/lib/cx';
