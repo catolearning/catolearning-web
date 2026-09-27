@@ -3,10 +3,10 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { assets } from '@/assets/assets';
-import { useCourses } from '@/queries/courses';
+import { useCourses } from '@/features/courses/queries/courses';
 import QueryState from '@/shared/ui/QueryState';
 import SearchBar from '@/layouts/site/SearchBar';
-import CourseCard from '@/components/student/course/CourseCard';
+import CourseCard from '@/features/courses/components/CourseCard';
 import styles from './CoursesListView.module.css';
 
 // The course catalog, optionally filtered by a search term from the URL.

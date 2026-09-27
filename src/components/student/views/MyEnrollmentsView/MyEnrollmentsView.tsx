@@ -3,7 +3,7 @@
 import RequireRole from '@/features/auth/components/RequireRole';
 import QueryState from '@/shared/ui/QueryState';
 import EnrollmentsTable from '@/components/student/enrollments/EnrollmentsTable';
-import { useCourses } from '@/queries/courses';
+import { useCourses } from '@/features/courses/queries/courses';
 import { useMyEnrollments } from '@/queries/enrollments';
 import { useMyProgress } from '@/queries/progress';
 import styles from './MyEnrollmentsView.module.css';

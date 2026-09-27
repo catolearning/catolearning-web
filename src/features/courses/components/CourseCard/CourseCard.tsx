@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { calculateRating, discountedPrice } from '@/lib/courseStats';
+import { calculateRating, discountedPrice } from '@/features/courses/lib/courseStats';
 import { formatPrice } from '@/shared/lib/format';
 import type { Course } from '@/types/entities';
 import StarRating from '@/shared/ui/StarRating';

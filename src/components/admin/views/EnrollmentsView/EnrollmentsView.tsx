@@ -1,6 +1,6 @@
 'use client';
 
-import { useCourses } from '@/queries/courses';
+import { useCourses } from '@/features/courses/queries/courses';
 import { useCreateEnrollment, useDeleteEnrollment, useEnrollments, useUpdateEnrollment } from '@/queries/enrollments';
 import { useStudents } from '@/queries/students';
 import { formatDate } from '@/shared/lib/format';

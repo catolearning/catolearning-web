@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import { assets } from '@/assets/assets';
-import { calculateCourseDuration, calculateRating, calculateNoOfLessons, discountedPrice } from '@/lib/courseStats';
+import { calculateCourseDuration, calculateRating, calculateNoOfLessons, discountedPrice } from '@/features/courses/lib/courseStats';
 import { formatPrice } from '@/shared/lib/format';
 import LessonEmbed from '@/shared/ui/LessonEmbed';
 import type { Course } from '@/types/entities';

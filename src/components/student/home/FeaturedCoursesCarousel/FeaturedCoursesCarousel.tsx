@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import CourseCard from '@/components/student/course/CourseCard';
+import CourseCard from '@/features/courses/components/CourseCard';
 import cx from '@/shared/lib/cx';
 import type { Course } from '@/types/entities';
 import styles from './FeaturedCoursesCarousel.module.css';

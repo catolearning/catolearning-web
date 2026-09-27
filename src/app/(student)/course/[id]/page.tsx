@@ -1,4 +1,4 @@
-import CourseDetailsView from '@/components/student/views/CourseDetailsView';
+import CourseDetailsView from '@/features/courses/views/CourseDetailsView';
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

@@ -1,4 +1,4 @@
-import CoursesListView from '@/components/student/views/CoursesListView';
+import CoursesListView from '@/features/courses/views/CoursesListView';
 
 // Dynamic segments arrive still percent-encoded ("economics%20optional").
 const decode = (segment: string) => {

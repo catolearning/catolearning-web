@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import * as coursesService from '@/services/courses';
-import type { CourseFilters } from '@/services/courses';
+import * as coursesService from '@/features/courses/services/courses';
+import type { CourseFilters } from '@/features/courses/services/courses';
 import type { CourseInput } from '@/types/entities';
 import { keys } from '@/shared/query/keys';
 import { useApiMutation } from '@/shared/query/useApiMutation';

@@ -3,7 +3,7 @@ import { ApiError } from '@/api/errors';
 import { db, mockRequest } from '@/api/mock/db';
 import { toEnrollment } from '@/api/mock/relations';
 import { requireSession } from '@/api/mock/session';
-import { discountedPrice } from '@/lib/courseStats';
+import { discountedPrice } from '@/features/courses/lib/courseStats';
 
 // Backend: GET /enrollments?educatorId=, POST/PATCH/DELETE /enrollments(/:id),
 // GET /me/enrollments, POST /me/checkout.

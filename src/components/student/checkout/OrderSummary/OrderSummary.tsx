@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { discountedPrice } from '@/lib/courseStats';
+import { discountedPrice } from '@/features/courses/lib/courseStats';
 import { formatPrice } from '@/shared/lib/format';
 import cx from '@/shared/lib/cx';
 import type { Course } from '@/types/entities';

@@ -1,4 +1,4 @@
-import CourseEditorView from '@/components/panel/views/CourseEditorView';
+import CourseEditorView from '@/features/courses/views/CourseEditorView';
 
 export default function Page() {
   return <CourseEditorView scope="admin" />;

@@ -1,9 +1,9 @@
 'use client';
 
 import { useScopedEducatorId, type PanelScope } from '@/features/auth/useScopedEducator';
-import { useCourses } from '@/queries/courses';
+import { useCourses } from '@/features/courses/queries/courses';
 import QueryState from '@/shared/ui/QueryState';
-import CoursesTable from '@/components/panel/CoursesTable';
+import CoursesTable from '@/features/courses/components/CoursesTable';
 
 // Course list for either panel. Admin sees every course (with an Educator
 // column); an instructor sees only their own.

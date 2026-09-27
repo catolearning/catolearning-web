@@ -1,4 +1,4 @@
-import { calculateRating } from '@/lib/courseStats';
+import { calculateRating } from '@/features/courses/lib/courseStats';
 import StarRating from '@/shared/ui/StarRating';
 import cx from '@/shared/lib/cx';
 import type { Course } from '@/types/entities';

@@ -4,7 +4,7 @@ import { useState, type Dispatch, type SetStateAction } from 'react';
 import Image from 'next/image';
 import { assets } from '@/assets/assets';
 import { thumbnailFor } from '@/lib/bunny';
-import { calculateModuleTime } from '@/lib/courseStats';
+import { calculateModuleTime } from '@/features/courses/lib/courseStats';
 import cx from '@/shared/lib/cx';
 import { formatLessonClock } from '@/shared/lib/format';
 import type { Course, Lesson, Submodule } from '@/types/entities';

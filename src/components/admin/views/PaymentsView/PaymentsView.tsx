@@ -1,6 +1,6 @@
 'use client';
 
-import { useCourses } from '@/queries/courses';
+import { useCourses } from '@/features/courses/queries/courses';
 import { useCreatePayment, useDeletePayment, usePayments, useUpdatePayment } from '@/queries/payments';
 import { useStudents } from '@/queries/students';
 import { formatCurrency, formatDate } from '@/shared/lib/format';
