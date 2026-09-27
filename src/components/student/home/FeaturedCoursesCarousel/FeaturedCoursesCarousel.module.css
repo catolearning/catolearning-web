@@ -1,0 +1,49 @@
+.mobile,
+.desktop {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.desktop {
+  display: none;
+  position: relative;
+}
+
+@media (min-width: 640px) {
+  .mobile {
+    display: none;
+  }
+
+  .desktop {
+    display: block;
+  }
+}
+
+.mobileTrack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.desktopTrack {
+  display: flex;
+  gap: 16px;
+}
+
+/* Duration is set inline (0ms while snapping back to rest) */
+.sliding {
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.mobileSlot {
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.desktopSlot {
+  flex-shrink: 0;
+  width: 18rem;
+}

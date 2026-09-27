@@ -1,0 +1,194 @@
+.syllabus {
+  color: var(--color-gray-800);
+}
+
+.heading {
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
+  font-weight: 600;
+}
+
+.modules {
+  padding-top: 20px;
+}
+
+/* Module accordion */
+.module {
+  margin-bottom: 8px;
+  background: var(--color-white);
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-sm);
+}
+
+.moduleHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.moduleHeading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chevron {
+  transition: transform var(--duration) var(--ease);
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.moduleTitle {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 500;
+}
+
+.moduleMeta {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.collapse {
+  max-height: 0;
+  overflow: hidden;
+  transition: all 300ms var(--ease);
+}
+
+.expanded {
+  max-height: 2000px;
+}
+
+.submodules {
+  border-top: 1px solid var(--color-gray-300);
+}
+
+.submodule {
+  padding: 12px 16px 4px;
+}
+
+.submodule + .submodule {
+  border-top: 1px solid var(--color-gray-200);
+}
+
+.submoduleHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.submoduleTitle {
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  color: var(--color-gray-500);
+}
+
+.lessons {
+  padding: 8px 16px;
+  color: var(--color-gray-600);
+}
+
+.lessons > * + * {
+  margin-top: 4px;
+}
+
+/* Lesson row */
+.lesson {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.thumb {
+  position: relative;
+  flex-shrink: 0;
+  width: 80px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.clock {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  padding: 2px 4px;
+  border-radius: var(--radius-sm);
+  background: rgb(0 0 0 / 0.8);
+  color: var(--color-white);
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 600;
+}
+
+.lessonText {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-gray-800);
+}
+
+.lessonTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tick {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  padding: 2px;
+  border-radius: var(--radius-full);
+  background: var(--color-white);
+}
+
+.tickIcon {
+  width: 14px;
+  height: 14px;
+}
+
+.action {
+  flex-shrink: 0;
+  margin-left: 8px;
+  cursor: pointer;
+  color: var(--color-blue-500);
+}
+
+@media (min-width: 640px) {
+  .thumb {
+    width: 96px;
+  }
+}
+
+@media (min-width: 768px) {
+  .moduleTitle {
+    font-size: var(--text-base);
+    line-height: var(--leading-base);
+  }
+
+  .moduleMeta,
+  .lessonText {
+    font-size: var(--text-default);
+    line-height: var(--leading-default);
+  }
+}

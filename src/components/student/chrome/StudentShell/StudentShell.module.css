@@ -1,0 +1,17 @@
+/* Bottom padding keeps content clear of the fixed mobile tab bar */
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding-bottom: 80px;
+}
+
+@media (min-width: 768px) {
+  .shell {
+    padding-bottom: 0;
+  }
+}
+
+.main {
+  flex: 1;
+}

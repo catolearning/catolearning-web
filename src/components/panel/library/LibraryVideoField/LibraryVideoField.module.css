@@ -1,0 +1,112 @@
+/* Picked video: green pill with manage / replace / remove actions */
+.selected {
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 10px;
+  background: var(--color-green-50);
+  border: 1px solid var(--color-green-200);
+  border-radius: var(--radius-md);
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-green-500);
+}
+
+.fileName {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  color: var(--color-green-700);
+}
+
+.manage,
+.remove {
+  flex-shrink: 0;
+  padding: 4px;
+  transition: var(--transition);
+}
+
+.manage {
+  color: var(--color-green-700);
+}
+
+.manage:hover {
+  color: var(--color-primary);
+}
+
+.remove {
+  color: var(--color-gray-400);
+}
+
+.remove:hover {
+  color: var(--color-danger);
+}
+
+.replace {
+  flex-shrink: 0;
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  color: var(--color-primary);
+}
+
+.replace:hover {
+  text-decoration: underline;
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+
+/* Empty state: dashed "choose" button */
+.choose {
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px dashed var(--color-gray-300);
+  border-radius: var(--radius-md);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  color: var(--color-gray-500);
+  transition: var(--transition);
+}
+
+.choose:hover {
+  border-color: var(--color-blue-400);
+  color: var(--color-primary);
+}
+
+/* Picker rows */
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.optionName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.optionDuration {
+  flex-shrink: 0;
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  color: var(--color-gray-400);
+}

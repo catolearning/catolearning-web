@@ -1,0 +1,41 @@
+'use client';
+
+import { useScopedEducatorId } from '@/store/useScopedEducator';
+import { useEnrollments } from '@/queries/enrollments';
+import { formatDate } from '@/lib/format';
+import QueryState from '@/components/ui/QueryState';
+import CollectionTable, { type Column } from '@/components/panel/CollectionTable';
+import PersonCell from '@/components/panel/PersonCell';
+import PaymentStatusBadge from '@/components/panel/PaymentStatusBadge';
+import { assets } from '@/assets/assets';
+import type { Enrollment } from '@/types/entities';
+
+const COLUMNS: Column<Enrollment>[] = [
+  {
+    key: 'student',
+    label: 'Student',
+    render: (row) => (
+      <PersonCell
+        imageUrl={row.student?.imageUrl || assets.profile_img}
+        name={row.student?.name ?? 'Unknown student'}
+        alt={row.student?.name ?? 'Student'}
+      />
+    ),
+  },
+  { key: 'course', label: 'Course', render: (row) => row.course?.courseTitle ?? 'Unknown course' },
+  { key: 'enrolledAt', label: 'Enrolled', render: (row) => formatDate(row.enrolledAt) },
+  { key: 'payment', label: 'Payment', render: (row) => (row.paymentStatus ? <PaymentStatusBadge status={row.paymentStatus} /> : '—') },
+];
+
+// Read-only: an instructor can see who's enrolled in their courses, but
+// student/enrollment/payment records themselves stay admin-managed.
+export default function InstructorStudentsView() {
+  const educatorId = useScopedEducatorId('instructor')!;
+  const enrollmentsQuery = useEnrollments({ educatorId });
+
+  return (
+    <QueryState queries={[enrollmentsQuery]}>
+      {(enrollments) => <CollectionTable columns={COLUMNS} rows={enrollments} emptyLabel="No students enrolled in your courses yet." />}
+    </QueryState>
+  );
+}

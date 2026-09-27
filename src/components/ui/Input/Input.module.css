@@ -1,0 +1,28 @@
+/* Shared by Input, Select and Textarea (they `composes` from here). */
+.control {
+  width: 100%;
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-md);
+  outline: none;
+  transition: box-shadow var(--duration) var(--ease);
+}
+
+.control:focus {
+  box-shadow: var(--focus-ring);
+}
+
+.control::placeholder {
+  color: var(--color-gray-400);
+}
+
+.md {
+  padding: 8px 12px;
+  font-size: var(--text-default);
+  line-height: var(--leading-default);
+}
+
+.sm {
+  padding: 6px 10px;
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}

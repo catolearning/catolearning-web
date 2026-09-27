@@ -1,0 +1,18 @@
+.logo {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.wordmark {
+  font-size: var(--text-2xl);
+  line-height: var(--leading-2xl);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  text-transform: lowercase;
+  color: var(--color-primary);
+}
+
+.dark {
+  color: var(--color-blue-400);
+}

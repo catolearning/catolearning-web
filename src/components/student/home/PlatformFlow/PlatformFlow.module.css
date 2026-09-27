@@ -1,0 +1,135 @@
+.section {
+  width: 100%;
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 64px 32px;
+}
+
+@media (min-width: 768px) {
+  .section {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+.eyebrow {
+  margin-bottom: 32px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+/* Faux browser window around the screenshots */
+.frame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--color-white);
+  box-shadow: 0 0 0 1px rgb(22 78 99 / 0.1), var(--shadow-xl);
+}
+
+.chrome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: var(--color-gray-100);
+  border-bottom: 1px solid var(--color-gray-200);
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+}
+
+.red {
+  background: var(--color-red-300);
+}
+
+.yellow {
+  background: var(--color-yellow-300);
+}
+
+.green {
+  background: var(--color-green-300);
+}
+
+.screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1280 / 560;
+}
+
+.shot {
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 700ms var(--ease);
+}
+
+.visible {
+  opacity: 1;
+}
+
+/* Step pills */
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
+  background: var(--color-white);
+  box-shadow: 0 0 0 1px var(--color-gray-200);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 500;
+  color: var(--color-gray-500);
+  transition: var(--transition);
+}
+
+.step:hover {
+  color: var(--color-gray-700);
+}
+
+.stepNumber {
+  color: var(--color-primary);
+}
+
+.stepActive,
+.stepActive:hover {
+  background: var(--color-primary);
+  box-shadow: none;
+  color: var(--color-white);
+}
+
+.stepActive .stepNumber {
+  color: var(--color-white);
+}
+
+.progressTrack {
+  width: 100%;
+  max-width: 28rem;
+  height: 4px;
+  margin: 16px auto 0;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-gray-200);
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--color-primary);
+}

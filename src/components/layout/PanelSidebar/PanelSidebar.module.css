@@ -1,0 +1,104 @@
+.rail {
+  display: none;
+  flex-shrink: 0;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;
+  background: var(--color-white);
+  border-right: 1px solid var(--color-gray-200);
+}
+
+@media (min-width: 768px) {
+  .rail {
+    display: flex;
+    width: 16rem;
+  }
+}
+
+.brand {
+  height: 64px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--color-gray-200);
+}
+
+.nav {
+  flex: 1;
+  padding: 16px 0;
+}
+
+.scroll {
+  overflow-y: auto;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 24px;
+  border-right: 4px solid transparent;
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  font-weight: 500;
+  color: var(--color-gray-500);
+  transition: var(--transition);
+}
+
+.link:hover {
+  background: var(--color-gray-50);
+}
+
+.link.active {
+  background: var(--color-blue-50);
+  border-right-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+/* Mobile off-canvas */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+}
+
+@media (min-width: 768px) {
+  .overlay {
+    display: none;
+  }
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.3);
+}
+
+.drawer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 18rem;
+  max-width: 85vw;
+  height: 100%;
+  background: var(--color-white);
+  box-shadow: var(--shadow-xl);
+}
+
+.close {
+  color: var(--color-gray-400);
+  transition: var(--transition);
+}
+
+.close:hover {
+  color: var(--color-gray-600);
+}

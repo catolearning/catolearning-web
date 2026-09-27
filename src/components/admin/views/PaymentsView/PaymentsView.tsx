@@ -1,0 +1,78 @@
+'use client';
+
+import { useCourses } from '@/queries/courses';
+import { useCreatePayment, useDeletePayment, usePayments, useUpdatePayment } from '@/queries/payments';
+import { useStudents } from '@/queries/students';
+import { formatCurrency, formatDate } from '@/lib/format';
+import QueryState from '@/components/ui/QueryState';
+import PaymentStatusBadge from '@/components/panel/PaymentStatusBadge';
+import type { Column } from '@/components/panel/CollectionTable';
+import CrudCollection from '@/components/admin/CrudCollection';
+import type { FieldSchema, FormValues } from '@/components/admin/RecordDrawer';
+import type { Course, Payment, PaymentInput, PaymentMethod, PaymentStatus, Student } from '@/types/entities';
+import styles from './PaymentsView.module.css';
+
+const STATUS_OPTIONS: { value: PaymentStatus; label: string }[] = [
+  { value: 'paid', label: 'Paid' },
+  { value: 'pending', label: 'Pending' },
+  { value: 'refunded', label: 'Refunded' },
+  { value: 'failed', label: 'Failed' },
+];
+
+const METHOD_OPTIONS: { value: PaymentMethod; label: string }[] = [
+  { value: 'card', label: 'Card' },
+  { value: 'upi', label: 'UPI' },
+  { value: 'netbanking', label: 'Netbanking' },
+];
+
+const COLUMNS: Column<Payment>[] = [
+  { key: 'student', label: 'Student', render: (row) => row.student?.name ?? 'Unknown student' },
+  { key: 'course', label: 'Course', render: (row) => row.course?.courseTitle ?? 'Unknown course' },
+  { key: 'amount', label: 'Amount', render: (row) => <span className={styles.nowrap}>{formatCurrency(row.amount)}</span> },
+  { key: 'status', label: 'Status', render: (row) => <PaymentStatusBadge status={row.status} /> },
+  { key: 'method', label: 'Method', render: (row) => <span className={styles.uppercase}>{row.method}</span> },
+  { key: 'createdAt', label: 'Date', render: (row) => formatDate(row.createdAt) },
+];
+
+const fieldsFor = (students: Student[], courses: Course[]): FieldSchema[] => [
+  { key: 'studentId', label: 'Student', type: 'select', required: true, options: students.map((s) => ({ value: s._id, label: s.name })) },
+  { key: 'courseId', label: 'Course', type: 'select', required: true, options: courses.map((c) => ({ value: c._id, label: c.courseTitle })) },
+  { key: 'amount', label: 'Amount', type: 'number', required: true },
+  { key: 'status', label: 'Status', type: 'select', required: true, options: STATUS_OPTIONS },
+  { key: 'method', label: 'Method', type: 'select', required: true, options: METHOD_OPTIONS },
+];
+
+const toInput = (values: FormValues): PaymentInput => ({
+  studentId: String(values.studentId),
+  courseId: String(values.courseId),
+  amount: Number(values.amount),
+  status: values.status as PaymentStatus,
+  method: values.method as PaymentMethod,
+});
+
+export default function PaymentsView() {
+  const paymentsQuery = usePayments();
+  const studentsQuery = useStudents();
+  const coursesQuery = useCourses();
+  const createPayment = useCreatePayment();
+  const updatePayment = useUpdatePayment();
+  const deletePayment = useDeletePayment();
+
+  return (
+    <QueryState queries={[paymentsQuery, studentsQuery, coursesQuery]}>
+      {(payments, students, courses) => (
+        <CrudCollection
+          noun="Payment"
+          rows={payments}
+          columns={COLUMNS}
+          fields={fieldsFor(students, courses)}
+          emptyLabel="No payments yet."
+          onCreate={(values) => createPayment.mutateAsync(toInput(values))}
+          onUpdate={(id, values) => updatePayment.mutateAsync({ id, input: toInput(values) })}
+          onDelete={(id) => deletePayment.mutateAsync(id)}
+          messages={{ created: 'Payment recorded' }}
+        />
+      )}
+    </QueryState>
+  );
+}

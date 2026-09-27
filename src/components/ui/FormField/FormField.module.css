@@ -1,0 +1,19 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  display: block;
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  font-weight: 500;
+  color: var(--color-gray-600);
+}
+
+.hint {
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  color: var(--color-gray-400);
+}

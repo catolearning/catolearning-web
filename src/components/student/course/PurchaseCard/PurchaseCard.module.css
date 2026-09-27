@@ -1,0 +1,158 @@
+.card {
+  position: relative;
+  z-index: 10;
+  max-width: var(--max-w-course-card);
+  overflow: hidden;
+}
+
+.player {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.thumbnail {
+  width: 100%;
+  height: auto;
+}
+
+.body {
+  padding: 20px;
+}
+
+.deadline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.clockIcon {
+  width: 14px;
+  height: auto;
+}
+
+.deadlineText {
+  color: var(--color-red-500);
+}
+
+.deadlineStrong {
+  font-weight: 500;
+}
+
+.pricing {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.price {
+  font-size: var(--text-2xl);
+  line-height: var(--leading-2xl);
+  font-weight: 600;
+  color: var(--color-gray-800);
+}
+
+.originalPrice,
+.discount {
+  color: var(--color-gray-500);
+}
+
+.originalPrice {
+  text-decoration: line-through;
+}
+
+.stats {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-top: 8px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-500);
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.divider {
+  width: 1px;
+  height: 16px;
+  background: rgb(107 114 128 / 0.4);
+}
+
+.enroll {
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-weight: 500;
+}
+
+.perks {
+  padding-top: 24px;
+}
+
+.perksTitle {
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: 500;
+  color: var(--color-gray-800);
+}
+
+.perkList {
+  margin-left: 16px;
+  padding-top: 8px;
+  list-style-type: disc;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-500);
+}
+
+@media (min-width: 640px) {
+  .card {
+    min-width: 420px;
+  }
+}
+
+@media (min-width: 768px) {
+  .card {
+    background: var(--color-white);
+    box-shadow: var(--shadow-card);
+  }
+
+  .price {
+    font-size: var(--text-4xl);
+    line-height: var(--leading-4xl);
+  }
+
+  .originalPrice,
+  .discount {
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+  }
+
+  .stats {
+    padding-top: 16px;
+    font-size: var(--text-default);
+    line-height: var(--leading-default);
+  }
+
+  .enroll {
+    margin-top: 24px;
+  }
+
+  .perksTitle {
+    font-size: var(--text-xl);
+    line-height: var(--leading-xl);
+  }
+
+  .perkList {
+    font-size: var(--text-default);
+    line-height: var(--leading-default);
+  }
+}

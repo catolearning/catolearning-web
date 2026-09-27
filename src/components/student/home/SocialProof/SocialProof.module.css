@@ -1,0 +1,117 @@
+.root {
+  width: 100%;
+}
+
+/* Overlapping avatar cluster */
+.avatars {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatars > * + * {
+  margin-left: -12px;
+}
+
+.avatar,
+.overflow {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 2px var(--color-white);
+}
+
+.avatar {
+  object-fit: cover;
+}
+
+.overflow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 600;
+}
+
+@media (min-width: 768px) {
+  .avatar,
+  .overflow {
+    width: 48px;
+    height: 48px;
+  }
+
+  .overflow {
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+  }
+}
+
+.students {
+  margin-top: 16px;
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: 500;
+  color: var(--color-slate-800);
+}
+
+.studentsCount {
+  font-weight: 600;
+  color: var(--color-slate-900);
+}
+
+.rating {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.star {
+  width: 16px;
+  height: 16px;
+  color: var(--color-yellow-500);
+}
+
+.ratingLabel {
+  margin-left: 4px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 500;
+  color: var(--color-slate-700);
+}
+
+/* Trust badges */
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 32px;
+  padding-bottom: 64px;
+}
+
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: rgb(255 255 255 / 0.8);
+  border: 1px solid rgb(107 114 128 / 0.3);
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 500;
+  color: var(--color-slate-700);
+}
+
+.check {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--color-primary);
+}

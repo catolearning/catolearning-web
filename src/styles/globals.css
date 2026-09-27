@@ -1,0 +1,282 @@
+/* Global base styles. Component styles live in co-located CSS Modules;
+   design tokens are in tokens.css. Only truly global rules belong here:
+   the reset, body defaults, rich-text (for HTML course descriptions) and
+   the keyframe utilities some components apply by class name. */
+
+/* ---------- Reset (mirrors the Tailwind Preflight the UI was built on) ---------- */
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  border-width: 0;
+  border-style: solid;
+  border-color: var(--color-gray-200);
+}
+
+* {
+  font-family: var(--font-outfit), sans-serif;
+}
+
+html {
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  tab-size: 4;
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--color-white);
+  font-size: var(--text-default);
+  line-height: var(--leading-default);
+}
+
+hr {
+  height: 0;
+  color: inherit;
+  border-top-width: 1px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+b,
+strong {
+  font-weight: bolder;
+}
+
+small {
+  font-size: 80%;
+}
+
+table {
+  text-indent: 0;
+  border-color: inherit;
+  border-collapse: collapse;
+}
+
+button,
+input,
+optgroup,
+select,
+textarea {
+  font-family: inherit;
+  font-feature-settings: inherit;
+  font-variation-settings: inherit;
+  font-size: 100%;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  margin: 0;
+  padding: 0;
+}
+
+button,
+select {
+  text-transform: none;
+}
+
+button,
+input:where([type='button']),
+input:where([type='reset']),
+input:where([type='submit']) {
+  -webkit-appearance: button;
+  background-color: transparent;
+  background-image: none;
+}
+
+::-webkit-inner-spin-button,
+::-webkit-outer-spin-button {
+  height: auto;
+}
+
+[type='search'] {
+  -webkit-appearance: textfield;
+  outline-offset: -2px;
+}
+
+summary {
+  display: list-item;
+}
+
+blockquote,
+dl,
+dd,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+hr,
+figure,
+p,
+pre {
+  margin: 0;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+legend {
+  padding: 0;
+}
+
+ol,
+ul,
+menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+dialog {
+  padding: 0;
+}
+
+textarea {
+  resize: vertical;
+}
+
+input::placeholder,
+textarea::placeholder {
+  opacity: 1;
+  color: var(--color-gray-400);
+}
+
+button,
+[role='button'] {
+  cursor: pointer;
+}
+
+:disabled {
+  cursor: default;
+}
+
+img,
+svg,
+video,
+canvas,
+audio,
+iframe,
+embed,
+object {
+  display: block;
+  vertical-align: middle;
+}
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+[hidden]:where(:not([hidden='until-found'])) {
+  display: none;
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- Rich text ----------
+   Sizes/weights mirror the app's h1-h3/body-lg scale (tokens.css); colors
+   use the gray-900/800/700/600/500 tokens so rendered course descriptions
+   match the rest of the UI instead of drifting on their own. */
+.rich-text { font-size: var(--text-body-lg); line-height: var(--leading-body-lg); color: var(--color-gray-500); }
+
+.rich-text p { margin-bottom: 16px; }
+
+.rich-text h1 { font-size: var(--text-h1); line-height: var(--leading-h1); font-weight: 700; color: var(--color-gray-900); margin: 32px 0; }
+
+.rich-text h2 { font-size: var(--text-h2); line-height: var(--leading-h2); font-weight: 600; color: var(--color-gray-900); margin: 24px 0; }
+
+.rich-text h3 { font-size: var(--text-h3); line-height: var(--leading-h3); font-weight: 600; color: var(--color-gray-800); margin: 20px 0; }
+
+.rich-text h4 { font-size: var(--text-base); line-height: var(--leading-base); font-weight: 600; color: var(--color-gray-800); margin: 16px 0; }
+
+.rich-text h5 { font-size: var(--text-sm); line-height: var(--leading-sm); font-weight: 500; color: var(--color-gray-700); margin: 12px 0; }
+
+.rich-text h6 { font-size: var(--text-caption); line-height: var(--leading-caption); font-weight: 500; color: var(--color-gray-600); margin: 8px 0; }
+
+.rich-text strong { font-weight: 700; }
+
+.rich-text ol { margin-left: 30px; list-style-type: decimal; }
+
+.rich-text ul { margin-left: 30px; list-style-type: disc; }
+
+.rich-text li { margin-bottom: 8px; }
+
+/* ---------- Keyframe utilities (applied by class name) ---------- */
+
+/* Continuous logo-cloud scroll — the track is the logo list duplicated once,
+   so translating by exactly -50% loops seamlessly. */
+@keyframes marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.marquee-track {
+  animation: marquee-scroll 22s linear infinite;
+}
+
+/* Same idea, but for tracks with few enough items that a single duplicate
+   (the -50% trick above) isn't wide enough to outrun a wide desktop
+   viewport — the tail end would run out of content and show blank space
+   before the loop reset. This version expects the content duplicated 4x
+   and only travels one quarter of the track per loop, so 3x a copy's
+   width is always left to fill the screen behind it. Same 22s duration as
+   .marquee-track keeps the two at the same visual speed (each still moves
+   exactly one copy-width per loop). */
+@keyframes marquee-scroll-quarter {
+  from { transform: translateX(0); }
+  to { transform: translateX(-25%); }
+}
+
+.marquee-track-x4 {
+  animation: marquee-scroll-quarter 22s linear infinite;
+}
+
+/* Opt-in pause-on-hover, only for real pointer devices — on touch, tapping
+   a card would otherwise trigger a sticky :hover state and freeze the
+   scroll. Not baked into .marquee-track itself since some rows (e.g.
+   testimonials) are meant to keep scrolling continuously regardless of
+   where the cursor is. */
+@media (hover: hover) and (pointer: fine) {
+  .marquee-pausable:hover {
+    animation-play-state: paused;
+  }
+}
+
+/* "How it works" carousel (PlatformFlow) — progress bar under the step
+   pills. Duration is set inline (matches the JS auto-advance interval);
+   remounting the element via a `key` change each time the active step
+   changes is what restarts the fill from 0% instead of jumping. */
+@keyframes platform-flow-progress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+.platform-flow-progress {
+  animation-name: platform-flow-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}

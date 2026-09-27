@@ -1,0 +1,49 @@
+.card {
+  max-width: 48rem;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.title {
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
+  font-weight: 600;
+  color: var(--color-gray-800);
+}
+
+.pricing {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 640px) {
+  .pricing {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Read-only stand-in for the educator select (instructor panel) */
+.locked {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-md);
+  background: var(--color-gray-50);
+  color: var(--color-gray-500);
+  font-size: var(--text-default);
+  line-height: var(--leading-default);
+}
+
+.actions {
+  max-width: 48rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}

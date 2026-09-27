@@ -1,0 +1,16 @@
+.title {
+  font-family: var(--font-serif);
+  font-size: var(--text-h2);
+  line-height: var(--leading-h2);
+  font-weight: 600;
+  color: var(--color-slate-800);
+}
+
+.lead {
+  max-width: 42rem;
+  margin: 12px auto 0;
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-body-lg);
+  font-weight: 500;
+  color: var(--color-slate-600);
+}

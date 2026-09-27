@@ -1,0 +1,53 @@
+.title {
+  font-family: var(--font-serif);
+  font-size: var(--text-h1-sm);
+  line-height: var(--leading-h1-sm);
+  font-weight: 600;
+  color: var(--color-gray-800);
+}
+
+@media (min-width: 768px) {
+  .title {
+    font-size: var(--text-h1);
+    line-height: var(--leading-h1);
+  }
+}
+
+.teaser {
+  padding-top: 16px;
+}
+
+/* Overrides .rich-text's own size from 768px up (as the original
+   md:text-base did); below that the rich-text size applies. */
+@media (min-width: 768px) {
+  .teaser {
+    font-size: var(--text-base);
+    line-height: var(--leading-base);
+  }
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  padding: 12px 0 4px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.meta > * + * {
+  margin-left: 8px;
+}
+
+.accent {
+  color: var(--color-primary);
+}
+
+.byline {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.educator {
+  color: var(--color-primary);
+  text-decoration: underline;
+}

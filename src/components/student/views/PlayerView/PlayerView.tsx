@@ -1,0 +1,105 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { notFound } from 'next/navigation';
+import Image from 'next/image';
+import { useToast } from '@/components/ui/Toast';
+import RequireRole from '@/components/auth/RequireRole';
+import CourseSyllabus, { type LessonPosition } from '@/components/student/course/CourseSyllabus';
+import LessonPlayer from '@/components/student/player/LessonPlayer';
+import QueryState from '@/components/ui/QueryState';
+import { useCourse } from '@/queries/courses';
+import { useMarkLessonComplete, useMyProgress } from '@/queries/progress';
+import type { Course, Lesson } from '@/types/entities';
+import styles from './PlayerView.module.css';
+
+// First watchable lesson in the course, in module/submodule/lesson order —
+// used to auto-load the player instead of leaving it on the cover image.
+type PlayingLesson = Lesson & LessonPosition & { mIndex: number; sIndex: number };
+
+const findFirstLesson = (course: Course): PlayingLesson | null => {
+  for (let mIndex = 0; mIndex < course.courseContent.length; mIndex += 1) {
+    const mod = course.courseContent[mIndex];
+    for (let sIndex = 0; sIndex < mod.moduleContent.length; sIndex += 1) {
+      const submodule = mod.moduleContent[sIndex];
+      for (let i = 0; i < submodule.submoduleContent.length; i += 1) {
+        const lesson = submodule.submoduleContent[i];
+        if (lesson.lessonUrl) {
+          return { ...lesson, module: mIndex + 1, submodule: sIndex + 1, lesson: i + 1, mIndex, sIndex };
+        }
+      }
+    }
+  }
+  return null;
+};
+
+export default function PlayerView({ courseId }: { courseId: string }) {
+  return (
+    <RequireRole role="student">
+      <PlayerLoader courseId={courseId} />
+    </RequireRole>
+  );
+}
+
+function PlayerLoader({ courseId }: { courseId: string }) {
+  const courseQuery = useCourse(courseId);
+  const progressQuery = useMyProgress();
+
+  return (
+    <QueryState queries={[courseQuery, progressQuery]} spinnerSize="lg">
+      {(course, progress) =>
+        course ? <Player course={course} completedLessonIds={progress.find((p) => p.courseId === courseId)?.lessonCompleted ?? []} /> : notFound()
+      }
+    </QueryState>
+  );
+}
+
+// The lesson player for an enrolled course: module accordion (each holding
+// submodules of lessons), lesson player, and "mark complete", which is
+// saved to the student's progress.
+function Player({ course, completedLessonIds }: { course: Course; completedLessonIds: string[] }) {
+  const toast = useToast();
+  const markComplete = useMarkLessonComplete();
+
+  const firstLesson = useMemo(() => findFirstLesson(course), [course]);
+  const [playerData, setPlayerData] = useState<(Lesson & LessonPosition) | null>(firstLesson);
+
+  const markLessonAsCompleted = (lessonId: string) =>
+    markComplete.mutate(
+      { courseId: course._id, lessonId },
+      { onSuccess: () => toast.success('Progress updated'), onError: (error) => toast.error(error.message) }
+    );
+
+  return (
+    <div className={styles.page}>
+      <CourseSyllabus
+        course={course}
+        actionLabel="Watch"
+        canPlay={(lesson) => Boolean(lesson.lessonUrl)}
+        onPlay={(lesson, position) => setPlayerData({ ...lesson, ...position })}
+        completedLessonIds={completedLessonIds}
+        collapsibleSubmodules
+        defaultOpen={
+          firstLesson && {
+            modules: { [firstLesson.mIndex]: true },
+            submodules: { [`${firstLesson.mIndex}-${firstLesson.sIndex}`]: true },
+          }
+        }
+        className={styles.syllabus}
+      />
+
+      <div className={styles.player}>
+        {playerData ? (
+          <LessonPlayer
+            lesson={playerData}
+            completed={completedLessonIds.includes(playerData.lessonId)}
+            isSaving={markComplete.isPending}
+            onMarkComplete={() => markLessonAsCompleted(playerData.lessonId)}
+          />
+        ) : (
+          <Image className={styles.cover} src={course.courseThumbnail} alt="" width={1056} height={594} />
+        )}
+      </div>
+    </div>
+  );
+}

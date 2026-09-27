@@ -1,0 +1,17 @@
+.page {
+  padding: 40px 32px 0;
+}
+
+@media (min-width: 768px) {
+  .page {
+    padding-left: 144px;
+    padding-right: 144px;
+  }
+}
+
+.title {
+  font-size: var(--text-h2);
+  line-height: var(--leading-h2);
+  font-weight: 600;
+  color: var(--color-gray-800);
+}

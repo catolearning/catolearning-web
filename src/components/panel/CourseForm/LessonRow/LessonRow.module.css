@@ -1,0 +1,142 @@
+.row {
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--color-white);
+  transition: background-color var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+}
+
+.row:hover {
+  background: var(--color-gray-50);
+}
+
+.row > * + * {
+  margin-top: 6px;
+}
+
+.dropTarget,
+.dropTarget:hover {
+  background: var(--color-blue-50);
+  box-shadow: 0 0 0 2px var(--color-blue-400);
+}
+
+.main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.grip {
+  padding: 2px;
+  color: var(--color-gray-300);
+  cursor: grab;
+  touch-action: none;
+  transition: var(--transition);
+}
+
+.grip:hover {
+  color: var(--color-gray-500);
+}
+
+.grip:active {
+  cursor: grabbing;
+}
+
+.smallIcon {
+  width: 14px;
+  height: 14px;
+}
+
+.index {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  background: var(--color-gray-100);
+  color: var(--color-gray-500);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.thumb {
+  position: relative;
+  flex-shrink: 0;
+  width: 56px;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background-color: var(--color-gray-100);
+}
+
+@media (min-width: 640px) {
+  .thumb {
+    width: 64px;
+  }
+}
+
+.clock {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  padding: 0 4px;
+  border-radius: var(--radius-sm);
+  background: rgb(0 0 0 / 0.8);
+  color: var(--color-white);
+  font-size: 9px;
+  line-height: 1.25;
+  font-weight: 600;
+}
+
+.noVideo {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-gray-300);
+}
+
+.title {
+  flex: 1;
+  min-width: 160px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-md);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  outline: none;
+}
+
+.title:focus {
+  box-shadow: var(--focus-ring);
+}
+
+.preview {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  color: var(--color-gray-500);
+}
+
+.remove {
+  padding: 4px;
+  color: var(--color-gray-400);
+  transition: var(--transition);
+}
+
+.remove:hover {
+  color: var(--color-danger);
+}
+
+.video {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 32px;
+}

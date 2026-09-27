@@ -1,0 +1,46 @@
+'use client';
+
+import { useScopedEducatorId } from '@/store/useScopedEducator';
+import { useInstructorDashboard } from '@/queries/dashboard';
+import { formatCurrency } from '@/lib/format';
+import QueryState from '@/components/ui/QueryState';
+import StatCard, { StatGrid } from '@/components/panel/StatCard';
+import DashboardPanel, { type DashboardColumn } from '@/components/panel/DashboardPanel';
+import PersonCell from '@/components/panel/PersonCell';
+import { IconCourses, IconStudents, IconPayments, IconEnrollments } from '@/components/ui/icons';
+import type { Enrollment } from '@/types/entities';
+import styles from './InstructorDashboardView.module.css';
+
+const enrollmentColumns: DashboardColumn<Enrollment>[] = [
+  { key: 'student', width: '40%', render: (e) => <PersonCell imageUrl={e.student?.imageUrl} name={e.student?.name ?? 'Unknown'} /> },
+  { key: 'course', width: '60%', muted: true, render: (e) => e.course?.courseTitle ?? 'Unknown course' },
+];
+
+export default function InstructorDashboardView() {
+  const educatorId = useScopedEducatorId('instructor')!;
+  const dashboardQuery = useInstructorDashboard(educatorId);
+
+  return (
+    <QueryState queries={[dashboardQuery]}>
+      {(dashboard) => (
+        <div className={styles.page}>
+          <StatGrid>
+            <StatCard icon={IconCourses} label="My Courses" value={dashboard.courseCount} />
+            <StatCard icon={IconStudents} label="My Students" value={dashboard.studentCount} />
+            <StatCard icon={IconPayments} label="Total Earnings" value={formatCurrency(dashboard.totalEarnings)} />
+            <StatCard icon={IconEnrollments} label="Avg. Rating" value={dashboard.averageRating} />
+          </StatGrid>
+
+          <DashboardPanel
+            title="Latest Enrollments"
+            viewAllHref="/instructor/students"
+            columns={enrollmentColumns}
+            rows={dashboard.recentEnrollments}
+            emptyLabel="No enrollments yet."
+            className={styles.panel}
+          />
+        </div>
+      )}
+    </QueryState>
+  );
+}

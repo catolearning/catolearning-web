@@ -1,0 +1,38 @@
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  padding: 16px 24px;
+  border-top: 1px solid var(--color-gray-200);
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  object-fit: cover;
+}
+
+.text {
+  min-width: 0;
+}
+
+.line,
+.email {
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.line {
+  font-weight: 500;
+  color: var(--color-gray-800);
+}
+
+.email {
+  color: var(--color-gray-400);
+}

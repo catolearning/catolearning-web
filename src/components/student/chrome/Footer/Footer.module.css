@@ -1,0 +1,138 @@
+.footer {
+  width: 100%;
+  margin-top: 40px;
+  text-align: left;
+  background: var(--color-white);
+}
+
+.columns {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 40px;
+  padding: 40px 32px;
+  border-bottom: 1px solid var(--color-gray-300);
+}
+
+.column {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.newsletter {
+  width: 100%;
+  min-width: 0;
+  display: none;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.about {
+  margin-top: 24px;
+  text-align: center;
+}
+
+.about,
+.text,
+.links {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-600);
+}
+
+.heading {
+  margin-bottom: 20px;
+  font-weight: 600;
+  color: var(--color-gray-900);
+}
+
+.links {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+}
+
+.subscribe {
+  width: 100%;
+  max-width: 20rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 16px;
+}
+
+.email {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-sm);
+  background: var(--color-white);
+  color: var(--color-gray-700);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  outline: none;
+}
+
+.email::placeholder {
+  color: var(--color-gray-400);
+}
+
+.subscribeButton {
+  flex-shrink: 0;
+  width: 96px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+.copyright {
+  padding: 16px 0;
+  text-align: center;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-gray-500);
+}
+
+@media (min-width: 768px) {
+  .footer {
+    padding: 0 144px;
+  }
+
+  .columns {
+    flex-direction: row;
+    gap: 128px;
+    padding: 40px 0;
+  }
+
+  .column {
+    align-items: flex-start;
+  }
+
+  .newsletter {
+    display: flex;
+  }
+
+  .about {
+    text-align: left;
+  }
+
+  .links {
+    flex-direction: column;
+  }
+
+  .links > * + * {
+    margin-top: 8px;
+  }
+
+  .copyright {
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+  }
+}

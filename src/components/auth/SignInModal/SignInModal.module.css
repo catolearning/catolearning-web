@@ -1,0 +1,110 @@
+.backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+.panel {
+  max-width: 24rem;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-card);
+}
+
+.close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  color: var(--color-gray-400);
+  transition: var(--transition);
+}
+
+.close:hover {
+  color: var(--color-gray-600);
+}
+
+.logo {
+  margin-bottom: 24px;
+}
+
+.title {
+  margin-bottom: 4px;
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
+  font-weight: 600;
+  color: var(--color-gray-800);
+}
+
+.subtitle {
+  margin-bottom: 24px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-500);
+  text-align: center;
+}
+
+.roles {
+  width: 100%;
+  display: flex;
+  margin-bottom: 24px;
+  padding: 4px;
+  background: var(--color-gray-100);
+  border-radius: var(--radius-full);
+}
+
+.role {
+  flex: 1;
+  padding: 6px 0;
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 500;
+  color: var(--color-gray-500);
+  transition: var(--transition);
+}
+
+.role:hover {
+  color: var(--color-gray-700);
+}
+
+.roleActive,
+.roleActive:hover {
+  background: var(--color-white);
+  color: var(--color-gray-800);
+  box-shadow: var(--shadow-sm);
+}
+
+.google {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px 0;
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 500;
+  color: var(--color-gray-700);
+  transition: var(--transition);
+}
+
+.google:hover {
+  background: var(--color-gray-50);
+}
+
+.google:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.note {
+  margin-top: 24px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-gray-400);
+  text-align: center;
+}

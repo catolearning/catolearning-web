@@ -1,0 +1,27 @@
+'use client';
+
+import { useState } from 'react';
+import { useScopedEducatorId, type PanelScope } from '@/store/useScopedEducator';
+import { useEducators } from '@/queries/educators';
+import QueryState from '@/components/ui/QueryState';
+import VideoLibrary from '@/components/panel/library/VideoLibrary';
+
+// Video Library list for either panel: an instructor sees only their own
+// libraries; the admin picks whose to view.
+export default function LibraryView({ scope }: { scope: PanelScope }) {
+  const educatorId = useScopedEducatorId(scope);
+  return educatorId ? <VideoLibrary educatorId={educatorId} /> : <AdminLibraryView />;
+}
+
+function AdminLibraryView() {
+  const educatorsQuery = useEducators();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  return (
+    <QueryState queries={[educatorsQuery]}>
+      {(educators) => (
+        <VideoLibrary educatorId={selectedId ?? educators[0]?._id ?? ''} educators={educators} onEducatorChange={setSelectedId} />
+      )}
+    </QueryState>
+  );
+}

@@ -1,0 +1,15 @@
+import { useQuery } from '@tanstack/react-query';
+import * as paymentsService from '@/services/payments';
+import type { PaymentInput } from '@/types/entities';
+import { ENROLLMENT_AFFECTED } from './enrollments';
+import { keys } from './keys';
+import { useApiMutation } from './useApiMutation';
+
+export const usePayments = () => useQuery({ queryKey: keys.payments.list, queryFn: paymentsService.listPayments });
+
+export const useCreatePayment = () => useApiMutation((input: PaymentInput) => paymentsService.createPayment(input), ENROLLMENT_AFFECTED);
+
+export const useUpdatePayment = () =>
+  useApiMutation(({ id, input }: { id: string; input: Partial<PaymentInput> }) => paymentsService.updatePayment(id, input), ENROLLMENT_AFFECTED);
+
+export const useDeletePayment = () => useApiMutation(paymentsService.deletePayment, ENROLLMENT_AFFECTED);

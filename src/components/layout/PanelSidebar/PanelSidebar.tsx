@@ -1,0 +1,85 @@
+'use client';
+
+import type { ReactNode } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import Logo from '@/components/Logo';
+import { IconClose, type IconComponent } from '@/components/ui/icons';
+import cx from '@/lib/cx';
+import styles from './PanelSidebar.module.css';
+
+export interface NavItem {
+  name: string;
+  path: string;
+  icon: IconComponent;
+  // `exact` items only light up on their own path; the rest also match
+  // nested routes (e.g. a course's edit page keeps "Courses" active).
+  exact?: boolean;
+}
+
+interface NavLinksProps {
+  navItems: NavItem[];
+  isActive: (path: string, exact?: boolean) => boolean;
+  onNavigate?: () => void;
+}
+
+function NavLinks({ navItems, isActive, onNavigate }: NavLinksProps) {
+  return navItems.map(({ name, path, icon: Icon, exact }) => (
+    <Link
+      key={path}
+      href={path}
+      onClick={onNavigate}
+      className={cx(styles.link, isActive(path, exact) && styles.active)}
+    >
+      <Icon className={styles.icon} />
+      <span>{name}</span>
+    </Link>
+  ));
+}
+
+// Desktop gets a persistent rail; mobile gets none by default (full width
+// for content) and this same nav slides in as an off-canvas overlay when
+// the Topbar's hamburger button opens it.
+interface PanelSidebarProps {
+  navItems: NavItem[];
+  footer?: ReactNode;
+  mobileOpen: boolean;
+  onMobileClose: () => void;
+}
+
+export default function PanelSidebar({ navItems, footer, mobileOpen, onMobileClose }: PanelSidebarProps) {
+  const pathname = usePathname();
+  const isActive = (path: string, exact?: boolean) => (exact ? pathname === path : pathname.startsWith(path));
+
+  return (
+    <>
+      <aside className={styles.rail}>
+        <div className={styles.brand}>
+          <Logo />
+        </div>
+        <nav className={styles.nav}>
+          <NavLinks navItems={navItems} isActive={isActive} />
+        </nav>
+        {footer}
+      </aside>
+
+      {mobileOpen && (
+        <div className={styles.overlay}>
+          <div className={styles.backdrop} onClick={onMobileClose} />
+          <aside className={styles.drawer}>
+            <div className={styles.brand}>
+              <Logo />
+              <button type="button" onClick={onMobileClose} aria-label="Close menu" className={styles.close}>
+                <IconClose />
+              </button>
+            </div>
+            <nav className={cx(styles.nav, styles.scroll)}>
+              <NavLinks navItems={navItems} isActive={isActive} onNavigate={onMobileClose} />
+            </nav>
+            {footer}
+          </aside>
+        </div>
+      )}
+    </>
+  );
+}

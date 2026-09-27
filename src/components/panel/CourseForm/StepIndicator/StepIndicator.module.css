@@ -1,0 +1,41 @@
+.steps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+.separator {
+  color: var(--color-gray-300);
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  color: var(--color-gray-400);
+}
+
+.active {
+  color: var(--color-primary);
+}
+
+.number {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--color-gray-200);
+  color: var(--color-gray-500);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.active .number {
+  background: var(--color-primary);
+  color: var(--color-white);
+}

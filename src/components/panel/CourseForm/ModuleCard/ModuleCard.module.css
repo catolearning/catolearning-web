@@ -1,0 +1,135 @@
+.card {
+  overflow: hidden;
+  background: var(--color-white);
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--color-gray-50);
+  border-bottom: 1px solid var(--color-gray-200);
+}
+
+.grip,
+.toggle,
+.remove {
+  color: var(--color-gray-400);
+  transition: var(--transition);
+}
+
+.grip {
+  padding: 4px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.grip:active {
+  cursor: grabbing;
+}
+
+.grip:hover,
+.toggle:hover {
+  color: var(--color-gray-600);
+}
+
+.toggle {
+  flex-shrink: 0;
+  padding: 4px;
+}
+
+.remove {
+  padding: 6px;
+}
+
+.remove:hover {
+  color: var(--color-danger);
+}
+
+.gripIcon {
+  width: 20px;
+  height: 20px;
+}
+
+.icon {
+  width: 16px;
+  height: 16px;
+}
+
+.smallIcon {
+  width: 14px;
+  height: 14px;
+}
+
+.index {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  background: var(--color-gray-100);
+  color: var(--color-gray-600);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  font-weight: 600;
+}
+
+.heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  width: 100%;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-body-lg);
+  font-weight: 600;
+  color: var(--color-gray-800);
+}
+
+.stats {
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  color: var(--color-gray-400);
+}
+
+/* Submodules hang off a left rail */
+.body {
+  margin-left: 16px;
+  padding: 16px 16px 16px 24px;
+  border-left: 2px solid var(--color-gray-100);
+}
+
+.body > * + *,
+.submodules > * + * {
+  margin-top: 12px;
+}
+
+.collapsed {
+  display: none;
+}
+
+.add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  font-weight: 500;
+  color: var(--color-gray-500);
+  transition: var(--transition);
+}
+
+.add:hover {
+  color: var(--color-primary);
+}

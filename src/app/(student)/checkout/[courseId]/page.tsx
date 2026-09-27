@@ -1,0 +1,6 @@
+import CheckoutView from '@/components/student/views/CheckoutView';
+
+export default async function Page({ params }: { params: Promise<{ courseId: string }> }) {
+  const { courseId } = await params;
+  return <CheckoutView courseId={courseId} />;
+}

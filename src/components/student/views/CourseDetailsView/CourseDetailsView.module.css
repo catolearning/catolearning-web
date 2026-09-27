@@ -1,0 +1,65 @@
+/* Stacked (purchase card first) on mobile, side by side from 768px */
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 40px 32px 0;
+  text-align: left;
+}
+
+@media (min-width: 768px) {
+  .page {
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 80px 144px 0;
+  }
+}
+
+/* Cyan wash fading down behind the top of the page */
+.backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: var(--section-height);
+  background-image: linear-gradient(to bottom, rgb(165 243 252 / 0.7), rgb(165 243 252 / 0));
+}
+
+.main {
+  position: relative;
+  z-index: 10;
+  max-width: 36rem;
+  min-width: 0;
+  color: var(--color-gray-500);
+}
+
+.syllabus {
+  padding-top: 32px;
+}
+
+.description {
+  padding: 80px 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+@media (min-width: 768px) {
+  .description {
+    font-size: var(--text-default);
+    line-height: var(--leading-default);
+  }
+}
+
+.descriptionTitle {
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
+  font-weight: 600;
+  color: var(--color-gray-800);
+}
+
+.descriptionBody {
+  padding-top: 12px;
+}

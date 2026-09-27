@@ -1,0 +1,11 @@
+.control {
+  composes: control from '../Input/Input.module.css';
+}
+
+.md {
+  composes: md from '../Input/Input.module.css';
+}
+
+.sm {
+  composes: sm from '../Input/Input.module.css';
+}

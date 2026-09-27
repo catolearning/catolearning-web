@@ -1,0 +1,12 @@
+.control {
+  composes: control from '../Input/Input.module.css';
+  resize: vertical;
+}
+
+.md {
+  composes: md from '../Input/Input.module.css';
+}
+
+.sm {
+  composes: sm from '../Input/Input.module.css';
+}

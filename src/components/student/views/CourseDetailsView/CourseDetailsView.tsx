@@ -1,0 +1,84 @@
+'use client';
+
+import { useState } from 'react';
+import { notFound, useRouter } from 'next/navigation';
+import { useToast } from '@/components/ui/Toast';
+import { useAuth } from '@/store/authStore';
+import { useSignInModal } from '@/components/auth/SignInModal';
+import { useCourse } from '@/queries/courses';
+import { useMyEnrollments } from '@/queries/enrollments';
+import QueryState from '@/components/ui/QueryState';
+import CourseHeader from '@/components/student/course/CourseHeader';
+import CourseSyllabus from '@/components/student/course/CourseSyllabus';
+import PurchaseCard from '@/components/student/course/PurchaseCard';
+import cx from '@/lib/cx';
+import type { Course } from '@/types/entities';
+import styles from './CourseDetailsView.module.css';
+
+// A course's public page: header, module accordion (each holding
+// submodules of lessons), lesson preview player, and the enroll button —
+// which hands off to the checkout page rather than enrolling directly.
+export default function CourseDetailsView({ courseId }: { courseId: string }) {
+  const courseQuery = useCourse(courseId);
+
+  return (
+    <QueryState queries={[courseQuery]} spinnerSize="lg">
+      {(course) => (course ? <CourseDetails course={course} /> : notFound())}
+    </QueryState>
+  );
+}
+
+function CourseDetails({ course }: { course: Course }) {
+  const toast = useToast();
+  const router = useRouter();
+  const { isSignedIn, role } = useAuth();
+  const { open: openSignIn } = useSignInModal();
+  const { isEnrolledIn } = useMyEnrollments();
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+
+  // Enrollment only means anything for a signed-in student — a signed-out
+  // visitor (or an instructor/admin previewing this page) was never
+  // enrolled in anything.
+  const isEnrolled = isEnrolledIn(course._id);
+
+  const handleEnroll = () => {
+    if (!isSignedIn) {
+      openSignIn('student');
+      return;
+    }
+    if (role !== 'student') {
+      toast.info('Switch to a student account to enroll');
+      return;
+    }
+    if (isEnrolled) {
+      toast.warn('Already Enrolled');
+      return;
+    }
+    router.push(`/checkout/${course._id}`);
+  };
+
+  return (
+    <div className={styles.page}>
+      <div className={styles.backdrop} />
+
+      <div className={styles.main}>
+        <CourseHeader course={course} />
+        <CourseSyllabus
+          course={course}
+          actionLabel="Preview"
+          canPlay={(lesson) => lesson.isPreviewFree}
+          onPlay={(lesson) => setPreviewUrl(lesson.lessonUrl)}
+          className={styles.syllabus}
+        />
+
+        <div className={styles.description}>
+          <h3 className={styles.descriptionTitle}>Course Description</h3>
+          {/* .rich-text (styles/globals.css) owns this block's type */}
+          <div className={cx('rich-text', styles.descriptionBody)} dangerouslySetInnerHTML={{ __html: course.courseDescription }} />
+        </div>
+      </div>
+
+      <PurchaseCard course={course} previewUrl={previewUrl} isEnrolled={isEnrolled} onEnroll={handleEnroll} />
+    </div>
+  );
+}

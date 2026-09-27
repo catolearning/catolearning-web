@@ -1,0 +1,32 @@
+.badge {
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  font-weight: 500;
+}
+
+.neutral {
+  background: var(--color-gray-100);
+  color: var(--color-gray-500);
+}
+
+.success {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.warning {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.danger {
+  background: var(--color-danger-soft);
+  color: var(--color-red-700);
+}
+
+.info {
+  background: var(--color-blue-50);
+  color: var(--color-blue-700);
+}

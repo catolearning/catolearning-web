@@ -1,0 +1,58 @@
+'use client';
+
+import { useAdminDashboard } from '@/queries/dashboard';
+import { formatCurrency } from '@/lib/format';
+import QueryState from '@/components/ui/QueryState';
+import StatCard, { StatGrid } from '@/components/panel/StatCard';
+import DashboardPanel, { type DashboardColumn } from '@/components/panel/DashboardPanel';
+import PersonCell from '@/components/panel/PersonCell';
+import { IconCourses, IconStudents, IconPayments, IconEnrollments } from '@/components/ui/icons';
+import type { Enrollment, Payment } from '@/types/entities';
+import styles from './AdminDashboardView.module.css';
+
+const enrollmentColumns: DashboardColumn<Enrollment>[] = [
+  { key: 'student', width: '40%', render: (e) => <PersonCell imageUrl={e.student?.imageUrl} name={e.student?.name ?? 'Unknown'} /> },
+  { key: 'course', width: '60%', muted: true, render: (e) => e.course?.courseTitle ?? 'Unknown course' },
+];
+
+const paymentColumns: DashboardColumn<Payment>[] = [
+  { key: 'student', width: '40%', render: (p) => p.student?.name ?? 'Unknown' },
+  { key: 'amount', width: '30%', muted: true, nowrap: true, render: (p) => formatCurrency(p.amount) },
+  { key: 'status', width: '30%', muted: true, capitalize: true, render: (p) => p.status },
+];
+
+export default function AdminDashboardView() {
+  const dashboardQuery = useAdminDashboard();
+
+  return (
+    <QueryState queries={[dashboardQuery]}>
+      {(dashboard) => (
+        <div className={styles.page}>
+          <StatGrid>
+            <StatCard icon={IconCourses} label="Total Courses" value={dashboard.totalCourses} />
+            <StatCard icon={IconStudents} label="Total Students" value={dashboard.totalStudents} />
+            <StatCard icon={IconPayments} label="Total Revenue" value={formatCurrency(dashboard.totalRevenue)} />
+            <StatCard icon={IconEnrollments} label="Pending Payments" value={dashboard.pendingPayments} />
+          </StatGrid>
+
+          <div className={styles.panels}>
+            <DashboardPanel
+              title="Latest Enrollments"
+              viewAllHref="/admin/enrollments"
+              columns={enrollmentColumns}
+              rows={dashboard.recentEnrollments}
+              emptyLabel="No enrollments yet."
+            />
+            <DashboardPanel
+              title="Latest Payments"
+              viewAllHref="/admin/payments"
+              columns={paymentColumns}
+              rows={dashboard.recentPayments}
+              emptyLabel="No payments yet."
+            />
+          </div>
+        </div>
+      )}
+    </QueryState>
+  );
+}

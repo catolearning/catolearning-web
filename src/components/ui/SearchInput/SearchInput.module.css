@@ -1,0 +1,54 @@
+.wrap {
+  position: relative;
+}
+
+.icon {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-gray-400);
+  pointer-events: none;
+}
+
+.icon.md {
+  left: 12px;
+  width: 16px;
+  height: 16px;
+}
+
+.icon.sm {
+  left: 10px;
+  width: 14px;
+  height: 14px;
+}
+
+.input.md {
+  padding-left: 36px;
+}
+
+.input.sm {
+  padding-left: 32px;
+}
+
+.input.clearable {
+  padding-right: 32px;
+}
+
+.clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 2px;
+  color: var(--color-gray-400);
+  transition: var(--transition);
+}
+
+.clear:hover {
+  color: var(--color-gray-600);
+}
+
+.clearIcon {
+  width: 12px;
+  height: 12px;
+}

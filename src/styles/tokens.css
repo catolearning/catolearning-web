@@ -1,0 +1,137 @@
+/* Design tokens — the single source of truth for colors, type, radii and
+   shadows. Values mirror the Tailwind palette/scale the UI was originally
+   built on, so migrated components render identically.
+
+   Breakpoints can't be custom properties (they don't work inside @media),
+   so modules use these literal, mobile-first min-widths:
+     sm 640px · md 768px · lg 1024px · xl 1280px */
+
+:root {
+  /* Brand */
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-soft: #eff6ff;
+  --color-primary-ring: #3b82f6;
+
+  --color-white: #fff;
+  --color-black: #000;
+
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f3f4f6;
+  --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db;
+  --color-gray-400: #9ca3af;
+  --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563;
+  --color-gray-700: #374151;
+  --color-gray-800: #1f2937;
+  --color-gray-900: #111827;
+
+  --color-slate-50: #f8fafc;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+
+  --color-blue-50: #eff6ff;
+  --color-blue-100: #dbeafe;
+  --color-blue-200: #bfdbfe;
+  --color-blue-400: #60a5fa;
+  --color-blue-500: #3b82f6;
+  --color-blue-600: #2563eb;
+  --color-blue-700: #1d4ed8;
+
+  --color-cyan-200: #a5f3fc;
+  --color-cyan-900: #164e63;
+
+  --color-green-50: #f0fdf4;
+  --color-green-200: #bbf7d0;
+  --color-green-300: #86efac;
+  --color-green-500: #22c55e;
+  --color-green-700: #15803d;
+
+  --color-red-50: #fef2f2;
+  --color-red-200: #fecaca;
+  --color-red-300: #fca5a5;
+  --color-red-500: #ef4444;
+  --color-red-600: #dc2626;
+  --color-red-700: #b91c1c;
+
+  --color-yellow-50: #fefce8;
+  --color-yellow-300: #fde047;
+  --color-yellow-500: #eab308;
+  --color-yellow-700: #a16207;
+
+  /* Semantic */
+  --color-text: var(--color-gray-800);
+  --color-text-muted: var(--color-gray-500);
+  --color-text-subtle: var(--color-gray-400);
+  --color-border: var(--color-gray-200);
+  --color-border-strong: var(--color-gray-300);
+  --color-surface: var(--color-white);
+  --color-surface-muted: var(--color-gray-50);
+  --color-success: var(--color-green-700);
+  --color-success-soft: var(--color-green-50);
+  --color-danger: var(--color-red-600);
+  --color-danger-hover: var(--color-red-700);
+  --color-danger-soft: var(--color-red-50);
+  --color-warning: var(--color-yellow-700);
+  --color-warning-soft: var(--color-yellow-50);
+
+  /* Fonts (variables themselves are injected by next/font in app/layout.tsx) */
+  --font-sans: var(--font-outfit), sans-serif;
+  --font-serif: var(--font-lora), serif;
+
+  /* Type scale — pairs of size / line-height */
+  --text-xs: 12px;        --leading-xs: 16px;
+  --text-sm: 14px;        --leading-sm: 20px;
+  --text-base: 16px;      --leading-base: 24px;
+  --text-lg: 18px;        --leading-lg: 28px;
+  --text-xl: 20px;        --leading-xl: 28px;
+  --text-2xl: 24px;       --leading-2xl: 32px;
+  --text-4xl: 36px;       --leading-4xl: 40px;
+  --text-caption: 13px;   --leading-caption: 18px;
+  --text-default: 15px;   --leading-default: 21px;
+  --text-body-lg: 17px;   --leading-body-lg: 26px;
+  --text-h3: 20px;        --leading-h3: 28px;
+  --text-h2: 28px;        --leading-h2: 36px;
+  --text-h1: 36px;        --leading-h1: 44px;
+  --text-h1-sm: 26px;     --leading-h1-sm: 32px;
+  --text-display: 48px;   --leading-display: 56px;
+  --text-display-sm: 32px; --leading-display-sm: 40px;
+
+  /* Radii */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --shadow-card: 0px 4px 15px 2px rgba(0, 0, 0, 0.1);
+  --focus-ring: 0 0 0 2px var(--color-primary-ring);
+
+  /* Motion */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration: 150ms;
+  --transition: color var(--duration) var(--ease), background-color var(--duration) var(--ease),
+    border-color var(--duration) var(--ease), opacity var(--duration) var(--ease),
+    box-shadow var(--duration) var(--ease), transform var(--duration) var(--ease);
+
+  /* Layers */
+  --z-drawer: 50;
+  --z-dialog: 60;
+  --z-modal: 9998;
+  --z-toast: 9999;
+
+  /* Layout */
+  --max-w-course-card: 424px;
+  --section-height: 500px;
+}

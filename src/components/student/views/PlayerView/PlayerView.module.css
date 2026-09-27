@@ -1,0 +1,49 @@
+/* Stacked (player first) on mobile; 5-column grid from 768px with the
+   player (3 cols, sticky) left of the syllabus (2 cols). */
+.page {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 40px;
+  padding: 16px;
+}
+
+@media (min-width: 640px) {
+  .page {
+    padding: 40px;
+  }
+}
+
+@media (min-width: 768px) {
+  .page {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: start;
+    padding-left: 64px;
+    padding-right: 64px;
+  }
+
+  .syllabus {
+    grid-column: span 2 / span 2;
+    order: 2;
+  }
+
+  .player {
+    grid-column: span 3 / span 3;
+    order: 1;
+    position: sticky;
+    top: 24px;
+    margin-top: 40px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .page {
+    padding-left: 96px;
+    padding-right: 96px;
+  }
+}
+
+.cover {
+  width: 100%;
+  height: auto;
+}

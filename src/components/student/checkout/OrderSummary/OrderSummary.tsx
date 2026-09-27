@@ -1,0 +1,42 @@
+import Link from 'next/link';
+import { discountedPrice } from '@/lib/courseStats';
+import { formatPrice } from '@/lib/format';
+import cx from '@/lib/cx';
+import type { Course } from '@/types/entities';
+import styles from './OrderSummary.module.css';
+
+// Price breakdown + pay button for the checkout page.
+interface OrderSummaryProps {
+  course: Course;
+  isPaying: boolean;
+  onPay: () => void;
+  className?: string;
+}
+
+export default function OrderSummary({ course, isPaying, onPay, className }: OrderSummaryProps) {
+  const finalPrice = discountedPrice(course);
+
+  return (
+    <div className={cx(styles.card, className)}>
+      <p className={styles.heading}>Order summary</p>
+      <div className={styles.line}>
+        <span>Price</span>
+        <span>{formatPrice(course.coursePrice)}</span>
+      </div>
+      <div className={cx(styles.line, styles.lastLine)}>
+        <span>Discount ({course.discount}%)</span>
+        <span>-{formatPrice((course.discount * course.coursePrice) / 100)}</span>
+      </div>
+      <div className={styles.total}>
+        <span>Total</span>
+        <span>{formatPrice(finalPrice)}</span>
+      </div>
+      <button type="button" onClick={onPay} disabled={isPaying} className={styles.pay}>
+        {isPaying ? 'Processing…' : `Pay ${formatPrice(finalPrice)}`}
+      </button>
+      <Link href={`/course/${course._id}`} className={styles.back}>
+        Back to course
+      </Link>
+    </div>
+  );
+}

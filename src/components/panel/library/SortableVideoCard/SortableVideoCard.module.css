@@ -1,0 +1,105 @@
+.card {
+  padding: 8px;
+  background: var(--color-white);
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-lg);
+  transition: border-color var(--duration) var(--ease);
+}
+
+.card:hover {
+  border-color: var(--color-gray-300);
+}
+
+.hover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 0);
+  transition: background-color var(--duration) var(--ease);
+}
+
+.thumb:hover .hover {
+  background: rgb(0 0 0 / 0.3);
+}
+
+.play {
+  width: 24px;
+  height: 24px;
+  color: var(--color-white);
+  opacity: 0;
+  transition: opacity var(--duration) var(--ease);
+}
+
+.thumb:hover .play {
+  opacity: 0.9;
+}
+
+.name {
+  margin-top: 6px;
+  overflow-wrap: break-word;
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  font-weight: 500;
+  color: var(--color-gray-800);
+}
+
+.size {
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  color: var(--color-gray-400);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.buttons {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.grip,
+.manage,
+.delete {
+  padding: 4px;
+  transition: var(--transition);
+}
+
+.grip {
+  margin-left: -4px;
+  color: var(--color-gray-300);
+  cursor: grab;
+  touch-action: none;
+}
+
+.grip:hover {
+  color: var(--color-gray-500);
+}
+
+.grip:active {
+  cursor: grabbing;
+}
+
+.manage,
+.delete {
+  color: var(--color-gray-400);
+}
+
+.manage:hover {
+  color: var(--color-primary);
+}
+
+.delete:hover {
+  color: var(--color-danger);
+}
+
+.icon {
+  width: 14px;
+  height: 14px;
+}
