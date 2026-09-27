@@ -1,4 +1,4 @@
-import InstructorDashboardView from '@/components/instructor/views/InstructorDashboardView';
+import InstructorDashboardView from '@/features/dashboard/views/InstructorDashboardView';
 
 export default function Page() {
   return <InstructorDashboardView />;

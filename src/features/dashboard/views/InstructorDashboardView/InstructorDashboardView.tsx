@@ -1,11 +1,11 @@
 'use client';
 
 import { useScopedEducatorId } from '@/features/auth/useScopedEducator';
-import { useInstructorDashboard } from '@/queries/dashboard';
+import { useInstructorDashboard } from '@/features/dashboard/queries/dashboard';
 import { formatCurrency } from '@/shared/lib/format';
 import QueryState from '@/shared/ui/QueryState';
-import StatCard, { StatGrid } from '@/components/panel/StatCard';
-import DashboardPanel, { type DashboardColumn } from '@/components/panel/DashboardPanel';
+import StatCard, { StatGrid } from '@/features/dashboard/components/StatCard';
+import DashboardPanel, { type DashboardColumn } from '@/features/dashboard/components/DashboardPanel';
 import PersonCell from '@/shared/data-table/PersonCell';
 import { IconCourses, IconStudents, IconPayments, IconEnrollments } from '@/shared/ui/icons';
 import type { Enrollment } from '@/types/entities';
