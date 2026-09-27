@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { assets } from '@/assets/assets';
 import { useCourses } from '@/queries/courses';
 import QueryState from '@/shared/ui/QueryState';
-import SearchBar from '@/components/student/chrome/SearchBar';
+import SearchBar from '@/layouts/site/SearchBar';
 import CourseCard from '@/components/student/course/CourseCard';
 import styles from './CoursesListView.module.css';
 
