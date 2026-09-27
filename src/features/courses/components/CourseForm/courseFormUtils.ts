@@ -1,8 +1,8 @@
 import { pointerWithin, closestCenter, type CollisionDetection } from '@dnd-kit/core';
 import { assets } from '@/assets/assets';
-import { bunnyEmbedUrl } from '@/lib/bunny';
+import { bunnyEmbedUrl } from '@/features/library/lib/bunny';
 import { formatDuration } from '@/shared/lib/format';
-import { getSignedEmbedUrl } from '@/services/videos';
+import { getSignedEmbedUrl } from '@/features/library/services/videos';
 import type { Course, Lesson, VideoMeta } from '@/types/entities';
 
 // Helpers for the course editor: id generation, default-title

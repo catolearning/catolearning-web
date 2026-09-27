@@ -1,6 +1,6 @@
 import type { Video, VideoMeta, VideoPatch } from '@/types/entities';
 import { db, mockRequest } from '@/api/mock/db';
-import { bunnyEmbedUrl } from '@/lib/bunny';
+import { bunnyEmbedUrl } from '@/features/library/lib/bunny';
 
 // Bunny Stream + video pool. Backend: GET /videos?educatorId=&libraryId=,
 // POST /libraries/:id/videos, PATCH /videos/:id, DELETE /videos/:id,

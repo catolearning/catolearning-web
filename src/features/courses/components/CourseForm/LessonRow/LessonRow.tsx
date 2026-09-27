@@ -2,8 +2,8 @@
 
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { thumbnailFor } from '@/lib/bunny';
-import LibraryVideoField from '@/components/panel/library/LibraryVideoField';
+import { thumbnailFor } from '@/features/library/lib/bunny';
+import LibraryVideoField from '@/features/library/components/LibraryVideoField';
 import { IconGrip, IconTrash, IconVideo } from '@/shared/ui/icons';
 import cx from '@/shared/lib/cx';
 import { formatLessonClock } from '@/shared/lib/format';

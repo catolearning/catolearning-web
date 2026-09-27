@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { uploadVideoFile, type UploadedVideo } from '@/services/videos';
+import { uploadVideoFile, type UploadedVideo } from '@/features/library/services/videos';
 
 export interface UploadEntry {
   id: string;

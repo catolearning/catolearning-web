@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { useCreateLibrary, useDeleteLibrary, useLibraries, useVideos } from '@/queries/library';
+import { useCreateLibrary, useDeleteLibrary, useLibraries, useVideos } from '@/features/library/queries/library';
 import { useToast } from '@/shared/ui/Toast';
 import ConfirmDialog from '@/shared/ui/ConfirmDialog';
 import Button from '@/shared/ui/Button';

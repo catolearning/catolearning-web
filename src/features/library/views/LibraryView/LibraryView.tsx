@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useScopedEducatorId, type PanelScope } from '@/features/auth/useScopedEducator';
 import { useEducators } from '@/queries/educators';
 import QueryState from '@/shared/ui/QueryState';
-import VideoLibrary from '@/components/panel/library/VideoLibrary';
+import VideoLibrary from '@/features/library/components/VideoLibrary';
 
 // Video Library list for either panel: an instructor sees only their own
 // libraries; the admin picks whose to view.

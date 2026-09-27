@@ -1,4 +1,4 @@
-import LibraryView from '@/components/panel/views/LibraryView';
+import LibraryView from '@/features/library/views/LibraryView';
 
 export default function Page() {
   return <LibraryView scope="admin" />;

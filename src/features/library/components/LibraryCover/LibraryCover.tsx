@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { IconPlay } from '@/shared/ui/icons';
 import cx from '@/shared/lib/cx';
-import { thumbnailFor } from '@/lib/bunny';
+import { thumbnailFor } from '@/features/library/lib/bunny';
 import type { VideoMeta } from '@/types/entities';
 import styles from './LibraryCover.module.css';
 

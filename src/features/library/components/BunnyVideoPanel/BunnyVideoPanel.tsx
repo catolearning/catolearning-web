@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { MOCK_THUMBNAIL_FRAMES } from '@/lib/bunny';
+import { MOCK_THUMBNAIL_FRAMES } from '@/features/library/lib/bunny';
 import { formatFileSize, formatNumber } from '@/shared/lib/format';
-import { getSignedEmbedUrl } from '@/services/videos';
-import { useVideoAnalytics } from '@/queries/library';
+import { getSignedEmbedUrl } from '@/features/library/services/videos';
+import { useVideoAnalytics } from '@/features/library/queries/library';
 import Drawer, { DrawerHeader, DrawerTitle, DrawerBody, DrawerFooter } from '@/shared/ui/Drawer';
 import Button from '@/shared/ui/Button';
 import Toggle from '@/shared/ui/Toggle';

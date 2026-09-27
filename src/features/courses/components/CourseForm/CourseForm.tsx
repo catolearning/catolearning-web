@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { useLibraries, useVideos } from '@/queries/library';
+import { useLibraries, useVideos } from '@/features/library/queries/library';
 import QueryState from '@/shared/ui/QueryState';
 import type { Course, CourseInput, Educator } from '@/types/entities';
 import { THUMBNAIL_PICKS, serializeLesson } from './courseFormUtils';

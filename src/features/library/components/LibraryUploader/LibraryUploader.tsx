@@ -1,10 +1,10 @@
 'use client';
 
 import { useState, type DragEvent } from 'react';
-import { useBunnyUploadQueue } from '@/hooks/useBunnyUploadQueue';
+import { useBunnyUploadQueue } from '@/features/library/hooks/useBunnyUploadQueue';
 import { IconUpload } from '@/shared/ui/icons';
 import cx from '@/shared/lib/cx';
-import type { UploadedVideo } from '@/services/videos';
+import type { UploadedVideo } from '@/features/library/services/videos';
 import styles from './LibraryUploader.module.css';
 
 // Dropzone used on a library's own page (LibraryDetail) to upload videos

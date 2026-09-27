@@ -1,12 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { useVideos } from '@/queries/library';
+import { useVideos } from '@/features/library/queries/library';
 import { formatDuration } from '@/shared/lib/format';
 import PickerModal from '@/shared/data-table/PickerModal';
 import BunnyVideoPanel from '../BunnyVideoPanel';
 import { IconTrash, IconSettings, IconVideo } from '@/shared/ui/icons';
-import { snapshotVideo } from '@/lib/bunny';
+import { snapshotVideo } from '@/features/library/lib/bunny';
 import type { Video, VideoMeta } from '@/types/entities';
 import styles from './LibraryVideoField.module.css';
 

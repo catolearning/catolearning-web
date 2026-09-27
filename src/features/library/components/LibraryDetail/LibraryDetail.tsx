@@ -14,8 +14,8 @@ import {
   useUpdateLibrary,
   useUpdateVideo,
   useVideos,
-} from '@/queries/library';
-import type { UploadedVideo } from '@/services/videos';
+} from '@/features/library/queries/library';
+import type { UploadedVideo } from '@/features/library/services/videos';
 import { useToast } from '@/shared/ui/Toast';
 import { formatDuration } from '@/shared/lib/format';
 import ConfirmDialog from '@/shared/ui/ConfirmDialog';

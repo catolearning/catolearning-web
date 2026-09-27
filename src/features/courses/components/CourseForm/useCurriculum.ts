@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { arrayMove } from '@dnd-kit/sortable';
 import type { DragEndEvent, DragStartEvent } from '@dnd-kit/core';
-import { snapshotVideo } from '@/lib/bunny';
+import { snapshotVideo } from '@/features/library/lib/bunny';
 import type { Course, Video } from '@/types/entities';
 import {
   genModuleId,
