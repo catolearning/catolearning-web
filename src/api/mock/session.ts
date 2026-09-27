@@ -1,5 +1,5 @@
 import { ApiError } from '../errors';
-import { ROLES, type Role, type Session } from '@/types/entities';
+import { ROLES, type Role, type Session } from '@/shared/types';
 import { mockUser } from './seed';
 
 // Mock session: the role picked in the sign-in modal is kept in

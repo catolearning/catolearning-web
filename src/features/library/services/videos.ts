@@ -1,4 +1,4 @@
-import type { Video, VideoMeta, VideoPatch } from '@/types/entities';
+import type { Video, VideoMeta, VideoPatch } from '@/features/library/types';
 import { db, mockRequest } from '@/api/mock/db';
 import { bunnyEmbedUrl } from '@/features/library/lib/bunny';
 

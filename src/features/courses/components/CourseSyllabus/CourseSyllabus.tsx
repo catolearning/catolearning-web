@@ -7,7 +7,7 @@ import { thumbnailFor } from '@/features/library/lib/bunny';
 import { calculateModuleTime } from '@/features/courses/lib/courseStats';
 import cx from '@/shared/lib/cx';
 import { formatLessonClock } from '@/shared/lib/format';
-import type { Course, Lesson, Submodule } from '@/types/entities';
+import type { Course, Lesson, Submodule } from '@/features/courses/types';
 import styles from './CourseSyllabus.module.css';
 
 const Chevron = ({ open, small = false }: { open: boolean; small?: boolean }) => (

@@ -1,4 +1,4 @@
-import type { Role } from '@/types/entities';
+import type { Role } from '@/shared/types';
 import { writeStoredRole } from '@/api/mock/session';
 
 // Backend: POST /auth/google (OAuth callback sets the session cookie),

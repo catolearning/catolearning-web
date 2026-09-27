@@ -1,4 +1,4 @@
-import type { StudentInput } from '@/types/entities';
+import type { StudentInput } from '@/features/people/types';
 import { db, mockRequest } from '@/api/mock/db';
 import { toStudent } from '@/api/mock/relations';
 

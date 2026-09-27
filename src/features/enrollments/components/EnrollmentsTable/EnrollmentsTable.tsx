@@ -3,7 +3,8 @@ import Image from 'next/image';
 import ProgressBar from '@/shared/ui/ProgressBar';
 import { calculateCourseDuration, calculateNoOfLessons } from '@/features/courses/lib/courseStats';
 import cx from '@/shared/lib/cx';
-import type { Course, CourseProgress } from '@/types/entities';
+import type { Course } from '@/features/courses/types';
+import type { CourseProgress } from '@/features/enrollments/types';
 import styles from './EnrollmentsTable.module.css';
 
 // One row per enrolled course: thumbnail + title + progress, duration,

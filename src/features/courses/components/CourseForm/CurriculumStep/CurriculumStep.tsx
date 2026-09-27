@@ -7,7 +7,7 @@ import VideoPoolPanel, { PoolVideoCard } from '@/features/library/components/Vid
 import Button from '@/shared/ui/Button';
 import Card from '@/shared/ui/Card';
 import { IconPlus } from '@/shared/ui/icons';
-import type { Library, Video } from '@/types/entities';
+import type { Library, Video } from '@/features/library/types';
 import { collisionDetectionStrategy } from '../courseFormUtils';
 import type { Curriculum } from '../useCurriculum';
 import ModuleCard from '../ModuleCard';

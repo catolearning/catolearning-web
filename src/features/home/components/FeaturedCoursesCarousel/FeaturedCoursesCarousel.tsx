@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import CourseCard from '@/features/courses/components/CourseCard';
 import cx from '@/shared/lib/cx';
-import type { Course } from '@/types/entities';
+import type { Course } from '@/features/courses/types';
 import styles from './FeaturedCoursesCarousel.module.css';
 
 const STEP_INTERVAL_MS = 2200;

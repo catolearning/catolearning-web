@@ -1,7 +1,7 @@
 import { calculateRating } from '@/features/courses/lib/courseStats';
 import StarRating from '@/shared/ui/StarRating';
 import cx from '@/shared/lib/cx';
-import type { Course } from '@/types/entities';
+import type { Course } from '@/features/courses/types';
 import styles from './CourseHeader.module.css';
 
 const plural = (count: number, word: string) => `${count} ${word}${count > 1 ? 's' : ''}`;

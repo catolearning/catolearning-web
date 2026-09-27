@@ -1,0 +1,72 @@
+// Course types as the frontend receives them from the API —
+// part of the contract the backend must satisfy.
+
+import type { VideoMeta } from '@/features/library/types';
+import type { ISODate, Id, PersonSummary } from '@/shared/types';
+
+// Course content is three levels deep: modules > submodules > lessons. Every
+// lesson lives inside a submodule; none attach straight to a module.
+export interface Lesson {
+  lessonId: Id;
+  lessonOrder: number;
+  lessonTitle: string;
+  /** Whole minutes. */
+  lessonDuration: number;
+  lessonUrl: string;
+  isPreviewFree: boolean;
+  videoMeta?: VideoMeta;
+}
+
+export interface Submodule {
+  submoduleId: Id;
+  submoduleOrder: number;
+  submoduleTitle: string;
+  submoduleContent: Lesson[];
+}
+
+export interface Module {
+  moduleId: Id;
+  moduleOrder: number;
+  moduleTitle: string;
+  moduleContent: Submodule[];
+}
+
+export interface CourseRating {
+  userId: Id;
+  rating: number;
+}
+
+export interface Course {
+  _id: Id;
+  courseTitle: string;
+  /** Trusted HTML — must be sanitized server-side once educators author it. */
+  courseDescription: string;
+  courseThumbnail: string;
+  coursePrice: number;
+  /** Percentage off coursePrice. */
+  discount: number;
+  isPublished: boolean;
+  educatorId: Id;
+  educator: PersonSummary | null;
+  courseContent: Module[];
+  courseRatings: CourseRating[];
+  enrollmentCount: number;
+  createdAt: ISODate;
+}
+
+/** What the course editor sends on create/update; the server owns the rest. */
+export type CourseInput = Pick<
+  Course,
+  'courseTitle' | 'courseDescription' | 'courseThumbnail' | 'coursePrice' | 'discount' | 'isPublished' | 'educatorId' | 'courseContent'
+>;
+
+export interface CourseSummary {
+  _id: Id;
+  courseTitle: string;
+}
+
+export interface PlatformStats {
+  totalStudents: number;
+  totalCourses: number;
+  averageRating: string;
+}

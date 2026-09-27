@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { Library, Video } from '@/types/entities';
+import type { Library, Video } from '@/features/library/types';
 import { useDraggable } from '@dnd-kit/core';
 import SearchInput from '@/shared/ui/SearchInput';
 import { IconChevronUp, IconChevronDown, IconVideo } from '@/shared/ui/icons';

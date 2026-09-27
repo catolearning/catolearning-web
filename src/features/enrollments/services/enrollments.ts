@@ -1,4 +1,4 @@
-import type { EnrollmentInput, PaymentMethod } from '@/types/entities';
+import type { EnrollmentInput, PaymentMethod } from '@/features/enrollments/types';
 import { ApiError } from '@/api/errors';
 import { db, mockRequest } from '@/api/mock/db';
 import { toEnrollment } from '@/api/mock/relations';

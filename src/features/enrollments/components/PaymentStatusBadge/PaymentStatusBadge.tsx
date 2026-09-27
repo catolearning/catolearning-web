@@ -1,5 +1,5 @@
 import Badge, { type BadgeTone } from '@/shared/ui/Badge';
-import type { PaymentStatus } from '@/types/entities';
+import type { PaymentStatus } from '@/features/enrollments/types';
 import styles from './PaymentStatusBadge.module.css';
 
 const TONES: Record<PaymentStatus, BadgeTone> = {

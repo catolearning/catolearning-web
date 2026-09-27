@@ -1,4 +1,4 @@
-import type { Educator, EducatorInput } from '@/types/entities';
+import type { Educator, EducatorInput } from '@/features/people/types';
 import { db, mockRequest } from '@/api/mock/db';
 import { toEducator } from '@/api/mock/relations';
 

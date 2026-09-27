@@ -3,7 +3,8 @@
 import { useState, type FormEvent } from 'react';
 import { useLibraries, useVideos } from '@/features/library/queries/library';
 import QueryState from '@/shared/ui/QueryState';
-import type { Course, CourseInput, Educator } from '@/types/entities';
+import type { Course, CourseInput } from '@/features/courses/types';
+import type { Educator } from '@/features/people/types';
 import { THUMBNAIL_PICKS, serializeLesson } from './courseFormUtils';
 import { useCurriculum } from './useCurriculum';
 import StepIndicator from './StepIndicator';

@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as librariesService from '@/features/library/services/libraries';
 import * as videosService from '@/features/library/services/videos';
 import type { UploadedVideo, VideoFilters } from '@/features/library/services/videos';
-import type { Library, VideoPatch } from '@/types/entities';
+import type { Library, VideoPatch } from '@/features/library/types';
 import { keys } from '@/shared/query/keys';
 import { useApiMutation } from '@/shared/query/useApiMutation';
 

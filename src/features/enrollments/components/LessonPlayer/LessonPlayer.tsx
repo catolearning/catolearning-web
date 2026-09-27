@@ -1,6 +1,6 @@
 import LessonEmbed from '@/shared/ui/LessonEmbed';
 import cx from '@/shared/lib/cx';
-import type { Lesson } from '@/types/entities';
+import type { Lesson } from '@/features/courses/types';
 import type { LessonPosition } from '@/features/courses/components/CourseSyllabus';
 import styles from './LessonPlayer.module.css';
 

@@ -10,7 +10,7 @@ import Button from '@/shared/ui/Button';
 import Toggle from '@/shared/ui/Toggle';
 import { IconClock, IconClosedCaptions, IconChart, IconTrash, IconPlus, type IconComponent } from '@/shared/ui/icons';
 import cx from '@/shared/lib/cx';
-import type { CaptionTrack, ChapterMarker, SignedPlayback as SignedPlaybackSettings, VideoMeta } from '@/types/entities';
+import type { CaptionTrack, ChapterMarker, SignedPlayback as SignedPlaybackSettings, VideoMeta } from '@/features/library/types';
 import styles from './BunnyVideoPanel.module.css';
 
 const LANGUAGES = [

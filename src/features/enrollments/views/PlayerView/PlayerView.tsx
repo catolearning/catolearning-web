@@ -10,7 +10,7 @@ import LessonPlayer from '@/features/enrollments/components/LessonPlayer';
 import QueryState from '@/shared/ui/QueryState';
 import { useCourse } from '@/features/courses/queries/courses';
 import { useMarkLessonComplete, useMyProgress } from '@/features/enrollments/queries/progress';
-import type { Course, Lesson } from '@/types/entities';
+import type { Course, Lesson } from '@/features/courses/types';
 import styles from './PlayerView.module.css';
 
 // First watchable lesson in the course, in module/submodule/lesson order —

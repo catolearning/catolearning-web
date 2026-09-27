@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/features/auth/authStore';
 import { useSignInModal } from '@/features/auth/components/SignInModal';
 import { useToast } from '@/shared/ui/Toast';
-import type { Role } from '@/types/entities';
+import type { Role } from '@/shared/types';
 
 // Client-side gate for pages scoped to one role (student / instructor /
 // admin). Signed-out visitors get the sign-in modal, preselected to this

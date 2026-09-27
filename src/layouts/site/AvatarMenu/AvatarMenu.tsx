@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useState } from 'react';
 import cx from '@/shared/lib/cx';
-import type { Role, User } from '@/types/entities';
+import type { Role, User } from '@/shared/types';
 import styles from './AvatarMenu.module.css';
 
 // Avatar + dropdown (name, role, Sign out) — shared between the desktop

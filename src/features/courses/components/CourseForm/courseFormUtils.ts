@@ -3,7 +3,8 @@ import { assets } from '@/assets/assets';
 import { bunnyEmbedUrl } from '@/features/library/lib/bunny';
 import { formatDuration } from '@/shared/lib/format';
 import { getSignedEmbedUrl } from '@/features/library/services/videos';
-import type { Course, Lesson, VideoMeta } from '@/types/entities';
+import type { Course, Lesson } from '@/features/courses/types';
+import type { VideoMeta } from '@/features/library/types';
 
 // Helpers for the course editor: id generation, default-title
 // renumbering, saved-course <-> editor-state mapping, and header stats.

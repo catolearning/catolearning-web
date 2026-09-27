@@ -8,7 +8,8 @@ import { useToast } from '@/shared/ui/Toast';
 import QueryState from '@/shared/ui/QueryState';
 import EmptyState from '@/shared/ui/EmptyState';
 import CourseForm from '@/features/courses/components/CourseForm';
-import type { Course, CourseInput, Educator } from '@/types/entities';
+import type { Course, CourseInput } from '@/features/courses/types';
+import type { Educator } from '@/features/people/types';
 
 interface CourseEditorViewProps {
   scope: PanelScope;

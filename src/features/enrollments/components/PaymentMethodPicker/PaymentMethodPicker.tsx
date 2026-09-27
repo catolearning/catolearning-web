@@ -1,5 +1,5 @@
 import cx from '@/shared/lib/cx';
-import type { PaymentMethod } from '@/types/entities';
+import type { PaymentMethod } from '@/features/enrollments/types';
 import styles from './PaymentMethodPicker.module.css';
 
 const PAYMENT_METHODS: { id: PaymentMethod; label: string }[] = [

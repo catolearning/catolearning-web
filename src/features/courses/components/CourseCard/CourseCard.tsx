@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { calculateRating, discountedPrice } from '@/features/courses/lib/courseStats';
 import { formatPrice } from '@/shared/lib/format';
-import type { Course } from '@/types/entities';
+import type { Course } from '@/features/courses/types';
 import StarRating from '@/shared/ui/StarRating';
 import styles from './CourseCard.module.css';
 

@@ -2,7 +2,7 @@
 // never touch React or data fetching, so they can be imported directly
 // wherever a course/module/submodule is already in hand. Course content is
 // three levels deep: modules > submodules > lessons.
-import type { Course, Lesson, Module, Submodule } from '@/types/entities';
+import type { Course, Lesson, Module, Submodule } from '@/features/courses/types';
 import { formatDuration } from '@/shared/lib/format';
 
 const sumLessonMinutes = (lessons: Lesson[]) => lessons.reduce((total, lesson) => total + lesson.lessonDuration, 0);

@@ -24,7 +24,7 @@ import QueryState from '@/shared/ui/QueryState';
 import SearchInput from '@/shared/ui/SearchInput';
 import Card from '@/shared/ui/Card';
 import { IconTrash } from '@/shared/ui/icons';
-import type { Library, Video } from '@/types/entities';
+import type { Library, Video } from '@/features/library/types';
 import BunnyVideoPanel from '../BunnyVideoPanel';
 import LibraryUploader from '../LibraryUploader';
 import LibraryCover from '../LibraryCover';

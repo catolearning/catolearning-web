@@ -1,4 +1,4 @@
-import type { Course, CourseInput, PlatformStats } from '@/types/entities';
+import type { Course, CourseInput, PlatformStats } from '@/features/courses/types';
 import { db, mockRequest } from '@/api/mock/db';
 import { toCourse } from '@/api/mock/relations';
 

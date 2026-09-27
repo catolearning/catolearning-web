@@ -12,7 +12,7 @@ import CourseHeader from '@/features/courses/components/CourseHeader';
 import CourseSyllabus from '@/features/courses/components/CourseSyllabus';
 import PurchaseCard from '@/features/courses/components/PurchaseCard';
 import cx from '@/shared/lib/cx';
-import type { Course } from '@/types/entities';
+import type { Course } from '@/features/courses/types';
 import styles from './CourseDetailsView.module.css';
 
 // A course's public page: header, module accordion (each holding

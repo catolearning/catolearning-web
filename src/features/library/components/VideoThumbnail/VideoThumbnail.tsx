@@ -2,7 +2,7 @@ import type { ComponentPropsWithoutRef, ElementType } from 'react';
 import { thumbnailFor } from '@/features/library/lib/bunny';
 import { formatClock } from '@/shared/lib/format';
 import cx from '@/shared/lib/cx';
-import type { VideoMeta } from '@/types/entities';
+import type { VideoMeta } from '@/features/library/types';
 import styles from './VideoThumbnail.module.css';
 
 // 16:9 video frame with a m:ss duration badge (bottom-right) and, when

@@ -1,0 +1,44 @@
+// Enrollment, payment and progress types as the frontend receives them from the API —
+// part of the contract the backend must satisfy.
+
+import type { CourseSummary } from '@/features/courses/types';
+import type { ISODate, Id, PersonSummary } from '@/shared/types';
+
+export interface Enrollment {
+  _id: Id;
+  studentId: Id;
+  courseId: Id;
+  enrolledAt: ISODate;
+  student: PersonSummary | null;
+  course: CourseSummary | null;
+  /** Status of the payment for this student + course, if any. */
+  paymentStatus: PaymentStatus | null;
+}
+
+export type EnrollmentInput = Pick<Enrollment, 'studentId' | 'courseId'>;
+
+export const PAYMENT_STATUSES = ['paid', 'pending', 'refunded', 'failed'] as const;
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
+
+export const PAYMENT_METHODS = ['card', 'upi', 'netbanking'] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+
+export interface Payment {
+  _id: Id;
+  studentId: Id;
+  courseId: Id;
+  amount: number;
+  currency: 'INR';
+  status: PaymentStatus;
+  method: PaymentMethod;
+  createdAt: ISODate;
+  student: PersonSummary | null;
+  course: CourseSummary | null;
+}
+
+export type PaymentInput = Pick<Payment, 'studentId' | 'courseId' | 'amount' | 'status' | 'method'>;
+
+export interface CourseProgress {
+  courseId: Id;
+  lessonCompleted: Id[];
+}

@@ -11,7 +11,8 @@ import Input from '@/shared/ui/Input';
 import Select from '@/shared/ui/Select';
 import { IconPlus } from '@/shared/ui/icons';
 import QueryState from '@/shared/ui/QueryState';
-import type { Educator, Library } from '@/types/entities';
+import type { Library } from '@/features/library/types';
+import type { Educator } from '@/features/people/types';
 import LibraryCard from '../LibraryCard';
 import styles from './VideoLibrary.module.css';
 

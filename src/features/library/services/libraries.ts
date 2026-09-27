@@ -1,4 +1,4 @@
-import type { Library } from '@/types/entities';
+import type { Library } from '@/features/library/types';
 import { db, mockRequest } from '@/api/mock/db';
 
 // Backend: GET /libraries?educatorId=, GET /libraries/:id, POST /libraries,

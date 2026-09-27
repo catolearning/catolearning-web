@@ -10,7 +10,9 @@ import type { Column } from '@/shared/data-table/CollectionTable';
 import CrudCollection from '@/shared/data-table/CrudCollection';
 import type { FieldSchema, FormValues } from '@/shared/data-table/RecordDrawer';
 import { assets } from '@/assets/assets';
-import type { Course, Enrollment, EnrollmentInput, Student } from '@/types/entities';
+import type { Course } from '@/features/courses/types';
+import type { Enrollment, EnrollmentInput } from '@/features/enrollments/types';
+import type { Student } from '@/features/people/types';
 
 const COLUMNS: Column<Enrollment>[] = [
   {

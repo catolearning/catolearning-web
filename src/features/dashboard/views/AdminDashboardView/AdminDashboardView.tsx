@@ -7,7 +7,7 @@ import StatCard, { StatGrid } from '@/features/dashboard/components/StatCard';
 import DashboardPanel, { type DashboardColumn } from '@/features/dashboard/components/DashboardPanel';
 import PersonCell from '@/shared/data-table/PersonCell';
 import { IconCourses, IconStudents, IconPayments, IconEnrollments } from '@/shared/ui/icons';
-import type { Enrollment, Payment } from '@/types/entities';
+import type { Enrollment, Payment } from '@/features/enrollments/types';
 import styles from './AdminDashboardView.module.css';
 
 const enrollmentColumns: DashboardColumn<Enrollment>[] = [

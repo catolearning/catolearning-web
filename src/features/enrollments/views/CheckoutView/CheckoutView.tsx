@@ -11,7 +11,8 @@ import { useToast } from '@/shared/ui/Toast';
 import QueryState from '@/shared/ui/QueryState';
 import OrderSummary from '@/features/enrollments/components/OrderSummary';
 import PaymentMethodPicker from '@/features/enrollments/components/PaymentMethodPicker';
-import type { Course, PaymentMethod } from '@/types/entities';
+import type { Course } from '@/features/courses/types';
+import type { PaymentMethod } from '@/features/enrollments/types';
 import styles from './CheckoutView.module.css';
 
 export default function CheckoutView({ courseId }: { courseId: string }) {

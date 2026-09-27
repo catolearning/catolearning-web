@@ -5,7 +5,7 @@ import { useTestimonials } from '@/features/home/queries/testimonials';
 import StarRating from '@/shared/ui/StarRating';
 import SectionHeader from '../SectionHeader';
 import cx from '@/shared/lib/cx';
-import type { Testimonial } from '@/types/entities';
+import type { Testimonial } from '@/features/home/types';
 import styles from './TestimonialsSection.module.css';
 
 // Compact card for the marquee track, at every breakpoint — a scrolling

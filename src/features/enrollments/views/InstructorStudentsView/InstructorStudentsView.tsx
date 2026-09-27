@@ -8,7 +8,7 @@ import CollectionTable, { type Column } from '@/shared/data-table/CollectionTabl
 import PersonCell from '@/shared/data-table/PersonCell';
 import PaymentStatusBadge from '@/features/enrollments/components/PaymentStatusBadge';
 import { assets } from '@/assets/assets';
-import type { Enrollment } from '@/types/entities';
+import type { Enrollment } from '@/features/enrollments/types';
 
 const COLUMNS: Column<Enrollment>[] = [
   {

@@ -11,7 +11,7 @@
 import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import * as authService from '@/features/auth/services/auth';
-import type { Role, User } from '@/types/entities';
+import type { Role, User } from '@/shared/types';
 
 interface AuthContextValue {
   /** False during server render and hydration, before the session is read. */

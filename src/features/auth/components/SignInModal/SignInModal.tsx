@@ -10,7 +10,7 @@ import Logo from '@/shared/ui/Logo';
 import Modal from '@/shared/ui/Modal';
 import { useAuth } from '@/features/auth/authStore';
 import cx from '@/shared/lib/cx';
-import type { Role } from '@/types/entities';
+import type { Role } from '@/shared/types';
 import styles from './SignInModal.module.css';
 
 interface SignInModalContextValue {

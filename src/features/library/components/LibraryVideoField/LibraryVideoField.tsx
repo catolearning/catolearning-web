@@ -7,7 +7,7 @@ import PickerModal from '@/shared/data-table/PickerModal';
 import BunnyVideoPanel from '../BunnyVideoPanel';
 import { IconTrash, IconSettings, IconVideo } from '@/shared/ui/icons';
 import { snapshotVideo } from '@/features/library/lib/bunny';
-import type { Video, VideoMeta } from '@/types/entities';
+import type { Video, VideoMeta } from '@/features/library/types';
 import styles from './LibraryVideoField.module.css';
 
 // Per-lecture video selector. A lecture only ever picks an already-uploaded

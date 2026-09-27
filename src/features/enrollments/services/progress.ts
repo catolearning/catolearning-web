@@ -1,4 +1,4 @@
-import type { CourseProgress } from '@/types/entities';
+import type { CourseProgress } from '@/features/enrollments/types';
 import { db, mockRequest } from '@/api/mock/db';
 import { requireSession } from '@/api/mock/session';
 import type { ProgressRecord } from '@/api/mock/types';

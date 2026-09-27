@@ -8,7 +8,7 @@ import CollectionTable, { type Column } from '@/shared/data-table/CollectionTabl
 import { useDeleteCourse } from '@/features/courses/queries/courses';
 import { calculateRating, discountedPrice } from '@/features/courses/lib/courseStats';
 import { formatCurrency } from '@/shared/lib/format';
-import type { Course } from '@/types/entities';
+import type { Course } from '@/features/courses/types';
 import styles from './CoursesTable.module.css';
 
 interface CoursesTableProps {

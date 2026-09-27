@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import RequireRole from '@/features/auth/components/RequireRole';
-import type { Role } from '@/types/entities';
+import type { Role } from '@/shared/types';
 import PanelSidebar, { type NavItem } from '../PanelSidebar';
 import Topbar from '../Topbar';
 import styles from './PanelShell.module.css';

@@ -3,7 +3,7 @@ import { assets } from '@/assets/assets';
 import { calculateCourseDuration, calculateRating, calculateNoOfLessons, discountedPrice } from '@/features/courses/lib/courseStats';
 import { formatPrice } from '@/shared/lib/format';
 import LessonEmbed from '@/shared/ui/LessonEmbed';
-import type { Course } from '@/types/entities';
+import type { Course } from '@/features/courses/types';
 import styles from './PurchaseCard.module.css';
 
 const PERKS = [

@@ -9,7 +9,9 @@ import PaymentStatusBadge from '@/features/enrollments/components/PaymentStatusB
 import type { Column } from '@/shared/data-table/CollectionTable';
 import CrudCollection from '@/shared/data-table/CrudCollection';
 import type { FieldSchema, FormValues } from '@/shared/data-table/RecordDrawer';
-import type { Course, Payment, PaymentInput, PaymentMethod, PaymentStatus, Student } from '@/types/entities';
+import type { Course } from '@/features/courses/types';
+import type { Payment, PaymentInput, PaymentMethod, PaymentStatus } from '@/features/enrollments/types';
+import type { Student } from '@/features/people/types';
 import styles from './PaymentsView.module.css';
 
 const STATUS_OPTIONS: { value: PaymentStatus; label: string }[] = [

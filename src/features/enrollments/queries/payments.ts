@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import * as paymentsService from '@/features/enrollments/services/payments';
-import type { PaymentInput } from '@/types/entities';
+import type { PaymentInput } from '@/features/enrollments/types';
 import { ENROLLMENT_AFFECTED } from './enrollments';
 import { keys } from '@/shared/query/keys';
 import { useApiMutation } from '@/shared/query/useApiMutation';

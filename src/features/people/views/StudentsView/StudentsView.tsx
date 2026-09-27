@@ -8,7 +8,7 @@ import type { Column } from '@/shared/data-table/CollectionTable';
 import CrudCollection from '@/shared/data-table/CrudCollection';
 import type { FieldSchema, FormValues } from '@/shared/data-table/RecordDrawer';
 import { assets } from '@/assets/assets';
-import type { Student, StudentInput } from '@/types/entities';
+import type { Student, StudentInput } from '@/features/people/types';
 
 const FIELDS: FieldSchema[] = [
   { key: 'name', label: 'Name', type: 'text', required: true },

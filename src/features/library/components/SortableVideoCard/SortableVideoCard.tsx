@@ -4,7 +4,7 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { formatFileSize } from '@/shared/lib/format';
 import { IconTrash, IconSettings, IconGrip, IconPlay } from '@/shared/ui/icons';
-import type { Video } from '@/types/entities';
+import type { Video } from '@/features/library/types';
 import VideoThumbnail from '../VideoThumbnail';
 import styles from './SortableVideoCard.module.css';
 

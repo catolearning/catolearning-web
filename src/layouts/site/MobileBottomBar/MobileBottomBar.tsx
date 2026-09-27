@@ -8,7 +8,7 @@ import { assets } from '@/assets/assets';
 import { useAuth } from '@/features/auth/authStore';
 import { IconDashboard } from '@/shared/ui/icons';
 import cx from '@/shared/lib/cx';
-import type { Role } from '@/types/entities';
+import type { Role } from '@/shared/types';
 import styles from './MobileBottomBar.module.css';
 
 interface Tab {

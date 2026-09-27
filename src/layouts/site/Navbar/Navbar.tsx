@@ -7,7 +7,7 @@ import { useSignInModal } from '@/features/auth/components/SignInModal';
 import Logo from '@/shared/ui/Logo';
 import cx from '@/shared/lib/cx';
 import AvatarMenu from '../AvatarMenu';
-import type { Role } from '@/types/entities';
+import type { Role } from '@/shared/types';
 import styles from './Navbar.module.css';
 
 // What the primary nav link (next to the avatar) points to, once signed
