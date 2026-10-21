@@ -16,7 +16,8 @@ export const GET = route(
         AND: [
           publishedOnly ? { isPublished: true } : {},
           educatorId ? { educatorId } : {},
-          search ? { courseTitle: { contains: search, mode: 'insensitive' } } : {},
+          // SQLite's LIKE already ignores case (for ASCII), so no `mode` is needed.
+          search ? { courseTitle: { contains: search } } : {},
         ],
       },
       include: courseInclude,

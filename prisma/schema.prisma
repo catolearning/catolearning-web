@@ -7,7 +7,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
 }
 
 enum Role {
@@ -173,7 +173,8 @@ model Payment {
 
 model Progress {
   id              String   @id @default(cuid())
-  lessonCompleted String[]
+  /// Lesson ids (string[]). SQLite has no list columns, so it is JSON.
+  lessonCompleted Json     @default("[]")
 
   studentId String
   student   User   @relation(fields: [studentId], references: [id], onDelete: Cascade)
@@ -207,8 +208,8 @@ model Video {
 model Library {
   id        String   @id @default(cuid())
   name      String
-  /// Ordered Video ids.
-  videoIds  String[]
+  /// Ordered Video ids (string[]). SQLite has no list columns, so it is JSON.
+  videoIds  Json     @default("[]")
   createdAt DateTime @default(now())
 }
 

@@ -11,3 +11,9 @@ next-env.d.ts
 # Environment and generated Prisma client
 .env
 src/generated
+
+# Local SQLite database
+prisma/*.db
+prisma/*.db-journal
+prisma/*.db-wal
+prisma/*.db-shm

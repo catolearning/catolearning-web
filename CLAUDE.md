@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 CatoLearning is a course marketplace (an LMS). Students buy and watch video courses; admins run everything else (courses, the video library, educator profiles, enrollments, payments).
-It is one Next.js 16 app (App Router, React 19, TS) with the frontend in `src/features` and the backend in `src/app/api` (Prisma 7 on Postgres).
+It is one Next.js 16 app (App Router, React 19, TS) with the frontend in `src/features` and the backend in `src/app/api` (Prisma 7 on SQLite).
 Auth is Auth.js v5 with Google only. Payments go through Razorpay and video through Bunny Stream.
 `README.md` covers setup and the architecture in prose. This file covers what you need to change code safely.
 
@@ -19,7 +19,8 @@ npx prisma studio    # browse the DB
 ```
 
 - There is **no test suite**. To verify a change, run `npm run lint`, then `npm run build`. For UI or flow changes, also run the app.
-- Local Postgres comes from `compose.yaml`: the container is `catolearning-web-db` on port **5434**, and the data is in the volume `catolearning-web-db-data`. Start it with `docker compose up -d`. `docker compose down` keeps the data; `down -v` deletes it.
+- The database is SQLite: locally the git-ignored file `prisma/dev.db` (`DATABASE_URL="file:./prisma/dev.db"`), opened through `@prisma/adapter-better-sqlite3`. There is no database service to start. Production is one DigitalOcean VPS with the file outside the app folder (see README "Deploying").
+- `prisma migrate diff` writes SQLite JSON defaults unquoted (`DEFAULT []`), which SQLite rejects. Check new migrations and quote them (`DEFAULT '[]'`).
 - `.env` holds real keys. Never print, commit or copy its values. `.env.example` lists the variables.
 - Without Razorpay or Bunny keys, checkout and uploads return 503. That's expected and not a bug.
 
@@ -27,7 +28,7 @@ npx prisma studio    # browse the DB
 
 ```
 view/component → queries/ (TanStack hooks) → services/ (http) → src/api/http.ts
-  → src/app/api/**/route.ts → src/server/* (guard, schemas, serializers, prisma) → Postgres
+  → src/app/api/**/route.ts → src/server/* (guard, schemas, serializers, prisma) → SQLite
 ```
 
 Every feature in `src/features/<name>/` has the same shape:
@@ -78,6 +79,7 @@ Check `src/shared/ui/` (Button, Modal, Drawer, Toast, QueryState, FormField…) 
 - **API shapes use `_id`, the database uses `id`.** The serializers map between them. Frontend types (`features/*/types.ts`) are the API contract. Changing one means changing the matching serializer, and the reverse.
 - **Security is enforced on the server only.** `RequireRole` in the UI is only there for UX. Every route must check roles itself. Checkout prices come from the DB, never the client. Course descriptions are sanitized with `sanitize-html` in the schemas. Bunny playback URLs are signed per request and only for lessons the caller may watch.
 - Payments: `me/checkout` creates the Razorpay order and `me/checkout/verify` checks the signature, then fulfils it. `webhooks/razorpay` is the fallback for tabs closed before verify ran. Both call `fulfilOrder`/`failOrder` in `src/server/razorpay.ts`, so keep those idempotent. The webhook is the one route **not** wrapped in `route()`: it is signed by Razorpay, not a session.
+- **SQLite has no list columns.** Id lists (`Library.videoIds`, `Progress.lessonCompleted`) are `Json` columns: read them through `idList()` from `@/server/db` and write whole arrays (there's no `push` or `has`). There's no `mode: 'insensitive'` either; `contains` already ignores ASCII case.
 - Roles: `student | admin` only. New Google accounts are students. `ADMIN_EMAILS` promotes users to admin on sign-in.
 - **Educators are profiles, not users.** The `Educator` table (name, photo, bio) is separate from `User`, managed by admins and shown on courses. Educators never sign in, so don't add educator-scoped permissions.
 - The video library (libraries + videos) is one pool shared by all admins; nothing in it belongs to an educator.

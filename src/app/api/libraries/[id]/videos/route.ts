@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { ApiError } from '@/api/errors';
 import { BUNNY_STATUS, getBunnyVideo } from '@/server/bunny';
-import { prisma } from '@/server/db';
+import { idList, prisma } from '@/server/db';
 import { parseBody, route } from '@/server/guard';
 import { findLibrary } from '@/server/library';
 import { toVideo } from '@/server/serializers';
@@ -26,7 +26,9 @@ export const POST = route<{ id: string }>(
           status: 'ready',
         },
       });
-      await tx.library.update({ where: { id: library.id }, data: { videoIds: { push: row.id } } });
+      // Re-read inside the transaction so a concurrent upload isn't dropped.
+      const { videoIds } = await tx.library.findUniqueOrThrow({ where: { id: library.id }, select: { videoIds: true } });
+      await tx.library.update({ where: { id: library.id }, data: { videoIds: [...idList(videoIds), row.id] } });
       return row;
     });
     return toVideo(video);

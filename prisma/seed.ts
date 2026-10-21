@@ -1,12 +1,12 @@
 import 'dotenv/config';
-import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3';
 import { PrismaClient } from '../src/generated/prisma/client';
 import { seed } from './seed-data';
 
 // Loads the demo data into an empty database: `npm run db:seed`.
 // Ids from the seed are kept, so links between rows survive.
 
-const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
+const prisma = new PrismaClient({ adapter: new PrismaBetterSqlite3({ url: process.env.DATABASE_URL! }) });
 const date = (iso: string) => new Date(iso);
 
 async function main() {

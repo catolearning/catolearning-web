@@ -1,5 +1,5 @@
 import { ApiError } from '@/api/errors';
-import { prisma } from '@/server/db';
+import { idList, prisma } from '@/server/db';
 import { parseBody, route } from '@/server/guard';
 import { deleteVideos, findLibrary } from '@/server/library';
 import { libraryPatch } from '@/server/schemas';
@@ -18,7 +18,7 @@ export const PATCH = route<Params>(async (req, { params }) => {
   const library = await findLibrary(params.id);
   const patch = await parseBody(req, libraryPatch);
   if (patch.videoIds) {
-    const current = new Set(library.videoIds);
+    const current = new Set(idList(library.videoIds));
     if (patch.videoIds.length !== current.size || !patch.videoIds.every((id) => current.has(id))) {
       throw new ApiError(400, 'videoIds must be a reordering of the library');
     }
@@ -30,6 +30,6 @@ export const PATCH = route<Params>(async (req, { params }) => {
 // videos go too. Lessons that already picked one keep their own snapshot.
 export const DELETE = route<Params>(async (_req, { params }) => {
   const library = await findLibrary(params.id);
-  await deleteVideos(library.videoIds);
+  await deleteVideos(idList(library.videoIds));
   await prisma.library.delete({ where: { id: params.id } });
 }, options);

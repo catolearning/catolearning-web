@@ -1,15 +1,14 @@
 # CatoLearning
 
 Next.js (App Router) + TypeScript + TanStack Query on the frontend; the
-backend is Next.js route handlers (`src/app/api`) over PostgreSQL with
+backend is Next.js route handlers (`src/app/api`) over SQLite with
 Prisma, Google sign-in via Auth.js, Razorpay for payments and Bunny Stream
 for video.
 
 ```bash
 cp .env.example .env      # then fill in the keys (see below)
-docker compose up -d      # Postgres on localhost:5434 (compose.yaml)
 npm install               # also generates the Prisma client
-npm run db:migrate        # create/update tables
+npm run db:migrate        # create/update tables (in the SQLite file prisma/dev.db)
 npm run db:seed           # demo courses, students, payments (empty DB only)
 npm run dev               # http://localhost:3000
 npm run lint              # includes the architecture boundary checks
@@ -20,7 +19,7 @@ npm run build             # also type-checks
 
 | Variable | What it's for |
 |---|---|
-| `DATABASE_URL` | Postgres connection string |
+| `DATABASE_URL` | SQLite file, e.g. `file:./prisma/dev.db` (relative to the project folder) |
 | `AUTH_SECRET` | Session signing — `npx auth secret` |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Google OAuth client. Redirect URI: `<site>/api/auth/callback/google` |
 | `ADMIN_EMAILS` | Comma-separated emails that become admins on sign-in |
@@ -40,6 +39,19 @@ Everyone signs in with Google. New accounts are students; emails in
 everything in `/admin`. Educators are profiles (name, photo, bio) that
 admins manage on the Educators page and attach to courses; they don't sign
 in. Seeded demo users have example emails, so nobody can sign in as them.
+
+### Deploying (one VPS)
+
+The database is one SQLite file, so the app runs on a single server:
+
+- Keep the file outside the app folder so deploys never touch it, e.g.
+  `DATABASE_URL="file:/var/lib/catolearning/catolearning.db"`.
+- On each deploy: `npm ci`, `npx prisma migrate deploy`, `npm run build`,
+  then restart `npm start`.
+- Behind a reverse proxy (nginx), set `AUTH_TRUST_HOST=true`; otherwise
+  Auth.js rejects the host and nobody can sign in.
+- Back up with `sqlite3 <file> ".backup <copy>"` (safe while the app
+  runs), e.g. nightly from cron.
 
 ## Structure: one folder per feature
 
@@ -90,7 +102,7 @@ features/<name>/
 ## How data flows
 
 ```
-view/component ──► queries/ ──► services/ ──► api/http.ts ──► app/api/**/route.ts ──► server/ ──► Postgres
+view/component ──► queries/ ──► services/ ──► api/http.ts ──► app/api/**/route.ts ──► server/ ──► SQLite
 ```
 
 - **Components never import services or the http client.** They call query

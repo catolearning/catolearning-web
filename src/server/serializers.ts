@@ -8,7 +8,7 @@ import type { PersonSummary } from '@/shared/types';
 import type { Prisma } from '@/generated/prisma/client';
 import { embedUrl } from './bunny';
 import type { Caller } from './guard';
-import { prisma } from './db';
+import { idList, prisma } from './db';
 
 // Database rows -> the response shapes in each feature's types.ts. Each
 // `*Include` is the Prisma include its serializer needs.
@@ -175,6 +175,6 @@ export const toVideo = (row: VideoRow): Video => ({
 export const toLibrary = (row: Prisma.LibraryGetPayload<object>): Library => ({
   _id: row.id,
   name: row.name,
-  videoIds: row.videoIds,
+  videoIds: idList(row.videoIds),
   createdAt: row.createdAt.toISOString(),
 });
