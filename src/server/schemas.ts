@@ -72,7 +72,7 @@ const personInput = {
   imageUrl: z.string().default(''),
 };
 
-export const educatorInput = z.object({ ...personInput, bio: z.string().optional() });
+export const educatorInput = z.object({ name: personInput.name, imageUrl: personInput.imageUrl, bio: z.string().optional() });
 export const studentInput = z.object(personInput);
 
 export const enrollmentInput = z.object({ studentId: z.string(), courseId: z.string() });
@@ -85,7 +85,7 @@ export const paymentInput = z.object({
   method: z.enum(['card', 'upi', 'netbanking']),
 });
 
-export const libraryInput = z.object({ educatorId: z.string(), name: z.string().trim().min(1) });
+export const libraryInput = z.object({ name: z.string().trim().min(1) });
 export const libraryPatch = z.object({ name: z.string().trim().min(1), videoIds: z.array(z.string()) }).partial();
 
 export const videoPatch = videoMeta.omit({ videoId: true, status: true, durationSeconds: true }).extend({ fileSizeBytes: z.number() }).partial();

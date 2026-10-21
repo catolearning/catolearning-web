@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-CatoLearning is a course marketplace (an LMS). Students buy and watch video courses, instructors write courses and upload videos, and admins run the platform.
+CatoLearning is a course marketplace (an LMS). Students buy and watch video courses; admins run everything else (courses, the video library, educator profiles, enrollments, payments).
 It is one Next.js 16 app (App Router, React 19, TS) with the frontend in `src/features` and the backend in `src/app/api` (Prisma 7 on Postgres).
 Auth is Auth.js v5 with Google only. Payments go through Razorpay and video through Bunny Stream.
 `README.md` covers setup and the architecture in prose. This file covers what you need to change code safely.
@@ -48,13 +48,12 @@ When a feature needs something from another feature, export it from that feature
 
 ### New or changed API endpoint
 1. Write `src/app/api/<path>/route.ts`. Export `GET`/`POST`/`PATCH`/`DELETE = route(handler, { roles: [...] })` from `@/server/guard`.
-   - Leaving out `roles` means any signed-in user can call it. `{ public: true }` allows signed-out callers, and then `caller` is null.
+   - Leaving out `roles` means any signed-in user can call it. `{ public: true }` allows signed-out callers, and then `caller` is null. Management routes use `{ roles: ['admin'] }`.
    - `params` comes in already awaited inside `ctx.params`. Return a value to send JSON, or `undefined` to send 204.
 2. Validate the body with `parseBody(req, schema)`, using a zod schema in `src/server/schemas.ts`. Schemas accept only fields the client may set. The server owns ids, timestamps, counts and **prices**.
-3. Check ownership with `assertOwner(caller, educatorId)`, `isOwner`, or `scopedEducatorId` for list filters. Instructors may only touch their own records.
-4. Return data through a serializer in `src/server/serializers.ts`, with its matching `*Include`. Never return raw Prisma rows.
-5. Throw `new ApiError(status, message)` from `@/api/errors` to send an error. Prisma not-found, unique and foreign-key errors are mapped to 404/409 automatically.
-6. Add the client function in `features/<name>/services/` (one `http` call each) and a hook in `queries/`.
+3. Return data through a serializer in `src/server/serializers.ts`, with its matching `*Include`. Never return raw Prisma rows.
+4. Throw `new ApiError(status, message)` from `@/api/errors` to send an error. Prisma not-found, unique and foreign-key errors are mapped to 404/409 automatically.
+5. Add the client function in `features/<name>/services/` (one `http` call each) and a hook in `queries/`.
 
 ### New query or mutation hook
 - Add cache keys **only** in `src/shared/query/keys.ts`. The first segment is the resource. `mine` keys include the user id.
@@ -67,8 +66,7 @@ Commit the generated migration folder. `src/generated/` is git-ignored.
 
 ### New page
 Add `src/app/<route>/page.tsx` that awaits `params` (it's a Promise in Next 16) and renders a view: `<CourseEditorView scope="admin" courseId={id} />`.
-Route groups: `(student)` uses the site chrome, and `admin/` and `instructor/` use the panel shells from `src/layouts/panel`.
-Admin and instructor screens usually share one view that takes a `scope` prop.
+Route groups: `(student)` uses the site chrome, and `admin/` uses the panel shell from `src/layouts/panel`.
 
 ### New component
 Use the folder `Name/Name.tsx`, `Name/Name.module.css` and `Name/index.ts` (`export { default } from './Name';`). Use a default export.
@@ -78,9 +76,11 @@ Check `src/shared/ui/` (Button, Modal, Drawer, Toast, QueryState, FormField…) 
 ## Conventions and gotchas
 
 - **API shapes use `_id`, the database uses `id`.** The serializers map between them. Frontend types (`features/*/types.ts`) are the API contract. Changing one means changing the matching serializer, and the reverse.
-- **Security is enforced on the server only.** `RequireRole` and instructor scoping in the UI are only there for UX. Every route must check roles and ownership itself. Checkout prices come from the DB, never the client. Course descriptions are sanitized with `sanitize-html` in the schemas. Bunny playback URLs are signed per request and only for lessons the caller may watch.
+- **Security is enforced on the server only.** `RequireRole` in the UI is only there for UX. Every route must check roles itself. Checkout prices come from the DB, never the client. Course descriptions are sanitized with `sanitize-html` in the schemas. Bunny playback URLs are signed per request and only for lessons the caller may watch.
 - Payments: `me/checkout` creates the Razorpay order and `me/checkout/verify` checks the signature, then fulfils it. `webhooks/razorpay` is the fallback for tabs closed before verify ran. Both call `fulfilOrder`/`failOrder` in `src/server/razorpay.ts`, so keep those idempotent. The webhook is the one route **not** wrapped in `route()`: it is signed by Razorpay, not a session.
-- Roles: `student | instructor | admin`. New Google accounts are students. `ADMIN_EMAILS` promotes users to admin on sign-in. Admins make instructors from the Educators page.
+- Roles: `student | admin` only. New Google accounts are students. `ADMIN_EMAILS` promotes users to admin on sign-in.
+- **Educators are profiles, not users.** The `Educator` table (name, photo, bio) is separate from `User`, managed by admins and shown on courses. Educators never sign in, so don't add educator-scoped permissions.
+- The video library (libraries + videos) is one pool shared by all admins; nothing in it belongs to an educator.
 - Styling: CSS Modules plus the variables in `src/styles/tokens.css`. Use tokens, not hard-coded colors. Write mobile-first media queries with literal min-widths (640/768/1024/1280). There is no Tailwind.
 - Class names: use `cx` from `@/shared/lib/cx`. Format prices and dates with `@/shared/lib/format`.
 - Code style: single quotes, semicolons, 2-space indent, long lines (~140) are fine, `@/` path alias. Comments explain *why* in short `//` lines above the code. Match the density around you.

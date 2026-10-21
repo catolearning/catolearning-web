@@ -9,9 +9,6 @@ const AFFECTED = [keys.educators.all, keys.courses.all];
 
 export const useEducators = () => useQuery({ queryKey: keys.educators.list, queryFn: educatorsService.listEducators });
 
-export const useEducator = (id: string) =>
-  useQuery({ queryKey: keys.educators.detail(id), queryFn: () => educatorsService.getEducator(id), enabled: Boolean(id) });
-
 export const useCreateEducator = () => useApiMutation((input: EducatorInput) => educatorsService.createEducator(input), AFFECTED);
 
 export const useUpdateEducator = () =>

@@ -7,12 +7,11 @@ import { http } from '@/api/http';
 // and token-signing key never reach the browser.
 
 export interface VideoFilters {
-  educatorId?: string;
   /** Only the videos in this library (unordered — order lives on the library). */
   libraryId?: string;
 }
 
-export const listVideos = (filters: VideoFilters = {}) => http.get<Video[]>('/videos', { educatorId: filters.educatorId, libraryId: filters.libraryId });
+export const listVideos = (filters: VideoFilters = {}) => http.get<Video[]>('/videos', { libraryId: filters.libraryId });
 
 export interface UploadedVideo {
   videoId: string;

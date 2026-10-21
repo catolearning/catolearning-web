@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import * as enrollmentsService from '@/features/enrollments/services/enrollments';
-import type { EnrollmentFilters } from '@/features/enrollments/services/enrollments';
 import type { EnrollmentInput, PaymentMethod } from '@/features/enrollments/types';
 import { useAuth } from '@/features/auth';
 import { keys } from '@/shared/query/keys';
@@ -11,8 +10,7 @@ import { useApiMutation } from '@/shared/query/useApiMutation';
 // both dashboards.
 export const ENROLLMENT_AFFECTED = [keys.enrollments.all, keys.payments.all, keys.students.all, keys.courses.all, keys.dashboard.all];
 
-export const useEnrollments = (filters: EnrollmentFilters = {}) =>
-  useQuery({ queryKey: keys.enrollments.list(filters), queryFn: () => enrollmentsService.listEnrollments(filters) });
+export const useEnrollments = () => useQuery({ queryKey: keys.enrollments.list, queryFn: enrollmentsService.listEnrollments });
 
 export const useCreateEnrollment = () => useApiMutation((input: EnrollmentInput) => enrollmentsService.createEnrollment(input), ENROLLMENT_AFFECTED);
 

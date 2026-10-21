@@ -23,11 +23,10 @@ const BASE_TABS: Tab[] = [
   { name: 'Courses', href: '/course-list', icon: assets.search_icon },
 ];
 
-// Third tab mirrors the desktop navbar's role link (My Enrollments /
-// Instructor Panel / Admin Panel) — signed-out visitors and students still
-// get the enrollments tab, instructors/admins get their panel instead.
+// Third tab mirrors the desktop navbar's role link (My Enrollments / Admin
+// Panel) — signed-out visitors and students get the enrollments tab, admins
+// get their panel instead.
 const ROLE_TABS: Partial<Record<Role, Tab>> = {
-  instructor: { name: 'Instructor', href: '/instructor' },
   admin: { name: 'Admin', href: '/admin' },
 };
 const DEFAULT_TAB: Tab = { name: 'Learning', href: '/my-enrollments', icon: assets.my_course_icon };

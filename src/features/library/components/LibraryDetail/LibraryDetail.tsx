@@ -38,8 +38,6 @@ const parentPath = (pathname: string) => pathname.split('/').slice(0, -1).join('
 
 interface LibraryDetailProps {
   libraryId: string;
-  /** Instructor panel: only this educator's libraries can be opened. */
-  lockedEducatorId?: string | null;
 }
 
 // One library's own page, reached by clicking it on VideoLibrary's list (or
@@ -49,7 +47,7 @@ interface LibraryDetailProps {
 // enters the pool. Since a video only ever belongs to the one library it was
 // uploaded into (no cross-library reuse), deleting it here is a real delete,
 // not just an unlink.
-export default function LibraryDetail({ libraryId, lockedEducatorId }: LibraryDetailProps) {
+export default function LibraryDetail({ libraryId }: LibraryDetailProps) {
   const pathname = usePathname();
   const libraryQuery = useLibrary(libraryId);
   const videosQuery = useVideos({ libraryId });
@@ -57,7 +55,7 @@ export default function LibraryDetail({ libraryId, lockedEducatorId }: LibraryDe
   return (
     <QueryState queries={[libraryQuery, videosQuery]}>
       {(library, videos) =>
-        library && (!lockedEducatorId || library.educatorId === lockedEducatorId) ? (
+        library ? (
           <LibraryPage library={library} videos={videos} />
         ) : (
           <div className={styles.notFound}>

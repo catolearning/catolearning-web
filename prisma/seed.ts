@@ -15,11 +15,9 @@ async function main() {
     return;
   }
 
+  await prisma.educator.createMany({ data: seed.educators.map((e) => ({ id: e._id, name: e.name, image: e.imageUrl, bio: e.bio })) });
   await prisma.user.createMany({
-    data: [
-      ...seed.educators.map((e) => ({ id: e._id, name: e.name, email: e.email, image: e.imageUrl, bio: e.bio, role: 'instructor' as const })),
-      ...seed.students.map((s) => ({ id: s._id, name: s.name, email: s.email, image: s.imageUrl, role: 'student' as const, createdAt: date(s.joinedAt) })),
-    ],
+    data: seed.students.map((s) => ({ id: s._id, name: s.name, email: s.email, image: s.imageUrl, role: 'student' as const, createdAt: date(s.joinedAt) })),
   });
 
   for (const c of seed.courses) {
@@ -71,11 +69,10 @@ async function main() {
       chapters: v.chapters as object[],
       captions: v.captions as object[],
       createdAt: date(v.createdAt),
-      educatorId: v.educatorId,
     })),
   });
   await prisma.library.createMany({
-    data: seed.libraries.map((l) => ({ id: l._id, name: l.name, videoIds: l.videoIds, educatorId: l.educatorId, createdAt: date(l.createdAt) })),
+    data: seed.libraries.map((l) => ({ id: l._id, name: l.name, videoIds: l.videoIds, createdAt: date(l.createdAt) })),
   });
   await prisma.testimonial.createMany({ data: seed.testimonials.map((t, position) => ({ ...t, position })) });
 

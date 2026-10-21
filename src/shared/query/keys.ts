@@ -14,7 +14,6 @@ export const keys = {
   educators: {
     all: ['educators'] as const,
     list: ['educators', 'list'] as const,
-    detail: (id: string) => ['educators', 'detail', id] as const,
   },
   students: {
     all: ['students'] as const,
@@ -22,7 +21,7 @@ export const keys = {
   },
   enrollments: {
     all: ['enrollments'] as const,
-    list: (filters: object = {}) => ['enrollments', 'list', filters] as const,
+    list: ['enrollments', 'list'] as const,
     mine: (userId: string | undefined) => ['enrollments', 'mine', userId] as const,
   },
   payments: {
@@ -32,11 +31,10 @@ export const keys = {
   dashboard: {
     all: ['dashboard'] as const,
     admin: ['dashboard', 'admin'] as const,
-    instructor: (educatorId: string) => ['dashboard', 'instructor', educatorId] as const,
   },
   libraries: {
     all: ['libraries'] as const,
-    list: (educatorId?: string) => ['libraries', 'list', educatorId] as const,
+    list: ['libraries', 'list'] as const,
     detail: (id: string) => ['libraries', 'detail', id] as const,
   },
   videos: {

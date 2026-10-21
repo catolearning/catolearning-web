@@ -36,10 +36,10 @@ answer 503 until they're set.
 ### Accounts and roles
 
 Everyone signs in with Google. New accounts are students; emails in
-`ADMIN_EMAILS` become admins. An admin makes someone an instructor by
-adding them on the Educators page by email, which also promotes an
-existing student account. Seeded demo users have example emails, so
-nobody can sign in as them.
+`ADMIN_EMAILS` become admins. Those are the only two roles: admins run
+everything in `/admin`. Educators are profiles (name, photo, bio) that
+admins manage on the Educators page and attach to courses; they don't sign
+in. Seeded demo users have example emails, so nobody can sign in as them.
 
 ## Structure: one folder per feature
 
@@ -55,11 +55,11 @@ src/
     library/        video library, uploads, Bunny video settings
     enrollments/    checkout, my enrollments, player, progress, admin enrollments & payments
     people/         educators and students
-    dashboard/      admin and instructor dashboards
+    dashboard/      admin dashboard
     home/           landing page
   layouts/
     site/           student site chrome (navbar, footer, mobile tab bar)
-    panel/          admin/instructor panel chrome (sidebar, topbar)
+    panel/          admin panel chrome (sidebar, topbar)
   shared/
     ui/             generic building blocks (Button, Modal, QueryState, Toast…)
     data-table/     searchable tables, CRUD drawer, picker modal
@@ -107,8 +107,8 @@ view/component ──► queries/ ──► services/ ──► api/http.ts ─�
   turns thrown `ApiError`s and validation errors into `{ message }`
   responses. Request bodies are validated with zod (`src/server/schemas.ts`);
   rows are mapped to the `types.ts` shapes in `src/server/serializers.ts`.
-- **Security lives on the server.** `RequireRole` and the instructor
-  scoping in the UI are only UX: the routes check roles and ownership,
+- **Security lives on the server.** `RequireRole` in the UI is only UX:
+  the routes check roles,
   price checkout themselves, sanitize course descriptions, and only return
   playback URLs for lessons the caller may watch. Those URLs are built and
   signed per request.

@@ -67,15 +67,3 @@ export async function parseBody<T extends z.ZodType>(req: Request, schema: T): P
 }
 
 export const searchParams = (req: Request) => new URL(req.url).searchParams;
-
-// Instructors may only touch their own records; admins may touch any.
-export function assertOwner(caller: Caller | null, educatorId: string) {
-  if (!caller) throw new ApiError(401, 'Not signed in');
-  if (caller.role !== 'admin' && caller.id !== educatorId) throw new ApiError(403, 'Forbidden');
-}
-
-export const isOwner = (caller: Caller | null, educatorId: string) => Boolean(caller && (caller.role === 'admin' || caller.id === educatorId));
-
-// Scopes a list query: admins may filter by any educator, instructors
-// always get their own.
-export const scopedEducatorId = (caller: Caller, requested: string | null) => (caller.role === 'admin' ? requested || undefined : caller.id);

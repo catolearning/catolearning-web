@@ -12,7 +12,6 @@ datasource db {
 
 enum Role {
   student
-  instructor
   admin
 }
 
@@ -36,7 +35,7 @@ enum VideoStatus {
   failed
 }
 
-// Educators are users with role instructor, students are role student.
+// Everyone who signs in: students, and admins who run the platform.
 model User {
   id            String    @id @default(cuid())
   name          String?
@@ -44,17 +43,13 @@ model User {
   emailVerified DateTime?
   image         String?
   role          Role      @default(student)
-  bio           String?
   createdAt     DateTime  @default(now())
 
   accounts    Account[]
   sessions    Session[]
-  courses     Course[]
   enrollments Enrollment[]
   payments    Payment[]
   progress    Progress[]
-  videos      Video[]
-  libraries   Library[]
 }
 
 // ---- Auth.js ------------------------------------------------------------
@@ -95,6 +90,18 @@ model VerificationToken {
 
 // ---- Catalogue ----------------------------------------------------------
 
+// A teacher shown on their courses ("by …"). Profiles only: admins manage
+// them, they never sign in.
+model Educator {
+  id        String   @id @default(cuid())
+  name      String
+  image     String?
+  bio       String?
+  createdAt DateTime @default(now())
+
+  courses Course[]
+}
+
 model Course {
   id                String   @id @default(cuid())
   courseTitle       String
@@ -109,7 +116,7 @@ model Course {
   createdAt         DateTime @default(now())
 
   educatorId String
-  educator   User   @relation(fields: [educatorId], references: [id], onDelete: Restrict)
+  educator   Educator @relation(fields: [educatorId], references: [id], onDelete: Restrict)
 
   ratings     CourseRating[]
   enrollments Enrollment[]
@@ -177,6 +184,7 @@ model Progress {
 }
 
 // ---- Video library (Bunny Stream) ---------------------------------------
+// One pool shared by all admins.
 
 model Video {
   id              String      @id @default(cuid())
@@ -194,11 +202,6 @@ model Video {
   /// CaptionTrack[]
   captions        Json        @default("[]")
   createdAt       DateTime    @default(now())
-
-  educatorId String
-  educator   User   @relation(fields: [educatorId], references: [id], onDelete: Cascade)
-
-  @@index([educatorId])
 }
 
 model Library {
@@ -207,11 +210,6 @@ model Library {
   /// Ordered Video ids.
   videoIds  String[]
   createdAt DateTime @default(now())
-
-  educatorId String
-  educator   User   @relation(fields: [educatorId], references: [id], onDelete: Cascade)
-
-  @@index([educatorId])
 }
 
 // ---- Landing page -------------------------------------------------------

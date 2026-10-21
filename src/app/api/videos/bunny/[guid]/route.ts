@@ -14,5 +14,5 @@ export const GET = route<{ guid: string }>(
           : 'processing';
     return { status, durationSeconds: Math.round(video.length), fileSizeBytes: video.storageSize };
   },
-  { roles: ['instructor', 'admin'] }
+  { roles: ['admin'] }
 );

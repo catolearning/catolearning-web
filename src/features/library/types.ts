@@ -35,16 +35,14 @@ export interface VideoMeta {
 
 export interface Video extends VideoMeta {
   _id: Id;
-  educatorId: Id;
   fileSizeBytes: number;
   createdAt: ISODate;
 }
 
-export type VideoPatch = Partial<Omit<Video, '_id' | 'educatorId' | 'createdAt'>>;
+export type VideoPatch = Partial<Omit<Video, '_id' | 'createdAt'>>;
 
 export interface Library {
   _id: Id;
-  educatorId: Id;
   name: string;
   /** Ordered. */
   videoIds: Id[];

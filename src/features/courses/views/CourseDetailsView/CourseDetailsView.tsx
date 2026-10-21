@@ -36,7 +36,7 @@ function CourseDetails({ course }: { course: Course }) {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   // Enrollment only means anything for a signed-in student — a signed-out
-  // visitor (or an instructor/admin previewing this page) was never
+  // visitor (or an admin previewing this page) was never
   // enrolled in anything.
   const isEnrolled = isEnrolledIn(course._id);
 

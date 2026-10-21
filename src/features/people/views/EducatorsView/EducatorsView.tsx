@@ -11,21 +11,19 @@ import type { Educator, EducatorInput } from '@/features/people/types';
 
 const FIELDS: FieldSchema[] = [
   { key: 'name', label: 'Name', type: 'text', required: true },
-  { key: 'email', label: 'Email', type: 'email', required: true },
   { key: 'imageUrl', label: 'Avatar URL', type: 'text' },
   { key: 'bio', label: 'Bio', type: 'textarea' },
 ];
 
 const COLUMNS: Column<Educator>[] = [
   { key: 'name', label: 'Educator', render: (row) => <PersonCell imageUrl={row.imageUrl || assets.profile_img} name={row.name} /> },
-  { key: 'email', label: 'Email' },
+  { key: 'bio', label: 'Bio', render: (row) => row.bio || '—' },
   { key: 'courses', label: 'Courses', render: (row) => row.courseCount },
 ];
 
 // Avatar falls back to the default profile image.
 const toInput = (values: FormValues): EducatorInput => ({
   name: String(values.name),
-  email: String(values.email),
   imageUrl: String(values.imageUrl || assets.profile_img),
   bio: String(values.bio ?? ''),
 });
@@ -44,7 +42,7 @@ export default function EducatorsView() {
           rows={educators}
           columns={COLUMNS}
           fields={FIELDS}
-          searchKeys={['name', 'email']}
+          searchKeys={['name']}
           emptyLabel="No educators yet."
           onCreate={(values) => createEducator.mutateAsync(toInput(values))}
           onUpdate={(id, values) => updateEducator.mutateAsync({ id, input: toInput(values) })}

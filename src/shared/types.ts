@@ -4,7 +4,7 @@
 export type Id = string;
 export type ISODate = string;
 
-export const ROLES = ['student', 'instructor', 'admin'] as const;
+export const ROLES = ['student', 'admin'] as const;
 export type Role = (typeof ROLES)[number];
 
 // Lightweight reference to a person, embedded in rows that point at one

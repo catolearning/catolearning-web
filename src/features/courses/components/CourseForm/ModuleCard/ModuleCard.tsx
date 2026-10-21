@@ -19,11 +19,10 @@ interface ModuleCardProps {
   module: EditorModule;
   index: number;
   actions: CurriculumActions;
-  poolEducatorId: string;
   isDraggingPoolVideo: boolean;
 }
 
-export default function ModuleCard({ module, index, actions, poolEducatorId, isDraggingPoolVideo }: ModuleCardProps) {
+export default function ModuleCard({ module, index, actions, isDraggingPoolVideo }: ModuleCardProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: module.moduleId,
     data: { type: 'module' },
@@ -72,7 +71,6 @@ export default function ModuleCard({ module, index, actions, poolEducatorId, isD
                 index={sIndex}
                 moduleId={moduleId}
                 actions={actions}
-                poolEducatorId={poolEducatorId}
                 isDraggingPoolVideo={isDraggingPoolVideo}
               />
             ))}

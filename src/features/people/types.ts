@@ -1,9 +1,10 @@
 // Educator and student types as the frontend receives them from the API —
 // part of the contract the backend must satisfy.
 
-import type { ISODate, User } from '@/shared/types';
+import type { ISODate, PersonSummary, User } from '@/shared/types';
 
-export interface Educator extends User {
+// A profile shown on courses; educators don't sign in.
+export interface Educator extends PersonSummary {
   bio?: string;
   courseCount: number;
 }

@@ -13,7 +13,6 @@ import styles from './Navbar.module.css';
 // in — keyed by role.
 const ROLE_LINKS: Record<Role, { href: string; label: string }> = {
   student: { href: '/my-enrollments', label: 'My Enrollments' },
-  instructor: { href: '/instructor', label: 'Instructor Panel' },
   admin: { href: '/admin', label: 'Admin Panel' },
 };
 

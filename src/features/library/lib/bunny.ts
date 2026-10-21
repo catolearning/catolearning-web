@@ -22,7 +22,7 @@ export const MOCK_THUMBNAIL_FRAMES = [
 export const thumbnailFor = (video: Pick<VideoMeta, 'thumbnailFrame'> | null | undefined) =>
   MOCK_THUMBNAIL_FRAMES[(video?.thumbnailFrame ?? 0) % MOCK_THUMBNAIL_FRAMES.length];
 
-// A pool video's own record carries fields (_id, educatorId, createdAt) a
+// A pool video's own record carries fields (_id, createdAt) a
 // lesson's bunnyVideo shouldn't — this snapshots just the playback-relevant
 // ones.
 export const snapshotVideo = (v: Video): VideoMeta => {

@@ -11,11 +11,3 @@ export interface AdminDashboard {
   recentEnrollments: Enrollment[];
   recentPayments: Payment[];
 }
-
-export interface InstructorDashboard {
-  courseCount: number;
-  studentCount: number;
-  totalEarnings: number;
-  averageRating: string;
-  recentEnrollments: Enrollment[];
-}

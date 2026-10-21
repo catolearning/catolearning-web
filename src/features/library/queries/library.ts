@@ -9,8 +9,7 @@ import { useApiMutation } from '@/shared/query/useApiMutation';
 // Libraries hold ordered video ids, so any write to either can change both.
 const AFFECTED = [keys.libraries.all, keys.videos.all];
 
-export const useLibraries = (educatorId?: string) =>
-  useQuery({ queryKey: keys.libraries.list(educatorId), queryFn: () => librariesService.listLibraries({ educatorId }) });
+export const useLibraries = () => useQuery({ queryKey: keys.libraries.list, queryFn: librariesService.listLibraries });
 
 export const useLibrary = (id: string) => useQuery({ queryKey: keys.libraries.detail(id), queryFn: () => librariesService.getLibrary(id) });
 
@@ -21,7 +20,7 @@ export const useVideoAnalytics = (videoId: string) =>
   useQuery({ queryKey: keys.videos.analytics(videoId), queryFn: () => videosService.getVideoAnalytics(videoId) });
 
 export const useCreateLibrary = () =>
-  useApiMutation((input: Pick<Library, 'educatorId' | 'name'>) => librariesService.createLibrary(input), AFFECTED);
+  useApiMutation((input: Pick<Library, 'name'>) => librariesService.createLibrary(input), AFFECTED);
 
 export const useUpdateLibrary = () =>
   useApiMutation(

@@ -1,7 +1,6 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useScopedEducatorId, type PanelScope } from '@/features/auth';
 import { useCourse, useSaveCourse } from '@/features/courses/queries/courses';
 import { useEducators, type Educator } from '@/features/people';
 import { useToast } from '@/shared/ui/Toast';
@@ -11,44 +10,39 @@ import CourseForm from '@/features/courses/components/CourseForm';
 import type { Course, CourseInput } from '@/features/courses/types';
 
 interface CourseEditorViewProps {
-  scope: PanelScope;
   /** Omit to create a new course. */
   courseId?: string;
 }
 
-// Create (no courseId) or edit a course, from either panel. In the
-// instructor panel the course is pinned to the signed-in educator, and the
-// lookup is scoped to them too — an instructor can't open another
-// educator's course by guessing its URL.
-export default function CourseEditorView({ scope, courseId }: CourseEditorViewProps) {
+const LIST_PATH = '/admin/courses';
+
+// Create (no courseId) or edit a course.
+export default function CourseEditorView({ courseId }: CourseEditorViewProps) {
   const educatorsQuery = useEducators();
   // A new course has nothing to load; `enabled` keeps the query idle.
   const courseQuery = useCourse(courseId ?? '');
 
   return courseId ? (
     <QueryState queries={[educatorsQuery, courseQuery]}>
-      {(educators, course) => <Editor scope={scope} educators={educators} course={course ?? undefined} isEdit />}
+      {(educators, course) => <Editor educators={educators} course={course ?? undefined} isEdit />}
     </QueryState>
   ) : (
-    <QueryState queries={[educatorsQuery]}>{(educators) => <Editor scope={scope} educators={educators} />}</QueryState>
+    <QueryState queries={[educatorsQuery]}>{(educators) => <Editor educators={educators} />}</QueryState>
   );
 }
 
 interface EditorProps {
-  scope: PanelScope;
   educators: Educator[];
   course?: Course;
   isEdit?: boolean;
 }
 
-function Editor({ scope, educators, course, isEdit = false }: EditorProps) {
-  const lockedEducatorId = useScopedEducatorId(scope);
+function Editor({ educators, course, isEdit = false }: EditorProps) {
   const saveCourse = useSaveCourse();
   const toast = useToast();
   const router = useRouter();
-  const listPath = `/${scope}/courses`;
 
-  if (isEdit && (!course || (lockedEducatorId && course.educatorId !== lockedEducatorId))) {
+  if (isEdit && !course) {
     return <EmptyState>Course not found.</EmptyState>;
   }
 
@@ -58,7 +52,7 @@ function Editor({ scope, educators, course, isEdit = false }: EditorProps) {
       {
         onSuccess: () => {
           toast.success(input.isPublished ? 'Course published' : 'Course saved as draft');
-          router.push(listPath);
+          router.push(LIST_PATH);
         },
         onError: (error) => toast.error(error.message),
       }
@@ -68,9 +62,8 @@ function Editor({ scope, educators, course, isEdit = false }: EditorProps) {
     <CourseForm
       initialCourse={course}
       educators={educators}
-      lockedEducatorId={lockedEducatorId}
       onSubmit={handleSubmit}
-      onCancel={() => router.push(listPath)}
+      onCancel={() => router.push(LIST_PATH)}
       isSaving={saveCourse.isPending}
     />
   );

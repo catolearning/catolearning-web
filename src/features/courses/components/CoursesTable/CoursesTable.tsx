@@ -13,15 +13,12 @@ import styles from './CoursesTable.module.css';
 
 interface CoursesTableProps {
   rows: Course[];
-  basePath: string;
-  showEducator?: boolean;
   emptyLabel: string;
 }
 
-// Course list shared by the admin and instructor panels. The admin view
-// shows every course plus an Educator column; the instructor view passes
-// only their own courses and hides it.
-export default function CoursesTable({ rows, basePath, showEducator = false, emptyLabel }: CoursesTableProps) {
+const BASE_PATH = '/admin/courses';
+
+export default function CoursesTable({ rows, emptyLabel }: CoursesTableProps) {
   const deleteCourse = useDeleteCourse();
   const toast = useToast();
   const router = useRouter();
@@ -37,7 +34,7 @@ export default function CoursesTable({ rows, basePath, showEducator = false, emp
         </div>
       ),
     },
-    ...(showEducator ? [{ key: 'educator', label: 'Educator', render: (row: Course) => row.educator?.name ?? '—' }] : []),
+    { key: 'educator', label: 'Educator', render: (row) => row.educator?.name ?? '—' },
     {
       key: 'coursePrice',
       label: 'Price',
@@ -63,9 +60,9 @@ export default function CoursesTable({ rows, basePath, showEducator = false, emp
       columns={columns}
       rows={rows}
       searchKeys={['courseTitle']}
-      newHref={`${basePath}/new`}
+      newHref={`${BASE_PATH}/new`}
       newLabel="New Course"
-      onEdit={(row) => router.push(`${basePath}/${row._id}`)}
+      onEdit={(row) => router.push(`${BASE_PATH}/${row._id}`)}
       onDelete={handleDelete}
       emptyLabel={emptyLabel}
     />

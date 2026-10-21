@@ -8,10 +8,9 @@ import PanelSidebar, { type NavItem } from '../PanelSidebar';
 import Topbar from '../Topbar';
 import styles from './PanelShell.module.css';
 
-// Shared chrome for the admin and instructor panels: role gate, sidebar
-// (persistent rail on desktop, off-canvas on mobile), topbar and a
-// scrollable content area. AdminShell / InstructorShell supply their own nav
-// items, page-title resolver and optional sidebar footer.
+// Panel chrome: role gate, sidebar (persistent rail on desktop, off-canvas
+// on mobile), topbar and a scrollable content area. AdminShell supplies the
+// nav items, page-title resolver and optional sidebar footer.
 interface PanelShellProps {
   role: Role;
   navItems: NavItem[];

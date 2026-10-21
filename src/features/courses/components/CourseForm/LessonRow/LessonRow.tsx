@@ -20,11 +20,10 @@ interface LessonRowProps {
   moduleId: string;
   submoduleId: string;
   actions: CurriculumActions;
-  poolEducatorId: string;
   isDraggingPoolVideo: boolean;
 }
 
-export default function LessonRow({ lesson, index, moduleId, submoduleId, actions, poolEducatorId, isDraggingPoolVideo }: LessonRowProps) {
+export default function LessonRow({ lesson, index, moduleId, submoduleId, actions, isDraggingPoolVideo }: LessonRowProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging, isOver } = useSortable({
     id: lesson.lessonKey,
     data: { type: 'lesson', moduleId, submoduleId },
@@ -69,7 +68,7 @@ export default function LessonRow({ lesson, index, moduleId, submoduleId, action
         </button>
       </div>
       <div className={styles.video}>
-        <LibraryVideoField video={lesson.bunnyVideo} onChange={(video) => update({ bunnyVideo: video })} educatorId={poolEducatorId} />
+        <LibraryVideoField video={lesson.bunnyVideo} onChange={(video) => update({ bunnyVideo: video })} />
       </div>
     </div>
   );

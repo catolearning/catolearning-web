@@ -1,21 +1,21 @@
 import { ApiError } from '@/api/errors';
 import { prisma } from '@/server/db';
-import { isOwner, parseBody, route } from '@/server/guard';
-import { deleteVideos, ownedLibrary } from '@/server/library';
+import { parseBody, route } from '@/server/guard';
+import { deleteVideos, findLibrary } from '@/server/library';
 import { libraryPatch } from '@/server/schemas';
 import { toLibrary } from '@/server/serializers';
 
 type Params = { id: string };
-const options = { roles: ['instructor' as const, 'admin' as const] };
+const options = { roles: ['admin' as const] };
 
-export const GET = route<Params>(async (_req, { params, caller }) => {
+export const GET = route<Params>(async (_req, { params }) => {
   const row = await prisma.library.findUnique({ where: { id: params.id } });
-  return row && isOwner(caller, row.educatorId) ? toLibrary(row) : null;
+  return row ? toLibrary(row) : null;
 }, options);
 
 /** Rename, or reorder by sending the full videoIds list. */
-export const PATCH = route<Params>(async (req, { params, caller }) => {
-  const library = await ownedLibrary(params.id, caller);
+export const PATCH = route<Params>(async (req, { params }) => {
+  const library = await findLibrary(params.id);
   const patch = await parseBody(req, libraryPatch);
   if (patch.videoIds) {
     const current = new Set(library.videoIds);
@@ -28,8 +28,8 @@ export const PATCH = route<Params>(async (req, { params, caller }) => {
 
 // A video only ever belongs to the library it was uploaded into, so its
 // videos go too. Lessons that already picked one keep their own snapshot.
-export const DELETE = route<Params>(async (_req, { params, caller }) => {
-  const library = await ownedLibrary(params.id, caller);
+export const DELETE = route<Params>(async (_req, { params }) => {
+  const library = await findLibrary(params.id);
   await deleteVideos(library.videoIds);
   await prisma.library.delete({ where: { id: params.id } });
 }, options);

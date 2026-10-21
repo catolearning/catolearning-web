@@ -2,12 +2,7 @@ import type { Enrollment, EnrollmentInput, PaymentMethod } from '@/features/enro
 import { http } from '@/api/http';
 import { payWithRazorpay, type RazorpayOrder } from '@/features/enrollments/lib/razorpayCheckout';
 
-export interface EnrollmentFilters {
-  /** Only enrollments in this educator's courses. */
-  educatorId?: string;
-}
-
-export const listEnrollments = (filters: EnrollmentFilters = {}) => http.get<Enrollment[]>('/enrollments', { educatorId: filters.educatorId });
+export const listEnrollments = () => http.get<Enrollment[]>('/enrollments');
 
 export const createEnrollment = (input: EnrollmentInput) => http.post<Enrollment>('/enrollments', input);
 

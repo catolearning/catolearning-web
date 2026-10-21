@@ -25,35 +25,27 @@ interface ProgressRecord {
 const SAMPLE_VIDEO_ID = 'M7lc1UVf-VE';
 const sampleLessonUrl = () => `https://youtu.be/${SAMPLE_VIDEO_ID}`;
 
-// The founding instructor. In the old mock every sign-in resolved to this
-// account; here it's an instructor who also owns a couple of enrollments.
-const mockUser = {
+// The founding educator; the shared video pool below was built for their courses.
+const foundingEducator: EducatorRecord = {
   _id: 'user_001',
   name: 'Dr. Arjun Rao',
-  email: 'arjun.rao@catolearning.com',
   imageUrl: assets.profile_img,
+  bio: 'Founding instructor at CatoLearning, specializing in micro/macro theory for competitive exams.',
 };
 
 const externalEducatorA: EducatorRecord = {
   _id: 'edu_ext_01',
   name: 'Dr. Meera Iyer',
-  email: 'meera.iyer@catolearning.com',
   imageUrl: assets.profile_img_2,
   bio: 'Public finance specialist with a decade of UPSC Mains evaluation experience.',
 };
 const externalEducatorB: EducatorRecord = {
   _id: 'edu_ext_02',
   name: 'Prof. Sanjay Kulkarni',
-  email: 'sanjay.kulkarni@catolearning.com',
   imageUrl: assets.profile_img_3,
   bio: 'Former Kerala PSC HSST panel member, focused on development economics.',
 };
-const meAsEducator: EducatorRecord = {
-  ...mockUser,
-  bio: 'Founding instructor at CatoLearning, specializing in micro/macro theory for competitive exams.',
-};
-
-const educators: EducatorRecord[] = [meAsEducator, externalEducatorA, externalEducatorB];
+const educators: EducatorRecord[] = [foundingEducator, externalEducatorA, externalEducatorB];
 
 const ratingsFor = (values: number[]): CourseRating[] => values.map((rating, i) => ({ userId: `student_${i}`, rating }));
 
@@ -130,8 +122,8 @@ const courses: CourseRecord[] = [
         },
       ]),
     ],
-    educatorId: meAsEducator._id,
-    courseRatings: [...ratingsFor([5, 4, 5, 4, 5]), { userId: mockUser._id, rating: 5 }],
+    educatorId: foundingEducator._id,
+    courseRatings: [...ratingsFor([5, 4, 5, 4, 5]), { userId: 'student_5', rating: 5 }],
   },
   {
     _id: 'course_upsc',
@@ -212,7 +204,7 @@ const courses: CourseRecord[] = [
         },
       ]),
     ],
-    educatorId: meAsEducator._id,
+    educatorId: foundingEducator._id,
     courseRatings: ratingsFor([4, 5, 5, 5, 4]),
   },
   {
@@ -258,7 +250,7 @@ const courses: CourseRecord[] = [
   },
 ];
 
-// Video Library pool for the admin/instructor panels — videos are uploaded
+// Shared Video Library pool — videos are uploaded
 // into a library first (see LibraryDetail), then a lesson in CourseForm
 // picks one rather than uploading inline. Shape mirrors a lesson's
 // `videoMeta` so a pool entry can be snapshotted straight onto a lesson's
@@ -316,7 +308,6 @@ const bulkVideos: Video[] = Array.from({ length: 100 }, (_, i) => {
   const part = Math.floor(i / BULK_VIDEO_TOPICS.length) + 1;
   return {
     _id: `vid_pool_bulk_${String(i + 1).padStart(3, '0')}`,
-    educatorId: mockUser._id,
     fileName: `${topic}${part > 1 ? ` — Part ${part}` : ''}.mp4`,
     videoId: `seed-vid-bulk-${i + 1}`,
     durationSeconds: 480 + ((i * 173) % 2100),
@@ -330,7 +321,6 @@ const bulkVideos: Video[] = Array.from({ length: 100 }, (_, i) => {
 const videos: Video[] = [
   {
     _id: 'vid_pool_01',
-    educatorId: mockUser._id,
     fileName: 'Theory of Consumer Behaviour.mp4',
     videoId: 'seed-vid-01',
     durationSeconds: 1080,
@@ -341,7 +331,6 @@ const videos: Video[] = [
   },
   {
     _id: 'vid_pool_02',
-    educatorId: mockUser._id,
     fileName: 'Theory of Production and Costs.mp4',
     videoId: 'seed-vid-02',
     durationSeconds: 1320,
@@ -352,7 +341,6 @@ const videos: Video[] = [
   },
   {
     _id: 'vid_pool_03',
-    educatorId: mockUser._id,
     fileName: 'National Income Accounting.mp4',
     videoId: 'seed-vid-03',
     durationSeconds: 1200,
@@ -370,7 +358,6 @@ const videos: Video[] = [
 const libraries: Library[] = [
   {
     _id: 'lib_micro_01',
-    educatorId: mockUser._id,
     name: 'Microeconomic Theory',
     videoIds: ['vid_pool_01', 'vid_pool_02', ...bulkVideos.map((v) => v._id)],
     createdAt: '2025-07-12T00:00:00.000Z',
@@ -403,7 +390,6 @@ const testimonials: Testimonial[] = [
 
 // Hand-written students, each with one enrollment + payment below, so the
 // admin tables show a readable spread of names and payment statuses.
-// mockUser's own enrollments below attach to their instructor account.
 const namedStudents: StudentRecord[] = [
   { _id: 'stu_richard', name: 'Richard Sanford', email: 'richard.sanford@example.com', imageUrl: assets.profile_img, joinedAt: '2025-06-02T00:00:00.000Z' },
   { _id: 'stu_enrique', name: 'Enrique Murphy', email: 'enrique.murphy@example.com', imageUrl: assets.profile_img2, joinedAt: '2025-06-05T00:00:00.000Z' },
@@ -416,8 +402,6 @@ const namedStudents: StudentRecord[] = [
 ];
 
 const namedEnrollments: EnrollmentRecord[] = [
-  { _id: 'enr_me_01', studentId: mockUser._id, courseId: 'course_ies', enrolledAt: '2025-04-20T00:00:00.000Z' },
-  { _id: 'enr_me_02', studentId: mockUser._id, courseId: 'course_hsst', enrolledAt: '2025-04-28T00:00:00.000Z' },
   { _id: 'enr_001', studentId: 'stu_richard', courseId: 'course_ies', enrolledAt: '2025-06-02T00:00:00.000Z' },
   { _id: 'enr_002', studentId: 'stu_enrique', courseId: 'course_ies', enrolledAt: '2025-06-05T00:00:00.000Z' },
   { _id: 'enr_003', studentId: 'stu_alison', courseId: 'course_netset', enrolledAt: '2025-06-09T00:00:00.000Z' },
@@ -430,8 +414,6 @@ const namedEnrollments: EnrollmentRecord[] = [
 
 // Amount is coursePrice net of discount.
 const namedPayments: PaymentRecord[] = [
-  { _id: 'pay_me_01', studentId: mockUser._id, courseId: 'course_ies', amount: 2399, currency: 'INR', status: 'paid', method: 'card', createdAt: '2025-04-20T00:00:00.000Z' },
-  { _id: 'pay_me_02', studentId: mockUser._id, courseId: 'course_hsst', amount: 1749, currency: 'INR', status: 'paid', method: 'upi', createdAt: '2025-04-28T00:00:00.000Z' },
   { _id: 'pay_001', studentId: 'stu_richard', courseId: 'course_ies', amount: 2399, currency: 'INR', status: 'paid', method: 'card', createdAt: '2025-06-02T00:00:00.000Z' },
   { _id: 'pay_002', studentId: 'stu_enrique', courseId: 'course_ies', amount: 2399, currency: 'INR', status: 'paid', method: 'upi', createdAt: '2025-06-05T00:00:00.000Z' },
   { _id: 'pay_003', studentId: 'stu_alison', courseId: 'course_netset', amount: 1499, currency: 'INR', status: 'paid', method: 'card', createdAt: '2025-06-09T00:00:00.000Z' },
@@ -468,10 +450,8 @@ Object.entries(TARGET_ENROLLMENTS).forEach(([courseId, target]) => {
   }
 });
 
-// Watch progress for mockUser.
-const progress: ProgressRecord[] = [
-  { _id: 'prog_me_ies', studentId: mockUser._id, courseId: 'course_ies', lessonCompleted: ['module1_sub1_lesson1'] },
-];
+// Demo students start with no watch progress.
+const progress: ProgressRecord[] = [];
 
 export const seed = {
   courses,

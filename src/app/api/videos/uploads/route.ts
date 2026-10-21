@@ -11,5 +11,5 @@ export const POST = route(
     const video = await createBunnyVideo(fileName);
     return tusUploadCredentials(video.guid);
   },
-  { roles: ['instructor', 'admin'] }
+  { roles: ['admin'] }
 );

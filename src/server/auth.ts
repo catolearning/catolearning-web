@@ -23,7 +23,7 @@ const adminEmails = () =>
 
 // Google sign-in with database sessions (httpOnly cookie). New accounts are
 // students; emails in ADMIN_EMAILS are promoted to admin on sign-in. Admins
-// can pre-create an educator/student by email — Google verifies emails, so
+// can pre-create a student by email — Google verifies emails, so
 // that person's first sign-in links to the existing row.
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: PrismaAdapter(prisma),

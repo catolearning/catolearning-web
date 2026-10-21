@@ -11,18 +11,17 @@ import type { Video, VideoMeta } from '@/features/library/types';
 import styles from './LibraryVideoField.module.css';
 
 // Per-lecture video selector. A lecture only ever picks an already-uploaded
-// video from the educator's Video Library pool — it can't upload one itself.
+// video from the shared Video Library pool — it can't upload one itself.
 // Videos only enter the pool by being uploaded into a library first (see
 // LibraryDetail), so if the pool is empty here, the fix is to go build
 // a library, not to upload from this picker.
 interface LibraryVideoFieldProps {
   video: VideoMeta | null;
   onChange: (video: VideoMeta | null) => void;
-  educatorId: string;
 }
 
-export default function LibraryVideoField({ video, onChange, educatorId }: LibraryVideoFieldProps) {
-  const { data: videos = [] } = useVideos({ educatorId });
+export default function LibraryVideoField({ video, onChange }: LibraryVideoFieldProps) {
+  const { data: videos = [] } = useVideos();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
 

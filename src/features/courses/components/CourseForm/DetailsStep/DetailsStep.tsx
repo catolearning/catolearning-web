@@ -27,15 +27,13 @@ interface DetailsStepProps {
   onChange: (key: keyof CourseDetails, value: string) => void;
   initialCourse?: Course;
   educators: Educator[];
-  /** Instructor panel: the course's educator, shown read-only. */
-  lockedEducator?: Educator;
   onCancel: () => void;
 }
 
 // Step 1 of the course wizard: title, description, thumbnail, pricing and
 // educator. `values` / `onChange(field, value)` are owned by CourseForm.
 // "Next" is a submit button so native required-field validation gates it.
-export default function DetailsStep({ values, onChange, initialCourse, educators, lockedEducator, onCancel }: DetailsStepProps) {
+export default function DetailsStep({ values, onChange, initialCourse, educators, onCancel }: DetailsStepProps) {
   const field = (key: keyof CourseDetails) => ({
     value: values[key],
     onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => onChange(key, e.target.value),
@@ -74,17 +72,13 @@ export default function DetailsStep({ values, onChange, initialCourse, educators
             <Input type="number" min="0" max="100" {...field('discount')} />
           </FormField>
           <FormField label="Educator">
-            {lockedEducator ? (
-              <div className={styles.locked}>{lockedEducator.name}</div>
-            ) : (
-              <Select {...field('educatorId')}>
-                {educators.map((ed) => (
-                  <option key={ed._id} value={ed._id}>
-                    {ed.name}
-                  </option>
-                ))}
-              </Select>
-            )}
+            <Select {...field('educatorId')}>
+              {educators.map((ed) => (
+                <option key={ed._id} value={ed._id}>
+                  {ed.name}
+                </option>
+              ))}
+            </Select>
           </FormField>
         </div>
       </Card>

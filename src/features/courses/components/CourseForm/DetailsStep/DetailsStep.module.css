@@ -29,18 +29,6 @@
   }
 }
 
-/* Read-only stand-in for the educator select (instructor panel) */
-.locked {
-  width: 100%;
-  padding: 8px 12px;
-  border: 1px solid var(--color-gray-300);
-  border-radius: var(--radius-md);
-  background: var(--color-gray-50);
-  color: var(--color-gray-500);
-  font-size: var(--text-default);
-  line-height: var(--leading-default);
-}
-
 .actions {
   max-width: 48rem;
   display: flex;

@@ -6,32 +6,22 @@ import { useCreateLibrary, useDeleteLibrary, useLibraries, useVideos } from '@/f
 import { useToast } from '@/shared/ui/Toast';
 import ConfirmDialog from '@/shared/ui/ConfirmDialog';
 import Button from '@/shared/ui/Button';
-import FormField from '@/shared/ui/FormField';
 import Input from '@/shared/ui/Input';
-import Select from '@/shared/ui/Select';
 import { IconPlus } from '@/shared/ui/icons';
 import QueryState from '@/shared/ui/QueryState';
 import type { Library } from '@/features/library/types';
-import type { Educator } from '@/features/people';
 import LibraryCard from '../LibraryCard';
 import styles from './VideoLibrary.module.css';
 
-interface VideoLibraryProps {
-  educatorId: string;
-  /** Admin panel only: lets the viewer switch whose libraries are shown. */
-  educators?: Educator[];
-  onEducatorChange?: (educatorId: string) => void;
-}
-
-// Video Library list page, shared by /admin/library and /instructor/library.
+// Video Library list page (/admin/library), one pool shared by all admins.
 // Library-first: create a named library here, then land on its own page
 // (LibraryDetail, at .../library/[id]) to upload videos into it — clicking
 // any existing library below goes to that same page. A video only ever
 // belongs to the one library it was uploaded into, so there's no flat
 // cross-library video list here — deleting a library takes its videos with it.
-export default function VideoLibrary({ educatorId, educators, onEducatorChange }: VideoLibraryProps) {
-  const librariesQuery = useLibraries(educatorId);
-  const videosQuery = useVideos({ educatorId });
+export default function VideoLibrary() {
+  const librariesQuery = useLibraries();
+  const videosQuery = useVideos();
   const createLibrary = useCreateLibrary();
   const deleteLibrary = useDeleteLibrary();
   const toast = useToast();
@@ -45,7 +35,7 @@ export default function VideoLibrary({ educatorId, educators, onEducatorChange }
     const name = newLibraryName.trim();
     if (!name) return;
     createLibrary.mutate(
-      { educatorId, name },
+      { name },
       {
         // Straight into the new library's own page — "create, then upload
         // into it" is one continuous flow instead of create-then-hunt-for-it.
@@ -68,18 +58,6 @@ export default function VideoLibrary({ educatorId, educators, onEducatorChange }
 
   return (
     <div className={styles.page}>
-      {educators && onEducatorChange && (
-        <FormField label="Educator" className={styles.educatorPicker}>
-          <Select value={educatorId} onChange={(e) => onEducatorChange(e.target.value)}>
-            {educators.map((ed) => (
-              <option key={ed._id} value={ed._id}>
-                {ed.name}
-              </option>
-            ))}
-          </Select>
-        </FormField>
-      )}
-
       <section className={styles.section}>
         <div>
           <h2 className={styles.title}>Libraries</h2>

@@ -2,19 +2,16 @@ import 'server-only';
 import { ApiError } from '@/api/errors';
 import { deleteBunnyVideo } from './bunny';
 import { prisma } from './db';
-import { assertOwner, type Caller } from './guard';
 
-export async function ownedLibrary(id: string, caller: Caller | null) {
+export async function findLibrary(id: string) {
   const library = await prisma.library.findUnique({ where: { id } });
   if (!library) throw new ApiError(404, 'library not found');
-  assertOwner(caller, library.educatorId);
   return library;
 }
 
-export async function ownedVideoByGuid(guid: string, caller: Caller | null) {
+export async function findVideoByGuid(guid: string) {
   const video = await prisma.video.findUnique({ where: { videoId: guid } });
   if (!video) throw new ApiError(404, 'video not found');
-  assertOwner(caller, video.educatorId);
   return video;
 }
 

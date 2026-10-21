@@ -19,11 +19,10 @@ interface SubmoduleCardProps {
   index: number;
   moduleId: string;
   actions: CurriculumActions;
-  poolEducatorId: string;
   isDraggingPoolVideo: boolean;
 }
 
-export default function SubmoduleCard({ submodule, index, moduleId, actions, poolEducatorId, isDraggingPoolVideo }: SubmoduleCardProps) {
+export default function SubmoduleCard({ submodule, index, moduleId, actions, isDraggingPoolVideo }: SubmoduleCardProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging, isOver } = useSortable({
     id: submodule.submoduleId,
     data: { type: 'submodule', moduleId },
@@ -71,7 +70,6 @@ export default function SubmoduleCard({ submodule, index, moduleId, actions, poo
               moduleId={moduleId}
               submoduleId={submoduleId}
               actions={actions}
-              poolEducatorId={poolEducatorId}
               isDraggingPoolVideo={isDraggingPoolVideo}
             />
           ))}

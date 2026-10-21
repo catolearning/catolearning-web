@@ -4,10 +4,6 @@
   gap: 32px;
 }
 
-.educatorPicker {
-  max-width: 20rem;
-}
-
 .section {
   display: flex;
   flex-direction: column;

@@ -18,7 +18,7 @@ type UserRow = { id: string; name: string | null; email: string; image: string |
 /** Accounts without a photo (e.g. added by an admin) get the default avatar. */
 export const avatarOf = (image: string | null | undefined) => image || assets.profile_img;
 
-export const person = (user: UserRow | null): PersonSummary | null =>
+export const person = (user: Pick<UserRow, 'id' | 'name' | 'image'> | null): PersonSummary | null =>
   user ? { _id: user.id, name: user.name ?? '', imageUrl: avatarOf(user.image) } : null;
 
 const user = (row: UserRow) => ({ _id: row.id, name: row.name ?? '', email: row.email, imageUrl: avatarOf(row.image) });
@@ -77,14 +77,14 @@ export const toCourse = (row: CourseRow, canWatch: boolean): Course => ({
 });
 
 /** Ids of the given courses the caller may watch in full. */
-export async function watchableCourseIds(caller: Caller | null, courses: { id: string; educatorId: string }[]): Promise<Set<string>> {
+export async function watchableCourseIds(caller: Caller | null, courses: { id: string }[]): Promise<Set<string>> {
   if (!caller) return new Set();
   if (caller.role === 'admin') return new Set(courses.map((c) => c.id));
   const enrolled = await prisma.enrollment.findMany({
     where: { studentId: caller.id, courseId: { in: courses.map((c) => c.id) } },
     select: { courseId: true },
   });
-  return new Set([...courses.filter((c) => c.educatorId === caller.id).map((c) => c.id), ...enrolled.map((e) => e.courseId)]);
+  return new Set(enrolled.map((e) => e.courseId));
 }
 
 export async function toCourses(rows: CourseRow[], caller: Caller | null): Promise<Course[]> {
@@ -94,11 +94,13 @@ export async function toCourses(rows: CourseRow[], caller: Caller | null): Promi
 
 // ---- People ---------------------------------------------------------------
 
-export const educatorInclude = { _count: { select: { courses: true } } } satisfies Prisma.UserInclude;
+export const educatorInclude = { _count: { select: { courses: true } } } satisfies Prisma.EducatorInclude;
 export const studentInclude = { _count: { select: { enrollments: true } } } satisfies Prisma.UserInclude;
 
-export const toEducator = (row: Prisma.UserGetPayload<{ include: typeof educatorInclude }>): Educator => ({
-  ...user(row),
+export const toEducator = (row: Prisma.EducatorGetPayload<{ include: typeof educatorInclude }>): Educator => ({
+  _id: row.id,
+  name: row.name,
+  imageUrl: avatarOf(row.image),
   bio: row.bio ?? undefined,
   courseCount: row._count.courses,
 });
@@ -158,7 +160,6 @@ type VideoRow = Prisma.VideoGetPayload<object>;
 
 export const toVideo = (row: VideoRow): Video => ({
   _id: row.id,
-  educatorId: row.educatorId,
   videoId: row.videoId,
   fileName: row.fileName,
   durationSeconds: row.durationSeconds,
@@ -173,7 +174,6 @@ export const toVideo = (row: VideoRow): Video => ({
 
 export const toLibrary = (row: Prisma.LibraryGetPayload<object>): Library => ({
   _id: row.id,
-  educatorId: row.educatorId,
   name: row.name,
   videoIds: row.videoIds,
   createdAt: row.createdAt.toISOString(),

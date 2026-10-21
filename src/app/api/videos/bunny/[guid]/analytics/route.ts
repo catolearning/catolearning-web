@@ -1,13 +1,13 @@
 import type { VideoAnalytics } from '@/features/library/services/videos';
 import { getBunnyStatistics, getBunnyVideo } from '@/server/bunny';
 import { route } from '@/server/guard';
-import { ownedVideoByGuid } from '@/server/library';
+import { findVideoByGuid } from '@/server/library';
 
 const DAYS = 7;
 
 export const GET = route<{ guid: string }>(
-  async (_req, { params, caller }): Promise<VideoAnalytics> => {
-    await ownedVideoByGuid(params.guid, caller);
+  async (_req, { params }): Promise<VideoAnalytics> => {
+    await findVideoByGuid(params.guid);
     const since = new Date(Date.now() - DAYS * 86_400_000);
     const [video, stats] = await Promise.all([getBunnyVideo(params.guid), getBunnyStatistics(params.guid, since)]);
     const daily = Object.entries(stats.viewsChart ?? {})
@@ -20,5 +20,5 @@ export const GET = route<{ guid: string }>(
       dailyViews: [...Array(Math.max(0, DAYS - daily.length)).fill(0), ...daily].slice(-DAYS),
     };
   },
-  { roles: ['instructor', 'admin'] }
+  { roles: ['admin'] }
 );

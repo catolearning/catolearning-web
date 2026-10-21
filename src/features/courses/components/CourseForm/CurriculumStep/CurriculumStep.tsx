@@ -21,13 +21,12 @@ interface CurriculumStepProps {
   /** The course educator's Video Library — the only videos a lesson can use. */
   poolLibraries: Library[];
   videos: Video[];
-  poolEducatorId: string;
   isSaving: boolean;
   onBack: () => void;
   onCancel: () => void;
 }
 
-export default function CurriculumStep({ curriculum, poolLibraries, videos, poolEducatorId, isSaving, onBack, onCancel }: CurriculumStepProps) {
+export default function CurriculumStep({ curriculum, poolLibraries, videos, isSaving, onBack, onCancel }: CurriculumStepProps) {
   const { modules, actions, activeDragItem, handleDragStart, handleDragEnd, handleDragCancel } = curriculum;
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
@@ -91,7 +90,6 @@ export default function CurriculumStep({ curriculum, poolLibraries, videos, pool
                     module={mod}
                     index={modIndex}
                     actions={actions}
-                    poolEducatorId={poolEducatorId}
                     isDraggingPoolVideo={Boolean(activeDragItem)}
                   />
                 ))}

@@ -7,8 +7,7 @@ import { useSignInModal } from '@/features/auth/components/SignInModal';
 import { useToast } from '@/shared/ui/Toast';
 import type { Role } from '@/shared/types';
 
-// Client-side gate for pages scoped to one role (student / instructor /
-// admin). Signed-out visitors get the sign-in modal popped in place; if
+// Client-side gate for pages scoped to one role (student / admin). Signed-out visitors get the sign-in modal popped in place; if
 // they dismiss it without signing in, or they're signed in as a different
 // role, they're sent home.
 const RequireRole = ({ role, children }: { role: Role; children: ReactNode }) => {
