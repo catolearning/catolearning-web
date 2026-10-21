@@ -48,6 +48,20 @@ export const getBunnyVideo = (guid: string) => bunny<BunnyVideo>('GET', `/videos
 
 export const deleteBunnyVideo = (guid: string) => bunny<void>('DELETE', `/videos/${guid}`);
 
+/** Chapters show on the player's timeline. Times are whole seconds; the list replaces all chapters. */
+export const setBunnyChapters = (guid: string, chapters: { title: string; start: number; end: number }[]) =>
+  bunny<void>('POST', `/videos/${guid}`, { chapters });
+
+/** Makes one of Bunny's five generated frames (1–5) the video's thumbnail. */
+export const setBunnyThumbnail = (guid: string, frame: number) =>
+  bunny<void>('POST', `/videos/${guid}/thumbnail?thumbnailUrl=thumbnail_${frame}.jpg`);
+
+/** Adds (or replaces) the caption track for a language. The file is WebVTT or SRT text. */
+export const addBunnyCaption = (guid: string, srclang: string, label: string, file: string) =>
+  bunny<void>('POST', `/videos/${guid}/captions/${srclang}`, { label, captionsFile: Buffer.from(file).toString('base64') });
+
+export const deleteBunnyCaption = (guid: string, srclang: string) => bunny<void>('DELETE', `/videos/${guid}/captions/${srclang}`);
+
 export const getBunnyStatistics = (guid: string, dateFrom: Date) =>
   bunny<{ viewsChart: Record<string, number> }>('GET', `/statistics?videoGuid=${guid}&dateFrom=${dateFrom.toISOString()}&hourly=false`);
 
@@ -58,11 +72,18 @@ export function tusUploadCredentials(guid: string, expiresInSeconds = 60 * 60) {
   return { libraryId, videoId: guid, expires, signature: sha256(`${libraryId}${apiKey}${expires}${guid}`) };
 }
 
-/** Embed URL, token-signed when signed playback is on (Bunny token authentication). */
-export function embedUrl(guid: string, signed: { enabled: boolean; expiresInMinutes: number }) {
-  if (!signed.enabled) return bunnyEmbedUrl(guid);
+// How long a player link works. Bunny checks the token when the player
+// loads, so a lesson keeps playing past it; a copied link stops working.
+const PLAYBACK_LINK_MINUTES = 120;
+
+/**
+ * Token-signed embed URL (Bunny embed view token authentication). Always
+ * signed: an unsigned link would play for anyone it's shared with. Without
+ * BUNNY_TOKEN_KEY it throws, so lessons fail closed instead of going public.
+ */
+export function embedUrl(guid: string) {
   const tokenKey = process.env.BUNNY_TOKEN_KEY;
   if (!tokenKey) throw new ApiError(503, 'Bunny token authentication is not configured');
-  const expires = Math.floor(Date.now() / 1000) + signed.expiresInMinutes * 60;
+  const expires = Math.floor(Date.now() / 1000) + PLAYBACK_LINK_MINUTES * 60;
   return `${bunnyEmbedUrl(guid)}?token=${sha256(`${tokenKey}${guid}${expires}`)}&expires=${expires}`;
 }

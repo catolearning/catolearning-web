@@ -1,16 +1,15 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
-import { MOCK_THUMBNAIL_FRAMES } from '@/features/library/lib/bunny';
+import { useState, type ReactNode } from 'react';
+import { THUMBNAIL_FRAMES, thumbnailStyle } from '@/features/library/lib/bunny';
 import { formatFileSize, formatNumber } from '@/shared/lib/format';
-import { getSignedEmbedUrl } from '@/features/library/services/videos';
-import { useVideoAnalytics } from '@/features/library/queries/library';
+import { useAddCaption, useDeleteCaption, useVideoAnalytics } from '@/features/library/queries/library';
 import Drawer, { DrawerHeader, DrawerTitle, DrawerBody, DrawerFooter } from '@/shared/ui/Drawer';
 import Button from '@/shared/ui/Button';
 import Toggle from '@/shared/ui/Toggle';
 import { IconClock, IconClosedCaptions, IconChart, IconTrash, IconPlus, type IconComponent } from '@/shared/ui/icons';
 import cx from '@/shared/lib/cx';
-import type { CaptionTrack, ChapterMarker, SignedPlayback as SignedPlaybackSettings, VideoMeta } from '@/features/library/types';
+import type { ChapterMarker, Video } from '@/features/library/types';
 import styles from './BunnyVideoPanel.module.css';
 
 const LANGUAGES = [
@@ -64,74 +63,109 @@ function EditableRow({ onRemove, removeLabel, children }: { onRemove: () => void
   );
 }
 
-function ThumbnailPicker({ selected, onSelect }: { selected: number; onSelect: (frame: number) => void }) {
+// Bunny's five generated frames; picking one makes it the player's poster.
+function ThumbnailPicker({ videoId, selected, onSelect }: { videoId: string; selected: number; onSelect: (frame: number) => void }) {
   return (
     <Section>
       <p className={styles.label}>Thumbnail</p>
       <div className={styles.frames}>
-        {MOCK_THUMBNAIL_FRAMES.map((frame, i) => (
+        {THUMBNAIL_FRAMES.map((frame) => (
           <button
             type="button"
-            key={i}
-            onClick={() => onSelect(i)}
-            className={cx(styles.frame, selected === i && styles.frameSelected)}
-            style={{ backgroundImage: frame }}
-            aria-label={`Use frame ${i + 1} as thumbnail`}
+            key={frame}
+            onClick={() => onSelect(frame)}
+            className={cx(styles.frame, selected === frame && styles.frameSelected)}
+            style={thumbnailStyle({ videoId, thumbnailFrame: frame })}
+            aria-label={`Use frame ${frame} as thumbnail`}
+            aria-pressed={selected === frame}
           />
         ))}
       </div>
+      {selected === 0 && <p className={styles.muted}>Using Bunny&apos;s automatic thumbnail.</p>}
     </Section>
   );
 }
 
-interface SignedPlaybackProps {
-  videoId: string;
-  settings: SignedPlaybackSettings;
-  onChange: (patch: Partial<SignedPlaybackSettings>) => void;
-}
+// Each track is a WebVTT/SRT file uploaded straight to Bunny (saved
+// immediately, unlike the other settings), one per language.
+function Captions({ video, onChange }: { video: Video; onChange: (captions: Video['captions']) => void }) {
+  const addCaption = useAddCaption();
+  const deleteCaption = useDeleteCaption();
+  const [language, setLanguage] = useState(LANGUAGES[0].value);
+  const [label, setLabel] = useState(LANGUAGES[0].label);
+  const [file, setFile] = useState<File | null>(null);
+  const [error, setError] = useState('');
 
-function SignedPlayback({ videoId, settings, onChange }: SignedPlaybackProps) {
-  const [signedUrlPreview, setSignedUrlPreview] = useState('');
+  const upload = () => {
+    if (!file) return setError('Choose a .vtt or .srt file');
+    setError('');
+    addCaption.mutate(
+      { id: video._id, caption: { file, language, label } },
+      {
+        onSuccess: (updated) => {
+          onChange(updated.captions);
+          setFile(null);
+        },
+        onError: (err) => setError(err.message),
+      }
+    );
+  };
 
-  useEffect(() => {
-    if (!settings.enabled) return;
-    let cancelled = false;
-    getSignedEmbedUrl(videoId, settings.expiresInMinutes).then((url) => {
-      if (!cancelled) setSignedUrlPreview(url);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [videoId, settings.enabled, settings.expiresInMinutes]);
+  const remove = (lang: string) =>
+    deleteCaption.mutate({ id: video._id, language: lang }, { onSuccess: (updated) => onChange(updated.captions), onError: (err) => setError(err.message) });
 
   return (
-    <Section>
-      <div className={styles.toggleRow}>
-        <Toggle checked={settings.enabled} onChange={(enabled) => onChange({ enabled })} />
-        <span className={styles.label}>Signed playback URL</span>
+    <Section title="Captions" icon={IconClosedCaptions}>
+      {video.captions.length === 0 && <p className={styles.muted}>No caption tracks yet.</p>}
+      {video.captions.map((c) => (
+        <EditableRow key={c.language} onRemove={() => remove(c.language)} removeLabel={`Remove ${c.label} captions`}>
+          <span className={styles.grow}>
+            {c.label} <span className={styles.muted}>({c.language})</span>
+          </span>
+        </EditableRow>
+      ))}
+      <div className={styles.row}>
+        <select
+          value={language}
+          onChange={(e) => {
+            setLanguage(e.target.value);
+            setLabel(LANGUAGES.find((l) => l.value === e.target.value)?.label ?? '');
+          }}
+          className={cx(styles.field, styles.w32)}
+          aria-label="Caption language"
+        >
+          {LANGUAGES.map((lang) => (
+            <option key={lang.value} value={lang.value}>
+              {lang.label}
+            </option>
+          ))}
+        </select>
+        <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Track label" aria-label="Track label" className={cx(styles.field, styles.grow)} />
       </div>
-      {settings.enabled && (
-        <div className={cx(styles.section, styles.indent)}>
-          <label className={styles.inlineLabel}>
-            Expires in
-            <input
-              type="number"
-              min="1"
-              value={settings.expiresInMinutes}
-              onChange={(e) => onChange({ expiresInMinutes: Number(e.target.value) || 1 })}
-              className={cx(styles.field, styles.w20)}
-            />
-            minutes
-          </label>
-          <p className={styles.signedUrl}>{signedUrlPreview || 'Generating…'}</p>
-        </div>
+      <div className={styles.row}>
+        <input type="file" accept=".vtt,.srt,text/vtt" aria-label="Caption file" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className={styles.grow} />
+        <Button size="sm" variant="secondary" onClick={upload} disabled={addCaption.isPending}>
+          {addCaption.isPending ? 'Uploading…' : 'Add track'}
+        </Button>
+      </div>
+      {error && (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
       )}
     </Section>
   );
 }
 
 function Analytics({ videoId }: { videoId: string }) {
-  const { data: analytics } = useVideoAnalytics(videoId);
+  const { data: analytics, error } = useVideoAnalytics(videoId);
+  if (error) {
+    return (
+      <Section title="Analytics" icon={IconChart}>
+        <p className={styles.muted}>Analytics unavailable: {error.message}</p>
+      </Section>
+    );
+  }
   if (!analytics) {
     return (
       <Section title="Analytics" icon={IconChart}>
@@ -166,32 +200,26 @@ function Analytics({ videoId }: { videoId: string }) {
   );
 }
 
-// Manage panel for one lecture's Bunny video — everything beyond the upload
-// itself: thumbnail frame, signed/token playback, chapters (in-video
-// timestamp markers, distinct from the course's chapters), captions,
-// analytics, and a DRM placeholder. Edits are reported as patches via
-// onChange; the caller decides when to persist them.
+// Settings for one library video — everything beyond the upload itself:
+// thumbnail frame, chapters (shown on the player's timeline), captions,
+// analytics and a DRM note. Playback links are always signed (server). They belong to the video,
+// so they apply to every lesson using it. Edits are reported via onChange;
+// VideoSettingsDrawer saves them on close (captions save immediately).
 interface BunnyVideoPanelProps {
-  video: VideoMeta & { fileSizeBytes?: number };
-  onChange: (patch: Partial<VideoMeta>) => void;
+  video: Video;
+  onChange: (patch: Partial<Video>) => void;
   onClose: () => void;
 }
 
 export default function BunnyVideoPanel({ video, onChange, onClose }: BunnyVideoPanelProps) {
-  const signedPlayback = video.signedPlayback ?? { enabled: false, expiresInMinutes: 60 };
   const chapters = video.chapters ?? [];
-  const captions = video.captions ?? [];
 
-  const updateSignedPlayback = (patch: Partial<SignedPlaybackSettings>) => onChange({ signedPlayback: { ...signedPlayback, ...patch } });
 
   const addChapterMarker = () => onChange({ chapters: [...chapters, { time: '0:00', label: '' }] });
   const updateChapterMarker = (index: number, patch: Partial<ChapterMarker>) =>
     onChange({ chapters: chapters.map((c, i) => (i === index ? { ...c, ...patch } : c)) });
   const removeChapterMarker = (index: number) => onChange({ chapters: chapters.filter((_, i) => i !== index) });
 
-  const addCaption = () => onChange({ captions: [...captions, { language: 'en', label: 'English' }] });
-  const updateCaption = (index: number, patch: Partial<CaptionTrack>) => onChange({ captions: captions.map((c, i) => (i === index ? { ...c, ...patch } : c)) });
-  const removeCaption = (index: number) => onChange({ captions: captions.filter((_, i) => i !== index) });
 
   return (
     <Drawer size="lg" zIndex={70} onClose={onClose}>
@@ -204,14 +232,14 @@ export default function BunnyVideoPanel({ video, onChange, onClose }: BunnyVideo
       </DrawerHeader>
 
       <DrawerBody className={styles.body}>
-        <ThumbnailPicker selected={video.thumbnailFrame} onSelect={(i) => onChange({ thumbnailFrame: i })} />
+        <p className={styles.muted}>Changes apply to every lesson that uses this video.</p>
 
-        <SignedPlayback videoId={video.videoId} settings={signedPlayback} onChange={updateSignedPlayback} />
+        <ThumbnailPicker videoId={video.videoId} selected={video.thumbnailFrame} onSelect={(frame) => onChange({ thumbnailFrame: frame })} />
 
-        <Section title="Chapters / moments" icon={IconClock} onAdd={addChapterMarker} addLabel="Add chapter marker">
-          {chapters.length === 0 && <p className={styles.muted}>No markers yet.</p>}
+        <Section title="Chapters" icon={IconClock} onAdd={addChapterMarker} addLabel="Add chapter">
+          <p className={styles.muted}>Start time (m:ss) and title. Each chapter runs until the next one starts.</p>
           {chapters.map((c, i) => (
-            <EditableRow key={i} onRemove={() => removeChapterMarker(i)} removeLabel="Remove marker">
+            <EditableRow key={i} onRemove={() => removeChapterMarker(i)} removeLabel="Remove chapter">
               <input
                 value={c.time}
                 onChange={(e) => updateChapterMarker(i, { time: e.target.value })}
@@ -221,33 +249,14 @@ export default function BunnyVideoPanel({ video, onChange, onClose }: BunnyVideo
               <input
                 value={c.label}
                 onChange={(e) => updateChapterMarker(i, { label: e.target.value })}
-                placeholder="Marker label"
+                placeholder="Chapter title"
                 className={cx(styles.field, styles.grow)}
               />
             </EditableRow>
           ))}
         </Section>
 
-        <Section title="Captions" icon={IconClosedCaptions} onAdd={addCaption} addLabel="Add caption track">
-          {captions.length === 0 && <p className={styles.muted}>No caption tracks yet.</p>}
-          {captions.map((c, i) => (
-            <EditableRow key={i} onRemove={() => removeCaption(i)} removeLabel="Remove caption track">
-              <select value={c.language} onChange={(e) => updateCaption(i, { language: e.target.value })} className={cx(styles.field, styles.w32)}>
-                {LANGUAGES.map((lang) => (
-                  <option key={lang.value} value={lang.value}>
-                    {lang.label}
-                  </option>
-                ))}
-              </select>
-              <input
-                value={c.label}
-                onChange={(e) => updateCaption(i, { label: e.target.value })}
-                placeholder="Track label"
-                className={cx(styles.field, styles.grow)}
-              />
-            </EditableRow>
-          ))}
-        </Section>
+        <Captions video={video} onChange={(captions) => onChange({ captions })} />
 
         <Analytics videoId={video.videoId} />
 

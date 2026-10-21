@@ -1,4 +1,6 @@
+import type { Prisma } from '@/generated/prisma/client';
 import { prisma } from '@/server/db';
+import { withCurrentVideoSettings } from '@/server/library';
 import { parseBody, route, searchParams } from '@/server/guard';
 import { courseInput } from '@/server/schemas';
 import { courseInclude, toCourse, toCourses } from '@/server/serializers';
@@ -31,7 +33,8 @@ export const GET = route(
 export const POST = route(
   async (req) => {
     const input = await parseBody(req, courseInput);
-    const row = await prisma.course.create({ data: input, include: courseInclude });
+    const courseContent = await withCurrentVideoSettings(input.courseContent);
+    const row = await prisma.course.create({ data: { ...input, courseContent: courseContent as unknown as Prisma.InputJsonValue }, include: courseInclude });
     return toCourse(row, true);
   },
   { roles: ['admin'] }

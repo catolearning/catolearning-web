@@ -1,0 +1,30 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useAuth } from '@/features/auth';
+import styles from './Watermark.module.css';
+
+const MOVE_EVERY_MS = 8000;
+
+// Random spot inside the frame, kept away from the edges and the controls.
+const randomSpot = () => ({ top: `${8 + Math.random() * 64}%`, left: `${4 + Math.random() * 56}%` });
+
+// The signed-in student's name and email drifting over the video. It can't
+// stop a screen recording, but a leaked one shows who shared it. Moving it
+// makes it hard to crop or blur out.
+export default function Watermark() {
+  const { user } = useAuth();
+  const [spot, setSpot] = useState({ top: '12%', left: '8%' });
+
+  useEffect(() => {
+    const timer = setInterval(() => setSpot(randomSpot()), MOVE_EVERY_MS);
+    return () => clearInterval(timer);
+  }, []);
+
+  if (!user) return null;
+  return (
+    <span className={styles.mark} style={spot} aria-hidden>
+      {user.name} · {user.email}
+    </span>
+  );
+}

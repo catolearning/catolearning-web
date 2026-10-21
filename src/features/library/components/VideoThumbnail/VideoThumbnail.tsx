@@ -1,5 +1,5 @@
 import type { ComponentPropsWithoutRef, ElementType } from 'react';
-import { thumbnailFor } from '@/features/library/lib/bunny';
+import { thumbnailStyle } from '@/features/library/lib/bunny';
 import { formatClock } from '@/shared/lib/format';
 import cx from '@/shared/lib/cx';
 import type { VideoMeta } from '@/features/library/types';
@@ -11,13 +11,13 @@ import styles from './VideoThumbnail.module.css';
 // overlays go in `children`.
 type VideoThumbnailProps = ComponentPropsWithoutRef<'button'> & {
   as?: ElementType;
-  video: Pick<VideoMeta, 'thumbnailFrame' | 'durationSeconds'>;
+  video: Pick<VideoMeta, 'videoId' | 'thumbnailFrame' | 'durationSeconds'>;
   position?: number;
 };
 
 export default function VideoThumbnail({ as: Tag = 'div', video, position, className, children, ...rest }: VideoThumbnailProps) {
   return (
-    <Tag className={cx(styles.thumb, className)} style={{ backgroundImage: thumbnailFor(video) }} {...rest}>
+    <Tag className={cx(styles.thumb, className)} style={thumbnailStyle(video)} {...rest}>
       {children}
       {position != null && <span className={styles.position}>{position}</span>}
       <span className={styles.duration}>{formatClock(video.durationSeconds)}</span>

@@ -71,7 +71,7 @@ export default function CourseForm({ initialCourse, educators, onSubmit, onCance
         submoduleId: sub.submoduleId,
         submoduleOrder: subIndex + 1,
         submoduleTitle: sub.submoduleTitle,
-        submoduleContent: sub.lessons.map((l, lIndex) => serializeLesson(l, sub.submoduleId, lIndex + 1)),
+        submoduleContent: sub.lessons.map((l, lIndex) => serializeLesson(l, lIndex + 1)),
       })),
     }));
 

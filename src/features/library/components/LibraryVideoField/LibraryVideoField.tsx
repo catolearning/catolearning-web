@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useVideos } from '@/features/library/queries/library';
 import { formatDuration } from '@/shared/lib/format';
 import PickerModal from '@/shared/data-table/PickerModal';
-import BunnyVideoPanel from '../BunnyVideoPanel';
+import VideoSettingsDrawer from '../VideoSettingsDrawer';
 import { IconTrash, IconSettings, IconVideo } from '@/shared/ui/icons';
 import { snapshotVideo } from '@/features/library/lib/bunny';
 import type { Video, VideoMeta } from '@/features/library/types';
@@ -26,6 +26,8 @@ export default function LibraryVideoField({ video, onChange }: LibraryVideoField
   const [panelOpen, setPanelOpen] = useState(false);
 
   const pool = videos.filter((v) => v.status === 'ready');
+  // Settings live on the library video, not on this lesson's copy.
+  const libraryVideo = video?.videoId ? videos.find((v) => v.videoId === video.videoId) : undefined;
 
   const selectFromPool = (poolVideo: Video) => {
     onChange(snapshotVideo(poolVideo));
@@ -40,7 +42,7 @@ export default function LibraryVideoField({ video, onChange }: LibraryVideoField
           <span className={styles.fileName} title={video.videoId}>
             {video.fileName || video.videoId}
           </span>
-          <button type="button" onClick={() => setPanelOpen(true)} className={styles.manage} aria-label="Manage video">
+          <button type="button" onClick={() => setPanelOpen(true)} disabled={!libraryVideo} className={styles.manage} aria-label="Manage video">
             <IconSettings className={styles.icon} />
           </button>
           <button type="button" onClick={() => setPickerOpen(true)} className={styles.replace}>
@@ -57,8 +59,14 @@ export default function LibraryVideoField({ video, onChange }: LibraryVideoField
         </button>
       )}
 
-      {panelOpen && video && (
-        <BunnyVideoPanel video={video} onChange={(patch) => onChange({ ...video, ...patch })} onClose={() => setPanelOpen(false)} />
+      {panelOpen && libraryVideo && (
+        <VideoSettingsDrawer
+          video={libraryVideo}
+          onClose={(latest) => {
+            onChange(snapshotVideo(latest));
+            setPanelOpen(false);
+          }}
+        />
       )}
 
       {pickerOpen && (

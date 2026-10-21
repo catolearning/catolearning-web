@@ -2,6 +2,5 @@
 export type * from './types';
 export { default as LibraryVideoField } from './components/LibraryVideoField';
 export { default as VideoPoolPanel, PoolVideoCard } from './components/VideoPoolPanel';
-export { bunnyEmbedUrl, snapshotVideo, thumbnailFor } from './lib/bunny';
+export { bunnyEmbedUrl, snapshotVideo, thumbnailStyle } from './lib/bunny';
 export { useLibraries, useVideos } from './queries/library';
-export { getSignedEmbedUrl } from './services/videos';

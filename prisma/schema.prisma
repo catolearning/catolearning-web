@@ -196,8 +196,6 @@ model Video {
   fileSizeBytes   Int         @default(0)
   status          VideoStatus @default(uploading)
   thumbnailFrame  Int         @default(0)
-  /// SignedPlayback
-  signedPlayback  Json        @default("{\"enabled\":false,\"expiresInMinutes\":60}")
   /// ChapterMarker[]
   chapters        Json        @default("[]")
   /// CaptionTrack[]

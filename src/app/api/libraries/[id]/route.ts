@@ -1,7 +1,7 @@
 import { ApiError } from '@/api/errors';
 import { idList, prisma } from '@/server/db';
 import { parseBody, route } from '@/server/guard';
-import { deleteVideos, findLibrary } from '@/server/library';
+import { assertVideosUnused, deleteVideos, findLibrary } from '@/server/library';
 import { libraryPatch } from '@/server/schemas';
 import { toLibrary } from '@/server/serializers';
 
@@ -27,9 +27,10 @@ export const PATCH = route<Params>(async (req, { params }) => {
 }, options);
 
 // A video only ever belongs to the library it was uploaded into, so its
-// videos go too. Lessons that already picked one keep their own snapshot.
+// videos go too — refused while a course lesson still plays one of them.
 export const DELETE = route<Params>(async (_req, { params }) => {
   const library = await findLibrary(params.id);
+  await assertVideosUnused(idList(library.videoIds));
   await deleteVideos(idList(library.videoIds));
   await prisma.library.delete({ where: { id: params.id } });
 }, options);

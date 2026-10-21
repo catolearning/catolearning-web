@@ -1,0 +1,86 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.preview {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+}
+
+.wide {
+  width: 128px;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-sm);
+}
+
+.round {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-full);
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.empty {
+  font-size: var(--text-caption);
+  color: var(--color-text-subtle);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon {
+  width: 14px;
+  height: 14px;
+}
+
+.hint {
+  flex-basis: 100%;
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  color: var(--color-gray-400);
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.preset {
+  width: 64px;
+  height: 40px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+}
+
+.selected {
+  border-color: var(--color-primary);
+}
+
+.error {
+  font-size: var(--text-caption);
+  color: var(--color-danger);
+}

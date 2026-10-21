@@ -1,3 +1,4 @@
+import { syncAccessForPayment } from '@/server/access';
 import { prisma } from '@/server/db';
 import { parseBody, route } from '@/server/guard';
 import { paymentInput } from '@/server/schemas';
@@ -5,10 +6,18 @@ import { paymentInclude, toPayment } from '@/server/serializers';
 
 type Params = { id: string };
 
+// Changing the status to paid or refunded grants or removes course access.
 export const PATCH = route<Params>(
   async (req, { params }) => {
     const input = await parseBody(req, paymentInput.partial());
-    return toPayment(await prisma.payment.update({ where: { id: params.id }, data: input, include: paymentInclude }));
+    const row = await prisma.$transaction(async (tx) => {
+      const before = await tx.payment.findUniqueOrThrow({ where: { id: params.id }, select: { status: true } });
+      const payment = await tx.payment.update({ where: { id: params.id }, data: input, include: paymentInclude });
+      // The edit form always sends the status; only an actual change counts.
+      if (payment.status !== before.status) await syncAccessForPayment(tx, payment);
+      return payment;
+    });
+    return toPayment(row);
   },
   { roles: ['admin'] }
 );

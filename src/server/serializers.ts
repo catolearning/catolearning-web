@@ -2,7 +2,7 @@ import 'server-only';
 import { assets } from '@/assets/assets';
 import type { Course, Lesson, Module } from '@/features/courses/types';
 import type { Enrollment, Payment, PaymentStatus } from '@/features/enrollments/types';
-import type { CaptionTrack, ChapterMarker, Library, SignedPlayback, Video } from '@/features/library/types';
+import type { CaptionTrack, ChapterMarker, Library, Video } from '@/features/library/types';
 import type { Educator, Student } from '@/features/people/types';
 import type { PersonSummary } from '@/shared/types';
 import type { Prisma } from '@/generated/prisma/client';
@@ -35,18 +35,18 @@ export const courseInclude = {
 
 type CourseRow = Prisma.CourseGetPayload<{ include: typeof courseInclude }>;
 
-// Playback URLs are built per request: Bunny lessons get a fresh (signed,
-// if enabled) embed URL, and paid lessons only reach callers who can watch
-// the course — everyone else sees free previews only.
+// Playback URLs are built per request: Bunny lessons get a fresh signed
+// embed URL, and paid lessons only reach callers who can watch the course —
+// everyone else sees free previews only.
 function withLessonUrls(content: Module[], canWatch: boolean): Module[] {
   const lessonUrl = (lesson: Lesson) => {
     if (!canWatch && !lesson.isPreviewFree) return null;
     const video = lesson.videoMeta;
     if (!video?.videoId) return lesson.lessonUrl;
     try {
-      return embedUrl(video.videoId, video.signedPlayback);
+      return embedUrl(video.videoId);
     } catch (error) {
-      // Signed playback without a token key: unplayable, not a failed page.
+      // No token key: unplayable, not a failed page.
       console.error(error);
       return null;
     }
@@ -166,7 +166,6 @@ export const toVideo = (row: VideoRow): Video => ({
   fileSizeBytes: row.fileSizeBytes,
   status: row.status,
   thumbnailFrame: row.thumbnailFrame,
-  signedPlayback: row.signedPlayback as unknown as SignedPlayback,
   chapters: row.chapters as unknown as ChapterMarker[],
   captions: row.captions as unknown as CaptionTrack[],
   createdAt: row.createdAt.toISOString(),

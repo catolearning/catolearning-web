@@ -3,13 +3,14 @@ import Badge from '@/shared/ui/Badge';
 import Button from '@/shared/ui/Button';
 import Card from '@/shared/ui/Card';
 import FormField from '@/shared/ui/FormField';
+import ImageField from '@/shared/ui/ImageField';
 import Input from '@/shared/ui/Input';
 import Select from '@/shared/ui/Select';
-import Textarea from '@/shared/ui/Textarea';
+import RichTextEditor from '@/shared/ui/RichTextEditor';
 import type { Course } from '@/features/courses/types';
+import { useImageUpload } from '@/features/media';
 import type { Educator } from '@/features/people';
 import { THUMBNAIL_PICKS } from '../courseFormUtils';
-import ThumbnailPicker from '../ThumbnailPicker';
 import styles from './DetailsStep.module.css';
 
 // Raw form values; CourseForm converts price/discount to numbers on save.
@@ -34,6 +35,7 @@ interface DetailsStepProps {
 // educator. `values` / `onChange(field, value)` are owned by CourseForm.
 // "Next" is a submit button so native required-field validation gates it.
 export default function DetailsStep({ values, onChange, initialCourse, educators, onCancel }: DetailsStepProps) {
+  const imageUpload = useImageUpload();
   const field = (key: keyof CourseDetails) => ({
     value: values[key],
     onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => onChange(key, e.target.value),
@@ -55,13 +57,18 @@ export default function DetailsStep({ values, onChange, initialCourse, educators
           <Input required {...field('title')} />
         </FormField>
 
-        <FormField label="Description (HTML)">
-          <Textarea required rows={6} {...field('description')} />
+        <FormField label="Description">
+          <RichTextEditor value={values.description} onChange={(html) => onChange('description', html)} required />
         </FormField>
 
         <FormField label="Thumbnail">
-          <ThumbnailPicker options={THUMBNAIL_PICKS} value={values.thumbnail} onChange={(src) => onChange('thumbnail', src)} />
-          <Input placeholder="Or paste an image URL" {...field('thumbnail')} />
+          <ImageField
+            value={values.thumbnail}
+            onChange={(src) => onChange('thumbnail', src)}
+            upload={async (file) => (await imageUpload.mutateAsync(file)).url}
+            presets={THUMBNAIL_PICKS}
+            required
+          />
         </FormField>
 
         <div className={styles.pricing}>

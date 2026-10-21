@@ -1,3 +1,4 @@
+import { syncAccessForPayment } from '@/server/access';
 import { prisma } from '@/server/db';
 import { parseBody, route } from '@/server/guard';
 import { paymentInput } from '@/server/schemas';
@@ -12,11 +13,16 @@ export const GET = route(
 );
 
 // Manual records (offline payments, corrections). Checkout payments are
-// created by /me/checkout.
+// created by /me/checkout. A paid record enrolls the student.
 export const POST = route(
   async (req) => {
     const input = await parseBody(req, paymentInput);
-    return toPayment(await prisma.payment.create({ data: input, include: paymentInclude }));
+    const row = await prisma.$transaction(async (tx) => {
+      const payment = await tx.payment.create({ data: input, include: paymentInclude });
+      await syncAccessForPayment(tx, payment);
+      return payment;
+    });
+    return toPayment(row);
   },
   { roles: ['admin'] }
 );

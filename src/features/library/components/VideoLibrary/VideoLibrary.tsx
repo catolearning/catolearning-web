@@ -105,7 +105,7 @@ export default function VideoLibrary() {
       {pendingDeleteLibrary && (
         <ConfirmDialog
           title="Delete this library?"
-          message={`This deletes all ${pendingDeleteLibrary.videoIds.length} video${pendingDeleteLibrary.videoIds.length === 1 ? '' : 's'} in it too — lectures that already picked one keep their own copy and are unaffected.`}
+          message={`This deletes all ${pendingDeleteLibrary.videoIds.length} video${pendingDeleteLibrary.videoIds.length === 1 ? '' : 's'} in it too — it's refused while a course lesson still uses one of them.`}
           onCancel={() => setPendingDeleteLibrary(null)}
           onConfirm={() => handleDelete(pendingDeleteLibrary)}
         />

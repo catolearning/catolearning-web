@@ -28,8 +28,9 @@ export async function getCaller(): Promise<Caller | null> {
 }
 
 // Every route handler goes through this: resolve the caller (401/403),
-// run the handler, serialize its result as JSON (undefined -> 204) and turn
-// thrown errors into { message } responses the frontend's http client reads.
+// run the handler, serialize its result as JSON (undefined -> 204; a
+// Response is sent as is) and turn thrown errors into { message } responses
+// the frontend's http client reads.
 export function route<P = Record<string, never>>(
   handler: (req: Request, ctx: RouteContext<P>) => Promise<unknown>,
   options: RouteOptions = {}
@@ -40,6 +41,7 @@ export function route<P = Record<string, never>>(
       if (!caller && !options.public) throw new ApiError(401, 'Not signed in');
       if (caller && options.roles && !options.roles.includes(caller.role)) throw new ApiError(403, 'Forbidden');
       const result = await handler(req, { params: (await params) as P, caller });
+      if (result instanceof Response) return result;
       return result === undefined ? new Response(null, { status: 204 }) : Response.json(result);
     } catch (error) {
       return errorResponse(error);
@@ -47,9 +49,14 @@ export function route<P = Record<string, never>>(
   };
 }
 
+// Shown to admins in a toast: our own rules (custom issues) are full
+// sentences already; built-in ones get the field name in front.
+const validationMessage = (error: z.ZodError) =>
+  error.issues.map((issue) => (issue.code === 'custom' || !issue.path.length ? issue.message : `${issue.path.join('.')}: ${issue.message}`)).join('. ');
+
 function errorResponse(error: unknown) {
   if (error instanceof ApiError) return Response.json({ message: error.message }, { status: error.status });
-  if (error instanceof z.ZodError) return Response.json({ message: z.prettifyError(error) }, { status: 400 });
+  if (error instanceof z.ZodError) return Response.json({ message: validationMessage(error) }, { status: 400 });
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
     if (error.code === 'P2025') return Response.json({ message: 'Not found' }, { status: 404 });
     if (error.code === 'P2002') return Response.json({ message: 'Already exists' }, { status: 409 });

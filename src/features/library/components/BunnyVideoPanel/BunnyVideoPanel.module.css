@@ -80,14 +80,12 @@
 
 /* Inline fields */
 .row,
-.toggleRow,
-.inlineLabel {
+.toggleRow {
   display: flex;
   align-items: center;
 }
 
-.row,
-.inlineLabel {
+.row {
   gap: 8px;
 }
 
@@ -95,11 +93,6 @@
   gap: 12px;
 }
 
-.inlineLabel {
-  font-size: var(--text-caption);
-  line-height: var(--leading-caption);
-  color: var(--color-gray-500);
-}
 
 .field {
   padding: 6px 10px;
@@ -118,9 +111,6 @@
   width: 4rem;
 }
 
-.w20 {
-  width: 5rem;
-}
 
 .w32 {
   width: 8rem;
@@ -157,17 +147,6 @@
   border-color: var(--color-primary);
 }
 
-.signedUrl {
-  padding: 6px 10px;
-  background: var(--color-gray-50);
-  border: 1px solid var(--color-gray-200);
-  border-radius: var(--radius-md);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
-  font-size: var(--text-caption);
-  line-height: var(--leading-caption);
-  color: var(--color-gray-400);
-  word-break: break-all;
-}
 
 /* Analytics */
 .stats {
@@ -214,4 +193,9 @@
 .drm {
   gap: 6px;
   opacity: 0.6;
+}
+
+.error {
+  font-size: var(--text-caption);
+  color: var(--color-danger);
 }

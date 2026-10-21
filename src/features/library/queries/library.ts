@@ -1,13 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as librariesService from '@/features/library/services/libraries';
 import * as videosService from '@/features/library/services/videos';
-import type { UploadedVideo, VideoFilters } from '@/features/library/services/videos';
+import type { CaptionUpload, UploadedVideo, VideoFilters } from '@/features/library/services/videos';
 import type { Library, VideoPatch } from '@/features/library/types';
 import { keys } from '@/shared/query/keys';
 import { useApiMutation } from '@/shared/query/useApiMutation';
 
 // Libraries hold ordered video ids, so any write to either can change both.
 const AFFECTED = [keys.libraries.all, keys.videos.all];
+// Video settings are copied onto the lessons using the video.
+const VIDEO_AFFECTED = [...AFFECTED, keys.courses.all];
 
 export const useLibraries = () => useQuery({ queryKey: keys.libraries.list, queryFn: librariesService.listLibraries });
 
@@ -52,6 +54,12 @@ export const useAddVideoToLibrary = () =>
   useApiMutation(({ libraryId, upload }: { libraryId: string; upload: UploadedVideo }) => videosService.addVideoToLibrary(libraryId, upload), AFFECTED);
 
 export const useUpdateVideo = () =>
-  useApiMutation(({ id, patch }: { id: string; patch: VideoPatch }) => videosService.updateVideo(id, patch), AFFECTED);
+  useApiMutation(({ id, patch }: { id: string; patch: VideoPatch }) => videosService.updateVideo(id, patch), VIDEO_AFFECTED);
+
+export const useAddCaption = () =>
+  useApiMutation(({ id, caption }: { id: string; caption: CaptionUpload }) => videosService.addCaption(id, caption), VIDEO_AFFECTED);
+
+export const useDeleteCaption = () =>
+  useApiMutation(({ id, language }: { id: string; language: string }) => videosService.deleteCaption(id, language), VIDEO_AFFECTED);
 
 export const useDeleteVideo = () => useApiMutation(videosService.deleteVideo, AFFECTED);

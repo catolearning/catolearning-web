@@ -1,0 +1,17 @@
+.mark {
+  position: absolute;
+  z-index: 1;
+  max-width: 40%;
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  color: rgb(255 255 255 / 0.55);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  user-select: none;
+  transition:
+    top 1.5s var(--ease),
+    left 1.5s var(--ease);
+}

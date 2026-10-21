@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { arrayMove } from '@dnd-kit/sortable';
 import type { DragEndEvent, DragStartEvent } from '@dnd-kit/core';
-import { snapshotVideo, type Video } from '@/features/library';
+import { snapshotVideo, type Video, type VideoMeta } from '@/features/library';
 import type { Course } from '@/features/courses/types';
 import {
   genModuleId,
@@ -90,7 +90,7 @@ export function useCurriculum(initialCourse: Course | undefined) {
   };
 
   const addLesson = (moduleId: string, submoduleId: string) => {
-    const newLesson: EditorLesson = { lessonKey: genLessonKey(), lessonTitle: '', lessonDuration: 10, isPreviewFree: false, bunnyVideo: null };
+    const newLesson: EditorLesson = { lessonKey: genLessonKey(), lessonTitle: '', lessonDuration: 10, isPreviewFree: false, bunnyVideo: null, lessonUrl: null };
     updateSubmoduleLessons(moduleId, submoduleId, (lessons) => [...lessons, newLesson]);
   };
 
@@ -101,6 +101,20 @@ export function useCurriculum(initialCourse: Course | undefined) {
   const updateLesson = (moduleId: string, submoduleId: string, lessonKey: string, patch: Partial<EditorLesson>) => {
     updateSubmoduleLessons(moduleId, submoduleId, (lessons) =>
       lessons.map((l) => (l.lessonKey === lessonKey ? { ...l, ...patch } : l))
+    );
+  };
+
+  // A lesson's length always comes from its video; an untitled lesson also
+  // takes the video's file name.
+  const setLessonVideo = (moduleId: string, submoduleId: string, lessonKey: string, video: VideoMeta | null) => {
+    updateSubmoduleLessons(moduleId, submoduleId, (lessons) =>
+      lessons.map((l) =>
+        l.lessonKey !== lessonKey
+          ? l
+          : video
+            ? { ...l, bunnyVideo: video, lessonDuration: Math.round(video.durationSeconds / 60) || 1, lessonTitle: l.lessonTitle || video.fileName.replace(/\.[^/.]+$/, '') }
+            : { ...l, bunnyVideo: null }
+      )
     );
   };
 
@@ -123,6 +137,7 @@ export function useCurriculum(initialCourse: Course | undefined) {
       lessonDuration: Math.round(video.durationSeconds / 60) || 1,
       isPreviewFree: false,
       bunnyVideo: snapshotVideo(video),
+      lessonUrl: null,
     };
     updateSubmoduleLessons(moduleId, submoduleId, (lessons) => [...lessons, newLesson]);
   };
@@ -185,7 +200,7 @@ export function useCurriculum(initialCourse: Course | undefined) {
     if (activeType === 'pool-video') {
       const video: Video = activeData.video;
       if (overType === 'lesson') {
-        updateLesson(overData.moduleId, overData.submoduleId, String(over.id), { bunnyVideo: snapshotVideo(video) });
+        setLessonVideo(overData.moduleId, overData.submoduleId, String(over.id), snapshotVideo(video));
       } else if (overType === 'submodule') {
         addLessonFromVideo(overData.moduleId, String(over.id), video);
       }
@@ -202,6 +217,7 @@ export function useCurriculum(initialCourse: Course | undefined) {
     addLesson,
     removeLesson,
     updateLesson,
+    setLessonVideo,
   };
 
   return { modules, actions, activeDragItem, handleDragStart, handleDragEnd, handleDragCancel };

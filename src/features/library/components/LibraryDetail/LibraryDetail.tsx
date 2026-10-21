@@ -12,7 +12,6 @@ import {
   useLibrary,
   useReorderLibrary,
   useUpdateLibrary,
-  useUpdateVideo,
   useVideos,
 } from '@/features/library/queries/library';
 import type { UploadedVideo } from '@/features/library/services/videos';
@@ -25,7 +24,7 @@ import SearchInput from '@/shared/ui/SearchInput';
 import Card from '@/shared/ui/Card';
 import { IconTrash } from '@/shared/ui/icons';
 import type { Library, Video } from '@/features/library/types';
-import BunnyVideoPanel from '../BunnyVideoPanel';
+import VideoSettingsDrawer from '../VideoSettingsDrawer';
 import LibraryUploader from '../LibraryUploader';
 import LibraryCover from '../LibraryCover';
 import SortableVideoCard from '../SortableVideoCard';
@@ -78,12 +77,9 @@ function LibraryPage({ library, videos }: { library: Library; videos: Video[] })
   const updateLibrary = useUpdateLibrary();
   const reorderLibrary = useReorderLibrary();
   const deleteLibrary = useDeleteLibrary();
-  const updateVideo = useUpdateVideo();
   const deleteVideo = useDeleteVideo();
 
-  // The manage panel edits a local copy; it's saved once, on close, rather
-  // than one request per keystroke.
-  const [managing, setManaging] = useState<{ original: Video; draft: Video } | null>(null);
+  const [managing, setManaging] = useState<Video | null>(null);
   const [pendingDeleteVideo, setPendingDeleteVideo] = useState<Video | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [query, setQuery] = useState('');
@@ -115,13 +111,6 @@ function LibraryPage({ library, videos }: { library: Library; videos: Video[] })
   const handleDeleteVideo = (video: Video) => {
     setPendingDeleteVideo(null);
     deleteVideo.mutate(video._id, { onSuccess: () => toast.success('Video deleted'), onError });
-  };
-
-  const closeManagePanel = () => {
-    if (managing && managing.draft !== managing.original) {
-      updateVideo.mutate({ id: managing.draft._id, patch: managing.draft }, { onSuccess: () => toast.success('Video updated'), onError });
-    }
-    setManaging(null);
   };
 
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
@@ -180,7 +169,7 @@ function LibraryPage({ library, videos }: { library: Library; videos: Video[] })
                     key={v._id}
                     video={v}
                     index={items.indexOf(v)}
-                    onManage={() => setManaging({ original: v, draft: v })}
+                    onManage={() => setManaging(v)}
                     onDelete={() => setPendingDeleteVideo(v)}
                   />
                 ))}
@@ -190,18 +179,12 @@ function LibraryPage({ library, videos }: { library: Library; videos: Video[] })
         )}
       </Card>
 
-      {managing && (
-        <BunnyVideoPanel
-          video={managing.draft}
-          onChange={(patch) => setManaging({ ...managing, draft: { ...managing.draft, ...patch } })}
-          onClose={closeManagePanel}
-        />
-      )}
+      {managing && <VideoSettingsDrawer video={managing} onClose={() => setManaging(null)} />}
 
       {pendingDeleteVideo && (
         <ConfirmDialog
           title="Delete this video?"
-          message="This can't be undone. A lecture that already picked it keeps its own copy and is unaffected."
+          message="This can't be undone. It's also deleted from Bunny, so a video used by a lesson can't be deleted."
           onCancel={() => setPendingDeleteVideo(null)}
           onConfirm={() => handleDeleteVideo(pendingDeleteVideo)}
         />

@@ -7,11 +7,12 @@ import type { Column } from '@/shared/data-table/CollectionTable';
 import CrudCollection from '@/shared/data-table/CrudCollection';
 import type { FieldSchema, FormValues } from '@/shared/data-table/RecordDrawer';
 import { assets } from '@/assets/assets';
+import { useImageUpload } from '@/features/media';
 import type { Educator, EducatorInput } from '@/features/people/types';
 
-const FIELDS: FieldSchema[] = [
+const fieldsFor = (upload: (file: File) => Promise<string>): FieldSchema[] => [
   { key: 'name', label: 'Name', type: 'text', required: true },
-  { key: 'imageUrl', label: 'Avatar URL', type: 'text' },
+  { key: 'imageUrl', label: 'Photo', type: 'image', upload },
   { key: 'bio', label: 'Bio', type: 'textarea' },
 ];
 
@@ -33,6 +34,8 @@ export default function EducatorsView() {
   const createEducator = useCreateEducator();
   const updateEducator = useUpdateEducator();
   const deleteEducator = useDeleteEducator();
+  const imageUpload = useImageUpload();
+  const upload = async (file: File) => (await imageUpload.mutateAsync(file)).url;
 
   return (
     <QueryState queries={[educatorsQuery]}>
@@ -41,7 +44,7 @@ export default function EducatorsView() {
           noun="Educator"
           rows={educators}
           columns={COLUMNS}
-          fields={FIELDS}
+          fields={fieldsFor(upload)}
           searchKeys={['name']}
           emptyLabel="No educators yet."
           onCreate={(values) => createEducator.mutateAsync(toInput(values))}

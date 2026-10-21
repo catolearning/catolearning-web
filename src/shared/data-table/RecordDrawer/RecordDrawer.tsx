@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import Drawer, { DrawerHeader, DrawerTitle, DrawerBody, DrawerFooter } from '@/shared/ui/Drawer';
 import Button from '@/shared/ui/Button';
 import FormField from '@/shared/ui/FormField';
+import ImageField from '@/shared/ui/ImageField';
 import Input from '@/shared/ui/Input';
 import Select from '@/shared/ui/Select';
 import Textarea from '@/shared/ui/Textarea';
@@ -16,10 +17,12 @@ export type FormValues = Record<string, FieldValue>;
 export interface FieldSchema {
   key: string;
   label: string;
-  type?: 'text' | 'email' | 'number' | 'textarea' | 'select' | 'toggle';
+  type?: 'text' | 'email' | 'number' | 'textarea' | 'select' | 'toggle' | 'image';
   required?: boolean;
   /** For type 'select'. */
   options?: { value: string; label: string }[];
+  /** For type 'image': uploads the file and resolves to its URL. */
+  upload?: (file: File) => Promise<string>;
 }
 
 interface FieldControlProps {
@@ -47,6 +50,8 @@ function FieldControl({ field, value, onChange }: FieldControlProps) {
       return <Textarea value={String(value)} required={field.required} onChange={(e) => onChange(e.target.value)} rows={4} />;
     case 'toggle':
       return <Toggle checked={Boolean(value)} onChange={onChange} />;
+    case 'image':
+      return <ImageField value={String(value)} onChange={onChange} upload={field.upload!} shape="round" required={field.required} />;
     default:
       return (
         <Input

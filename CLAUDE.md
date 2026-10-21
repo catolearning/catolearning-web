@@ -72,17 +72,21 @@ Route groups: `(student)` uses the site chrome, and `admin/` uses the panel shel
 ### New component
 Use the folder `Name/Name.tsx`, `Name/Name.module.css` and `Name/index.ts` (`export { default } from './Name';`). Use a default export.
 Add `'use client'` only when the file uses hooks or browser APIs.
-Check `src/shared/ui/` (Button, Modal, Drawer, Toast, QueryState, FormField…) and `src/shared/data-table/` (CrudCollection, CollectionTable, RecordDrawer, PickerModal) before building a new one.
+Check `src/shared/ui/` (Button, Modal, Drawer, Toast, QueryState, FormField, ImageField, RichTextEditor…) and `src/shared/data-table/` (CrudCollection, CollectionTable, RecordDrawer, PickerModal) before building a new one.
 
 ## Conventions and gotchas
 
 - **API shapes use `_id`, the database uses `id`.** The serializers map between them. Frontend types (`features/*/types.ts`) are the API contract. Changing one means changing the matching serializer, and the reverse.
-- **Security is enforced on the server only.** `RequireRole` in the UI is only there for UX. Every route must check roles itself. Checkout prices come from the DB, never the client. Course descriptions are sanitized with `sanitize-html` in the schemas. Bunny playback URLs are signed per request and only for lessons the caller may watch.
+- **Security is enforced on the server only.** `RequireRole` in the UI is only there for UX. Every route must check roles itself. Checkout prices come from the DB, never the client. Course descriptions are sanitized with `sanitize-html` in the schemas. Bunny playback URLs are always signed (2-hour links, `embedUrl` in `src/server/bunny.ts`) and only built for lessons the caller may watch; without `BUNNY_TOKEN_KEY` they're null, never unsigned. The student player overlays a moving watermark (name + email) and fullscreens its own frame so the watermark stays visible.
 - Payments: `me/checkout` creates the Razorpay order and `me/checkout/verify` checks the signature, then fulfils it. `webhooks/razorpay` is the fallback for tabs closed before verify ran. Both call `fulfilOrder`/`failOrder` in `src/server/razorpay.ts`, so keep those idempotent. The webhook is the one route **not** wrapped in `route()`: it is signed by Razorpay, not a session.
 - **SQLite has no list columns.** Id lists (`Library.videoIds`, `Progress.lessonCompleted`) are `Json` columns: read them through `idList()` from `@/server/db` and write whole arrays (there's no `push` or `has`). There's no `mode: 'insensitive'` either; `contains` already ignores ASCII case.
 - Roles: `student | admin` only. New Google accounts are students. `ADMIN_EMAILS` promotes users to admin on sign-in.
 - **Educators are profiles, not users.** The `Educator` table (name, photo, bio) is separate from `User`, managed by admins and shown on courses. Educators never sign in, so don't add educator-scoped permissions.
 - The video library (libraries + videos) is one pool shared by all admins; nothing in it belongs to an educator.
+- **The library video is the source of truth for its settings.** Lessons keep a copy (`videoMeta`), refreshed by `withCurrentVideoSettings`/`refreshLessonsUsing` in `src/server/library.ts` whenever a course or video is saved. Chapters, captions and the thumbnail frame live on the Bunny video, so the video routes call Bunny first and only then update the row. A video used by a lesson can't be deleted (it would delete the Bunny file).
+- Course rules on the server: publishing needs at least one lesson and a video for each (`courseInput` in schemas); a course with enrollments can't be deleted (unpublish it). Lesson ids are stable keys, never positions: progress is stored by lesson id.
+- Payment status drives access: an admin setting a payment to paid enrolls the student, refunded removes the enrollment (`src/server/access.ts`).
+- Images are uploaded, never linked: `POST /api/uploads` stores them in `UPLOAD_DIR` and `/api/uploads/[name]` serves them. Image fields only accept `/assets/…`, `/api/uploads/…` or Google photos, because next/image crashes on other hosts. Use `ImageField` (shared UI) with `useImageUpload` from `@/features/media`.
 - Styling: CSS Modules plus the variables in `src/styles/tokens.css`. Use tokens, not hard-coded colors. Write mobile-first media queries with literal min-widths (640/768/1024/1280). There is no Tailwind.
 - Class names: use `cx` from `@/shared/lib/cx`. Format prices and dates with `@/shared/lib/format`.
 - Code style: single quotes, semicolons, 2-space indent, long lines (~140) are fine, `@/` path alias. Comments explain *why* in short `//` lines above the code. Match the density around you.

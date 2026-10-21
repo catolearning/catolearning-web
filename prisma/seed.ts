@@ -65,7 +65,6 @@ async function main() {
       fileSizeBytes: v.fileSizeBytes,
       status: v.status,
       thumbnailFrame: v.thumbnailFrame,
-      signedPlayback: v.signedPlayback as object,
       chapters: v.chapters as object[],
       captions: v.captions as object[],
       createdAt: date(v.createdAt),

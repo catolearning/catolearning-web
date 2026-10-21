@@ -1,6 +1,23 @@
+/* Holds the video and the watermark, and is what goes fullscreen. */
+.frame {
+  position: relative;
+  overflow: hidden;
+}
+
+.frame:fullscreen {
+  display: flex;
+  align-items: center;
+  background: var(--color-black);
+}
+
 .embed {
+  display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
+}
+
+.frame:fullscreen .embed {
+  max-height: 100%;
 }
 
 .bar {
@@ -17,6 +34,27 @@
   white-space: nowrap;
   font-size: var(--text-xl);
   line-height: var(--leading-xl);
+}
+
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.fullscreen {
+  padding: 6px 16px;
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 500;
+  color: var(--color-gray-700);
+  transition: var(--transition);
+}
+
+.fullscreen:hover {
+  background: var(--color-gray-100);
 }
 
 .complete {

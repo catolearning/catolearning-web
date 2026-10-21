@@ -257,7 +257,6 @@ const courses: CourseRecord[] = [
 // `bunnyVideo`.
 const poolVideoDefaults = {
   status: 'ready' as const,
-  signedPlayback: { enabled: false, expiresInMinutes: 60 },
   chapters: [],
   captions: [],
 };

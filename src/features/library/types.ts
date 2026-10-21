@@ -5,11 +5,6 @@ import type { ISODate, Id } from '@/shared/types';
 
 export type VideoStatus = 'uploading' | 'processing' | 'ready' | 'failed';
 
-export interface SignedPlayback {
-  enabled: boolean;
-  expiresInMinutes: number;
-}
-
 export interface ChapterMarker {
   time: string;
   label: string;
@@ -28,7 +23,6 @@ export interface VideoMeta {
   durationSeconds: number;
   status: VideoStatus;
   thumbnailFrame: number;
-  signedPlayback: SignedPlayback;
   chapters: ChapterMarker[];
   captions: CaptionTrack[];
 }
@@ -39,7 +33,8 @@ export interface Video extends VideoMeta {
   createdAt: ISODate;
 }
 
-export type VideoPatch = Partial<Omit<Video, '_id' | 'createdAt'>>;
+/** What an admin can change on a video. Captions have their own calls (they carry a file). */
+export type VideoPatch = Partial<Pick<Video, 'fileName' | 'chapters' | 'thumbnailFrame'>>;
 
 export interface Library {
   _id: Id;

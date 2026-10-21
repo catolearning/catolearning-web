@@ -5,9 +5,11 @@ interface BunnyEmbedProps {
   src: string;
   className?: string;
   autoplay?: boolean;
+  /** Off when the page fullscreens its own wrapper (e.g. to keep a watermark visible). */
+  allowFullscreen?: boolean;
 }
 
-const BunnyEmbed = ({ src, className, autoplay = false }: BunnyEmbedProps) => {
+const BunnyEmbed = ({ src, className, autoplay = false, allowFullscreen = true }: BunnyEmbedProps) => {
   const url = new URL(src);
   if (autoplay) url.searchParams.set('autoplay', 'true');
 
@@ -17,8 +19,8 @@ const BunnyEmbed = ({ src, className, autoplay = false }: BunnyEmbedProps) => {
       src={url.toString()}
       title="Lecture video player"
       loading="lazy"
-      allow="accelerometer; gyroscope; encrypted-media; picture-in-picture; fullscreen"
-      allowFullScreen
+      allow={`accelerometer; gyroscope; encrypted-media; picture-in-picture${allowFullscreen ? '; fullscreen' : ''}`}
+      allowFullScreen={allowFullscreen}
     />
   );
 };

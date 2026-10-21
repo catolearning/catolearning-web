@@ -11,7 +11,6 @@ const videoMeta = z.object({
   durationSeconds: z.number(),
   status: z.enum(['uploading', 'processing', 'ready', 'failed']),
   thumbnailFrame: z.number().int(),
-  signedPlayback: z.object({ enabled: z.boolean(), expiresInMinutes: z.number().int().positive() }),
   chapters: z.array(z.object({ time: z.string(), label: z.string() })),
   captions: z.array(z.object({ language: z.string(), label: z.string() })),
 });
@@ -55,10 +54,27 @@ const stripBunnyUrls = (content: z.infer<typeof courseContent>) =>
 const sanitizeDescription = (html: string) =>
   sanitizeHtml(html, { allowedTags: [...sanitizeHtml.defaults.allowedTags, 'h1', 'h2', 'img'], allowedAttributes: { a: ['href', 'target', 'rel'], img: ['src', 'alt'] } });
 
-export const courseInput = z.object({
+// A published course must be watchable: at least one lesson, and every
+// lesson has a video (a Bunny video, or an older lesson's URL).
+const publishable = (course: { isPublished: boolean; courseContent: z.infer<typeof courseContent> }, ctx: z.RefinementCtx) => {
+  if (!course.isPublished) return;
+  const lessons = course.courseContent.flatMap((m) => m.moduleContent.flatMap((s) => s.submoduleContent));
+  const missing = lessons.filter((l) => !l.videoMeta?.videoId && !l.lessonUrl).length;
+  if (!lessons.length) ctx.addIssue({ code: 'custom', path: ['courseContent'], message: 'Add at least one lesson before publishing' });
+  else if (missing) ctx.addIssue({ code: 'custom', path: ['courseContent'], message: `${missing} lesson(s) have no video yet. Pick a video for each lesson, or save as draft` });
+};
+
+// Images next/image can render: site assets, admin uploads (/api/uploads)
+// and Google profile photos. Pasted URLs from other hosts would crash the
+// pages that show them, so they're refused here.
+const imageSrc = z
+  .string()
+  .refine((v) => v === '' || /^\/(assets|api\/uploads)\//.test(v) || v.startsWith('https://lh3.googleusercontent.com/'), 'Upload the image instead of linking it');
+
+const courseFields = z.object({
   courseTitle: z.string().trim().min(1),
   courseDescription: z.string().transform(sanitizeDescription),
-  courseThumbnail: z.string(),
+  courseThumbnail: imageSrc.refine(Boolean, 'Choose a thumbnail'),
   coursePrice: z.number().nonnegative(),
   discount: z.number().min(0).max(100),
   isPublished: z.boolean(),
@@ -66,10 +82,12 @@ export const courseInput = z.object({
   courseContent: courseContent.transform(stripBunnyUrls),
 });
 
+export const courseInput = courseFields.superRefine(publishable);
+
 const personInput = {
   name: z.string().trim().min(1),
   email: z.email().transform((e) => e.toLowerCase()),
-  imageUrl: z.string().default(''),
+  imageUrl: imageSrc.default(''),
 };
 
 export const educatorInput = z.object({ name: personInput.name, imageUrl: personInput.imageUrl, bio: z.string().optional() });
@@ -88,4 +106,14 @@ export const paymentInput = z.object({
 export const libraryInput = z.object({ name: z.string().trim().min(1) });
 export const libraryPatch = z.object({ name: z.string().trim().min(1), videoIds: z.array(z.string()) }).partial();
 
-export const videoPatch = videoMeta.omit({ videoId: true, status: true, durationSeconds: true }).extend({ fileSizeBytes: z.number() }).partial();
+// Captions have their own endpoints (they carry a file); the rest is
+// facts from Bunny the client can't change.
+export const videoPatch = videoMeta
+  .pick({ fileName: true, chapters: true })
+  .extend({ thumbnailFrame: z.number().int().min(0).max(5) })
+  .partial();
+
+export const captionInput = z.object({
+  language: z.string().regex(/^[a-z]{2,3}(-[A-Za-z]{2})?$/, 'Pick a language'),
+  label: z.string().trim().min(1, 'Give the track a label'),
+});

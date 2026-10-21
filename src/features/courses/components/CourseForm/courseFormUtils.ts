@@ -17,6 +17,8 @@ export interface EditorLesson {
   lessonDuration: number | string;
   isPreviewFree: boolean;
   bunnyVideo: VideoMeta | null;
+  /** A non-Bunny URL from older (seed) lessons, kept as is until a video is picked. */
+  lessonUrl: string | null;
 }
 
 export interface EditorSubmodule {
@@ -30,10 +32,6 @@ export interface EditorModule {
   moduleTitle: string;
   submodules: EditorSubmodule[];
 }
-
-// Fallback for lessons that haven't had a video uploaded to Bunny yet — same
-// sample every seed lesson uses.
-export const SAMPLE_LESSON_URL = 'https://youtu.be/M7lc1UVf-VE';
 
 export const THUMBNAIL_PICKS = [
   assets.course_ies_thumbnail,
@@ -63,10 +61,12 @@ export const genLessonKey = () => `lesson_${Date.now().toString(36)}${Math.rando
 // Turns an editor-local lesson into the shape saved on the course, its id
 // prefixed with the submodule's. Bunny lessons carry no URL: the server
 // builds (and signs, if enabled) it each time the course is loaded.
-export const serializeLesson = (lesson: EditorLesson, idPrefix: string, order: number): Lesson => {
-  const lessonUrl = lesson.bunnyVideo?.videoId ? null : SAMPLE_LESSON_URL;
+// The lesson id is the editor's stable key, never its position: student
+// progress is stored by lesson id, so it must survive reordering.
+export const serializeLesson = (lesson: EditorLesson, order: number): Lesson => {
+  const lessonUrl = lesson.bunnyVideo?.videoId ? null : lesson.lessonUrl;
   return {
-    lessonId: `${idPrefix}_lesson${order}`,
+    lessonId: lesson.lessonKey,
     lessonOrder: order,
     lessonTitle: lesson.lessonTitle,
     lessonDuration: Number(lesson.lessonDuration) || 0,
@@ -101,6 +101,7 @@ export const mapSavedLesson = (l: Lesson): EditorLesson => ({
   // an educator picks a real one. videoMeta (thumbnail/signed
   // playback/chapters/captions) round-trips from the last save.
   bunnyVideo: l.videoMeta ?? null,
+  lessonUrl: l.videoMeta?.videoId ? null : l.lessonUrl,
 });
 
 export function modulesFromCourse(course: Course | undefined): EditorModule[] {

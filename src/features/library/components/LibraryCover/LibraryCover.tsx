@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { IconPlay } from '@/shared/ui/icons';
 import cx from '@/shared/lib/cx';
-import { thumbnailFor } from '@/features/library/lib/bunny';
+import { thumbnailStyle } from '@/features/library/lib/bunny';
 import type { VideoMeta } from '@/features/library/types';
 import styles from './LibraryCover.module.css';
 
@@ -25,7 +25,7 @@ export default function LibraryCover({ firstVideo, size = 'sm', className, shade
     <div className={cx(styles.stack, styles[size], className)}>
       <div className={styles.layerBack} />
       <div className={styles.layerMid} />
-      <div className={styles.cover} style={{ backgroundImage: firstVideo ? thumbnailFor(firstVideo) : EMPTY_COVER }}>
+      <div className={styles.cover} style={firstVideo ? thumbnailStyle(firstVideo) : { backgroundImage: EMPTY_COVER }}>
         <div className={cx(styles.shade, shadeClassName)}>
           <IconPlay className={styles.play} />
         </div>

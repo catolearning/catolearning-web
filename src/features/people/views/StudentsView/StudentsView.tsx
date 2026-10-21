@@ -8,12 +8,13 @@ import type { Column } from '@/shared/data-table/CollectionTable';
 import CrudCollection from '@/shared/data-table/CrudCollection';
 import type { FieldSchema, FormValues } from '@/shared/data-table/RecordDrawer';
 import { assets } from '@/assets/assets';
+import { useImageUpload } from '@/features/media';
 import type { Student, StudentInput } from '@/features/people/types';
 
-const FIELDS: FieldSchema[] = [
+const fieldsFor = (upload: (file: File) => Promise<string>): FieldSchema[] => [
   { key: 'name', label: 'Name', type: 'text', required: true },
   { key: 'email', label: 'Email', type: 'email', required: true },
-  { key: 'imageUrl', label: 'Avatar URL', type: 'text' },
+  { key: 'imageUrl', label: 'Photo', type: 'image', upload },
 ];
 
 const COLUMNS: Column<Student>[] = [
@@ -35,6 +36,8 @@ export default function StudentsView() {
   const createStudent = useCreateStudent();
   const updateStudent = useUpdateStudent();
   const deleteStudent = useDeleteStudent();
+  const imageUpload = useImageUpload();
+  const upload = async (file: File) => (await imageUpload.mutateAsync(file)).url;
 
   return (
     <QueryState queries={[studentsQuery]}>
@@ -43,7 +46,7 @@ export default function StudentsView() {
           noun="Student"
           rows={students}
           columns={COLUMNS}
-          fields={FIELDS}
+          fields={fieldsFor(upload)}
           searchKeys={['name', 'email']}
           emptyLabel="No students yet."
           onCreate={(values) => createStudent.mutateAsync(toInput(values))}

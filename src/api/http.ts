@@ -17,11 +17,13 @@ function buildUrl(path: string, query?: Query) {
 }
 
 async function request<T>(method: string, path: string, { body, query }: { body?: unknown; query?: Query } = {}): Promise<T> {
+  // FormData (file uploads) sets its own multipart Content-Type.
+  const isForm = body instanceof FormData;
   const res = await fetch(buildUrl(path, query), {
     method,
     credentials: 'include',
-    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    headers: body === undefined || isForm ? undefined : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
   });
 
   if (!res.ok) {

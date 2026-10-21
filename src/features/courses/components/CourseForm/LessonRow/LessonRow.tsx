@@ -2,7 +2,7 @@
 
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { thumbnailFor, LibraryVideoField } from '@/features/library';
+import { thumbnailStyle, LibraryVideoField } from '@/features/library';
 import { IconGrip, IconTrash, IconVideo } from '@/shared/ui/icons';
 import cx from '@/shared/lib/cx';
 import { formatLessonClock } from '@/shared/lib/format';
@@ -39,7 +39,7 @@ export default function LessonRow({ lesson, index, moduleId, submoduleId, action
           <IconGrip className={styles.smallIcon} />
         </button>
         <span className={styles.index}>{index + 1}</span>
-        <div className={styles.thumb} style={lesson.bunnyVideo ? { backgroundImage: thumbnailFor(lesson.bunnyVideo) } : undefined}>
+        <div className={styles.thumb} style={lesson.bunnyVideo ? thumbnailStyle(lesson.bunnyVideo) : undefined}>
           {lesson.bunnyVideo ? (
             <span className={styles.clock}>{formatLessonClock(lesson.lessonDuration)}</span>
           ) : (
@@ -68,7 +68,7 @@ export default function LessonRow({ lesson, index, moduleId, submoduleId, action
         </button>
       </div>
       <div className={styles.video}>
-        <LibraryVideoField video={lesson.bunnyVideo} onChange={(video) => update({ bunnyVideo: video })} />
+        <LibraryVideoField video={lesson.bunnyVideo} onChange={(video) => actions.setLessonVideo(moduleId, submoduleId, lesson.lessonKey, video)} />
       </div>
     </div>
   );

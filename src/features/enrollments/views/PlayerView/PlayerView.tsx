@@ -39,8 +39,13 @@ export default function PlayerView({ courseId }: { courseId: string }) {
   );
 }
 
+// Player links expire after 2 hours; refreshing hourly (and on returning to
+// the tab) means the next lesson always gets a working one. The lesson
+// that's playing keeps its link, so a refresh never restarts it.
+const LINK_REFRESH_MS = 60 * 60 * 1000;
+
 function PlayerLoader({ courseId }: { courseId: string }) {
-  const courseQuery = useCourse(courseId);
+  const courseQuery = useCourse(courseId, { refreshEveryMs: LINK_REFRESH_MS });
   const progressQuery = useMyProgress();
 
   return (

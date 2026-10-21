@@ -28,6 +28,25 @@ export const updateVideo = (id: string, patch: VideoPatch) => http.patch<Video>(
 
 export const deleteVideo = (id: string) => http.delete(`/videos/${id}`);
 
+// ---- Captions --------------------------------------------------------------
+
+export interface CaptionUpload {
+  file: File;
+  language: string;
+  label: string;
+}
+
+/** Uploads a WebVTT/SRT file to Bunny; one track per language. */
+export function addCaption(id: string, { file, language, label }: CaptionUpload) {
+  const form = new FormData();
+  form.append('file', file);
+  form.append('language', language);
+  form.append('label', label);
+  return http.post<Video>(`/videos/${id}/captions`, form);
+}
+
+export const deleteCaption = (id: string, language: string) => http.delete<Video>(`/videos/${id}/captions/${language}`);
+
 // ---- Upload pipeline -----------------------------------------------------
 
 export interface UploadCallbacks {
@@ -100,12 +119,3 @@ export interface VideoAnalytics {
 
 /** Last 7 days, by Bunny video id. */
 export const getVideoAnalytics = (videoId: string) => http.get<VideoAnalytics>(`/videos/bunny/${videoId}/analytics`);
-
-// ---- Signed playback -----------------------------------------------------
-
-// A signed URL preview for the video settings panel. Lesson playback URLs
-// are signed by the server when a course is loaded.
-export async function getSignedEmbedUrl(videoId: string, expiresInMinutes: number): Promise<string> {
-  const { url } = await http.post<{ url: string }>(`/videos/bunny/${videoId}/signed-url`, { expiresInMinutes });
-  return url;
-}

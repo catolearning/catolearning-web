@@ -3,7 +3,7 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import Image from 'next/image';
 import { assets } from '@/assets/assets';
-import { thumbnailFor } from '@/features/library';
+import { thumbnailStyle } from '@/features/library';
 import { calculateModuleTime } from '@/features/courses/lib/courseStats';
 import cx from '@/shared/lib/cx';
 import { formatLessonClock } from '@/shared/lib/format';
@@ -34,7 +34,7 @@ interface LessonItemProps {
 function LessonItem({ lesson, completed, actionLabel, onPlay }: LessonItemProps) {
   return (
     <li className={styles.lesson}>
-      <div onClick={onPlay} className={cx(styles.thumb, onPlay && styles.clickable)} style={{ backgroundImage: thumbnailFor(lesson.videoMeta) }}>
+      <div onClick={onPlay} className={cx(styles.thumb, onPlay && styles.clickable)} style={thumbnailStyle(lesson.videoMeta)}>
         {completed && (
           <span className={styles.tick}>
             <Image src={assets.blue_tick_icon} alt="completed" width={14} height={14} className={styles.tickIcon} />

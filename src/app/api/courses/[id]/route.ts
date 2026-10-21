@@ -1,4 +1,7 @@
+import { ApiError } from '@/api/errors';
+import type { Prisma } from '@/generated/prisma/client';
 import { prisma } from '@/server/db';
+import { withCurrentVideoSettings } from '@/server/library';
 import { parseBody, route } from '@/server/guard';
 import { courseInput } from '@/server/schemas';
 import { courseInclude, toCourse, toCourses } from '@/server/serializers';
@@ -19,14 +22,23 @@ export const GET = route<Params>(
 export const PATCH = route<Params>(
   async (req, { params }) => {
     const input = await parseBody(req, courseInput);
-    const row = await prisma.course.update({ where: { id: params.id }, data: input, include: courseInclude });
+    const courseContent = await withCurrentVideoSettings(input.courseContent);
+    const row = await prisma.course.update({
+      where: { id: params.id },
+      data: { ...input, courseContent: courseContent as unknown as Prisma.InputJsonValue },
+      include: courseInclude,
+    });
     return toCourse(row, true);
   },
   { roles: ['admin'] }
 );
 
+// Deleting would cascade to enrollments and progress, so a course students
+// paid for can only be unpublished.
 export const DELETE = route<Params>(
   async (_req, { params }) => {
+    const enrolled = await prisma.enrollment.count({ where: { courseId: params.id } });
+    if (enrolled) throw new ApiError(409, `${enrolled} student(s) are enrolled in this course. Unpublish it instead of deleting it`);
     await prisma.course.delete({ where: { id: params.id } });
   },
   { roles: ['admin'] }

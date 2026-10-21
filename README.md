@@ -27,7 +27,9 @@ npm run build             # also type-checks
 | `RAZORPAY_WEBHOOK_SECRET` | Secret of the webhook pointed at `/api/webhooks/razorpay` (events `payment.captured`, `payment.failed`) |
 | `BUNNY_LIBRARY_ID`, `NEXT_PUBLIC_BUNNY_LIBRARY_ID` | Bunny Stream video library id |
 | `BUNNY_API_KEY` | That library's API key |
-| `BUNNY_TOKEN_KEY` | Token authentication key, for signed playback. Turn on token auth in the library's security settings |
+| `BUNNY_TOKEN_KEY` | Token authentication key. **Required**: every player link is signed with it, and lessons don't play without it |
+| `NEXT_PUBLIC_BUNNY_CDN_HOSTNAME` | The library's CDN hostname (`vz-….b-cdn.net`), used to show video thumbnails |
+| `UPLOAD_DIR` | Folder for admin-uploaded images (default `./uploads`) |
 
 Without Razorpay or Bunny keys the app still runs; checkout and uploads
 answer 503 until they're set.
@@ -45,13 +47,18 @@ in. Seeded demo users have example emails, so nobody can sign in as them.
 The database is one SQLite file, so the app runs on a single server:
 
 - Keep the file outside the app folder so deploys never touch it, e.g.
-  `DATABASE_URL="file:/var/lib/catolearning/catolearning.db"`.
+  `DATABASE_URL="file:/var/lib/catolearning/catolearning.db"`, and the
+  uploaded images beside it: `UPLOAD_DIR=/var/lib/catolearning/uploads`.
 - On each deploy: `npm ci`, `npx prisma migrate deploy`, `npm run build`,
   then restart `npm start`.
 - Behind a reverse proxy (nginx), set `AUTH_TRUST_HOST=true`; otherwise
   Auth.js rejects the host and nobody can sign in.
+- In the Bunny library's security settings: turn on embed view token
+  authentication, add your domain to Allowed domains and block direct URL
+  access, leave MP4 fallback off, and turn on MediaCage DRM (then check
+  playback on an iPhone).
 - Back up with `sqlite3 <file> ".backup <copy>"` (safe while the app
-  runs), e.g. nightly from cron.
+  runs), e.g. nightly from cron, and copy the uploads folder with it.
 
 ## Structure: one folder per feature
 
