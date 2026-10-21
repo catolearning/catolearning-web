@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { assets } from '@/assets/assets';
 import RotatingWord from '../RotatingWord';
 import SocialProof from '../SocialProof';
-import ScrollHint from '../ScrollHint';
 import styles from './Hero.module.css';
 
 const Hero = () => {
@@ -41,7 +40,6 @@ const Hero = () => {
           <SocialProof />
         </div>
       </div>
-      <ScrollHint />
     </div>
   );
 };
