@@ -7,8 +7,7 @@ for video.
 
 ```bash
 cp .env.example .env      # then fill in the keys (see below)
-docker run -d --name catolearning-web-db -e POSTGRES_DB=catolearning \
-  -e POSTGRES_PASSWORD=postgres -p 5434:5432 postgres:17-alpine
+docker compose up -d      # Postgres on localhost:5434 (compose.yaml)
 npm install               # also generates the Prisma client
 npm run db:migrate        # create/update tables
 npm run db:seed           # demo courses, students, payments (empty DB only)

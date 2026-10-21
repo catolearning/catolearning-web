@@ -1,0 +1,25 @@
+# Local Postgres for development. `docker compose up -d` and DATABASE_URL in
+# .env.example points at it (port 5434, so it can sit next to other projects'
+# databases on 5432).
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: catolearning-web-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: catolearning
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - '5434:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d catolearning']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  db-data:
+    name: catolearning-web-db-data
