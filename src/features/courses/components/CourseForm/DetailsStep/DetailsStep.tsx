@@ -1,4 +1,5 @@
 import type { ChangeEvent } from 'react';
+import dynamic from 'next/dynamic';
 import Badge from '@/shared/ui/Badge';
 import Button from '@/shared/ui/Button';
 import Card from '@/shared/ui/Card';
@@ -6,12 +7,18 @@ import FormField from '@/shared/ui/FormField';
 import ImageField from '@/shared/ui/ImageField';
 import Input from '@/shared/ui/Input';
 import Select from '@/shared/ui/Select';
-import RichTextEditor from '@/shared/ui/RichTextEditor';
 import type { Course } from '@/features/courses/types';
 import { useImageUpload } from '@/features/media';
 import type { Educator } from '@/features/people';
 import { THUMBNAIL_PICKS } from '../courseFormUtils';
 import styles from './DetailsStep.module.css';
+
+// The editor (TipTap/ProseMirror, ~125 KB) loads only when this form is
+// shown, not with every page that links here. It renders client-side only.
+const RichTextEditor = dynamic(() => import('@/shared/ui/RichTextEditor'), {
+  ssr: false,
+  loading: () => <div className={styles.editorLoading} />,
+});
 
 // Raw form values; CourseForm converts price/discount to numbers on save.
 export interface CourseDetails {

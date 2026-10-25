@@ -34,6 +34,11 @@ interface CollegeLogoProps {
   decorative?: boolean;
 }
 
+// Rendered heights (match .sm/.lg). Image gets the displayed size, not the
+// file's, so it serves a ~64-96px-tall file (2x for sharp screens) instead
+// of the full-size original.
+const LOGO_HEIGHT = { sm: 64, lg: 96 };
+
 // One logo, wrapped in the staggered fade/slide-up entrance.
 const CollegeLogo = ({ college, index, entered, staggerMs, size, decorative = false }: CollegeLogoProps) => (
   <div className={cx(styles.entrance, entered && styles.entered)} style={{ transitionDelay: `${index * staggerMs}ms` }}>
@@ -41,8 +46,8 @@ const CollegeLogo = ({ college, index, entered, staggerMs, size, decorative = fa
       <Image
         src={college.src}
         alt={decorative ? '' : college.alt}
-        width={college.width}
-        height={college.height}
+        width={Math.round((college.width * LOGO_HEIGHT[size]) / college.height)}
+        height={LOGO_HEIGHT[size]}
         className={cx(styles.logo, styles[size])}
       />
     </div>

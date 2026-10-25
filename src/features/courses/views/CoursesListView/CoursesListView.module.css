@@ -26,6 +26,8 @@
 
 .crumbLink {
   color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .filter {

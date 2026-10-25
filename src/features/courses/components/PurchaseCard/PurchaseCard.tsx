@@ -31,7 +31,17 @@ export default function PurchaseCard({ course, previewUrl, isEnrolled, onEnroll 
       {previewUrl ? (
         <LessonEmbed lessonUrl={previewUrl} autoplay className={styles.player} />
       ) : (
-        <Image className={styles.thumbnail} src={course.courseThumbnail} alt="" width={1056} height={594} />
+        // Above the fold and the page's largest image: load it right away.
+        <Image
+          className={styles.thumbnail}
+          src={course.courseThumbnail}
+          alt=""
+          width={1056}
+          height={594}
+          sizes="(min-width: 768px) 424px, 100vw"
+          loading="eager"
+          fetchPriority="high"
+        />
       )}
       <div className={styles.body}>
         <div className={styles.deadline}>

@@ -8,7 +8,11 @@ import styles from './Hero.module.css';
 const Hero = () => {
   return (
     <div id="hero" className={styles.hero}>
-      <video autoPlay loop muted playsInline className={styles.video}>
+      {/* The poster is the first video frame: it paints at once (it's the
+          page's largest element) and stays for visitors who prefer reduced
+          motion, for whom the video is hidden. */}
+      <Image src="/assets/hero-poster.webp" alt="" fill preload fetchPriority="high" sizes="100vw" className={styles.poster} />
+      <video autoPlay loop muted playsInline preload="auto" poster="/assets/hero-poster.webp" className={styles.video}>
         <source src="/assets/hero-bg.mp4" type="video/mp4" />
       </video>
       <div className={styles.tint} />

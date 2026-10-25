@@ -8,6 +8,8 @@ import styles from './DashboardPanel.module.css';
 // Cells truncate by default; `nowrap` columns (e.g. amounts) never do.
 export interface DashboardColumn<T> {
   key: string;
+  /** Column name for screen readers; the design shows no header row. */
+  label: string;
   width: string;
   render: (row: T) => ReactNode;
   muted?: boolean;
@@ -34,10 +36,21 @@ export default function DashboardPanel<T extends { _id: string }>({ title, viewA
         </Link>
       </div>
       <table className={styles.table}>
+        <thead className="sr-only">
+          <tr>
+            {columns.map((col) => (
+              <th key={col.key} scope="col">
+                {col.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
         <tbody className={styles.tbody}>
           {rows.length === 0 && (
             <tr>
-              <td className={styles.empty}>{emptyLabel}</td>
+              <td colSpan={columns.length} className={styles.empty}>
+                {emptyLabel}
+              </td>
             </tr>
           )}
           {rows.map((row) => (

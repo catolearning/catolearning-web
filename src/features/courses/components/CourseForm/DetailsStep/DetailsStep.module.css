@@ -35,3 +35,11 @@
   align-items: center;
   gap: 12px;
 }
+
+/* Holds the editor's height while it loads, so nothing jumps. */
+.editorLoading {
+  height: 207px;
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+}

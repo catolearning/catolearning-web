@@ -225,6 +225,20 @@ video {
 
 .rich-text li { margin-bottom: 8px; }
 
+/* Hidden on screen, still read by screen readers (e.g. table headers the
+   design doesn't show). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* ---------- Keyframe utilities (applied by class name) ---------- */
 
 /* Continuous logo-cloud scroll — the track is the logo list duplicated once,
@@ -270,13 +284,25 @@ video {
    pills. Duration is set inline (matches the JS auto-advance interval);
    remounting the element via a `key` change each time the active step
    changes is what restarts the fill from 0% instead of jumping. */
+/* Scales instead of animating width: transform runs on the compositor,
+   width would re-run layout every frame. */
 @keyframes platform-flow-progress {
-  from { width: 0%; }
-  to { width: 100%; }
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
 .platform-flow-progress {
+  transform-origin: left;
   animation-name: platform-flow-progress;
   animation-timing-function: linear;
   animation-fill-mode: forwards;
+}
+
+/* Visitors who ask for less motion get still rows and a full progress bar. */
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .marquee-track-x4,
+  .platform-flow-progress {
+    animation: none;
+  }
 }

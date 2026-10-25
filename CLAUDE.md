@@ -88,6 +88,12 @@ Check `src/shared/ui/` (Button, Modal, Drawer, Toast, QueryState, FormField, Ima
 - Payment status drives access: an admin setting a payment to paid enrolls the student, refunded removes the enrollment (`src/server/access.ts`).
 - Images are uploaded, never linked: `POST /api/uploads` stores them in `UPLOAD_DIR` and `/api/uploads/[name]` serves them. Image fields only accept `/assets/…`, `/api/uploads/…` or Google photos, because next/image crashes on other hosts. Use `ImageField` (shared UI) with `useImageUpload` from `@/features/media`.
 - Styling: CSS Modules plus the variables in `src/styles/tokens.css`. Use tokens, not hard-coded colors. Write mobile-first media queries with literal min-widths (640/768/1024/1280). There is no Tailwind.
+- web.dev / Lighthouse rules the pages are held to (all at 100 for accessibility, best practices and SEO, CLS 0):
+  - Never lazy-load the largest above-the-fold image: pass `priority` to `CourseCard` (first screen) and use `loading="eager" fetchPriority="high"`; give `next/image` a `sizes` (or the displayed `width`/`height`) so it doesn't serve the full-size file.
+  - Animate only `transform`/`opacity` (never `width`/`top`/filters per frame), and stop motion under `prefers-reduced-motion` (see the end of `globals.css`).
+  - Text needs 4.5:1 contrast: on white, `gray-500`/`blue-600` are the lightest allowed; `gray-400`/`blue-500` are not. Links inside text need an underline, not just colour.
+  - Keep heading levels in order (`CourseCard` takes `headingLevel`), and give every table header cells (`.sr-only` if the design hides them).
+  - Heavy client-only widgets (the TipTap editor) load with `next/dynamic` so they don't ride along on routes that only link to them.
 - Class names: use `cx` from `@/shared/lib/cx`. Format prices and dates with `@/shared/lib/format`.
 - Code style: single quotes, semicolons, 2-space indent, long lines (~140) are fine, `@/` path alias. Comments explain *why* in short `//` lines above the code. Match the density around you.
 - `next.config.ts` `allowedDevOrigins` lists LAN IPs for testing on a phone. Add yours there if a device can't reach the dev server.

@@ -11,14 +11,35 @@ import styles from './CourseCard.module.css';
 // right — since a full-width stacked card feels oversized at one-per-row.
 // From 640px up, where the grid goes multi-column, it reverts to a normal
 // stacked card.
-const CourseCard = ({ course }: { course: Course }) => {
+// Matches the grid: a 144px thumbnail in the mobile row, then 2-4 columns.
+const THUMB_SIZES = '(min-width: 1024px) 25vw, (min-width: 768px) 33vw, (min-width: 640px) 50vw, 144px';
+
+interface CourseCardProps {
+  course: Course;
+  /** h3 under a section's h2 (home), h2 straight under the page's h1 (course list). */
+  headingLevel?: 2 | 3;
+  /** For cards in the first screen: their thumbnail is the page's largest image, so don't lazy-load it. */
+  priority?: boolean;
+}
+
+const CourseCard = ({ course, headingLevel = 3, priority = false }: CourseCardProps) => {
   const rating = calculateRating(course);
+  const Title = headingLevel === 2 ? 'h2' : 'h3';
 
   return (
     <Link href={'/course/' + course._id} className={styles.card}>
-      <Image className={styles.thumbnail} src={course.courseThumbnail} alt="" width={1056} height={594} />
+      <Image
+        className={styles.thumbnail}
+        src={course.courseThumbnail}
+        alt=""
+        width={1056}
+        height={594}
+        sizes={THUMB_SIZES}
+        loading={priority ? 'eager' : 'lazy'}
+        fetchPriority={priority ? 'high' : 'auto'}
+      />
       <div className={styles.body}>
-        <h3 className={styles.title}>{course.courseTitle}</h3>
+        <Title className={styles.title}>{course.courseTitle}</Title>
         <p className={styles.educator}>{course.educator?.name}</p>
         <div className={styles.rating}>
           <p className={styles.ratingValue}>{rating}</p>

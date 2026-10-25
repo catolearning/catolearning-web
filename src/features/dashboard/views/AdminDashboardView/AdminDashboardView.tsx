@@ -11,14 +11,14 @@ import type { Enrollment, Payment } from '@/features/enrollments';
 import styles from './AdminDashboardView.module.css';
 
 const enrollmentColumns: DashboardColumn<Enrollment>[] = [
-  { key: 'student', width: '40%', render: (e) => <PersonCell imageUrl={e.student?.imageUrl} name={e.student?.name ?? 'Unknown'} /> },
-  { key: 'course', width: '60%', muted: true, render: (e) => e.course?.courseTitle ?? 'Unknown course' },
+  { key: 'student', label: 'Student', width: '40%', render: (e) => <PersonCell imageUrl={e.student?.imageUrl} name={e.student?.name ?? 'Unknown'} /> },
+  { key: 'course', label: 'Course', width: '60%', muted: true, render: (e) => e.course?.courseTitle ?? 'Unknown course' },
 ];
 
 const paymentColumns: DashboardColumn<Payment>[] = [
-  { key: 'student', width: '40%', render: (p) => p.student?.name ?? 'Unknown' },
-  { key: 'amount', width: '30%', muted: true, nowrap: true, render: (p) => formatCurrency(p.amount) },
-  { key: 'status', width: '30%', muted: true, capitalize: true, render: (p) => p.status },
+  { key: 'student', label: 'Student', width: '40%', render: (p) => p.student?.name ?? 'Unknown' },
+  { key: 'amount', label: 'Amount', width: '30%', muted: true, nowrap: true, render: (p) => formatCurrency(p.amount) },
+  { key: 'status', label: 'Status', width: '30%', muted: true, capitalize: true, render: (p) => p.status },
 ];
 
 export default function AdminDashboardView() {

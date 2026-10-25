@@ -12,6 +12,11 @@
   }
 }
 
+/* At least a screen tall, so the footer starts below the fold: pages that
+   load their data in the browser would otherwise push a visible footer
+   down when it arrives (a layout shift). */
 .main {
   flex: 1;
+  min-height: 100vh;
+  min-height: 100svh;
 }

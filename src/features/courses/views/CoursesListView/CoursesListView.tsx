@@ -38,8 +38,8 @@ const CoursesListView = ({ input }: { input?: string }) => {
       <QueryState queries={[coursesQuery]}>
         {(courses) => (
           <div className={styles.grid}>
-            {courses.map((course) => (
-              <CourseCard key={course._id} course={course} />
+            {courses.map((course, i) => (
+              <CourseCard key={course._id} course={course} headingLevel={2} priority={i < 4} />
             ))}
           </div>
         )}

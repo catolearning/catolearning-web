@@ -186,7 +186,7 @@
 
 .cardLabel {
   flex-shrink: 0;
-  color: var(--color-gray-400);
+  color: var(--color-gray-500);
 }
 
 .cardValue {

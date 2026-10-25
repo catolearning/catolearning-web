@@ -6,6 +6,13 @@
   gap: 2px;
 }
 
+/* The star files aren't square; contain keeps them from being squashed. */
+.xs,
+.sm,
+.md {
+  object-fit: contain;
+}
+
 .xs {
   width: 12px;
   height: 12px;
