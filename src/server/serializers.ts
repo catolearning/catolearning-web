@@ -39,8 +39,8 @@ type CourseRow = Prisma.CourseGetPayload<{ include: typeof courseInclude }>;
 // embed URL, and paid lessons only reach callers who can watch the course —
 // everyone else sees free previews only.
 function withLessonUrls(content: Module[], canWatch: boolean): Module[] {
+  const locked = (lesson: Lesson) => !canWatch && !lesson.isPreviewFree;
   const lessonUrl = (lesson: Lesson) => {
-    if (!canWatch && !lesson.isPreviewFree) return null;
     const video = lesson.videoMeta;
     if (!video?.videoId) return lesson.lessonUrl;
     try {
@@ -55,7 +55,11 @@ function withLessonUrls(content: Module[], canWatch: boolean): Module[] {
     ...mod,
     moduleContent: mod.moduleContent.map((sub) => ({
       ...sub,
-      submoduleContent: sub.submoduleContent.map((lesson) => ({ ...lesson, lessonUrl: lessonUrl(lesson) })),
+      // Locked lessons also lose videoMeta: its Bunny GUID is all an
+      // unsigned embed link needs if token auth is ever off in Bunny.
+      submoduleContent: sub.submoduleContent.map((lesson) =>
+        locked(lesson) ? { ...lesson, videoMeta: undefined, lessonUrl: null } : { ...lesson, lessonUrl: lessonUrl(lesson) }
+      ),
     })),
   }));
 }

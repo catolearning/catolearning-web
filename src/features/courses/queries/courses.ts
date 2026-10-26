@@ -12,7 +12,10 @@ const AFFECTED = [keys.courses.all, keys.educators.all, keys.enrollments.all, ke
 export const useCourses = (filters: CourseFilters = {}) =>
   useQuery({ queryKey: keys.courses.list(filters), queryFn: () => coursesService.listCourses(filters) });
 
-/** `refreshEveryMs` keeps a long-open page's signed player links from expiring (they last 2 hours). */
+/** Signed player links last 10 minutes (src/server/bunny.ts); pages that play lessons refetch them this often. */
+export const LINK_REFRESH_MS = 5 * 60 * 1000;
+
+/** `refreshEveryMs` keeps a long-open page's signed player links from expiring. */
 export const useCourse = (id: string, { refreshEveryMs }: { refreshEveryMs?: number } = {}) =>
   useQuery({
     queryKey: keys.courses.detail(id),

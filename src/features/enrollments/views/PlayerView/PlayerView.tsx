@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { useToast } from '@/shared/ui/Toast';
 import { RequireRole } from '@/features/auth';
-import { CourseSyllabus, type LessonPosition, useCourse, type Course, type Lesson } from '@/features/courses';
+import { CourseSyllabus, LINK_REFRESH_MS, type LessonPosition, useCourse, type Course, type Lesson } from '@/features/courses';
 import LessonPlayer from '@/features/enrollments/components/LessonPlayer';
 import QueryState from '@/shared/ui/QueryState';
 import { useMarkLessonComplete, useMyProgress } from '@/features/enrollments/queries/progress';
@@ -39,11 +39,9 @@ export default function PlayerView({ courseId }: { courseId: string }) {
   );
 }
 
-// Player links expire after 2 hours; refreshing hourly (and on returning to
-// the tab) means the next lesson always gets a working one. The lesson
-// that's playing keeps its link, so a refresh never restarts it.
-const LINK_REFRESH_MS = 60 * 60 * 1000;
-
+// Player links expire after 10 minutes; refreshing every 5 (and on
+// returning to the tab) means the next lesson always gets a working one.
+// The lesson that's playing keeps its link, so a refresh never restarts it.
 function PlayerLoader({ courseId }: { courseId: string }) {
   const courseQuery = useCourse(courseId, { refreshEveryMs: LINK_REFRESH_MS });
   const progressQuery = useMyProgress();

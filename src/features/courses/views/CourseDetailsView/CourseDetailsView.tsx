@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { notFound, useRouter } from 'next/navigation';
 import { useToast } from '@/shared/ui/Toast';
 import { useAuth, useSignInModal } from '@/features/auth';
-import { useCourse } from '@/features/courses/queries/courses';
+import { LINK_REFRESH_MS, useCourse } from '@/features/courses/queries/courses';
 import { useMyEnrollments } from '@/features/enrollments';
 import QueryState from '@/shared/ui/QueryState';
 import CourseHeader from '@/features/courses/components/CourseHeader';
@@ -18,7 +18,8 @@ import styles from './CourseDetailsView.module.css';
 // submodules of lessons), lesson preview player, and the enroll button —
 // which hands off to the checkout page rather than enrolling directly.
 export default function CourseDetailsView({ courseId }: { courseId: string }) {
-  const courseQuery = useCourse(courseId);
+  // Keeps free-preview links fresh on a page left open.
+  const courseQuery = useCourse(courseId, { refreshEveryMs: LINK_REFRESH_MS });
 
   return (
     <QueryState queries={[courseQuery]} spinnerSize="lg">

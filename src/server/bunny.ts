@@ -73,8 +73,9 @@ export function tusUploadCredentials(guid: string, expiresInSeconds = 60 * 60) {
 }
 
 // How long a player link works. Bunny checks the token when the player
-// loads, so a lesson keeps playing past it; a copied link stops working.
-const PLAYBACK_LINK_MINUTES = 120;
+// loads, so a lesson keeps playing past it; a copied link stops working
+// soon after. Clients refetch links more often than this (LINK_REFRESH_MS).
+const PLAYBACK_LINK_MINUTES = 10;
 
 /**
  * Token-signed embed URL (Bunny embed view token authentication). Always
