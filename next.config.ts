@@ -1,6 +1,7 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  output: 'standalone',
   reactStrictMode: true,
   // Lets the dev server accept requests from other devices on the LAN
   // (e.g. testing the mobile view on a real phone via http://<your-ip>:3000)
