@@ -71,3 +71,16 @@
   cursor: not-allowed;
 }
 
+
+.demo {
+  margin-top: 12px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-500);
+  text-decoration: underline;
+}
+
+.demo:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

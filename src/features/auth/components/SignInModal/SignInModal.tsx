@@ -8,6 +8,7 @@ import { createContext, useContext, useState, type ReactNode } from 'react';
 import Logo from '@/shared/ui/Logo';
 import Modal from '@/shared/ui/Modal';
 import { useAuth } from '@/features/auth/authStore';
+import { signInAsDemoStudent } from '@/features/auth/services/auth';
 import styles from './SignInModal.module.css';
 
 interface SignInModalContextValue {
@@ -61,6 +62,15 @@ export function SignInModalProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const handleDemoSignIn = async () => {
+    setIsSigningIn(true);
+    try {
+      await signInAsDemoStudent();
+    } catch {
+      setIsSigningIn(false);
+    }
+  };
+
   return (
     <SignInModalContext.Provider value={{ isOpen, open, close }}>
       {children}
@@ -77,6 +87,13 @@ export function SignInModalProvider({ children }: { children: ReactNode }) {
             <GoogleLogo />
             {isSigningIn ? 'Signing in…' : 'Continue with Google'}
           </button>
+
+          {/* Inlined at build time, so production bundles drop this button. */}
+          {process.env.NODE_ENV === 'development' && (
+            <button type="button" onClick={handleDemoSignIn} disabled={isSigningIn} className={styles.demo}>
+              Dev: sign in as demo student
+            </button>
+          )}
         </Modal>
       )}
     </SignInModalContext.Provider>
