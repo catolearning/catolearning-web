@@ -2,10 +2,10 @@ import { assets } from '@/assets/assets';
 import type { Course, CourseRating, Lesson, Submodule, Module } from '@/features/courses/types';
 import type { Enrollment, Payment } from '@/features/enrollments/types';
 import type { Testimonial } from '@/features/home/types';
-import type { Library, Video } from '@/features/library/types';
+import type { CaptionTrack, ChapterMarker, Library, Video, VideoStatus } from '@/features/library/types';
 import type { Educator, Student } from '@/features/people/types';
 
-// Demo data loaded by prisma/seed.ts. Normalized like the database: rows
+// Test data loaded by prisma/seed.ts. Normalized like the database: rows
 // reference each other by id only.
 
 type CourseRecord = Omit<Course, 'educator' | 'enrollmentCount'>;
@@ -20,444 +20,573 @@ interface ProgressRecord {
   lessonCompleted: string[];
 }
 
-// A single public-domain sample video used for every lesson so the
-// YouTube player in CourseDetails / Player actually plays something.
-const SAMPLE_VIDEO_ID = 'M7lc1UVf-VE';
-const sampleLessonUrl = () => `https://youtu.be/${SAMPLE_VIDEO_ID}`;
+// Lessons play a public YouTube sample so courses work without Bunny keys.
+// Library videos below have made-up Bunny GUIDs, so they list and edit in
+// the admin panel but don't play.
+const SAMPLE_LESSON_URL = 'https://youtu.be/M7lc1UVf-VE';
 
-// The founding educator; the shared video pool below was built for their courses.
-const foundingEducator: EducatorRecord = {
-  _id: 'user_001',
-  name: 'Dr. Arjun Rao',
-  imageUrl: assets.profile_img,
-  bio: 'Founding instructor at CatoLearning, specializing in micro/macro theory for competitive exams.',
-};
+// ---- Educators ------------------------------------------------------------
 
-const externalEducatorA: EducatorRecord = {
-  _id: 'edu_ext_01',
-  name: 'Dr. Meera Iyer',
-  imageUrl: assets.profile_img_2,
-  bio: 'Public finance specialist with a decade of UPSC Mains evaluation experience.',
-};
-const externalEducatorB: EducatorRecord = {
-  _id: 'edu_ext_02',
-  name: 'Prof. Sanjay Kulkarni',
-  imageUrl: assets.profile_img_3,
-  bio: 'Former Kerala PSC HSST panel member, focused on development economics.',
-};
-const educators: EducatorRecord[] = [foundingEducator, externalEducatorA, externalEducatorB];
+const educators: EducatorRecord[] = [
+  {
+    _id: 'edu_arjun',
+    name: 'Dr. Arjun Rao',
+    imageUrl: assets.profile_img,
+    bio: 'PhD (JNU). Has taught micro and macro theory to IES and NET aspirants for twelve years.',
+  },
+  {
+    _id: 'edu_meera',
+    name: 'Dr. Meera Iyer',
+    imageUrl: assets.profile_img_2,
+    bio: 'Public finance specialist who spent a decade evaluating UPSC Mains answer scripts.',
+  },
+  {
+    _id: 'edu_sanjay',
+    name: 'Prof. Sanjay Kulkarni',
+    imageUrl: assets.profile_img_3,
+    bio: 'Former Kerala PSC HSST panel member, focused on development economics and planning.',
+  },
+  {
+    _id: 'edu_fatima',
+    name: 'Fatima Sheikh',
+    imageUrl: assets.profile_img_1,
+    bio: 'Econometrician at a policy think tank. Teaches applied statistics with real Indian datasets.',
+  },
+];
 
-const ratingsFor = (values: number[]): CourseRating[] => values.map((rating, i) => ({ userId: `student_${i}`, rating }));
+// ---- Courses --------------------------------------------------------------
 
 // Course content is three levels deep: modules, each holding submodules,
-// each holding lessons (the leaf level a video actually attaches to).
-type LessonSeed = Pick<Lesson, 'lessonTitle' | 'lessonDuration'>;
+// each holding lessons (the leaf level a video attaches to).
+type LessonSeed = [title: string, minutes: number];
+type SubmoduleSeed = [title: string, lessons: LessonSeed[]];
+type ModuleSeed = [title: string, submodules: SubmoduleSeed[]];
 
-const makeLesson = (lessonId: string, lessonOrder: number, overrides: LessonSeed): Lesson => ({
-  lessonId,
-  lessonOrder,
-  lessonUrl: sampleLessonUrl(),
-  isPreviewFree: lessonOrder === 1,
-  ...overrides,
-});
+// The first lesson of every course is a free preview.
+const buildContent = (modules: ModuleSeed[]): Module[] =>
+  modules.map(([moduleTitle, submodules], m) => {
+    const moduleId = `module${m + 1}`;
+    return {
+      moduleId,
+      moduleOrder: m + 1,
+      moduleTitle,
+      moduleContent: submodules.map(([submoduleTitle, lessons], s): Submodule => {
+        const submoduleId = `${moduleId}_sub${s + 1}`;
+        return {
+          submoduleId,
+          submoduleOrder: s + 1,
+          submoduleTitle,
+          submoduleContent: lessons.map(
+            ([lessonTitle, lessonDuration], l): Lesson => ({
+              lessonId: `${submoduleId}_lesson${l + 1}`,
+              lessonOrder: l + 1,
+              lessonTitle,
+              lessonDuration,
+              lessonUrl: SAMPLE_LESSON_URL,
+              isPreviewFree: m === 0 && s === 0 && l === 0,
+            })
+          ),
+        };
+      }),
+    };
+  });
 
-const makeSubmodule = (submoduleId: string, submoduleOrder: number, submoduleTitle: string, lessons: LessonSeed[]): Submodule => ({
-  submoduleId,
-  submoduleOrder,
-  submoduleTitle,
-  submoduleContent: lessons.map((lesson, i) => makeLesson(`${submoduleId}_lesson${i + 1}`, i + 1, lesson)),
-});
+const description = (heading: string, paragraphs: string[], points: string[]) =>
+  `<h2>${heading}</h2>${paragraphs.map((p) => `<p>${p}</p>`).join('')}<ul>${points.map((p) => `<li>${p}</li>`).join('')}</ul>`;
 
-// Every lesson lives inside a submodule — no lesson attaches straight to a
-// module.
-const makeModule = (
-  moduleId: string,
-  moduleOrder: number,
-  moduleTitle: string,
-  submodules: { submoduleTitle: string; lessons: LessonSeed[] }[]
-): Module => ({
-  moduleId,
-  moduleOrder,
-  moduleTitle,
-  moduleContent: submodules.map((sub, i) => makeSubmodule(`${moduleId}_sub${i + 1}`, i + 1, sub.submoduleTitle, sub.lessons)),
-});
-
+// Ratings are filled in below, from students actually enrolled.
 const courses: CourseRecord[] = [
   {
     _id: 'course_ies',
-    courseTitle: 'IES/ESE Economics Foundation Course',
-    courseDescription: `
-      <h2>Build a Rock-Solid Base for the Indian Economic Service Exam</h2>
-      <p>This course takes you through the core micro and macroeconomic theory tested in the IES/ESE examination, with an emphasis on the analytical rigor the UPSC expects at this level.</p>
-      <p>Every topic is mapped directly to the official IES syllabus, with worked examples and past-paper style questions woven into each lecture.</p>
-      <ul>
-        <li>Master consumer and producer theory from first principles</li>
-        <li>Build a framework for national income and monetary economics</li>
-        <li>Practice answer-writing techniques specific to the IES pattern</li>
-      </ul>
-    `,
+    courseTitle: 'IES/ESE Economics Complete Course',
+    courseDescription: description(
+      'Everything the Indian Economic Service exam tests, in one course',
+      [
+        'Micro, macro and the Indian economy, mapped line by line to the official IES syllabus.',
+        'Each chapter ends with past-paper questions and a model answer, so you practise the writing the UPSC expects.',
+      ],
+      ['Consumer, producer and welfare theory from first principles', 'Growth models and open-economy macro', 'Answer-writing drills for General Economics I, II and III']
+    ),
     courseThumbnail: assets.course_ies_thumbnail,
-    coursePrice: 2999,
-    isPublished: true,
+    coursePrice: 4999,
     discount: 20,
-    createdAt: '2025-01-14T00:00:00.000Z',
-    courseContent: [
-      makeModule('module1', 1, 'Microeconomic Theory', [
-        {
-          submoduleTitle: 'Core Concepts',
-          lessons: [
-            { lessonTitle: 'Module Introduction', lessonDuration: 5 },
-            { lessonTitle: 'Theory of Consumer Behaviour', lessonDuration: 18 },
-            { lessonTitle: 'Theory of Production and Costs', lessonDuration: 22 },
-          ],
-        },
-      ]),
-      makeModule('module2', 2, 'Macroeconomic Theory', [
-        {
-          submoduleTitle: 'Foundations',
-          lessons: [
-            { lessonTitle: 'National Income Accounting', lessonDuration: 20 },
-            { lessonTitle: 'Money, Banking and Inflation', lessonDuration: 24 },
-          ],
-        },
-      ]),
-    ],
-    educatorId: foundingEducator._id,
-    courseRatings: [...ratingsFor([5, 4, 5, 4, 5]), { userId: 'student_5', rating: 5 }],
+    isPublished: true,
+    createdAt: '2026-03-02T00:00:00.000Z',
+    educatorId: 'edu_arjun',
+    courseRatings: [],
+    courseContent: buildContent([
+      [
+        'Microeconomic Theory',
+        [
+          ['Consumer Theory', [['Welcome and How to Use This Course', 6], ['Utility and Preferences', 18], ['Indifference Curves and Budget Lines', 22], ['Income and Substitution Effects', 25]]],
+          ['Producer Theory', [['Production Functions', 20], ['Cost Curves in the Short and Long Run', 24], ['Returns to Scale', 16]]],
+          ['Markets', [['Perfect Competition', 21], ['Monopoly and Price Discrimination', 26], ['Oligopoly and Game Theory', 28]]],
+        ],
+      ],
+      [
+        'Macroeconomic Theory',
+        [
+          ['National Income', [['Measuring GDP', 18], ['The Keynesian Cross', 22]]],
+          ['IS-LM and Beyond', [['Deriving IS and LM', 27], ['Fiscal and Monetary Policy in IS-LM', 24], ['The Mundell-Fleming Model', 29]]],
+        ],
+      ],
+      [
+        'Growth and Development',
+        [['Growth Models', [['Harrod-Domar', 19], ['Solow and the Steady State', 26], ['Endogenous Growth', 23]]]],
+      ],
+    ]),
   },
   {
     _id: 'course_upsc',
-    courseTitle: 'UPSC CSE Economics Optional',
-    courseDescription: `
-      <h2>Score High in the Economics Optional Paper</h2>
-      <p>Designed for UPSC Civil Services Mains aspirants, this course covers the Indian Economy and Public Finance sections of the Economics optional with a strong focus on current policy context.</p>
-      <p>You'll learn how to connect theory to real budget documents, Economic Survey data, and recent reforms — exactly what Mains answers need.</p>
-      <ul>
-        <li>Understand planning, reforms, and structural change in the Indian economy</li>
-        <li>Analyse poverty, unemployment, and inequality using official data</li>
-        <li>Learn fiscal policy and taxation the way Mains examiners expect</li>
-      </ul>
-    `,
+    courseTitle: 'UPSC CSE Economics Optional (Paper I & II)',
+    courseDescription: description(
+      'Score high in the Economics optional',
+      [
+        'Covers both papers of the CSE Economics optional, with Paper II tied closely to current policy.',
+        'Lectures work through Budget documents and the Economic Survey, which is the material Mains answers draw on.',
+      ],
+      ['Planning, liberalisation and structural change', 'Poverty, inequality and employment, using official data', 'Fiscal federalism and the GST']
+    ),
     courseThumbnail: assets.course_upsc_thumbnail,
-    coursePrice: 3499,
-    isPublished: true,
+    coursePrice: 5999,
     discount: 15,
-    createdAt: '2025-02-03T00:00:00.000Z',
-    courseContent: [
-      makeModule('module1', 1, 'Indian Economy', [
-        {
-          submoduleTitle: 'Reforms & Development',
-          lessons: [
-            { lessonTitle: 'Planning and Economic Reforms', lessonDuration: 25 },
-            { lessonTitle: 'Poverty, Unemployment and Inequality', lessonDuration: 20 },
-          ],
-        },
-      ]),
-      makeModule('module2', 2, 'Public Finance', [
-        {
-          submoduleTitle: 'Budget & Tax',
-          lessons: [
-            { lessonTitle: 'Union Budget and Fiscal Policy', lessonDuration: 22 },
-            { lessonTitle: 'Taxation in India', lessonDuration: 18 },
-          ],
-        },
-      ]),
-    ],
-    educatorId: externalEducatorA._id,
-    courseRatings: ratingsFor([5, 3, 4, 4]),
+    isPublished: true,
+    createdAt: '2026-03-18T00:00:00.000Z',
+    educatorId: 'edu_meera',
+    courseRatings: [],
+    courseContent: buildContent([
+      [
+        'Paper I: Theory',
+        [
+          ['Advanced Micro', [['Course Orientation', 8], ['Marshallian and Walrasian Approaches', 24], ['Welfare Economics', 27]]],
+          ['Money and Banking', [['Theories of Money Demand', 22], ['Central Banking', 20]]],
+        ],
+      ],
+      [
+        'Paper II: Indian Economy',
+        [
+          ['Pre- and Post-Independence', [['The Colonial Economy', 18], ['Planning Era 1951-1991', 25], ['The 1991 Reforms', 23]]],
+          ['Public Finance', [['Union Budget, Explained', 26], ['Taxation and the GST', 24], ['Fiscal Federalism and Finance Commissions', 22]]],
+        ],
+      ],
+    ]),
   },
   {
     _id: 'course_netset',
-    courseTitle: 'UGC NET/SET Economics (Paper 2)',
-    courseDescription: `
-      <h2>Clear NET/SET Economics with Confidence</h2>
-      <p>A focused course covering the microeconomics and statistics sections that make up a large share of the UGC NET/SET Economics paper, built for aspiring assistant professors and researchers.</p>
-      <p>Concepts are explained with the objective-question format of NET/SET in mind, backed by practice sets after every chapter.</p>
-      <ul>
-        <li>Revise demand-supply analysis and market structures thoroughly</li>
-        <li>Get comfortable with probability, distributions, and index numbers</li>
-        <li>Work through NET/SET-style objective questions chapter by chapter</li>
-      </ul>
-    `,
+    courseTitle: 'UGC NET/SET Economics Crash Course',
+    courseDescription: description(
+      'Clear NET/SET Economics in twelve weeks',
+      [
+        'A compact course for the objective NET/SET paper. Every unit is cut down to what gets asked.',
+        'Each unit ends with a timed practice set of 30 questions and worked solutions.',
+      ],
+      ['All ten units of the NET syllabus', 'Shortcuts for numerical questions', 'Five full-length mock tests']
+    ),
     courseThumbnail: assets.course_netset_thumbnail,
-    coursePrice: 1999,
-    isPublished: true,
+    coursePrice: 2499,
     discount: 25,
-    createdAt: '2025-03-11T00:00:00.000Z',
-    courseContent: [
-      makeModule('module1', 1, 'Microeconomics', [
-        {
-          submoduleTitle: 'Market Analysis',
-          lessons: [
-            { lessonTitle: 'Demand and Supply Analysis', lessonDuration: 16 },
-            { lessonTitle: 'Market Structures', lessonDuration: 20 },
-          ],
-        },
-      ]),
-      makeModule('module2', 2, 'Statistics for Economics', [
-        {
-          submoduleTitle: 'Quantitative Tools',
-          lessons: [
-            { lessonTitle: 'Probability and Distributions', lessonDuration: 22 },
-            { lessonTitle: 'Index Numbers and Time Series', lessonDuration: 18 },
-          ],
-        },
-      ]),
-    ],
-    educatorId: foundingEducator._id,
-    courseRatings: ratingsFor([4, 5, 5, 5, 4]),
+    isPublished: true,
+    createdAt: '2026-04-05T00:00:00.000Z',
+    educatorId: 'edu_arjun',
+    courseRatings: [],
+    courseContent: buildContent([
+      [
+        'Units 1-4',
+        [
+          ['Micro and Macro', [['Exam Pattern and Strategy', 7], ['Micro in 60 Minutes', 58], ['Macro in 60 Minutes', 60]]],
+          ['Statistics and Mathematics', [['Probability Essentials', 21], ['Calculus for Economists', 25]]],
+        ],
+      ],
+      [
+        'Units 5-10',
+        [
+          ['International and Public Economics', [['Trade Theory Recap', 19], ['Public Finance Recap', 18]]],
+          ['Indian Economy', [['Indian Economy Rapid Revision', 45], ['Mock Test Walkthrough', 35]]],
+        ],
+      ],
+    ]),
   },
   {
     _id: 'course_hsst',
-    courseTitle: 'HSST Economics — Kerala PSC Prep',
-    courseDescription: `
-      <h2>A Complete HSST Economics Companion</h2>
-      <p>Built for Kerala PSC's Higher Secondary School Teacher (Economics) exam, this course pairs classical economic thought with a deep look at the Indian and Kerala economies — the two pillars of the HSST syllabus.</p>
-      <p>Expect exam-oriented notes, previous-question analysis, and a structure that mirrors how the PSC actually sets papers.</p>
-      <ul>
-        <li>Trace the evolution of economic thought from classical to Keynesian ideas</li>
-        <li>Understand the Kerala Model of Development in depth</li>
-        <li>Connect Five Year Plans and NITI Aayog to current PSC-relevant questions</li>
-      </ul>
-    `,
+    courseTitle: 'Kerala PSC HSST Economics',
+    courseDescription: description(
+      'A complete companion for the HSST Economics exam',
+      [
+        'Written for Kerala PSC\'s Higher Secondary School Teacher exam. The course pairs economic thought with the Indian and Kerala economies.',
+        'Notes follow the PSC question pattern, with an analysis of the last ten years of papers.',
+      ],
+      ['Classical to Keynesian thought', 'The Kerala Model of Development', 'Five Year Plans to NITI Aayog']
+    ),
     courseThumbnail: assets.course_hsst_thumbnail,
-    coursePrice: 2499,
-    isPublished: true,
+    coursePrice: 2999,
     discount: 30,
-    createdAt: '2025-04-22T00:00:00.000Z',
+    isPublished: true,
+    createdAt: '2026-04-28T00:00:00.000Z',
+    educatorId: 'edu_sanjay',
+    courseRatings: [],
+    courseContent: buildContent([
+      [
+        'Economic Thought',
+        [['Schools of Thought', [['Introduction to the HSST Syllabus', 6], ['Classical Economists', 22], ['Marx and the Critique', 20], ['The Keynesian Revolution', 24]]]],
+      ],
+      [
+        'Kerala and Indian Economy',
+        [
+          ['Kerala', [['The Kerala Model of Development', 21], ['Remittances and the Gulf Economy', 18]]],
+          ['Planning', [['Five Year Plans', 23], ['From Planning Commission to NITI Aayog', 17]]],
+        ],
+      ],
+    ]),
+  },
+  {
+    _id: 'course_econometrics',
+    courseTitle: 'Econometrics from Scratch',
+    courseDescription: description(
+      'Learn regression the way researchers use it',
+      [
+        'Starts from simple regression and builds up to panel data, using NSSO and RBI datasets throughout.',
+        'No prior statistics beyond school level needed. Every model is worked through in a spreadsheet first.',
+      ],
+      ['OLS, assumptions and diagnostics', 'Dummy variables and interaction terms', 'An introduction to panel data and fixed effects']
+    ),
+    courseThumbnail: assets.course_econometrics_thumbnail,
+    coursePrice: 3499,
+    discount: 0,
+    isPublished: true,
+    createdAt: '2026-06-10T00:00:00.000Z',
+    educatorId: 'edu_fatima',
+    courseRatings: [],
+    courseContent: buildContent([
+      [
+        'Regression Basics',
+        [
+          ['Simple Regression', [['Why Econometrics?', 9], ['Fitting a Line', 20], ['Interpreting Coefficients', 18]]],
+          ['Multiple Regression', [['Adding Controls', 22], ['Omitted Variable Bias', 24]]],
+        ],
+      ],
+      [
+        'When OLS Breaks',
+        [['Diagnostics', [['Heteroskedasticity', 21], ['Autocorrelation', 19], ['Multicollinearity', 15]]]],
+      ],
+    ]),
+  },
+  {
+    _id: 'course_trade',
+    courseTitle: 'International Trade and Finance',
+    courseDescription: description(
+      'Trade theory and open-economy macro for exams',
+      [
+        'Covers the international economics section shared by the IES, NET and university syllabi.',
+        'Theory is paired with India\'s trade policy, from the 1991 reforms to current free trade agreements.',
+      ],
+      ['Ricardo, Heckscher-Ohlin and new trade theory', 'Balance of payments and exchange rate regimes', 'The WTO and India\'s trade agreements']
+    ),
+    courseThumbnail: assets.course_trade_thumbnail,
+    coursePrice: 1999,
+    discount: 10,
+    isPublished: true,
+    createdAt: '2026-08-01T00:00:00.000Z',
+    educatorId: 'edu_meera',
+    courseRatings: [],
+    courseContent: buildContent([
+      [
+        'Trade Theory',
+        [['Classical and Modern', [['Why Countries Trade', 8], ['Comparative Advantage', 21], ['Heckscher-Ohlin', 24], ['New Trade Theory', 19]]]],
+      ],
+      ['International Finance', [['Open-Economy Macro', [['The Balance of Payments', 20], ['Exchange Rate Regimes', 22]]]]],
+    ]),
+  },
+  // Drafts: one nearly ready, one only an outline, so the editor and the
+  // publish rules have something to work against.
+  {
+    _id: 'course_monetary',
+    courseTitle: 'Monetary Economics and RBI Policy',
+    courseDescription: description(
+      'How the RBI sets policy, and why',
+      ['A deep dive into monetary transmission, inflation targeting and the Monetary Policy Committee.'],
+      ['Money supply measures', 'Inflation targeting since 2016', 'Reading an MPC statement']
+    ),
+    courseThumbnail: assets.course_monetary_thumbnail,
+    coursePrice: 2799,
+    discount: 0,
+    isPublished: false,
+    createdAt: '2026-10-02T00:00:00.000Z',
+    educatorId: 'edu_arjun',
+    courseRatings: [],
+    courseContent: buildContent([
+      [
+        'Foundations',
+        [['Money', [['What Counts as Money', 14], ['Money Supply: M0 to M3', 19]]]],
+      ],
+    ]),
+  },
+  {
+    _id: 'course_stats',
+    courseTitle: 'Statistics for Economists',
+    courseDescription: '<p>Outline only. Lessons are still being recorded.</p>',
+    courseThumbnail: assets.course_stats_thumbnail,
+    coursePrice: 1499,
+    discount: 0,
+    isPublished: false,
+    createdAt: '2026-10-20T00:00:00.000Z',
+    educatorId: 'edu_fatima',
+    courseRatings: [],
     courseContent: [
-      makeModule('module1', 1, 'Economic Thought', [
-        {
-          submoduleTitle: 'Classical to Keynesian',
-          lessons: [
-            { lessonTitle: 'Classical and Neoclassical Economics', lessonDuration: 20 },
-            { lessonTitle: 'Keynesian Economics', lessonDuration: 22 },
-          ],
-        },
-      ]),
-      makeModule('module2', 2, 'Indian and Kerala Economy', [
-        {
-          submoduleTitle: 'Development & Planning',
-          lessons: [
-            { lessonTitle: 'Kerala Model of Development', lessonDuration: 18 },
-            { lessonTitle: 'Five Year Plans and NITI Aayog', lessonDuration: 20 },
-          ],
-        },
-      ]),
+      { moduleId: 'module1', moduleOrder: 1, moduleTitle: 'Descriptive Statistics', moduleContent: [] },
+      { moduleId: 'module2', moduleOrder: 2, moduleTitle: 'Probability', moduleContent: [] },
     ],
-    educatorId: externalEducatorB._id,
-    courseRatings: ratingsFor([5, 4, 5]),
   },
 ];
 
-// Shared Video Library pool — videos are uploaded
-// into a library first (see LibraryDetail), then a lesson in CourseForm
-// picks one rather than uploading inline. Shape mirrors a lesson's
-// `videoMeta` so a pool entry can be snapshotted straight onto a lesson's
-// `bunnyVideo`.
-const poolVideoDefaults = {
-  status: 'ready' as const,
-  chapters: [],
-  captions: [],
+// ---- Video library --------------------------------------------------------
+
+// Roughly 40-80 KB/s, plausible for a compressed lecture screen recording.
+const fileSize = (seconds: number, frame: number) => Math.round(seconds * (40_000 + (frame % 5) * 10_000));
+const ENGLISH: CaptionTrack[] = [{ language: 'en', label: 'English' }];
+const ENGLISH_MALAYALAM: CaptionTrack[] = [...ENGLISH, { language: 'ml', label: 'Malayalam' }];
+
+type VideoSeed = {
+  name: string;
+  minutes: number;
+  status?: VideoStatus;
+  chapters?: ChapterMarker[];
+  captions?: CaptionTrack[];
 };
 
-// Roughly 40-80 KB/s depending on thumbnailFrame (standing in for bitrate
-// variety) — plausible for a compressed lecture screen-recording, so mock
-// libraries show a realistic spread of file sizes rather than one flat rate.
-const mockFileSizeBytes = (durationSeconds: number, thumbnailFrame = 0) => Math.round(durationSeconds * (40_000 + thumbnailFrame * 10_000));
-
-// Bulk-generated pool videos purely to exercise the Video Pool panel at
-// realistic volume (search, grid, scroll, collapse) — titles aren't meant
-// to be individually meaningful, just varied enough to search against.
-const BULK_VIDEO_TOPICS = [
-  'Demand and Supply Analysis',
-  'Elasticity of Demand',
-  'Market Equilibrium',
-  'Consumer Surplus',
-  'Producer Surplus',
-  'Perfect Competition',
-  'Monopoly Pricing',
-  'Oligopoly Strategy',
-  'Game Theory Basics',
-  'Public Goods and Externalities',
-  'Cost Curves Explained',
-  'Marginal Utility',
-  'Indifference Curves',
-  'Budget Constraints',
-  'Income and Substitution Effects',
-  'Inflation and Prices',
-  'Monetary Policy Tools',
-  'Fiscal Policy Basics',
-  'GDP Measurement',
-  'Unemployment Types',
-  'Business Cycles',
-  'Exchange Rate Systems',
-  'Balance of Payments',
-  'International Trade Theory',
-  'Comparative Advantage',
-  'Tariffs and Quotas',
-  'Economic Growth Models',
-  'Development Economics',
-  'Behavioural Economics',
-  'Welfare Economics',
+// Videos are grouped by library; ids and dates follow the order below.
+const LIBRARY_SEEDS: { _id: string; name: string; videos: VideoSeed[] }[] = [
+  {
+    _id: 'lib_micro',
+    name: 'Microeconomics Lectures',
+    videos: [
+      {
+        name: 'Utility and Preferences',
+        minutes: 18,
+        captions: ENGLISH,
+        chapters: [
+          { time: '0:00', label: 'Introduction' },
+          { time: '3:40', label: 'Cardinal vs ordinal utility' },
+          { time: '11:15', label: 'Worked example' },
+        ],
+      },
+      { name: 'Indifference Curves and Budget Lines', minutes: 22, captions: ENGLISH },
+      {
+        name: 'Income and Substitution Effects',
+        minutes: 25,
+        chapters: [
+          { time: '0:00', label: 'Recap' },
+          { time: '6:30', label: 'Hicks decomposition' },
+          { time: '15:00', label: 'Slutsky decomposition' },
+          { time: '21:10', label: 'Giffen goods' },
+        ],
+      },
+      { name: 'Production Functions', minutes: 20 },
+      { name: 'Cost Curves in the Short and Long Run', minutes: 24, captions: ENGLISH },
+      { name: 'Monopoly and Price Discrimination', minutes: 26 },
+      { name: 'Oligopoly and Game Theory', minutes: 28, status: 'processing' },
+    ],
+  },
+  {
+    _id: 'lib_macro',
+    name: 'Macroeconomics Lectures',
+    videos: [
+      { name: 'Measuring GDP', minutes: 18, captions: ENGLISH },
+      { name: 'The Keynesian Cross', minutes: 22 },
+      {
+        name: 'Deriving IS and LM',
+        minutes: 27,
+        chapters: [
+          { time: '0:00', label: 'Goods market' },
+          { time: '12:20', label: 'Money market' },
+          { time: '22:45', label: 'Equilibrium' },
+        ],
+      },
+      { name: 'The Mundell-Fleming Model', minutes: 29 },
+      { name: 'Solow and the Steady State', minutes: 26, captions: ENGLISH },
+    ],
+  },
+  {
+    _id: 'lib_kerala',
+    name: 'HSST Kerala Economy',
+    videos: [
+      { name: 'The Kerala Model of Development', minutes: 21, captions: ENGLISH_MALAYALAM },
+      { name: 'Remittances and the Gulf Economy', minutes: 18, captions: ENGLISH_MALAYALAM },
+      { name: 'Five Year Plans', minutes: 23 },
+      { name: 'From Planning Commission to NITI Aayog', minutes: 17, status: 'failed' },
+    ],
+  },
+  {
+    _id: 'lib_econometrics',
+    name: 'Econometrics Raw Recordings',
+    videos: [
+      { name: 'Fitting a Line - take 2', minutes: 20 },
+      { name: 'Omitted Variable Bias', minutes: 24 },
+      { name: 'Heteroskedasticity', minutes: 21, status: 'processing' },
+      { name: 'Autocorrelation (draft)', minutes: 19, status: 'uploading' },
+    ],
+  },
 ];
 
-const bulkVideos: Video[] = Array.from({ length: 100 }, (_, i) => {
-  const topic = BULK_VIDEO_TOPICS[i % BULK_VIDEO_TOPICS.length];
-  const part = Math.floor(i / BULK_VIDEO_TOPICS.length) + 1;
-  return {
-    _id: `vid_pool_bulk_${String(i + 1).padStart(3, '0')}`,
-    fileName: `${topic}${part > 1 ? ` — Part ${part}` : ''}.mp4`,
-    videoId: `seed-vid-bulk-${i + 1}`,
-    durationSeconds: 480 + ((i * 173) % 2100),
-    thumbnailFrame: i % 5,
-    fileSizeBytes: mockFileSizeBytes(480 + ((i * 173) % 2100), i % 5),
-    createdAt: '2025-07-13T00:00:00.000Z',
-    ...poolVideoDefaults,
-  };
+const videos: Video[] = [];
+const libraries: Library[] = LIBRARY_SEEDS.map((lib) => {
+  const ids = lib.videos.map((v) => {
+    const n = videos.length + 1;
+    const seconds = v.minutes * 60 + ((n * 37) % 60);
+    const frame = n % 5;
+    const status = v.status ?? 'ready';
+    videos.push({
+      _id: `vid_${String(n).padStart(2, '0')}`,
+      videoId: `seed-video-${String(n).padStart(2, '0')}`,
+      fileName: `${v.name}.mp4`,
+      // Bunny reports no duration until it has processed the file.
+      durationSeconds: status === 'ready' ? seconds : 0,
+      fileSizeBytes: status === 'uploading' ? 0 : fileSize(seconds, frame),
+      status,
+      thumbnailFrame: frame,
+      chapters: v.chapters ?? [],
+      captions: v.captions ?? [],
+      createdAt: new Date(Date.UTC(2026, 5, 1) + n * 3 * 86_400_000).toISOString(),
+    });
+    return videos[videos.length - 1]._id;
+  });
+  return { _id: lib._id, name: lib.name, videoIds: ids, createdAt: videos.find((v) => v._id === ids[0])!.createdAt };
 });
 
-const videos: Video[] = [
-  {
-    _id: 'vid_pool_01',
-    fileName: 'Theory of Consumer Behaviour.mp4',
-    videoId: 'seed-vid-01',
-    durationSeconds: 1080,
-    thumbnailFrame: 0,
-    fileSizeBytes: mockFileSizeBytes(1080, 0),
-    createdAt: '2025-07-10T00:00:00.000Z',
-    ...poolVideoDefaults,
-  },
-  {
-    _id: 'vid_pool_02',
-    fileName: 'Theory of Production and Costs.mp4',
-    videoId: 'seed-vid-02',
-    durationSeconds: 1320,
-    thumbnailFrame: 1,
-    fileSizeBytes: mockFileSizeBytes(1320, 1),
-    createdAt: '2025-07-11T00:00:00.000Z',
-    ...poolVideoDefaults,
-  },
-  {
-    _id: 'vid_pool_03',
-    fileName: 'National Income Accounting.mp4',
-    videoId: 'seed-vid-03',
-    durationSeconds: 1200,
-    thumbnailFrame: 2,
-    fileSizeBytes: mockFileSizeBytes(1200, 2),
-    createdAt: '2025-07-12T00:00:00.000Z',
-    ...poolVideoDefaults,
-  },
-  ...bulkVideos,
-];
+// One library with nothing in it yet.
+libraries.push({ _id: 'lib_empty', name: 'Guest Lectures', videoIds: [], createdAt: '2026-10-15T00:00:00.000Z' });
 
-// One library grouping a couple of the pool videos above (plus the bulk
-// batch) — "Import library" on a submodule turns each video here into a
-// lesson, in order.
-const libraries: Library[] = [
-  {
-    _id: 'lib_micro_01',
-    name: 'Microeconomic Theory',
-    videoIds: ['vid_pool_01', 'vid_pool_02', ...bulkVideos.map((v) => v._id)],
-    createdAt: '2025-07-12T00:00:00.000Z',
-  },
-];
+// ---- Testimonials ---------------------------------------------------------
 
 const testimonials: Testimonial[] = [
   {
     name: 'Ananya Sharma',
-    role: 'IES 2024, AIR 37',
+    role: 'IES 2025, AIR 37',
     image: assets.profile_img_1,
     rating: 5,
-    feedback: "CatoLearning's economics courses gave me exactly the structure I needed — the microeconomics and macro theory lectures matched the IES syllabus almost line for line.",
+    feedback: 'The micro and macro lectures followed the IES syllabus almost line for line. The past-paper answers after each chapter were the most useful part.',
   },
   {
     name: 'Rahul Verma',
-    role: 'UPSC CSE 2023, Economics Optional',
+    role: 'UPSC CSE 2025, Economics Optional',
     image: assets.profile_img_2,
     rating: 4,
-    feedback: 'The Indian Economy and Public Finance modules connected theory to real budget data in a way my other sources never did. It made a visible difference in my Mains answers.',
+    feedback: 'The Public Finance lectures tied theory to real budget data, which my other sources never did. It showed in my Mains answers.',
   },
   {
     name: 'Priya Nair',
-    role: 'UGC NET Economics Qualified',
+    role: 'UGC NET Economics, JRF',
     image: assets.profile_img_3,
     rating: 4.5,
-    feedback: 'The NET/SET course is compact and exam-focused — no wasted time. The practice questions after every chapter were the closest thing to the real paper I found anywhere.',
+    feedback: 'The NET crash course is short and exam-focused. The practice sets were the closest thing to the real paper I found anywhere.',
   },
 ];
 
-// Hand-written students, each with one enrollment + payment below, so the
-// admin tables show a readable spread of names and payment statuses.
-const namedStudents: StudentRecord[] = [
-  { _id: 'stu_richard', name: 'Richard Sanford', email: 'richard.sanford@example.com', imageUrl: assets.profile_img, joinedAt: '2025-06-02T00:00:00.000Z' },
-  { _id: 'stu_enrique', name: 'Enrique Murphy', email: 'enrique.murphy@example.com', imageUrl: assets.profile_img2, joinedAt: '2025-06-05T00:00:00.000Z' },
-  { _id: 'stu_alison', name: 'Alison Powell', email: 'alison.powell@example.com', imageUrl: assets.profile_img3, joinedAt: '2025-06-09T00:00:00.000Z' },
-  { _id: 'stu_marcus', name: 'Marcus Lee', email: 'marcus.lee@example.com', imageUrl: assets.profile_img_1, joinedAt: '2025-06-14T00:00:00.000Z' },
-  { _id: 'stu_priya', name: 'Priya Nair', email: 'priya.nair@example.com', imageUrl: assets.profile_img_2, joinedAt: '2025-06-20T00:00:00.000Z' },
-  { _id: 'stu_diego', name: 'Diego Alvarez', email: 'diego.alvarez@example.com', imageUrl: assets.profile_img_3, joinedAt: '2025-07-01T00:00:00.000Z' },
-  { _id: 'stu_ananya', name: 'Ananya Sharma', email: 'ananya.sharma@example.com', imageUrl: assets.profile_img_1, joinedAt: '2025-05-10T00:00:00.000Z' },
-  { _id: 'stu_rahul', name: 'Rahul Verma', email: 'rahul.verma@example.com', imageUrl: assets.profile_img_2, joinedAt: '2025-05-15T00:00:00.000Z' },
+// ---- Students, payments, enrollments, progress ----------------------------
+
+// Hand-written students, so the admin tables have readable names and every
+// payment status. `[courseId, status, method]` per purchase.
+type Purchase = [courseId: string, status: PaymentRecord['status'], method: PaymentRecord['method']];
+const NAMED: { student: Omit<StudentRecord, 'joinedAt'>; joined: string; purchases: Purchase[] }[] = [
+  { student: { _id: 'stu_ananya', name: 'Ananya Sharma', email: 'ananya.sharma@example.com', imageUrl: assets.profile_img_1 }, joined: '2026-03-04', purchases: [['course_ies', 'paid', 'card'], ['course_trade', 'paid', 'upi']] },
+  { student: { _id: 'stu_rahul', name: 'Rahul Verma', email: 'rahul.verma@example.com', imageUrl: assets.profile_img_2 }, joined: '2026-03-20', purchases: [['course_upsc', 'paid', 'netbanking']] },
+  { student: { _id: 'stu_priya', name: 'Priya Nair', email: 'priya.nair@example.com', imageUrl: assets.profile_img_3 }, joined: '2026-04-06', purchases: [['course_netset', 'paid', 'upi'], ['course_econometrics', 'paid', 'upi']] },
+  { student: { _id: 'stu_richard', name: 'Richard Sanford', email: 'richard.sanford@example.com', imageUrl: assets.profile_img }, joined: '2026-04-12', purchases: [['course_ies', 'paid', 'card']] },
+  { student: { _id: 'stu_alison', name: 'Alison Powell', email: 'alison.powell@example.com', imageUrl: assets.profile_img3 }, joined: '2026-05-02', purchases: [['course_netset', 'pending', 'netbanking']] },
+  { student: { _id: 'stu_marcus', name: 'Marcus Lee', email: 'marcus.lee@example.com', imageUrl: assets.profile_img2 }, joined: '2026-05-19', purchases: [['course_hsst', 'failed', 'card'], ['course_hsst', 'paid', 'upi']] },
+  { student: { _id: 'stu_diego', name: 'Diego Alvarez', email: 'diego.alvarez@example.com', imageUrl: assets.profile_img_3 }, joined: '2026-06-08', purchases: [['course_upsc', 'refunded', 'card']] },
+  { student: { _id: 'stu_lakshmi', name: 'Lakshmi Menon', email: 'lakshmi.menon@example.com', imageUrl: assets.profile_img_1 }, joined: '2026-07-15', purchases: [['course_hsst', 'paid', 'upi'], ['course_ies', 'paid', 'upi']] },
+  { student: { _id: 'stu_farhan', name: 'Farhan Qureshi', email: 'farhan.qureshi@example.com', imageUrl: assets.profile_img }, joined: '2026-09-01', purchases: [['course_econometrics', 'failed', 'netbanking']] },
+  // Signed up, never bought anything.
+  { student: { _id: 'stu_neha', name: 'Neha Kapoor', email: 'neha.kapoor@example.com', imageUrl: assets.profile_img2 }, joined: '2026-10-21', purchases: [] },
 ];
 
-const namedEnrollments: EnrollmentRecord[] = [
-  { _id: 'enr_001', studentId: 'stu_richard', courseId: 'course_ies', enrolledAt: '2025-06-02T00:00:00.000Z' },
-  { _id: 'enr_002', studentId: 'stu_enrique', courseId: 'course_ies', enrolledAt: '2025-06-05T00:00:00.000Z' },
-  { _id: 'enr_003', studentId: 'stu_alison', courseId: 'course_netset', enrolledAt: '2025-06-09T00:00:00.000Z' },
-  { _id: 'enr_004', studentId: 'stu_marcus', courseId: 'course_netset', enrolledAt: '2025-06-14T00:00:00.000Z' },
-  { _id: 'enr_005', studentId: 'stu_priya', courseId: 'course_ies', enrolledAt: '2025-06-20T00:00:00.000Z' },
-  { _id: 'enr_006', studentId: 'stu_diego', courseId: 'course_netset', enrolledAt: '2025-07-01T00:00:00.000Z' },
-  { _id: 'enr_007', studentId: 'stu_ananya', courseId: 'course_upsc', enrolledAt: '2025-05-10T00:00:00.000Z' },
-  { _id: 'enr_008', studentId: 'stu_rahul', courseId: 'course_hsst', enrolledAt: '2025-05-15T00:00:00.000Z' },
-];
-
-// Amount is coursePrice net of discount.
-const namedPayments: PaymentRecord[] = [
-  { _id: 'pay_001', studentId: 'stu_richard', courseId: 'course_ies', amount: 2399, currency: 'INR', status: 'paid', method: 'card', createdAt: '2025-06-02T00:00:00.000Z' },
-  { _id: 'pay_002', studentId: 'stu_enrique', courseId: 'course_ies', amount: 2399, currency: 'INR', status: 'paid', method: 'upi', createdAt: '2025-06-05T00:00:00.000Z' },
-  { _id: 'pay_003', studentId: 'stu_alison', courseId: 'course_netset', amount: 1499, currency: 'INR', status: 'paid', method: 'card', createdAt: '2025-06-09T00:00:00.000Z' },
-  { _id: 'pay_004', studentId: 'stu_marcus', courseId: 'course_netset', amount: 1499, currency: 'INR', status: 'pending', method: 'netbanking', createdAt: '2025-06-14T00:00:00.000Z' },
-  { _id: 'pay_005', studentId: 'stu_priya', courseId: 'course_ies', amount: 2399, currency: 'INR', status: 'paid', method: 'upi', createdAt: '2025-06-20T00:00:00.000Z' },
-  { _id: 'pay_006', studentId: 'stu_diego', courseId: 'course_netset', amount: 1499, currency: 'INR', status: 'refunded', method: 'card', createdAt: '2025-07-01T00:00:00.000Z' },
-  { _id: 'pay_007', studentId: 'stu_ananya', courseId: 'course_upsc', amount: 2974, currency: 'INR', status: 'paid', method: 'card', createdAt: '2025-05-10T00:00:00.000Z' },
-  { _id: 'pay_008', studentId: 'stu_rahul', courseId: 'course_hsst', amount: 1749, currency: 'INR', status: 'failed', method: 'upi', createdAt: '2025-05-15T00:00:00.000Z' },
-];
-
-// Enough generated students per course that enrollment counts (which the
-// homepage's social-proof numbers are computed from) look like a live
-// platform: course_ies 42, course_upsc 28, course_netset 65, course_hsst 19
-// in total, including the named enrollments above.
-const TARGET_ENROLLMENTS: Record<string, number> = { course_ies: 42, course_upsc: 28, course_netset: 65, course_hsst: 19 };
-const FIRST_NAMES = ['Aarav', 'Diya', 'Kabir', 'Meera', 'Rohan', 'Sneha', 'Vikram', 'Isha', 'Arjun', 'Kavya', 'Nikhil', 'Pooja'];
-const LAST_NAMES = ['Menon', 'Gupta', 'Iyer', 'Reddy', 'Das', 'Joshi', 'Pillai', 'Khan', 'Bose', 'Nair', 'Patel'];
+// Generated students, one paid enrollment each, so enrollment counts (and the
+// homepage numbers computed from them) look like a live platform.
+const GENERATED_PER_COURSE: Record<string, number> = { course_ies: 14, course_upsc: 9, course_netset: 18, course_hsst: 7, course_econometrics: 5, course_trade: 3 };
+const FIRST_NAMES = ['Aarav', 'Diya', 'Kabir', 'Meera', 'Rohan', 'Sneha', 'Vikram', 'Isha', 'Arjun', 'Kavya', 'Nikhil', 'Pooja', 'Aditya', 'Sana'];
+const LAST_NAMES = ['Gupta', 'Iyer', 'Reddy', 'Das', 'Joshi', 'Pillai', 'Khan', 'Bose', 'Patel', 'Thomas'];
 const AVATARS = [assets.profile_img, assets.profile_img2, assets.profile_img3, assets.profile_img_1, assets.profile_img_2, assets.profile_img_3];
+const METHODS = ['upi', 'card', 'netbanking'] as const;
 
-const generated = { students: [] as StudentRecord[], enrollments: [] as EnrollmentRecord[], payments: [] as PaymentRecord[] };
-Object.entries(TARGET_ENROLLMENTS).forEach(([courseId, target]) => {
-  const course = courses.find((c) => c._id === courseId)!;
-  const amount = Math.round(course.coursePrice * (1 - course.discount / 100));
-  const existing = namedEnrollments.filter((e) => e.courseId === courseId).length;
-  for (let i = 0; i < target - existing; i++) {
-    const n = generated.students.length;
-    const first = FIRST_NAMES[n % FIRST_NAMES.length];
-    const last = LAST_NAMES[Math.floor(n / FIRST_NAMES.length) % LAST_NAMES.length];
-    const date = new Date(Date.UTC(2025, 2, 1) + n * 86_400_000).toISOString();
-    const studentId = `stu_gen_${String(n + 1).padStart(3, '0')}`;
-    generated.students.push({ _id: studentId, name: `${first} ${last}`, email: `${first}.${last}${n + 1}@example.com`.toLowerCase(), imageUrl: AVATARS[n % AVATARS.length], joinedAt: date });
-    generated.enrollments.push({ _id: `enr_gen_${n + 1}`, studentId, courseId, enrolledAt: date });
-    generated.payments.push({ _id: `pay_gen_${n + 1}`, studentId, courseId, amount, currency: 'INR', status: 'paid', method: (['card', 'upi', 'netbanking'] as const)[n % 3], createdAt: date });
+// Spreads the generated sign-ups between March and October 2026.
+const SPREAD_START = Date.UTC(2026, 2, 1);
+const SPREAD_DAYS = 230;
+
+const students: StudentRecord[] = NAMED.map((n) => ({ ...n.student, joinedAt: `${n.joined}T00:00:00.000Z` }));
+const purchases: { studentId: string; courseId: string; status: PaymentRecord['status']; method: PaymentRecord['method']; at: string }[] = NAMED.flatMap((n) =>
+  n.purchases.map(([courseId, status, method], i) => ({
+    studentId: n.student._id,
+    courseId,
+    status,
+    method,
+    at: new Date(Date.parse(n.joined) + i * 9 * 86_400_000 + 3_600_000).toISOString(),
+  }))
+);
+
+let g = 0;
+for (const [courseId, count] of Object.entries(GENERATED_PER_COURSE)) {
+  const courseStart = Date.parse(courses.find((c) => c._id === courseId)!.createdAt);
+  for (let i = 0; i < count; i++, g++) {
+    const first = FIRST_NAMES[g % FIRST_NAMES.length];
+    const last = LAST_NAMES[(g * 7) % LAST_NAMES.length];
+    // Never before the course existed.
+    const at = new Date(Math.max(courseStart, SPREAD_START + ((g * 53) % SPREAD_DAYS) * 86_400_000) + 3_600_000).toISOString();
+    const _id = `stu_gen_${String(g + 1).padStart(3, '0')}`;
+    students.push({ _id, name: `${first} ${last}`, email: `${first}.${last}${g + 1}@example.com`.toLowerCase(), imageUrl: AVATARS[g % AVATARS.length], joinedAt: at });
+    purchases.push({ studentId: _id, courseId, status: 'paid', method: METHODS[g % METHODS.length], at });
   }
+}
+
+// Amount is coursePrice net of discount, as checkout charges it. Only a
+// paid payment comes with an enrollment (see src/server/access.ts).
+const priceOf = (courseId: string) => {
+  const c = courses.find((course) => course._id === courseId)!;
+  return Math.round(c.coursePrice * (1 - c.discount / 100));
+};
+const payments: PaymentRecord[] = purchases.map((p, i) => ({
+  _id: `pay_${String(i + 1).padStart(3, '0')}`,
+  studentId: p.studentId,
+  courseId: p.courseId,
+  amount: priceOf(p.courseId),
+  currency: 'INR',
+  status: p.status,
+  method: p.method,
+  createdAt: p.at,
+}));
+const enrollments: EnrollmentRecord[] = purchases
+  .filter((p) => p.status === 'paid')
+  .map((p, i) => ({ _id: `enr_${String(i + 1).padStart(3, '0')}`, studentId: p.studentId, courseId: p.courseId, enrolledAt: p.at }));
+
+// Progress varies from untouched to finished, so the "my courses" bars and
+// the player's ticks have something to show.
+const lessonIdsOf = (courseId: string) =>
+  courses.find((c) => c._id === courseId)!.courseContent.flatMap((m) => m.moduleContent.flatMap((s) => s.submoduleContent.map((l) => l.lessonId)));
+const progress: ProgressRecord[] = enrollments.flatMap((e, i) => {
+  const lessons = lessonIdsOf(e.courseId);
+  const done = Math.round(lessons.length * [0, 0.15, 0.4, 0.75, 1][i % 5]);
+  return done ? [{ _id: `prog_${String(i + 1).padStart(3, '0')}`, studentId: e.studentId, courseId: e.courseId, lessonCompleted: lessons.slice(0, done) }] : [];
 });
 
-// Demo students start with no watch progress.
-const progress: ProgressRecord[] = [];
+// Ratings come from enrolled students, a fixed spread per course.
+const RATINGS: Record<string, number[]> = {
+  course_ies: [5, 5, 4, 5, 4, 5, 3, 5],
+  course_upsc: [5, 4, 4, 3, 5],
+  course_netset: [5, 5, 5, 4, 4, 5, 4],
+  course_hsst: [4, 5, 4],
+  course_econometrics: [5, 4],
+  course_trade: [],
+};
+for (const course of courses) {
+  const raters = enrollments.filter((e) => e.courseId === course._id);
+  course.courseRatings = (RATINGS[course._id] ?? []).slice(0, raters.length).map((rating, i): CourseRating => ({ userId: raters[i].studentId, rating }));
+}
 
 export const seed = {
   courses,
   educators,
-  students: [...namedStudents, ...generated.students],
-  enrollments: [...namedEnrollments, ...generated.enrollments],
-  payments: [...namedPayments, ...generated.payments],
+  students,
+  enrollments,
+  payments,
   videos,
   libraries,
   progress,
