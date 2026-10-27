@@ -71,10 +71,7 @@ jobs:
       - name: Configure SSH
         env:
           SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
-<<<<<<< HEAD
-=======
           VPS_HOST: ${{ secrets.VPS_HOST }}
->>>>>>> 20b0cb636962d7be6ca90b1210bf8e9a362182e6
           VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
         run: |
           set -Eeuo pipefail
@@ -84,14 +81,11 @@ jobs:
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
 
-<<<<<<< HEAD
-=======
           if [[ -z "$VPS_KNOWN_HOSTS" ]]; then
             echo "::error::VPS_KNOWN_HOSTS secret is empty or missing"
             exit 1
           fi
 
->>>>>>> 20b0cb636962d7be6ca90b1210bf8e9a362182e6
           printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
@@ -130,14 +124,7 @@ jobs:
             "$VPS_USER@$VPS_HOST" \
             "mkdir -p /opt/app/incoming"
 
-<<<<<<< HEAD
           scp -i ~/.ssh/deploy_key \
-=======
-          scp \
-            -o BatchMode=yes \
-            -o StrictHostKeyChecking=yes \
-            -i ~/.ssh/deploy_key \
->>>>>>> 20b0cb636962d7be6ca90b1210bf8e9a362182e6
             release.tar.gz \
             "$VPS_USER@$VPS_HOST:/opt/app/incoming/$RELEASE_ID.tar.gz"
 
