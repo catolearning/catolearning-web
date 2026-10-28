@@ -172,9 +172,9 @@ model Payment {
 }
 
 model Progress {
-  id              String   @id @default(cuid())
+  id              String @id @default(cuid())
   /// Lesson ids (string[]). SQLite has no list columns, so it is JSON.
-  lessonCompleted Json     @default("[]")
+  lessonCompleted Json   @default("[]")
 
   studentId String
   student   User   @relation(fields: [studentId], references: [id], onDelete: Cascade)
@@ -204,11 +204,13 @@ model Video {
 }
 
 model Library {
-  id        String   @id @default(cuid())
-  name      String
+  id           String   @id @default(cuid())
+  name         String
+  /// The Bunny Stream collection this library mirrors (BUNNY_UNCATEGORIZED for videos in no collection).
+  collectionId String?  @unique
   /// Ordered Video ids (string[]). SQLite has no list columns, so it is JSON.
-  videoIds  Json     @default("[]")
-  createdAt DateTime @default(now())
+  videoIds     Json     @default("[]")
+  createdAt    DateTime @default(now())
 }
 
 // ---- Landing page -------------------------------------------------------

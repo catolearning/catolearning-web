@@ -1,7 +1,7 @@
 import { ApiError } from '@/api/errors';
 import { idList, prisma } from '@/server/db';
 import { parseBody, route } from '@/server/guard';
-import { setBunnyChapters, setBunnyThumbnail } from '@/server/bunny';
+import { setBunnyChapters, setBunnyThumbnail, updateBunnyVideo } from '@/server/bunny';
 import { assertVideosUnused, deleteVideos, refreshLessonsUsing, toBunnyChapters } from '@/server/library';
 import { videoPatch } from '@/server/schemas';
 import { toVideo } from '@/server/serializers';
@@ -9,12 +9,13 @@ import { toVideo } from '@/server/serializers';
 type Params = { id: string };
 const options = { roles: ['admin' as const] };
 
-// Chapters and the thumbnail live on the Bunny video, so they're sent there
+// The title, chapters and thumbnail live on the Bunny video, so they're sent there
 // first; the row only changes once Bunny accepted them.
 export const PATCH = route<Params>(async (req, { params }) => {
   const patch = await parseBody(req, videoPatch);
   const video = await prisma.video.findUnique({ where: { id: params.id } });
   if (!video) throw new ApiError(404, 'video not found');
+  if (patch.fileName && patch.fileName !== video.fileName) await updateBunnyVideo(video.videoId, { title: patch.fileName });
   if (patch.chapters && JSON.stringify(patch.chapters) !== JSON.stringify(video.chapters)) {
     await setBunnyChapters(video.videoId, toBunnyChapters(patch.chapters, video.durationSeconds));
   }

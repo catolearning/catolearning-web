@@ -82,7 +82,7 @@ export default function LibraryVideoField({ video, onChange }: LibraryVideoField
           )}
           onSelect={selectFromPool}
           onClose={() => setPickerOpen(false)}
-          emptyLabel="No videos yet — go to the Video Library, create one, and upload videos into it."
+          emptyLabel="No videos yet — open the Video Library, pick a collection and upload videos into it."
         />
       )}
     </>

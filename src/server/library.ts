@@ -60,6 +60,12 @@ export async function refreshLessonsUsing(video: VideoRow) {
   }
 }
 
+/** Bunny GUIDs some course lesson plays. */
+export async function guidsUsedByLessons() {
+  const courses = await prisma.course.findMany({ select: { courseContent: true } });
+  return new Set(courses.flatMap((c) => lessonsOf(c.courseContent as unknown as Module[]).flatMap((l) => l.videoMeta?.videoId ?? [])));
+}
+
 // Deleting removes the file from Bunny, which would break every lesson
 // playing it, so videos still used by a course can't be deleted.
 export async function assertVideosUnused(ids: string[]) {

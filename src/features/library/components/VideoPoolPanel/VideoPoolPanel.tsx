@@ -47,7 +47,7 @@ function DraggablePoolVideo({ video }: { video: Video }) {
   );
 }
 
-// Draggable source panel for the course editor: pick a library, then drag
+// Draggable source panel for the course editor: pick a collection, then drag
 // its videos onto a submodule (appends a new lesson) or onto an existing
 // lesson (fills/replaces its video) — see useCurriculum's handleDragEnd for
 // where the drop actually gets applied. Deliberately one-at-a-time instead
@@ -107,7 +107,7 @@ export default function VideoPoolPanel({ libraries, videos, excludeVideoIds, cla
           <p className={styles.hint}>Drag a video onto a submodule to add it as a lesson, or onto a lesson to set its video.</p>
 
           {libraries.length === 0 ? (
-            <p className={styles.muted}>No libraries yet — build one on the Video Library page.</p>
+            <p className={styles.muted}>No collections yet — create one on the Video Library page.</p>
           ) : (
             <>
               <div className={styles.selectWrap}>
@@ -130,9 +130,9 @@ export default function VideoPoolPanel({ libraries, videos, excludeVideoIds, cla
                 {visibleVideos.length === 0 && (
                   <p className={cx(styles.muted, styles.fullRow)}>
                     {libraryVideos.length === 0
-                      ? 'No videos in this library.'
+                      ? 'No videos in this collection.'
                       : poolVideos.length === 0
-                        ? 'All videos in this library are already used in this course.'
+                        ? 'All videos in this collection are already used in this course.'
                         : 'No videos match your search.'}
                   </p>
                 )}

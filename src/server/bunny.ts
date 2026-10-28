@@ -1,6 +1,7 @@
 import 'server-only';
 import { createHash } from 'node:crypto';
 import { ApiError } from '@/api/errors';
+import type { VideoStatus } from '@/features/library/types';
 import { bunnyEmbedUrl } from '@/features/library/lib/bunny';
 
 // Bunny Stream API client. The API key and token-signing key only ever live
@@ -29,20 +30,72 @@ async function bunny<T>(method: string, path: string, body?: unknown): Promise<T
 }
 
 /** Bunny's encoding status codes. */
-export const BUNNY_STATUS = { finished: 3, resolutionFinished: 4, failed: 5, uploadFailed: 6 } as const;
+export const BUNNY_STATUS = { created: 0, finished: 3, resolutionFinished: 4, failed: 5, uploadFailed: 6 } as const;
+
+export const toVideoStatus = (status: number): VideoStatus =>
+  status === BUNNY_STATUS.finished || status === BUNNY_STATUS.resolutionFinished
+    ? 'ready'
+    : status === BUNNY_STATUS.failed || status === BUNNY_STATUS.uploadFailed
+      ? 'failed'
+      : status === BUNNY_STATUS.created
+        ? 'uploading'
+        : 'processing';
 
 export interface BunnyVideo {
   guid: string;
   title: string;
+  dateUploaded: string;
   length: number;
   status: number;
   storageSize: number;
   views: number;
   averageWatchTime: number;
   totalWatchTime: number;
+  collectionId: string | null;
+  thumbnailFileName: string | null;
+  chapters: { title: string; start: number; end: number }[] | null;
+  captions: { srclang: string; label: string }[] | null;
 }
 
-export const createBunnyVideo = (title: string) => bunny<BunnyVideo>('POST', '/videos', { title });
+export interface BunnyCollection {
+  guid: string;
+  name: string;
+}
+
+interface Page<T> {
+  totalItems: number;
+  items: T[] | null;
+}
+
+const PAGE_SIZE = 1000;
+
+async function listAll<T>(path: string) {
+  const all: T[] = [];
+  for (let page = 1; ; page++) {
+    const res = await bunny<Page<T>>('GET', `${path}?page=${page}&itemsPerPage=${PAGE_SIZE}`);
+    all.push(...(res.items ?? []));
+    if (!res.items?.length || all.length >= res.totalItems) return all;
+  }
+}
+
+/** True when the Bunny keys are set; the library then mirrors Bunny. */
+export const bunnyConfigured = () => Boolean(process.env.BUNNY_LIBRARY_ID && process.env.BUNNY_API_KEY);
+
+export const listBunnyVideos = () => listAll<BunnyVideo>('/videos');
+
+export const listBunnyCollections = () => listAll<BunnyCollection>('/collections');
+
+export const createBunnyCollection = (name: string) => bunny<BunnyCollection>('POST', '/collections', { name });
+
+export const renameBunnyCollection = (guid: string, name: string) => bunny<void>('POST', `/collections/${guid}`, { name });
+
+export const deleteBunnyCollection = (guid: string) => bunny<void>('DELETE', `/collections/${guid}`);
+
+export const createBunnyVideo = (title: string, collectionId?: string) => bunny<BunnyVideo>('POST', '/videos', { title, collectionId });
+
+/** Title and/or collection ('' takes it out of its collection). */
+export const updateBunnyVideo = (guid: string, patch: { title?: string; collectionId?: string }) =>
+  bunny<void>('POST', `/videos/${guid}`, patch);
 
 export const getBunnyVideo = (guid: string) => bunny<BunnyVideo>('GET', `/videos/${guid}`);
 

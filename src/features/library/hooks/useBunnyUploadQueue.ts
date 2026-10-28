@@ -18,7 +18,7 @@ let uploadCounter = 0;
 // several files at once uploads them all in parallel rather than the last
 // one silently clobbering the others. onReady fires once per file, as soon
 // as that file finishes; finished entries drop out of the list.
-export function useBunnyUploadQueue(onReady: (video: UploadedVideo) => void) {
+export function useBunnyUploadQueue(libraryId: string, onReady: (video: UploadedVideo) => void) {
   const [uploads, setUploads] = useState<UploadEntry[]>([]);
 
   const patch = useCallback(
@@ -29,6 +29,7 @@ export function useBunnyUploadQueue(onReady: (video: UploadedVideo) => void) {
   const runOne = useCallback(
     (upload: UploadEntry) => {
       uploadVideoFile(upload.file, {
+        libraryId,
         onProgress: (progress) => patch(upload.id, { progress }),
         onProcessing: () => patch(upload.id, { phase: 'processing' }),
       })
@@ -38,7 +39,7 @@ export function useBunnyUploadQueue(onReady: (video: UploadedVideo) => void) {
         })
         .catch(() => patch(upload.id, { phase: 'failed' }));
     },
-    [onReady, patch]
+    [libraryId, onReady, patch]
   );
 
   const addFiles = (files: FileList | File[] | null) => {

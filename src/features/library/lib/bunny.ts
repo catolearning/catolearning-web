@@ -6,6 +6,9 @@ import type { Video, VideoMeta } from '@/features/library/types';
 
 export const BUNNY_LIBRARY_ID = process.env.NEXT_PUBLIC_BUNNY_LIBRARY_ID || 'demo-library';
 
+// Bunny's library-level API key can't read the library's name, so it's set here.
+export const BUNNY_LIBRARY_NAME = process.env.NEXT_PUBLIC_BUNNY_LIBRARY_NAME || 'Bunny Stream library';
+
 export const bunnyEmbedUrl = (videoId: string) => `https://iframe.mediadelivery.net/embed/${BUNNY_LIBRARY_ID}/${videoId}`;
 
 // The library's CDN host (Stream > library > API, "CDN Hostname"), where

@@ -14,13 +14,14 @@ import styles from './LibraryUploader.module.css';
 // actual OS drag-and-drop, not just click-to-browse — a dashed box that
 // only responds to clicks isn't really a dropzone.
 interface LibraryUploaderProps {
+  libraryId: string;
   onUploaded: (upload: UploadedVideo) => void;
   label?: string;
 }
 
-export default function LibraryUploader({ onUploaded, label = 'Upload videos to library' }: LibraryUploaderProps) {
+export default function LibraryUploader({ libraryId, onUploaded, label = 'Upload videos to collection' }: LibraryUploaderProps) {
   const [dragOver, setDragOver] = useState(false);
-  const { uploads, addFiles, retry } = useBunnyUploadQueue(onUploaded);
+  const { uploads, addFiles, retry } = useBunnyUploadQueue(libraryId, onUploaded);
 
   const handleDrop = (e: DragEvent) => {
     e.preventDefault();

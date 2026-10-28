@@ -17,6 +17,7 @@ import {
 import type { UploadedVideo } from '@/features/library/services/videos';
 import { useToast } from '@/shared/ui/Toast';
 import { formatDuration } from '@/shared/lib/format';
+import { BUNNY_LIBRARY_NAME } from '@/features/library/lib/bunny';
 import ConfirmDialog from '@/shared/ui/ConfirmDialog';
 import EmptyState from '@/shared/ui/EmptyState';
 import QueryState from '@/shared/ui/QueryState';
@@ -32,20 +33,20 @@ import styles from './LibraryDetail.module.css';
 
 const minutesOf = (video: Video) => Math.round((video.durationSeconds || 0) / 60);
 
-// .../library/[id] -> .../library
+// .../library/[libraryId]/[collectionId] -> .../library/[libraryId]
 const parentPath = (pathname: string) => pathname.split('/').slice(0, -1).join('/');
 
 interface LibraryDetailProps {
   libraryId: string;
 }
 
-// One library's own page, reached by clicking it on VideoLibrary's list (or
-// landing here straight after creating it). Uploading happens here, scoped
-// to this library — a lecture's own picker can only choose an already-
-// uploaded video, never upload one itself, so this is the only way a video
-// enters the pool. Since a video only ever belongs to the one library it was
-// uploaded into (no cross-library reuse), deleting it here is a real delete,
-// not just an unlink.
+// One collection's own page (a Library row), reached from LibraryCollections
+// (or straight after creating it). Uploading happens here, into its Bunny
+// collection — a lecture's own picker can only choose
+// an already-uploaded video. Videos added to the collection on the bunny.net
+// dashboard show up here too (the server syncs from Bunny). A video only
+// belongs to one collection, so deleting it here is a real delete (also from
+// Bunny), not just an unlink.
 export default function LibraryDetail({ libraryId }: LibraryDetailProps) {
   const pathname = usePathname();
   const libraryQuery = useLibrary(libraryId);
@@ -58,9 +59,9 @@ export default function LibraryDetail({ libraryId }: LibraryDetailProps) {
           <LibraryPage library={library} videos={videos} />
         ) : (
           <div className={styles.notFound}>
-            <EmptyState>Library not found.</EmptyState>
+            <EmptyState>Collection not found.</EmptyState>
             <Link href={parentPath(pathname)} className={styles.back}>
-              Back to Video Library
+              Back to {BUNNY_LIBRARY_NAME}
             </Link>
           </div>
         )
@@ -95,7 +96,7 @@ function LibraryPage({ library, videos }: { library: Library; videos: Video[] })
   const onError = (error: Error) => toast.error(error.message);
 
   const handleUploaded = (upload: UploadedVideo) =>
-    addVideo.mutate({ libraryId: library._id, upload }, { onSuccess: () => toast.success('Video uploaded to library'), onError });
+    addVideo.mutate({ libraryId: library._id, upload }, { onSuccess: () => toast.success('Video uploaded to collection'), onError });
 
   const renameLibrary = (name: string) => {
     if (name && name !== library.name) updateLibrary.mutate({ id: library._id, patch: { name } }, { onError });
@@ -105,7 +106,7 @@ function LibraryPage({ library, videos }: { library: Library; videos: Video[] })
   // and unmounts it, which would drop per-call mutate() callbacks.
   const handleDeleteLibrary = () => {
     router.push(videoLibraryPath);
-    deleteLibrary.mutateAsync(library._id).then(() => toast.success('Library deleted'), onError);
+    deleteLibrary.mutateAsync(library._id).then(() => toast.success('Collection deleted'), onError);
   };
 
   const handleDeleteVideo = (video: Video) => {
@@ -123,7 +124,7 @@ function LibraryPage({ library, videos }: { library: Library; videos: Video[] })
   return (
     <div className={styles.page}>
       <Link href={videoLibraryPath} className={styles.back}>
-        ← Back to Video Library
+        ← Back to {BUNNY_LIBRARY_NAME}
       </Link>
 
       {/* Playlist-style header: the same stacked-thumbnail cover as the
@@ -143,11 +144,11 @@ function LibraryPage({ library, videos }: { library: Library; videos: Video[] })
             {items.length} video{items.length === 1 ? '' : 's'} · {formatDuration(totalMinutes)}
           </p>
           <button type="button" onClick={() => setConfirmingDelete(true)} className={styles.deleteLibrary}>
-            <IconTrash className={styles.trash} /> Delete library
+            <IconTrash className={styles.trash} /> Delete collection
           </button>
         </div>
         <div className={styles.uploader}>
-          <LibraryUploader onUploaded={handleUploaded} label="Upload video to this library" />
+          <LibraryUploader libraryId={library._id} onUploaded={handleUploaded} label="Upload video to this collection" />
         </div>
       </div>
 
@@ -158,7 +159,7 @@ function LibraryPage({ library, videos }: { library: Library; videos: Video[] })
             <SearchInput value={query} onChange={setQuery} size="sm" clearable placeholder="Search videos…" className={styles.search} />
           )}
         </div>
-        {items.length === 0 && <p className={styles.empty}>No videos in this library yet.</p>}
+        {items.length === 0 && <p className={styles.empty}>No videos in this collection yet.</p>}
         {items.length > 0 && visibleItems.length === 0 && <p className={styles.empty}>No videos match your search.</p>}
         {visibleItems.length > 0 && (
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
@@ -192,7 +193,7 @@ function LibraryPage({ library, videos }: { library: Library; videos: Video[] })
 
       {confirmingDelete && (
         <ConfirmDialog
-          title="Delete this library?"
+          title="Delete this collection?"
           message={`This deletes all ${items.length} video${items.length === 1 ? '' : 's'} in it too.`}
           onCancel={() => setConfirmingDelete(false)}
           onConfirm={handleDeleteLibrary}

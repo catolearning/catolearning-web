@@ -50,6 +50,8 @@ export const deleteCaption = (id: string, language: string) => http.delete<Video
 // ---- Upload pipeline -----------------------------------------------------
 
 export interface UploadCallbacks {
+  /** The library (Bunny collection) the video is uploaded into. */
+  libraryId: string;
   onProgress: (percent: number) => void;
   onProcessing: () => void;
 }
@@ -100,8 +102,8 @@ async function waitForEncoding(videoId: string) {
 // Bunny's create-video -> TUS upload -> encode pipeline: onProgress fires
 // during upload (0-100), onProcessing once it completes, then the promise
 // settles when encoding does.
-export async function uploadVideoFile(file: File, { onProgress, onProcessing }: UploadCallbacks): Promise<UploadedVideo> {
-  const credentials = await http.post<UploadCredentials>('/videos/uploads', { fileName: file.name });
+export async function uploadVideoFile(file: File, { libraryId, onProgress, onProcessing }: UploadCallbacks): Promise<UploadedVideo> {
+  const credentials = await http.post<UploadCredentials>('/videos/uploads', { fileName: file.name, libraryId });
   await tusUpload(file, credentials, onProgress);
   onProcessing();
   const encoded = await waitForEncoding(credentials.videoId);

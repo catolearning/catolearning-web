@@ -7,7 +7,8 @@ import { findLibrary } from '@/server/library';
 import { toVideo } from '@/server/serializers';
 
 // Registers a finished Bunny upload as a pool video and appends it to the
-// library. Duration and size come from Bunny, not the client.
+// library. Duration and size come from Bunny, not the client. A Bunny sync
+// may have already added the row while it encoded, so this upserts.
 export const POST = route<{ id: string }>(
   async (req, { params }) => {
     const library = await findLibrary(params.id);
@@ -17,18 +18,12 @@ export const POST = route<{ id: string }>(
     if (!ready) throw new ApiError(409, 'Video is not ready yet');
 
     const video = await prisma.$transaction(async (tx) => {
-      const row = await tx.video.create({
-        data: {
-          videoId,
-          fileName,
-          durationSeconds: Math.round(bunny.length),
-          fileSizeBytes: bunny.storageSize,
-          status: 'ready',
-        },
-      });
+      const data = { fileName, durationSeconds: Math.round(bunny.length), fileSizeBytes: bunny.storageSize, status: 'ready' as const };
+      const row = await tx.video.upsert({ where: { videoId }, create: { ...data, videoId }, update: data });
       // Re-read inside the transaction so a concurrent upload isn't dropped.
       const { videoIds } = await tx.library.findUniqueOrThrow({ where: { id: library.id }, select: { videoIds: true } });
-      await tx.library.update({ where: { id: library.id }, data: { videoIds: [...idList(videoIds), row.id] } });
+      const ids = idList(videoIds);
+      if (!ids.includes(row.id)) await tx.library.update({ where: { id: library.id }, data: { videoIds: [...ids, row.id] } });
       return row;
     });
     return toVideo(video);
