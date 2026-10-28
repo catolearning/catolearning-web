@@ -27,7 +27,10 @@ const TestimonialCard = ({ testimonial, decorative = false }: { testimonial: Tes
 );
 
 const TestimonialsSection = () => {
-  const { data: testimonials = [] } = useTestimonials();
+  const { data: testimonials = [], isSuccess } = useTestimonials();
+
+  // Hidden only once loaded and empty, so the page doesn't shift while it loads.
+  if (isSuccess && testimonials.length === 0) return null;
 
   return (
     <div id="testimonials" className={styles.section}>

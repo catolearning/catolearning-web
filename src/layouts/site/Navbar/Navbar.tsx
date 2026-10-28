@@ -17,12 +17,10 @@ const ROLE_LINKS: Record<Role, { href: string; label: string }> = {
 };
 
 // Primary site nav, desktop only — "Courses" goes to the full catalog
-// page, the rest are anchors into sections on the home page (works from
-// any page since Link still navigates there first).
-const NAV_LINKS = [
-  { href: '/course-list', label: 'Courses' },
-  { href: '/#testimonials', label: 'Testimonials' },
-];
+// page. Anchors into home page sections (e.g. '/#testimonials') work from
+// any page since Link still navigates there first; Testimonials is left
+// out while there are none to show.
+const NAV_LINKS = [{ href: '/course-list', label: 'Courses' }];
 
 // Pages that get a plain white bar instead of the tinted home/course one.
 const PLAIN_NAVBAR_PATHS = ['/course-list', '/player', '/my-enrollments', '/checkout'];
