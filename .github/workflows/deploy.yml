@@ -36,7 +36,14 @@ jobs:
       - name: Run tests
         run: npm test --if-present
 
+      # NEXT_PUBLIC_* values are inlined at build time, so the server's env
+      # file is too late for them. They're public (browsers see them), so they
+      # live in the repo's Actions variables, not secrets.
       - name: Build Next.js
+        env:
+          NEXT_PUBLIC_BUNNY_LIBRARY_ID: ${{ vars.NEXT_PUBLIC_BUNNY_LIBRARY_ID }}
+          NEXT_PUBLIC_BUNNY_CDN_HOSTNAME: ${{ vars.NEXT_PUBLIC_BUNNY_CDN_HOSTNAME }}
+          NEXT_PUBLIC_BUNNY_LIBRARY_NAME: ${{ vars.NEXT_PUBLIC_BUNNY_LIBRARY_NAME }}
         run: npm run build
 
       - name: Package release
