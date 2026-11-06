@@ -1,10 +1,11 @@
 import { ApiError } from '@/api/errors';
-import { failOrder, fulfilOrder, isValidWebhookSignature } from '@/server/razorpay';
+import { completeOrder, failOrder, isValidWebhookSignature } from '@/server/razorpay';
 
 // Razorpay -> us, for payments whose browser tab closed before
-// /me/checkout/verify ran. Subscribe to payment.captured and payment.failed.
-// A 5xx makes Razorpay retry, so errors are reported, not swallowed:
-// fulfilOrder/failOrder are idempotent, retries are safe.
+// /me/checkout/verify ran. Subscribe to payment.authorized, payment.captured
+// and payment.failed (authorized covers accounts set to manual capture:
+// completeOrder captures it). A 5xx makes Razorpay retry, so errors are
+// reported, not swallowed: completeOrder/failOrder are idempotent.
 export async function POST(req: Request) {
   try {
     const raw = await req.text();
@@ -14,10 +15,11 @@ export async function POST(req: Request) {
     const event = JSON.parse(raw);
     const payment = event.payload?.payment?.entity;
     if (payment?.order_id) {
-      if (event.event === 'payment.captured') {
-        // An order we never created (another app on the same Razorpay account) is acknowledged, not retried.
-        await fulfilOrder(payment.order_id, payment.id, payment.method).catch((error) => {
-          if (!(error instanceof ApiError && error.status === 404)) throw error;
+      if (event.event === 'payment.authorized' || event.event === 'payment.captured') {
+        // Acknowledged, not retried: an order we never created (another app on
+        // the same Razorpay account), or one an admin already refunded.
+        await completeOrder(payment.order_id, payment.id).catch((error) => {
+          if (!(error instanceof ApiError && (error.status === 404 || error.status === 409))) throw error;
         });
       }
       if (event.event === 'payment.failed') await failOrder(payment.order_id);

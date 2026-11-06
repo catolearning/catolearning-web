@@ -12,9 +12,14 @@ function config() {
   return { keyId, keySecret };
 }
 
-export async function createOrder(amountRupees: number, receipt: string) {
+const client = () => {
   const { keyId, keySecret } = config();
-  const order = await new Razorpay({ key_id: keyId, key_secret: keySecret }).orders.create({
+  return new Razorpay({ key_id: keyId, key_secret: keySecret });
+};
+
+export async function createOrder(amountRupees: number, receipt: string) {
+  const { keyId } = config();
+  const order = await client().orders.create({
     amount: Math.round(amountRupees * 100),
     currency: 'INR',
     receipt,
@@ -33,9 +38,35 @@ export function isValidWebhookSignature(rawBody: string, signature: string | nul
 
 const toMethod = (method: string | undefined): PaymentMethod => (method === 'upi' || method === 'netbanking' ? method : 'card');
 
-// Marks the order's payment paid and enrolls the student. Runs from both the
-// checkout callback and the webhook, whichever arrives first — idempotent.
-export async function fulfilOrder(orderId: string, paymentId: string, method?: string) {
+// A valid signature only proves the payment was *authorized* (the money is
+// on hold). If the account's payment capture is set to manual, Razorpay never
+// takes it and returns it after a few days, so we capture it here ourselves
+// and only treat a payment as done once Razorpay says it's captured.
+async function ensureCaptured(orderId: string, paymentId: string) {
+  const razorpay = client();
+  let payment = await razorpay.payments.fetch(paymentId);
+  if (payment.order_id !== orderId) throw new ApiError(400, 'Payment does not belong to this order');
+  if (payment.status === 'authorized') {
+    // If Razorpay auto-captured it in the meantime, the capture call fails; the refetch then shows it captured.
+    payment = await razorpay.payments.capture(paymentId, payment.amount, payment.currency).catch(() => razorpay.payments.fetch(paymentId));
+  }
+  if (payment.status !== 'captured') throw new ApiError(402, 'The payment was not completed');
+  return payment.method;
+}
+
+// Confirms the money was taken, then marks the payment paid and enrolls the
+// student. Runs from both the checkout callback and the webhook, whichever
+// arrives first, so it's idempotent. Orders not in our database (another app
+// on the same Razorpay account) are rejected before anything is captured.
+export async function completeOrder(orderId: string, paymentId: string) {
+  const existing = await prisma.payment.findUnique({ where: { razorpayOrderId: orderId } });
+  if (!existing?.studentId || !existing.courseId) throw new ApiError(404, 'Order not found');
+  if (existing.status === 'refunded') throw new ApiError(409, 'This payment was refunded');
+  const method = existing.status === 'paid' ? undefined : await ensureCaptured(orderId, paymentId);
+  return fulfilOrder(orderId, paymentId, method);
+}
+
+async function fulfilOrder(orderId: string, paymentId: string, method?: string) {
   return prisma.$transaction(async (tx) => {
     const payment = await tx.payment.findUnique({ where: { razorpayOrderId: orderId } });
     if (!payment?.studentId || !payment.courseId) throw new ApiError(404, 'Order not found');
