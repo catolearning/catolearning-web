@@ -1,8 +1,43 @@
 import type { NextConfig } from 'next';
 
+// Third parties the browser talks to: Razorpay Checkout (script, iframe, its API),
+// Bunny Stream (player iframe, TUS uploads, thumbnails on the library CDN),
+// YouTube lesson embeds and Google profile photos. Next's own inline
+// bootstrapping scripts need 'unsafe-inline' without a nonce setup.
+const csp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://checkout.razorpay.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://lh3.googleusercontent.com https://*.b-cdn.net https://*.razorpay.com",
+  "font-src 'self' data:",
+  "connect-src 'self' https://*.razorpay.com https://video.bunnycdn.com",
+  'frame-src https://*.razorpay.com https://iframe.mediadelivery.net https://player.mediadelivery.net https://www.youtube.com',
+  "media-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self' https://accounts.google.com",
+  "frame-ancestors 'none'",
+  'upgrade-insecure-requests',
+].join('; ');
+
+const securityHeaders = [
+  { key: 'Content-Security-Policy', value: csp },
+  { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  // payment is delegated to Razorpay's iframe (cards/UPI). Fullscreen stays at its default so the Bunny player iframe can use it.
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(self "https://checkout.razorpay.com" "https://api.razorpay.com")' },
+];
+
 const nextConfig: NextConfig = {
   output: 'standalone',
   reactStrictMode: true,
+  poweredByHeader: false,
+  // Production only: the dev server needs eval and plain http.
+  async headers() {
+    return process.env.NODE_ENV === 'production' ? [{ source: '/:path*', headers: securityHeaders }] : [];
+  },
   // Lets the dev server accept requests from other devices on the LAN
   // (e.g. testing the mobile view on a real phone via http://<your-ip>:3000)
   // instead of Next's default same-origin-only dev mode. Add your machine's
