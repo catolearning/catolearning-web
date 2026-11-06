@@ -13,11 +13,33 @@ export const COMPANY = {
   updated: '6 November 2026',
 };
 
-export const LEGAL_LINKS = [
-  { href: '/', label: 'Home' },
-  { href: '/about', label: 'About us' },
-  { href: '/contact', label: 'Contact us' },
-  { href: '/privacy', label: 'Privacy policy' },
-  { href: '/terms', label: 'Terms of service' },
-  { href: '/refund-policy', label: 'Refund policy' },
+// The footer's link columns. The Exams column was left out: course search
+// matches titles, and most titles don't name the exam.
+export const FOOTER_SECTIONS = [
+  {
+    title: 'Learn',
+    links: [
+      { href: '/course-list', label: 'All courses' },
+      { href: '/my-enrollments', label: 'My learning' },
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      { href: '/', label: 'Home' },
+      { href: '/about', label: 'About us' },
+      { href: '/contact', label: 'Contact us' },
+    ],
+  },
+  {
+    title: 'Legal',
+    links: [
+      { href: '/privacy', label: 'Privacy policy' },
+      { href: '/terms', label: 'Terms of service' },
+      { href: '/refund-policy', label: 'Refund policy' },
+    ],
+  },
 ];
+
+// Details still marked TODO stay out of the site-wide footer.
+export const isFilledIn = (value: string) => !value.startsWith('TODO');
