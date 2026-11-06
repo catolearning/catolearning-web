@@ -88,6 +88,19 @@ export function SignInModalProvider({ children }: { children: ReactNode }) {
             {isSigningIn ? 'Signing in…' : 'Continue with Google'}
           </button>
 
+          {/* Continuing after this notice is the user's agreement. New tabs, so the modal stays put. */}
+          <p className={styles.consent}>
+            By continuing, you agree to our{' '}
+            <a href="/terms" target="_blank" rel="noopener">
+              Terms of Service
+            </a>{' '}
+            and acknowledge our{' '}
+            <a href="/privacy" target="_blank" rel="noopener">
+              Privacy Policy
+            </a>
+            .
+          </p>
+
           {/* Inlined at build time, so production bundles drop this button. */}
           {process.env.NODE_ENV === 'development' && (
             <button type="button" onClick={handleDemoSignIn} disabled={isSigningIn} className={styles.demo}>

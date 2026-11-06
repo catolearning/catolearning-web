@@ -71,6 +71,20 @@
   cursor: not-allowed;
 }
 
+.consent {
+  margin-top: 16px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-gray-500);
+  text-align: center;
+}
+
+.consent a {
+  color: var(--color-blue-600);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 
 .demo {
   margin-top: 12px;
