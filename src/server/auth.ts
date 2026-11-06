@@ -15,7 +15,8 @@ declare module 'next-auth' {
   }
 }
 
-const adminEmails = () =>
+// Admins set on the server. They're promoted again on every sign-in, so the admin panel can't remove them.
+export const adminEmails = () =>
   (process.env.ADMIN_EMAILS ?? '')
     .split(',')
     .map((email) => email.trim().toLowerCase())
@@ -38,9 +39,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
   },
   events: {
-    async signIn({ user }) {
-      if (user.email && adminEmails().includes(user.email.toLowerCase()) && user.role !== 'admin') {
+    async signIn({ user, profile }) {
+      if (!user.email) return;
+      if (adminEmails().includes(user.email.toLowerCase()) && user.role !== 'admin') {
         await prisma.user.update({ where: { email: user.email }, data: { role: 'admin' } });
+      }
+      // Accounts an admin created by email have no name or photo; take them from Google on first sign-in.
+      if (profile && (!user.name || !user.image)) {
+        const name = user.name || (typeof profile.name === 'string' ? profile.name : null);
+        const image = user.image || (typeof profile.picture === 'string' ? profile.picture : null);
+        await prisma.user.update({ where: { email: user.email }, data: { name, image } });
       }
     },
   },

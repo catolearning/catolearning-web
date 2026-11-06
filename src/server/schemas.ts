@@ -92,6 +92,7 @@ const personInput = {
 
 export const educatorInput = z.object({ name: personInput.name, imageUrl: personInput.imageUrl, bio: z.string().optional() });
 export const studentInput = z.object(personInput);
+export const adminInput = z.object({ email: personInput.email });
 
 // Shown on the landing page. Without a position, a new one goes last.
 const testimonialFields = {

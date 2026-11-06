@@ -14,5 +14,15 @@ export interface Student extends User {
   enrollmentCount: number;
 }
 
+// Someone who can open the admin panel.
+export interface Admin extends User {
+  joinedAt: ISODate;
+  /** Listed in ADMIN_EMAILS on the server, so it can only be removed there. */
+  fromServerConfig: boolean;
+  isYou: boolean;
+  /** Added by email but hasn't signed in with Google yet. */
+  hasSignedIn: boolean;
+}
+
 export type EducatorInput = Omit<Educator, '_id' | 'courseCount'>;
 export type StudentInput = Omit<Student, '_id' | 'joinedAt' | 'enrollmentCount'>;

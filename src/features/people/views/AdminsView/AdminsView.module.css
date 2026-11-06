@@ -1,0 +1,14 @@
+.intro {
+  max-width: 48rem;
+  margin-bottom: 20px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-600);
+}
+
+.person {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}

@@ -19,6 +19,10 @@ export const keys = {
     all: ['students'] as const,
     list: ['students', 'list'] as const,
   },
+  admins: {
+    all: ['admins'] as const,
+    list: ['admins', 'list'] as const,
+  },
   enrollments: {
     all: ['enrollments'] as const,
     list: ['enrollments', 'list'] as const,

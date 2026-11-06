@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  IconAdmins,
   IconDashboard,
   IconCourses,
   IconStudents,
@@ -23,6 +24,7 @@ const NAV_ITEMS: NavItem[] = [
   { name: 'Enrollments', path: '/admin/enrollments', icon: IconEnrollments },
   { name: 'Payments', path: '/admin/payments', icon: IconPayments },
   { name: 'Testimonials', path: '/admin/testimonials', icon: IconTestimonials },
+  { name: 'Admins', path: '/admin/admins', icon: IconAdmins },
 ];
 
 const PAGE_TITLES: Record<string, string> = {
@@ -34,6 +36,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/admin/enrollments': 'Enrollments',
   '/admin/payments': 'Payments',
   '/admin/testimonials': 'Testimonials',
+  '/admin/admins': 'Admins',
 };
 
 function titleFor(pathname: string) {

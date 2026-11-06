@@ -4,7 +4,7 @@ import type { Course, Lesson, Module } from '@/features/courses/types';
 import type { Enrollment, Payment, PaymentStatus } from '@/features/enrollments/types';
 import type { CaptionTrack, ChapterMarker, Library, Video } from '@/features/library/types';
 import type { Testimonial } from '@/features/home/types';
-import type { Educator, Student } from '@/features/people/types';
+import type { Admin, Educator, Student } from '@/features/people/types';
 import type { PersonSummary } from '@/shared/types';
 import type { Prisma } from '@/generated/prisma/client';
 import { embedUrl } from './bunny';
@@ -108,6 +108,16 @@ export const toEducator = (row: Prisma.EducatorGetPayload<{ include: typeof educ
   imageUrl: avatarOf(row.image),
   bio: row.bio ?? undefined,
   courseCount: row._count.courses,
+});
+
+export const adminInclude = { _count: { select: { accounts: true } } } satisfies Prisma.UserInclude;
+
+export const toAdmin = (row: Prisma.UserGetPayload<{ include: typeof adminInclude }>, caller: Caller, configEmails: string[]): Admin => ({
+  ...user(row),
+  joinedAt: row.createdAt.toISOString(),
+  fromServerConfig: configEmails.includes(row.email.toLowerCase()),
+  isYou: row.id === caller.id,
+  hasSignedIn: row._count.accounts > 0,
 });
 
 export const toStudent = (row: Prisma.UserGetPayload<{ include: typeof studentInclude }>): Student => ({
