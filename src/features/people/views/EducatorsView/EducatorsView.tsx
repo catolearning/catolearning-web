@@ -17,15 +17,15 @@ const fieldsFor = (upload: (file: File) => Promise<string>): FieldSchema[] => [
 ];
 
 const COLUMNS: Column<Educator>[] = [
-  { key: 'name', label: 'Educator', render: (row) => <PersonCell imageUrl={row.imageUrl || assets.profile_img} name={row.name} /> },
+  { key: 'name', label: 'Educator', render: (row) => <PersonCell imageUrl={row.imageUrl || assets.default_avatar} name={row.name} /> },
   { key: 'bio', label: 'Bio', render: (row) => row.bio || '—' },
   { key: 'courses', label: 'Courses', render: (row) => row.courseCount },
 ];
 
-// Avatar falls back to the default profile image.
+// No photo is saved as empty; the generic avatar is shown instead.
 const toInput = (values: FormValues): EducatorInput => ({
   name: String(values.name),
-  imageUrl: String(values.imageUrl || assets.profile_img),
+  imageUrl: values.imageUrl && values.imageUrl !== assets.default_avatar ? String(values.imageUrl) : '',
   bio: String(values.bio ?? ''),
 });
 

@@ -44,11 +44,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (adminEmails().includes(user.email.toLowerCase()) && user.role !== 'admin') {
         await prisma.user.update({ where: { email: user.email }, data: { role: 'admin' } });
       }
-      // Accounts an admin created by email have no name or photo; take them from Google on first sign-in.
-      if (profile && (!user.name || !user.image)) {
-        const name = user.name || (typeof profile.name === 'string' ? profile.name : null);
-        const image = user.image || (typeof profile.picture === 'string' ? profile.picture : null);
-        await prisma.user.update({ where: { email: user.email }, data: { name, image } });
+      // The Google account is the source of truth for name and photo: this fills in accounts an admin
+      // created ahead of time (by email, with a typed name and the generic avatar) and keeps photos current.
+      const name = typeof profile?.name === 'string' && profile.name.trim() ? profile.name.trim() : null;
+      const image = typeof profile?.picture === 'string' && profile.picture ? profile.picture : null;
+      if ((name && name !== user.name) || (image && image !== user.image)) {
+        await prisma.user.update({ where: { email: user.email }, data: { ...(name && { name }), ...(image && { image }) } });
       }
     },
   },

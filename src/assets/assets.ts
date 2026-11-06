@@ -38,6 +38,8 @@ export const assets = {
   play_icon: p('play_icon.svg'),
   blue_tick_icon: p('blue_tick_icon.svg'),
   lesson_icon: p('lesson_icon.svg'),
+  // Generic avatar for people without a photo. profile_img is a sample face for the landing page, not a default.
+  default_avatar: p('avatar_default.svg'),
   profile_img: p('profile_img.png'),
   profile_img2: p('profile_img2.png'),
   profile_img3: p('profile_img3.png'),

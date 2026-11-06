@@ -18,17 +18,17 @@ const fieldsFor = (upload: (file: File) => Promise<string>): FieldSchema[] => [
 ];
 
 const COLUMNS: Column<Student>[] = [
-  { key: 'name', label: 'Student', render: (row) => <PersonCell imageUrl={row.imageUrl || assets.profile_img} name={row.name} /> },
+  { key: 'name', label: 'Student', render: (row) => <PersonCell imageUrl={row.imageUrl || assets.default_avatar} name={row.name} /> },
   { key: 'email', label: 'Email' },
   { key: 'joinedAt', label: 'Joined', render: (row) => formatDate(row.joinedAt) },
   { key: 'enrollments', label: 'Enrollments', render: (row) => row.enrollmentCount },
 ];
 
-// Avatar falls back to the default profile image.
+// No photo is saved as empty; the generic avatar is shown instead.
 const toInput = (values: FormValues): StudentInput => ({
   name: String(values.name),
   email: String(values.email),
-  imageUrl: String(values.imageUrl || assets.profile_img),
+  imageUrl: values.imageUrl && values.imageUrl !== assets.default_avatar ? String(values.imageUrl) : '',
 });
 
 export default function StudentsView() {

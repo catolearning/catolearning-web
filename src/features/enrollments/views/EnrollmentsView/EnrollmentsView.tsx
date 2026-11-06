@@ -17,7 +17,7 @@ const COLUMNS: Column<Enrollment>[] = [
     key: 'student',
     label: 'Student',
     render: (row) => (
-      <PersonCell imageUrl={row.student && (row.student.imageUrl || assets.profile_img)} name={row.student?.name ?? 'Unknown student'} />
+      <PersonCell imageUrl={row.student && (row.student.imageUrl || assets.default_avatar)} name={row.student?.name ?? 'Unknown student'} />
     ),
   },
   { key: 'course', label: 'Course', render: (row) => row.course?.courseTitle ?? 'Unknown course' },

@@ -17,7 +17,10 @@ import { idList, prisma } from './db';
 type UserRow = { id: string; name: string | null; email: string; image: string | null };
 
 /** Accounts without a photo (e.g. added by an admin) get the default avatar. */
-export const avatarOf = (image: string | null | undefined) => image || assets.profile_img;
+// Older records saved the sample face as their photo; they count as having none.
+const PLACEHOLDER_IMAGES = new Set([assets.profile_img, assets.default_avatar]);
+export const hasOwnImage = (image: string | null | undefined): image is string => Boolean(image) && !PLACEHOLDER_IMAGES.has(image!);
+export const avatarOf = (image: string | null | undefined) => (hasOwnImage(image) ? image : assets.default_avatar);
 
 export const person = (user: Pick<UserRow, 'id' | 'name' | 'image'> | null): PersonSummary | null =>
   user ? { _id: user.id, name: user.name ?? '', imageUrl: avatarOf(user.image) } : null;
