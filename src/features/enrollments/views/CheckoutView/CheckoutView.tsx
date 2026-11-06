@@ -10,6 +10,8 @@ import { useToast } from '@/shared/ui/Toast';
 import QueryState from '@/shared/ui/QueryState';
 import OrderSummary from '@/features/enrollments/components/OrderSummary';
 import PaymentMethodPicker from '@/features/enrollments/components/PaymentMethodPicker';
+import CheckoutIncludes from '@/features/enrollments/components/CheckoutIncludes';
+import CheckoutFaq from '@/features/enrollments/components/CheckoutFaq';
 import type { PaymentMethod } from '@/features/enrollments/types';
 import styles from './CheckoutView.module.css';
 
@@ -67,19 +69,23 @@ function CheckoutContent({ course, alreadyEnrolled }: { course: Course; alreadyE
             matters most when everything's stacked in one column. */}
         <OrderSummary course={course} isPaying={checkout.isPending} onPay={handlePay} className={styles.summary} />
 
-        <div className={styles.details}>
-          <div className={styles.course}>
-            <Image src={course.courseThumbnail} alt="" width={1056} height={594} className={styles.thumbnail} />
-            <div className={styles.courseText}>
-              <p className={styles.courseTitle}>{course.courseTitle}</p>
-              <p className={styles.muted}>{course.educator?.name}</p>
-              <p className={styles.stats}>
-                {calculateNoOfLessons(course)} lessons · {calculateCourseDuration(course)}
-              </p>
+        <div className={styles.main}>
+          <div className={styles.details}>
+            <div className={styles.course}>
+              <Image src={course.courseThumbnail} alt="" width={1056} height={594} className={styles.thumbnail} />
+              <div className={styles.courseText}>
+                <p className={styles.courseTitle}>{course.courseTitle}</p>
+                <p className={styles.muted}>{course.educator?.name}</p>
+                <p className={styles.stats}>
+                  {calculateNoOfLessons(course)} lessons · {calculateCourseDuration(course)}
+                </p>
+              </div>
             </div>
-          </div>
 
-          <PaymentMethodPicker value={method} onChange={setMethod} />
+            <PaymentMethodPicker value={method} onChange={setMethod} />
+          </div>
+          <CheckoutIncludes course={course} />
+          <CheckoutFaq />
         </div>
       </div>
     </div>
