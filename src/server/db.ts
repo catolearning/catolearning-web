@@ -6,7 +6,16 @@ import { PrismaClient, type Prisma } from '@/generated/prisma/client';
 // client is parked on globalThis instead of opening the file again each time.
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
-export const prisma = globalForPrisma.prisma ?? new PrismaClient({ adapter: new PrismaBetterSqlite3({ url: process.env.DATABASE_URL! }) });
+function createClient() {
+  // Wait up to 10s for a lock held by another process (migrate deploy, a backup, prisma studio) instead of failing with SQLITE_BUSY.
+  const client = new PrismaClient({ adapter: new PrismaBetterSqlite3({ url: process.env.DATABASE_URL!, timeout: 10_000 }) });
+  // WAL lets backups and readers run alongside writes; it's stored in the file, so this is a no-op after the first start.
+  // synchronous=NORMAL is the recommended (still crash-safe) setting for WAL.
+  client.$queryRawUnsafe('PRAGMA journal_mode = WAL').then(() => client.$queryRawUnsafe('PRAGMA synchronous = NORMAL')).catch((error) => console.error('SQLite pragmas failed', error));
+  return client;
+}
+
+export const prisma = globalForPrisma.prisma ?? createClient();
 
 if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
 
