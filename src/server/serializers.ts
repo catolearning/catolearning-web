@@ -4,6 +4,7 @@ import type { Course, Lesson, Module } from '@/features/courses/types';
 import type { Enrollment, Payment, PaymentStatus } from '@/features/enrollments/types';
 import type { CaptionTrack, ChapterMarker, Library, Video } from '@/features/library/types';
 import type { Testimonial } from '@/features/home/types';
+import type { LogEntry } from '@/features/logs/types';
 import type { Admin, Educator, Student } from '@/features/people/types';
 import type { PersonSummary } from '@/shared/types';
 import type { Prisma } from '@/generated/prisma/client';
@@ -185,6 +186,23 @@ export const toTestimonial = (row: Prisma.TestimonialGetPayload<object>): Testim
   rating: row.rating,
   feedback: row.feedback,
 });
+
+export const toLogEntry = (row: Prisma.LogGetPayload<object>, users: Map<string, { id: string; email: string; name: string | null }>): LogEntry => {
+  const user = row.userId ? users.get(row.userId) : undefined;
+  return {
+    _id: row.id,
+    createdAt: row.createdAt.toISOString(),
+    level: row.level,
+    method: row.method,
+    url: row.url,
+    status: row.status,
+    durationMs: row.durationMs,
+    ip: row.ip,
+    userAgent: row.userAgent,
+    user: row.userId ? { _id: row.userId, email: user?.email ?? null, name: user?.name ?? null } : null,
+    error: row.error,
+  };
+};
 
 // ---- Video library --------------------------------------------------------
 

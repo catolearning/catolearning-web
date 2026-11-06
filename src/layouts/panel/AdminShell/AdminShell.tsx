@@ -7,6 +7,7 @@ import {
   IconStudents,
   IconEducators,
   IconEnrollments,
+  IconLogs,
   IconPayments,
   IconTestimonials,
   IconVideo,
@@ -25,6 +26,7 @@ const NAV_ITEMS: NavItem[] = [
   { name: 'Payments', path: '/admin/payments', icon: IconPayments },
   { name: 'Testimonials', path: '/admin/testimonials', icon: IconTestimonials },
   { name: 'Admins', path: '/admin/admins', icon: IconAdmins },
+  { name: 'Logs', path: '/admin/logs', icon: IconLogs },
 ];
 
 const PAGE_TITLES: Record<string, string> = {
@@ -37,6 +39,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/admin/payments': 'Payments',
   '/admin/testimonials': 'Testimonials',
   '/admin/admins': 'Admins',
+  '/admin/logs': 'Logs',
 };
 
 function titleFor(pathname: string) {

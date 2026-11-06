@@ -1,0 +1,91 @@
+.card {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 12px;
+}
+
+.title {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 600;
+  color: var(--color-gray-800);
+}
+
+.summary {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-600);
+}
+
+.summary strong {
+  color: var(--color-gray-900);
+}
+
+.plot {
+  position: relative;
+}
+
+.plot svg {
+  display: block;
+}
+
+/* Hairline, solid, recessive. */
+.grid {
+  stroke: var(--color-gray-200);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.axis {
+  font-size: 11px;
+  fill: var(--color-gray-500);
+}
+
+.bar {
+  fill: var(--color-blue-600);
+}
+
+.barActive {
+  fill: var(--color-blue-700);
+}
+
+.hit {
+  fill: transparent;
+}
+
+.tooltip {
+  position: absolute;
+  top: -8px;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-white);
+  box-shadow: var(--shadow-md, 0 4px 12px rgb(0 0 0 / 0.08));
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-gray-600);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tooltip strong {
+  color: var(--color-gray-900);
+}
+
+.tipTime {
+  color: var(--color-gray-500);
+}

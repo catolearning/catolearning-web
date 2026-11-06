@@ -48,3 +48,7 @@ export const formatPrice = (amount: number) => `${CURRENCY}${amount.toFixed(2)}`
 export const formatNumber = (value: number) => value.toLocaleString(LOCALE);
 
 export const formatDate = (iso: string) => new Date(iso).toLocaleDateString(LOCALE);
+
+/** Date with time to the second, for logs and audit trails. */
+export const formatDateTime = (iso: string) =>
+  new Date(iso).toLocaleString(LOCALE, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });

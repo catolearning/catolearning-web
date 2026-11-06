@@ -229,3 +229,27 @@ model Testimonial {
   rating   Float
   feedback String
 }
+
+enum LogLevel {
+  info
+  warn
+  error
+}
+
+// One row per API request (src/server/logs.ts), kept for LOG_RETENTION_DAYS.
+// userId is a plain copy, not a relation, so logs outlive deleted accounts.
+model Log {
+  id         String   @id @default(cuid())
+  createdAt  DateTime @default(now())
+  level      LogLevel
+  method     String
+  url        String
+  status     Int
+  durationMs Int
+  ip         String?
+  userAgent  String?
+  userId     String?
+  error      String?
+
+  @@index([createdAt])
+}

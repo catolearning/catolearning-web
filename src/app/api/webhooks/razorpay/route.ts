@@ -1,4 +1,5 @@
 import { ApiError } from '@/api/errors';
+import { recordRequest } from '@/server/logs';
 import { completeOrder, failOrder, isValidWebhookSignature } from '@/server/razorpay';
 
 // Razorpay -> us, for payments whose browser tab closed before
@@ -7,6 +8,14 @@ import { completeOrder, failOrder, isValidWebhookSignature } from '@/server/razo
 // completeOrder captures it). A 5xx makes Razorpay retry, so errors are
 // reported, not swallowed: completeOrder/failOrder are idempotent.
 export async function POST(req: Request) {
+  const startedAt = performance.now();
+  const response = await handle(req);
+  // Not wrapped in route(), so it logs itself; failures carry their reason in the body.
+  recordRequest(req, response.status, startedAt, null, response.status >= 400 ? `Razorpay webhook: ${await response.clone().text()}` : undefined);
+  return response;
+}
+
+async function handle(req: Request): Promise<Response> {
   try {
     const raw = await req.text();
     if (!isValidWebhookSignature(raw, req.headers.get('x-razorpay-signature'))) {

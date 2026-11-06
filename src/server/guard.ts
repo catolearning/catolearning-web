@@ -4,6 +4,7 @@ import { ApiError } from '@/api/errors';
 import { Prisma } from '@/generated/prisma/client';
 import type { Role } from '@/shared/types';
 import { auth } from './auth';
+import { recordRequest } from './logs';
 
 export interface Caller {
   id: string;
@@ -36,16 +37,23 @@ export function route<P = Record<string, never>>(
   options: RouteOptions = {}
 ) {
   return async (req: Request, { params }: { params: Promise<unknown> }) => {
+    const startedAt = performance.now();
+    let caller: Caller | null = null;
+    let response: Response;
+    let failure: unknown;
     try {
-      const caller = await getCaller();
+      caller = await getCaller();
       if (!caller && !options.public) throw new ApiError(401, 'Not signed in');
       if (caller && options.roles && !options.roles.includes(caller.role)) throw new ApiError(403, 'Forbidden');
       const result = await handler(req, { params: (await params) as P, caller });
-      if (result instanceof Response) return result;
-      return result === undefined ? new Response(null, { status: 204 }) : Response.json(result);
+      response = result instanceof Response ? result : result === undefined ? new Response(null, { status: 204 }) : Response.json(result);
     } catch (error) {
-      return errorResponse(error);
+      failure = error;
+      response = errorResponse(error);
     }
+    // Every API request ends up in the admin Logs page.
+    recordRequest(req, response.status, startedAt, caller?.id ?? null, failure);
+    return response;
   };
 }
 
