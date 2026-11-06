@@ -1,4 +1,4 @@
-import type { ChangeEvent } from 'react';
+import { useState, type ChangeEvent } from 'react';
 import dynamic from 'next/dynamic';
 import Badge from '@/shared/ui/Badge';
 import Button from '@/shared/ui/Button';
@@ -11,6 +11,7 @@ import type { Course } from '@/features/courses/types';
 import { useImageUpload } from '@/features/media';
 import type { Educator } from '@/features/people';
 import { THUMBNAIL_PICKS } from '../courseFormUtils';
+import ThumbnailDesigner from '../ThumbnailDesigner';
 import styles from './DetailsStep.module.css';
 
 // The editor (TipTap/ProseMirror, ~125 KB) loads only when this form is
@@ -43,6 +44,14 @@ interface DetailsStepProps {
 // "Next" is a submit button so native required-field validation gates it.
 export default function DetailsStep({ values, onChange, initialCourse, educators, onCancel }: DetailsStepProps) {
   const imageUpload = useImageUpload();
+  const [designing, setDesigning] = useState(false);
+  const uploadImage = async (file: File) => (await imageUpload.mutateAsync(file)).url;
+
+  const applyDesign = async (image: Blob) => {
+    const ext = image.type === 'image/webp' ? 'webp' : 'jpg';
+    onChange('thumbnail', await uploadImage(new File([image], `thumbnail.${ext}`, { type: image.type })));
+    setDesigning(false);
+  };
   const field = (key: keyof CourseDetails) => ({
     value: values[key],
     onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => onChange(key, e.target.value),
@@ -69,14 +78,24 @@ export default function DetailsStep({ values, onChange, initialCourse, educators
         </FormField>
 
         <FormField label="Thumbnail">
+          {/* Course cards are 16:9; 1280px wide is sharp on large screens and small enough to load fast. */}
           <ImageField
             value={values.thumbnail}
             onChange={(src) => onChange('thumbnail', src)}
-            upload={async (file) => (await imageUpload.mutateAsync(file)).url}
+            upload={uploadImage}
             presets={THUMBNAIL_PICKS}
+            crop={{ aspect: 16 / 9, width: 1280 }}
+            extraActions={
+              <Button variant="secondary" size="sm" onClick={() => setDesigning(true)}>
+                Design with text
+              </Button>
+            }
             required
           />
         </FormField>
+        {designing && (
+          <ThumbnailDesigner initialTitle={values.title} onCancel={() => setDesigning(false)} onConfirm={applyDesign} isSaving={imageUpload.isPending} />
+        )}
 
         <div className={styles.pricing}>
           <FormField label="Price">

@@ -1,9 +1,10 @@
 'use client';
 
-import { useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import Button from '@/shared/ui/Button';
 import { useFieldId } from '@/shared/ui/FormField/fieldId';
 import { IconUpload } from '@/shared/ui/icons';
+import ImageCropper from '@/shared/ui/ImageCropper';
 import cx from '@/shared/lib/cx';
 import styles from './ImageField.module.css';
 
@@ -16,20 +17,28 @@ interface ImageFieldProps {
   presets?: string[];
   shape?: 'wide' | 'round';
   required?: boolean;
+  /** Lets the user crop and zoom before uploading (and re-crop the current image) to this aspect and pixel width. */
+  crop?: { aspect: number; width: number };
+  /** More buttons beside Upload, e.g. a designer that produces an image. */
+  extraActions?: ReactNode;
 }
 
 // Image picker: upload a file (stored by the server) or choose a preset.
 // There's deliberately no URL box — images from other sites break next/image.
-export default function ImageField({ value, onChange, upload, presets = [], shape = 'wide', required = false }: ImageFieldProps) {
+export default function ImageField({ value, onChange, upload, presets = [], shape = 'wide', required = false, crop, extraActions }: ImageFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState('');
+  // The image being cropped: a picked file's object URL, or the current value.
+  const [cropping, setCropping] = useState<{ src: string; isObjectUrl: boolean } | null>(null);
   const id = useFieldId();
 
-  const handleFile = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
+  // Object URLs hold the file in memory until revoked.
+  useEffect(() => () => {
+    if (cropping?.isObjectUrl) URL.revokeObjectURL(cropping.src);
+  }, [cropping]);
+
+  const uploadFile = async (file: File) => {
     setError('');
     setIsUploading(true);
     try {
@@ -39,6 +48,21 @@ export default function ImageField({ value, onChange, upload, presets = [], shap
     } finally {
       setIsUploading(false);
     }
+  };
+
+  const handleFile = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (crop) setCropping({ src: URL.createObjectURL(file), isObjectUrl: true });
+    else await uploadFile(file);
+  };
+
+  const handleCropped = async (image: Blob) => {
+    const ext = image.type === 'image/webp' ? 'webp' : 'jpg';
+    // Closed either way, so an upload error shows on the field instead of behind the dialog.
+    await uploadFile(new File([image], `image.${ext}`, { type: image.type }));
+    setCropping(null);
   };
 
   return (
@@ -52,6 +76,12 @@ export default function ImageField({ value, onChange, upload, presets = [], shap
           <Button variant="secondary" size="sm" onClick={() => inputRef.current?.click()} disabled={isUploading}>
             <IconUpload className={styles.icon} /> {isUploading ? 'Uploading…' : value ? 'Replace' : 'Upload image'}
           </Button>
+          {crop && value && (
+            <Button variant="secondary" size="sm" onClick={() => setCropping({ src: value, isObjectUrl: false })} disabled={isUploading}>
+              Adjust
+            </Button>
+          )}
+          {extraActions}
           {value && !required && (
             <Button variant="ghost" size="sm" onClick={() => onChange('')} disabled={isUploading}>
               Remove
@@ -83,6 +113,17 @@ export default function ImageField({ value, onChange, upload, presets = [], shap
         <p className={styles.error} role="alert">
           {error}
         </p>
+      )}
+
+      {cropping && crop && (
+        <ImageCropper
+          src={cropping.src}
+          aspect={crop.aspect}
+          outputWidth={crop.width}
+          onCancel={() => setCropping(null)}
+          onConfirm={handleCropped}
+          isSaving={isUploading}
+        />
       )}
     </div>
   );
