@@ -44,21 +44,41 @@ in. Seeded demo users have example emails, so nobody can sign in as them.
 
 ### Deploying (one VPS)
 
-The database is one SQLite file, so the app runs on a single server:
+Every push to `main` runs `.github/workflows/deploy.yml`: lint, build the
+standalone server, upload it to the VPS, and run `/opt/path/deploy-myapp`
+there. That script is `deploy/deploy-release.sh` (copy it over when it
+changes: `scp deploy/deploy-release.sh catolearning:/opt/path/deploy-myapp`).
+It backs up the database, runs `prisma migrate deploy`, switches
+`/opt/app/current` to the new release, restarts it under pm2 (`myapp`, bound
+to 127.0.0.1:3000) and rolls back if `/api/health` doesn't answer. The last 3
+releases are kept.
 
-- Keep the file outside the app folder so deploys never touch it, e.g.
-  `DATABASE_URL="file:/var/lib/catolearning/catolearning.db"`, and the
-  uploaded images beside it: `UPLOAD_DIR=/var/lib/catolearning/uploads`.
-- On each deploy: `npm ci`, `npx prisma migrate deploy`, `npm run build`,
-  then restart `npm start`.
-- Behind a reverse proxy (nginx), set `AUTH_TRUST_HOST=true`; otherwise
-  Auth.js rejects the host and nobody can sign in.
+On the server:
+
+- The env file is `/opt/path/env` (never in the repo). The database and
+  uploads live outside the app folder so deploys never touch them:
+  `DATABASE_URL="file:/var/lib/catolearning/catolearning.db"` and
+  `UPLOAD_DIR=/var/lib/catolearning/uploads`. `AUTH_TRUST_HOST=true` is
+  needed behind nginx, or Auth.js rejects the host and nobody can sign in.
+- `NEXT_PUBLIC_*` values are inlined at build time, so they're GitHub Actions
+  variables (`NEXT_PUBLIC_SITE_URL`, the Bunny ones), not server env.
+- nginx: `deploy/nginx/catolearning.com.conf` (site, TLS by Certbot) and
+  `deploy/nginx/catolearning-limits.conf` (rate limits, gzip). Run
+  `nginx -t && systemctl reload nginx` after editing.
+- Firewall: ufw allows only SSH, 80 and 443.
+- Backups: `deploy/backup.sh` is `/usr/local/bin/catolearning-backup`, run
+  nightly by `/etc/cron.d/catolearning-backup`, into
+  `/var/lib/catolearning/backups` (14 days). Those copies are on the same
+  machine, so keep DigitalOcean droplet backups on, or sync the folder
+  off-site. Restore: stop the app, `gunzip` a copy over the database file,
+  start it again.
 - In the Bunny library's security settings: turn on embed view token
   authentication, add your domain to Allowed domains and block direct URL
   access, leave MP4 fallback off, and turn on MediaCage DRM (then check
   playback on an iPhone).
-- Back up with `sqlite3 <file> ".backup <copy>"` (safe while the app
-  runs), e.g. nightly from cron, and copy the uploads folder with it.
+- Razorpay: live keys in the env file, and a webhook on
+  `https://<domain>/api/webhooks/razorpay` for `payment.captured` and
+  `payment.failed`, with its secret as `RAZORPAY_WEBHOOK_SECRET`.
 
 ## Structure: one folder per feature
 

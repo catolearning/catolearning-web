@@ -33,6 +33,9 @@ jobs:
       - name: Generate Prisma Client
         run: npx prisma generate
 
+      - name: Lint
+        run: npm run lint
+
       - name: Run tests
         run: npm test --if-present
 
@@ -44,6 +47,7 @@ jobs:
           NEXT_PUBLIC_BUNNY_LIBRARY_ID: ${{ vars.NEXT_PUBLIC_BUNNY_LIBRARY_ID }}
           NEXT_PUBLIC_BUNNY_CDN_HOSTNAME: ${{ vars.NEXT_PUBLIC_BUNNY_CDN_HOSTNAME }}
           NEXT_PUBLIC_BUNNY_LIBRARY_NAME: ${{ vars.NEXT_PUBLIC_BUNNY_LIBRARY_NAME }}
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://catolearning.com' }}
         run: npm run build
 
       - name: Package release
@@ -148,3 +152,4 @@ jobs:
             -i ~/.ssh/deploy_key \
             "$VPS_USER@$VPS_HOST" \
             "/opt/path/deploy-myapp '$GITHUB_SHA'"
+        # The script on the server is deploy/deploy-release.sh; copy it over when it changes.
