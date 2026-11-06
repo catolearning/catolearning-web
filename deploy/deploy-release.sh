@@ -66,14 +66,29 @@ cd "$MIGRATION"
 echo "Installing migration dependencies..."
 npm ci --no-audit --no-fund
 npx prisma validate
-echo "Applying migrations..."
-npx prisma migrate deploy
+
+OLD_RELEASE=""
+[[ -L "$CURRENT" ]] && OLD_RELEASE="$(readlink -f "$CURRENT" || true)"
+
+# migrate deploy takes an exclusive lock on SQLite, which it can't get while
+# the running app holds the database open in WAL mode ("database is locked").
+# So it only runs when something is pending, with the app stopped for those
+# few seconds (the old code shouldn't run against a new schema anyway).
+if npx prisma migrate status >/dev/null 2>&1; then
+  echo "No pending migrations."
+else
+  echo "Applying migrations (stopping the app meanwhile)..."
+  pm2 stop "$PM2_NAME" >/dev/null 2>&1 || true
+  if ! npx prisma migrate deploy; then
+    echo "ERROR: Migration failed, restarting the previous release" >&2
+    pm2 start "$PM2_NAME" >/dev/null 2>&1 || true
+    exit 1
+  fi
+fi
 # Only needed for the migration; it's ~750 MB per release.
 rm -rf "$MIGRATION/node_modules"
 
 # ---- Activate ------------------------------------------------------------
-OLD_RELEASE=""
-[[ -L "$CURRENT" ]] && OLD_RELEASE="$(readlink -f "$CURRENT" || true)"
 
 switch_to() {
   ln -sfn "$1" "$APP_DIR/current.new"

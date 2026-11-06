@@ -48,7 +48,8 @@ Every push to `main` runs `.github/workflows/deploy.yml`: lint, build the
 standalone server, upload it to the VPS, and run `/opt/path/deploy-myapp`
 there. That script is `deploy/deploy-release.sh` (copy it over when it
 changes: `scp deploy/deploy-release.sh catolearning:/opt/path/deploy-myapp`).
-It backs up the database, runs `prisma migrate deploy`, switches
+It backs up the database, runs `prisma migrate deploy` when migrations are
+pending (stopping the app for it: SQLite needs the lock), switches
 `/opt/app/current` to the new release, restarts it under pm2 (`myapp`, bound
 to 127.0.0.1:3000) and rolls back if `/api/health` doesn't answer. The last 3
 releases are kept.
