@@ -9,9 +9,13 @@ const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 function createClient() {
   // Wait up to 10s for a lock held by another process (migrate deploy, a backup, prisma studio) instead of failing with SQLITE_BUSY.
   const client = new PrismaClient({ adapter: new PrismaBetterSqlite3({ url: process.env.DATABASE_URL!, timeout: 10_000 }) });
-  // WAL lets backups and readers run alongside writes; it's stored in the file, so this is a no-op after the first start.
-  // synchronous=NORMAL is the recommended (still crash-safe) setting for WAL.
-  client.$queryRawUnsafe('PRAGMA journal_mode = WAL').then(() => client.$queryRawUnsafe('PRAGMA synchronous = NORMAL')).catch((error) => console.error('SQLite pragmas failed', error));
+  // Production: WAL lets backups and readers run alongside writes (synchronous=NORMAL is its recommended, still crash-safe pairing).
+  // Locally it stays in the default rollback-journal mode, because in WAL `prisma migrate` can't lock the file while `npm run dev` has it open.
+  // The mode is stored in the file, so each start sets it explicitly.
+  const pragmas = process.env.NODE_ENV === 'production' ? ['PRAGMA journal_mode = WAL', 'PRAGMA synchronous = NORMAL'] : ['PRAGMA journal_mode = DELETE'];
+  pragmas
+    .reduce((done: Promise<unknown>, pragma) => done.then(() => client.$queryRawUnsafe(pragma)), Promise.resolve())
+    .catch((error) => console.error('SQLite pragmas failed', error));
   return client;
 }
 

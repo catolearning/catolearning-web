@@ -1,5 +1,6 @@
 import 'server-only';
 import Razorpay from 'razorpay';
+import type { Payments } from 'razorpay/dist/types/payments';
 import { validatePaymentVerification, validateWebhookSignature } from 'razorpay/dist/utils/razorpay-utils';
 import { ApiError } from '@/api/errors';
 import type { PaymentMethod } from '@/features/enrollments/types';
@@ -17,12 +18,16 @@ const client = () => {
   return new Razorpay({ key_id: keyId, key_secret: keySecret });
 };
 
-export async function createOrder(amountRupees: number, receipt: string) {
+// `notes` show on the payment in the Razorpay dashboard and settlement
+// reports, so a payment can be traced to a student and course there.
+export async function createOrder(amountRupees: number, receipt: string, notes: Record<string, string>) {
   const { keyId } = config();
   const order = await client().orders.create({
     amount: Math.round(amountRupees * 100),
     currency: 'INR',
     receipt,
+    // Razorpay caps each note at 256 characters.
+    notes: Object.fromEntries(Object.entries(notes).map(([key, value]) => [key, value.slice(0, 256)])),
   });
   return { orderId: order.id, amount: Number(order.amount), currency: 'INR' as const, keyId };
 }
@@ -51,7 +56,29 @@ async function ensureCaptured(orderId: string, paymentId: string) {
     payment = await razorpay.payments.capture(paymentId, payment.amount, payment.currency).catch(() => razorpay.payments.fetch(paymentId));
   }
   if (payment.status !== 'captured') throw new ApiError(402, 'The payment was not completed');
-  return payment.method;
+  return payment;
+}
+
+// The payer's contact details and a short, non-sensitive description of what
+// they paid with (never full card numbers: Razorpay only gives the last 4).
+function payerDetails(payment: Payments.RazorpayPayment) {
+  const card = payment.card as { network?: string; last4?: string } | undefined;
+  const detail =
+    payment.method === 'upi' && payment.vpa
+      ? `UPI · ${payment.vpa}`
+      : payment.method === 'card' && card?.last4
+        ? `${card.network ?? 'Card'} •••• ${card.last4}`
+        : payment.method === 'netbanking' && payment.bank
+          ? `Netbanking · ${payment.bank}`
+          : payment.method === 'wallet' && payment.wallet
+            ? `Wallet · ${payment.wallet}`
+            : payment.method;
+  return {
+    method: payment.method,
+    payerContact: payment.contact ? String(payment.contact) : null,
+    payerEmail: payment.email || null,
+    paymentDetail: detail || null,
+  };
 }
 
 // Confirms the money was taken, then marks the payment paid and enrolls the
@@ -62,18 +89,22 @@ export async function completeOrder(orderId: string, paymentId: string) {
   const existing = await prisma.payment.findUnique({ where: { razorpayOrderId: orderId } });
   if (!existing?.studentId || !existing.courseId) throw new ApiError(404, 'Order not found');
   if (existing.status === 'refunded') throw new ApiError(409, 'This payment was refunded');
-  const method = existing.status === 'paid' ? undefined : await ensureCaptured(orderId, paymentId);
-  return fulfilOrder(orderId, paymentId, method);
+  const payer = existing.status === 'paid' ? undefined : payerDetails(await ensureCaptured(orderId, paymentId));
+  return fulfilOrder(orderId, paymentId, payer);
 }
 
-async function fulfilOrder(orderId: string, paymentId: string, method?: string) {
+async function fulfilOrder(orderId: string, paymentId: string, payer?: ReturnType<typeof payerDetails>) {
   return prisma.$transaction(async (tx) => {
     const payment = await tx.payment.findUnique({ where: { razorpayOrderId: orderId } });
     if (!payment?.studentId || !payment.courseId) throw new ApiError(404, 'Order not found');
     if (payment.status !== 'paid') {
       await tx.payment.update({
         where: { id: payment.id },
-        data: { status: 'paid', razorpayPaymentId: paymentId, ...(method ? { method: toMethod(method) } : {}) },
+        data: {
+          status: 'paid',
+          razorpayPaymentId: paymentId,
+          ...(payer && { method: toMethod(payer.method), payerContact: payer.payerContact, payerEmail: payer.payerEmail, paymentDetail: payer.paymentDetail }),
+        },
       });
     }
     return tx.enrollment.upsert({

@@ -27,10 +27,34 @@ const METHOD_OPTIONS: { value: PaymentMethod; label: string }[] = [
 
 const COLUMNS: Column<Payment>[] = [
   { key: 'student', label: 'Student', render: (row) => row.student?.name ?? 'Unknown student' },
+  // What the payer typed into Razorpay's checkout (only for online payments).
+  {
+    key: 'payer',
+    label: 'Payer',
+    render: (row) =>
+      row.payerContact || row.payerEmail ? (
+        <span className={styles.stack}>
+          {row.payerContact && <span className={styles.nowrap}>{row.payerContact}</span>}
+          {row.payerEmail && <span className={styles.secondary}>{row.payerEmail}</span>}
+        </span>
+      ) : (
+        <span className={styles.secondary}>—</span>
+      ),
+  },
   { key: 'course', label: 'Course', render: (row) => row.course?.courseTitle ?? 'Unknown course' },
   { key: 'amount', label: 'Amount', render: (row) => <span className={styles.nowrap}>{formatCurrency(row.amount)}</span> },
   { key: 'status', label: 'Status', render: (row) => <PaymentStatusBadge status={row.status} /> },
-  { key: 'method', label: 'Method', render: (row) => <span className={styles.uppercase}>{row.method}</span> },
+  {
+    key: 'method',
+    label: 'Method',
+    render: (row) => (
+      <span className={styles.stack}>
+        <span className={styles.uppercase}>{row.method}</span>
+        {row.paymentDetail && <span className={styles.secondary}>{row.paymentDetail}</span>}
+        {row.razorpayPaymentId && <span className={styles.secondary}>{row.razorpayPaymentId}</span>}
+      </span>
+    ),
+  },
   { key: 'createdAt', label: 'Date', render: (row) => formatDate(row.createdAt) },
 ];
 

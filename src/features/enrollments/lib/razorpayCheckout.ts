@@ -11,6 +11,7 @@ export interface RazorpayOrder {
   currency: 'INR';
   keyId: string;
   courseTitle: string;
+  prefill: { name: string; email: string };
 }
 
 export interface RazorpayResult {
@@ -56,7 +57,7 @@ export async function payWithRazorpay(order: RazorpayOrder, method: PaymentMetho
       currency: order.currency,
       name: 'CatoLearning',
       description: order.courseTitle,
-      prefill: { method },
+      prefill: { ...order.prefill, method },
       handler: (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) =>
         resolve({ orderId: response.razorpay_order_id, paymentId: response.razorpay_payment_id, signature: response.razorpay_signature }),
       modal: { ondismiss: () => reject(new Error('Payment cancelled')) },

@@ -11,9 +11,13 @@ export default function PrivacyView() {
       <ul>
         <li>Your Google account&apos;s name, email address and profile photo, when you sign in with Google.</li>
         <li>The courses you buy, your payments&apos; status and amount, and your progress through each course.</li>
+        <li>
+          For each payment, the phone number and email you enter in Razorpay&apos;s checkout, and which payment method you used: your UPI ID, your card&apos;s network and
+          last 4 digits, or your bank&apos;s name.
+        </li>
         <li>Basic technical data (IP address, browser) in our server logs, used to keep the service secure.</li>
       </ul>
-      <p>We never see or store your card, UPI or bank details: payments are handled entirely by Razorpay.</p>
+      <p>We never see or store your full card number, CVV, UPI PIN or bank login: payments are handled entirely by Razorpay.</p>
       <h2>How we use it</h2>
       <ul>
         <li>To sign you in, give you access to the courses you bought and save your progress.</li>

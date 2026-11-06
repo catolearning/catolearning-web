@@ -161,6 +161,11 @@ model Payment {
   method            PaymentMethod
   razorpayOrderId   String?       @unique
   razorpayPaymentId String?
+  // What the payer entered in Razorpay's checkout, copied from the captured payment.
+  payerContact      String?
+  payerEmail        String?
+  // "UPI · name@okaxis", "Visa •••• 4242" or "Netbanking · HDFC".
+  paymentDetail     String?
   createdAt         DateTime      @default(now())
 
   studentId String?

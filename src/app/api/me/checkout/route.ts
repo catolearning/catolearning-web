@@ -19,15 +19,22 @@ export const POST = route(
       throw new ApiError(409, 'Already enrolled');
     }
 
+    const student = await prisma.user.findUniqueOrThrow({ where: { id: studentId } });
     const amount = Number(discountedPrice(course).toFixed(2));
-    const order = await createOrder(amount, `${studentId}:${courseId}`.slice(0, 40));
+    const order = await createOrder(amount, `${studentId}:${courseId}`.slice(0, 40), {
+      student_email: student.email,
+      student_name: student.name ?? '',
+      course_title: course.courseTitle,
+      course_id: course.id,
+    });
     // Reuse an abandoned checkout's pending row instead of piling up new ones.
     const abandoned = await prisma.payment.findFirst({ where: { studentId, courseId, status: 'pending', razorpayOrderId: { not: null } } });
     const data = { amount, method, razorpayOrderId: order.orderId, createdAt: new Date() };
     if (abandoned) await prisma.payment.update({ where: { id: abandoned.id }, data });
     else await prisma.payment.create({ data: { ...data, studentId, courseId, status: 'pending' } });
 
-    return { ...order, courseTitle: course.courseTitle };
+    // Prefilled in Razorpay's popup, so the payer's details match their account.
+    return { ...order, courseTitle: course.courseTitle, prefill: { name: student.name ?? '', email: student.email } };
   },
   { roles: ['student'] }
 );

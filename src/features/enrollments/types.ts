@@ -31,6 +31,11 @@ export interface Payment {
   currency: 'INR';
   status: PaymentStatus;
   method: PaymentMethod;
+  /** From Razorpay once paid: what the payer entered and paid with. */
+  razorpayPaymentId: string | null;
+  payerContact: string | null;
+  payerEmail: string | null;
+  paymentDetail: string | null;
   createdAt: ISODate;
   student: PersonSummary | null;
   course: CourseSummary | null;

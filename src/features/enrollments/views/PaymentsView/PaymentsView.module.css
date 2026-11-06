@@ -5,3 +5,16 @@
 .uppercase {
   text-transform: uppercase;
 }
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.secondary {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-gray-500);
+  overflow-wrap: anywhere;
+}
