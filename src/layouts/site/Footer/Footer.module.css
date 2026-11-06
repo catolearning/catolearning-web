@@ -23,13 +23,6 @@
   align-items: center;
 }
 
-.newsletter {
-  width: 100%;
-  min-width: 0;
-  display: none;
-  flex-direction: column;
-  align-items: flex-start;
-}
 
 .about {
   margin-top: 24px;
@@ -37,7 +30,6 @@
 }
 
 .about,
-.text,
 .links {
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
@@ -53,44 +45,14 @@
 .links {
   width: 100%;
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
 }
 
-.subscribe {
-  width: 100%;
-  max-width: 20rem;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-top: 16px;
-}
 
-.email {
-  flex: 1;
-  min-width: 0;
-  height: 36px;
-  padding: 0 8px;
-  border: 1px solid var(--color-gray-300);
-  border-radius: var(--radius-sm);
-  background: var(--color-white);
-  color: var(--color-gray-700);
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  outline: none;
-}
 
-.email::placeholder {
-  color: var(--color-gray-400);
-}
 
-.subscribeButton {
-  flex-shrink: 0;
-  width: 96px;
-  height: 36px;
-  border-radius: var(--radius-sm);
-  background: var(--color-primary);
-  color: var(--color-white);
-}
 
 .copyright {
   padding: 16px 0;
@@ -115,20 +77,13 @@
     align-items: flex-start;
   }
 
-  .newsletter {
-    display: flex;
-  }
-
   .about {
     text-align: left;
   }
 
   .links {
     flex-direction: column;
-  }
-
-  .links > * + * {
-    margin-top: 8px;
+    gap: 8px;
   }
 
   .copyright {

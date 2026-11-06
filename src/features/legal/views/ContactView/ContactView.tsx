@@ -1,0 +1,26 @@
+import LegalPage from '@/features/legal/components/LegalPage';
+import { COMPANY } from '@/features/legal/lib/company';
+
+export default function ContactView() {
+  return (
+    <LegalPage title="Contact us" showUpdated={false}>
+      <p>We usually reply within one working day.</p>
+      <ul>
+        <li>
+          Email: <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+        </li>
+        <li>
+          Phone: <a href={`tel:${COMPANY.phone.replace(/\s/g, '')}`}>{COMPANY.phone}</a>
+        </li>
+        <li>Address: {COMPANY.address}</li>
+      </ul>
+      <h2>Operated by</h2>
+      <p>{COMPANY.legalName}</p>
+      <h2>Grievance officer</h2>
+      <p>
+        {COMPANY.grievanceOfficer}, reachable at <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>. Complaints are acknowledged within 24 hours and resolved within 15
+        days.
+      </p>
+    </LegalPage>
+  );
+}

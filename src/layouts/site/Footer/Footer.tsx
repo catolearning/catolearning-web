@@ -1,7 +1,7 @@
+import Link from 'next/link';
+import { LEGAL_LINKS } from '@/features/legal';
 import Logo from '@/shared/ui/Logo';
 import styles from './Footer.module.css';
-
-const COMPANY_LINKS = ['Home', 'About us', 'Contact us', 'Privacy policy'];
 
 const Footer = () => {
   return (
@@ -14,27 +14,18 @@ const Footer = () => {
           </p>
         </div>
 
-        <div className={styles.column}>
+        <nav className={styles.column} aria-label="Company">
           <h2 className={styles.heading}>Company</h2>
           <ul className={styles.links}>
-            {COMPANY_LINKS.map((label) => (
-              <li key={label}>
-                <a href="#">{label}</a>
+            {LEGAL_LINKS.map(({ href, label }) => (
+              <li key={href}>
+                <Link href={href}>{label}</Link>
               </li>
             ))}
           </ul>
-        </div>
-
-        <div className={styles.newsletter}>
-          <h2 className={styles.heading}>Subscribe to our newsletter</h2>
-          <p className={styles.text}>The latest news, articles, and resources, sent to your inbox weekly.</p>
-          <div className={styles.subscribe}>
-            <input className={styles.email} type="email" placeholder="Enter your email" />
-            <button className={styles.subscribeButton}>Subscribe</button>
-          </div>
-        </div>
+        </nav>
       </div>
-      <p className={styles.copyright}>Copyright 2026 © CatoLearning. All Right Reserved.</p>
+      <p className={styles.copyright}>Copyright {new Date().getFullYear()} © CatoLearning. All rights reserved.</p>
     </footer>
   );
 };
