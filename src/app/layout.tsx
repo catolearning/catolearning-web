@@ -20,10 +20,18 @@ const lora = Lora({
   variable: '--font-lora',
 });
 
+const TITLE = 'CatoLearning — Economics courses for IES, UPSC, NET, SET & HSST';
+const DESCRIPTION = 'CatoLearning helps aspirants prepare for India’s toughest economics competitive exams with structured, syllabus-focused courses.';
+
+// metadataBase turns relative OpenGraph/canonical URLs into absolute ones.
+// NEXT_PUBLIC_ so it's inlined at build time (set it in the deploy workflow's variables).
 export const metadata: Metadata = {
-  title: 'CatoLearning — Economics courses for IES, UPSC, NET, SET & HSST',
-  description:
-    'CatoLearning helps aspirants prepare for India’s toughest economics competitive exams with structured, syllabus-focused courses.',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
+  title: { default: TITLE, template: '%s — CatoLearning' },
+  description: DESCRIPTION,
+  applicationName: 'CatoLearning',
+  openGraph: { type: 'website', siteName: 'CatoLearning', title: TITLE, description: DESCRIPTION, locale: 'en_IN', images: [{ url: '/og-image.png', width: 1774, height: 887, alt: 'CatoLearning' }] },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

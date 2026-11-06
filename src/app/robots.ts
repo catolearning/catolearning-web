@@ -1,0 +1,11 @@
+import type { MetadataRoute } from 'next';
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+
+// The admin panel, the API and signed-in student pages have nothing to index.
+export default function robots(): MetadataRoute.Robots {
+  return {
+    rules: { userAgent: '*', allow: '/', disallow: ['/admin', '/api/', '/checkout/', '/player/', '/my-enrollments'] },
+    sitemap: `${SITE_URL}/sitemap.xml`,
+  };
+}
