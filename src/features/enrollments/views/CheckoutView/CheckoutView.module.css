@@ -12,9 +12,11 @@
   color: var(--color-gray-800);
 }
 
-/* Summary first on mobile; beside (right of) the details from 768px */
+/* Summary first on mobile; beside (right of) the details from 768px.
+   minmax(0, …) keeps the one-line course title from widening the column past the screen. */
 .layout {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
 }
 
@@ -95,7 +97,7 @@
   }
 
   .layout {
-    grid-template-columns: 1fr 320px;
+    grid-template-columns: minmax(0, 1fr) 320px;
   }
 
   .summary {

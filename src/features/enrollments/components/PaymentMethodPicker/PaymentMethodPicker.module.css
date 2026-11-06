@@ -52,8 +52,27 @@
 }
 
 .note {
-  margin-top: 16px;
+  margin-top: 12px;
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
-  color: var(--color-gray-400);
+  color: var(--color-gray-500);
+}
+
+.note a {
+  color: var(--color-blue-600);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.secure {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 16px;
+  color: var(--color-gray-600);
+}
+
+.lock {
+  flex-shrink: 0;
+  color: var(--color-success);
 }

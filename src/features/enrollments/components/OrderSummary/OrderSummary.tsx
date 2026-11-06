@@ -18,14 +18,17 @@ export default function OrderSummary({ course, isPaying, onPay, className }: Ord
   return (
     <div className={cx(styles.card, className)}>
       <p className={styles.heading}>Order summary</p>
-      <div className={styles.line}>
+      <div className={cx(styles.line, !course.discount && styles.lastLine)}>
         <span>Price</span>
         <span>{formatPrice(course.coursePrice)}</span>
       </div>
-      <div className={cx(styles.line, styles.lastLine)}>
-        <span>Discount ({course.discount}%)</span>
-        <span>-{formatPrice((course.discount * course.coursePrice) / 100)}</span>
-      </div>
+      {/* A "Discount (0%) -₹0" line would only add noise. */}
+      {course.discount > 0 && (
+        <div className={cx(styles.line, styles.lastLine)}>
+          <span>Discount ({course.discount}%)</span>
+          <span>-{formatPrice((course.discount * course.coursePrice) / 100)}</span>
+        </div>
+      )}
       <div className={styles.total}>
         <span>Total</span>
         <span>{formatPrice(finalPrice)}</span>
