@@ -3,6 +3,7 @@ import { assets } from '@/assets/assets';
 import type { Course, Lesson, Module } from '@/features/courses/types';
 import type { Enrollment, Payment, PaymentStatus } from '@/features/enrollments/types';
 import type { CaptionTrack, ChapterMarker, Library, Video } from '@/features/library/types';
+import type { Testimonial } from '@/features/home/types';
 import type { Educator, Student } from '@/features/people/types';
 import type { PersonSummary } from '@/shared/types';
 import type { Prisma } from '@/generated/prisma/client';
@@ -160,6 +161,16 @@ export const toPayment = (row: Prisma.PaymentGetPayload<{ include: typeof paymen
   createdAt: row.createdAt.toISOString(),
   student: person(row.student),
   course: courseSummary(row.course),
+});
+
+export const toTestimonial = (row: Prisma.TestimonialGetPayload<object>): Testimonial => ({
+  _id: row.id,
+  position: row.position,
+  name: row.name,
+  role: row.role,
+  image: avatarOf(row.image),
+  rating: row.rating,
+  feedback: row.feedback,
 });
 
 // ---- Video library --------------------------------------------------------

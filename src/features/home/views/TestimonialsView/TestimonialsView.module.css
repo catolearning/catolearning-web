@@ -1,0 +1,9 @@
+/* Long feedback is cut to three lines in the table; the drawer shows all of it. */
+.feedback {
+  display: -webkit-box;
+  max-width: 28rem;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}

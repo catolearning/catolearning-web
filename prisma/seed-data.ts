@@ -458,7 +458,8 @@ libraries.push({ _id: 'lib_empty', name: 'Guest Lectures', videoIds: [], created
 
 // ---- Testimonials ---------------------------------------------------------
 
-const testimonials: Testimonial[] = [
+// Ids and positions are assigned when seeding.
+const testimonials: Omit<Testimonial, '_id' | 'position'>[] = [
   {
     name: 'Ananya Sharma',
     role: 'IES 2025, AIR 37',

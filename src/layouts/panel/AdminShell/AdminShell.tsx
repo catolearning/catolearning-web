@@ -7,6 +7,7 @@ import {
   IconEducators,
   IconEnrollments,
   IconPayments,
+  IconTestimonials,
   IconVideo,
 } from '@/shared/ui/icons';
 import type { ReactNode } from 'react';
@@ -21,6 +22,7 @@ const NAV_ITEMS: NavItem[] = [
   { name: 'Educators', path: '/admin/educators', icon: IconEducators },
   { name: 'Enrollments', path: '/admin/enrollments', icon: IconEnrollments },
   { name: 'Payments', path: '/admin/payments', icon: IconPayments },
+  { name: 'Testimonials', path: '/admin/testimonials', icon: IconTestimonials },
 ];
 
 const PAGE_TITLES: Record<string, string> = {
@@ -31,6 +33,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/admin/educators': 'Educators',
   '/admin/enrollments': 'Enrollments',
   '/admin/payments': 'Payments',
+  '/admin/testimonials': 'Testimonials',
 };
 
 function titleFor(pathname: string) {

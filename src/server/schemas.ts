@@ -93,6 +93,19 @@ const personInput = {
 export const educatorInput = z.object({ name: personInput.name, imageUrl: personInput.imageUrl, bio: z.string().optional() });
 export const studentInput = z.object(personInput);
 
+// Shown on the landing page. Without a position, a new one goes last.
+const testimonialFields = {
+  name: z.string().trim().min(1),
+  role: z.string().trim().max(80),
+  image: imageSrc,
+  rating: z.number().min(1).max(5),
+  feedback: z.string().trim().min(1).max(600),
+  position: z.number().int().min(0).optional(),
+};
+export const testimonialInput = z.object({ ...testimonialFields, role: testimonialFields.role.default(''), image: testimonialFields.image.default('') });
+// No defaults here: zod applies them even to omitted fields, which would blank out what a partial update didn't send.
+export const testimonialPatch = z.object(testimonialFields).partial();
+
 export const enrollmentInput = z.object({ studentId: z.string(), courseId: z.string() });
 
 export const paymentInput = z.object({

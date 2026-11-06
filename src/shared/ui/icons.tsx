@@ -59,6 +59,13 @@ export const IconEducators = (props: IconProps) => (
   </Svg>
 );
 
+export const IconTestimonials = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12Z" />
+    <path d="M9 10.5h.01M12 10.5h.01M15 10.5h.01" />
+  </Svg>
+);
+
 export const IconEnrollments = (props: IconProps) => (
   <Svg {...props}>
     <rect x="5" y="3.5" width="14" height="17" rx="1.5" />
