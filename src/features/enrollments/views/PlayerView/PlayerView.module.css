@@ -289,28 +289,7 @@
   color: var(--color-gray-500);
 }
 
-/* ---- Fullscreen and landscape ------------------------------------------- */
-
-/* Inside the video frame, so it shows while the frame is fullscreen (the
-   player's own exit button can't reach a fullscreen it didn't start). */
-.exitFullscreen {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  z-index: 3;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-full);
-  background: rgb(0 0 0 / 0.55);
-  color: var(--color-white);
-}
-
-.exitFullscreen:focus-visible {
-  box-shadow: var(--focus-ring);
-  outline: none;
-}
+/* ---- Landscape ---------------------------------------------------------- */
 
 /* Turning a phone sideways while watching: the video fills the screen, like
    YouTube. Turning it back restores the page. (Off after a shrink from

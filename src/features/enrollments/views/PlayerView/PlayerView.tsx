@@ -12,8 +12,8 @@ import Button from '@/shared/ui/Button';
 import QueryState from '@/shared/ui/QueryState';
 import Toggle from '@/shared/ui/Toggle';
 import cx from '@/shared/lib/cx';
-import { IconChevronLeft, IconClose, IconMoon, IconSun } from '@/shared/ui/icons';
-import LessonPlayer, { useFrameFullscreen } from '@/features/enrollments/components/LessonPlayer';
+import { IconChevronLeft, IconMoon, IconSun } from '@/shared/ui/icons';
+import LessonPlayer from '@/features/enrollments/components/LessonPlayer';
 import CourseContents from '@/features/enrollments/components/CourseContents';
 import UpNext from '@/features/enrollments/components/UpNext';
 import ProgressRing from '@/features/enrollments/components/ProgressRing';
@@ -102,7 +102,6 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
   const [theme, setTheme] = useState(playerTheme.get);
   const [activeChapter, setActiveChapter] = useState(-1);
   const controls = useRef<EmbedControls | null>(null);
-  const fullscreen = useFrameFullscreen();
   const stageRef = useRef<HTMLDivElement>(null);
   const lastSaved = useRef(0);
   const autoMarked = useRef(new Set<string>());
@@ -294,25 +293,12 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
               <LessonPlayer
                 key={playing.lesson.lessonId}
                 lessonUrl={playing.lesson.lessonUrl!}
-                frameRef={fullscreen.frameRef}
-                canFullscreen={fullscreen.canFullscreen}
-                isFullscreen={fullscreen.isFullscreen}
-                onToggleFullscreen={fullscreen.toggle}
                 startAt={playing.startAt}
                 autoplay={playing.autoplay}
                 controlsRef={controls}
                 onTimeUpdate={handleTimeUpdate}
                 onEnded={handleEnded}
-                overlay={
-                  <>
-                    {ended && <UpNext key={playing.lesson.lessonId} next={next} autoplay={autoplay} onPlayNext={playNext} onReplay={replay} />}
-                    {fullscreen.isFullscreen && (
-                      <button type="button" className={styles.exitFullscreen} onClick={fullscreen.exit} aria-label="Exit full screen">
-                        <IconClose />
-                      </button>
-                    )}
-                  </>
-                }
+                overlay={ended && <UpNext key={playing.lesson.lessonId} next={next} autoplay={autoplay} onPlayNext={playNext} onReplay={replay} />}
               />
             ) : (
               <Image className={styles.cover} src={course.courseThumbnail} alt="" width={1056} height={594} priority />
