@@ -12,14 +12,14 @@ import Button from '@/shared/ui/Button';
 import QueryState from '@/shared/ui/QueryState';
 import Toggle from '@/shared/ui/Toggle';
 import cx from '@/shared/lib/cx';
-import { IconChevronLeft } from '@/shared/ui/icons';
+import { IconChevronLeft, IconMoon, IconSun } from '@/shared/ui/icons';
 import LessonPlayer, { useFrameFullscreen } from '@/features/enrollments/components/LessonPlayer';
 import CourseContents from '@/features/enrollments/components/CourseContents';
 import UpNext from '@/features/enrollments/components/UpNext';
 import ProgressRing from '@/features/enrollments/components/ProgressRing';
 import { useMyProgress, useSetLessonComplete } from '@/features/enrollments/queries/progress';
 import { clock, outlineOf, secondsOf, type OutlineLesson } from '@/features/enrollments/lib/courseOutline';
-import { autoplayNext, lastLesson, recentCourse, savedPosition, theaterMode } from '@/features/enrollments/lib/playerMemory';
+import { autoplayNext, lastLesson, playerTheme, recentCourse, savedPosition, theaterMode } from '@/features/enrollments/lib/playerMemory';
 import styles from './PlayerView.module.css';
 
 /** A lesson counts as watched at 90%, so skipping the closing credits still finishes it. */
@@ -99,6 +99,7 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
   const [showResumed, setShowResumed] = useState(Boolean(playing?.startAt));
   const [autoplay, setAutoplay] = useState(autoplayNext.get);
   const [theater, setTheater] = useState(theaterMode.get);
+  const [theme, setTheme] = useState(playerTheme.get);
   const [activeChapter, setActiveChapter] = useState(-1);
   const controls = useRef<EmbedControls | null>(null);
   const fullscreen = useFrameFullscreen();
@@ -197,6 +198,12 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
     autoplayNext.set(on);
   };
 
+  const toggleTheme = () => {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+    setTheme(nextTheme);
+    playerTheme.set(nextTheme);
+  };
+
   const toggleTheater = useCallback(() => {
     setTheater((on) => {
       theaterMode.set(!on);
@@ -228,7 +235,7 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
   }, [playNext, goPrevious, toggleTheater]);
 
   return (
-    <>
+    <div className={cx(styles.shell, theme === 'dark' && styles.dark)}>
       <header className={styles.topbar}>
         <div className={styles.topbarInner}>
           <Link href="/my-enrollments" className={styles.back} aria-label="Back to My Enrollments">
@@ -244,6 +251,15 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
                 {doneCount}/{lessons.length} done
               </span>
             </span>
+            <button
+              type="button"
+              className={styles.themeButton}
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+            >
+              {theme === 'dark' ? <IconSun /> : <IconMoon />}
+            </button>
             <button type="button" className={styles.theaterButton} aria-pressed={theater} onClick={toggleTheater} title="Theater mode (T)">
               {theater ? 'Show lessons' : 'Hide lessons'}
             </button>
@@ -356,7 +372,7 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -399,7 +415,8 @@ function ChapterChips({ chapters, active, onSeek }: { chapters: ChapterMarker[];
 // The page's layout in grey while the session and course load.
 function PlayerSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Loading the course">
+    // Dark like the player's default, so the page doesn't flash white first.
+    <div className={cx(styles.shell, styles.dark)} aria-busy="true" aria-label="Loading the course">
       <div className={styles.topbar}>
         <div className={styles.topbarInner}>
           <span className={cx(styles.bone, styles.boneTitle)} />

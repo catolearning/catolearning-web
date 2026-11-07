@@ -90,7 +90,7 @@
 
 .primary {
   background: var(--color-white);
-  color: var(--color-gray-900);
+  color: var(--color-black);
 }
 
 .primary:hover {

@@ -1,7 +1,7 @@
 .contents {
   border: 1px solid var(--color-gray-200);
   border-radius: var(--radius-lg);
-  background: var(--color-white);
+  background: var(--color-surface);
   overflow: hidden;
 }
 
@@ -112,7 +112,8 @@
   margin: 12px 0 12px 18px;
   border: 2px solid var(--color-gray-400);
   border-radius: 50%;
-  color: var(--color-white);
+  /* The check is cut out of the green in the page's own colour. */
+  color: var(--color-surface);
   transition: var(--transition);
 }
 
@@ -165,7 +166,7 @@
 
 .current .lessonMeta {
   font-weight: 600;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .metaIcon {

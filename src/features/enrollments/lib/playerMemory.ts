@@ -47,3 +47,9 @@ export const recentCourse = {
   get: () => read('player:recent'),
   set: (courseId: string) => write('player:recent', courseId),
 };
+
+/** The player's colours: dark unless the student switched to light. */
+export const playerTheme = {
+  get: (): 'dark' | 'light' => (read('player:theme') === 'light' ? 'light' : 'dark'),
+  set: (theme: 'dark' | 'light') => write('player:theme', theme === 'light' ? 'light' : null),
+};
