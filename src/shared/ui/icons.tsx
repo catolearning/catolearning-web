@@ -145,6 +145,12 @@ export const IconMenu = (props: IconProps) => (
   </Svg>
 );
 
+export const IconChevronLeft = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="m14.5 6-6 6 6 6" />
+  </Svg>
+);
+
 export const IconChevronUp = (props: IconProps) => (
   <Svg {...props}>
     <path d="M6 15l6-6 6 6" />

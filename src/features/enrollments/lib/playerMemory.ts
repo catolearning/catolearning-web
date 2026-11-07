@@ -35,3 +35,9 @@ export const autoplayNext = {
   get: () => read('player:autoplay') !== 'off',
   set: (on: boolean) => write('player:autoplay', on ? 'on' : 'off'),
 };
+
+/** Theater mode: the lesson list hidden for a bigger video (desktop). */
+export const theaterMode = {
+  get: () => read('player:theater') === 'on',
+  set: (on: boolean) => write('player:theater', on ? 'on' : null),
+};

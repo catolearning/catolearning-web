@@ -1,0 +1,37 @@
+.ring {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+}
+
+.ring svg {
+  position: absolute;
+  inset: 0;
+}
+
+.track,
+.fill {
+  fill: none;
+  stroke-width: 3.5;
+}
+
+.track {
+  stroke: var(--color-gray-200);
+}
+
+.fill {
+  stroke: var(--color-primary);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 400ms var(--ease);
+}
+
+.value {
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--color-gray-800);
+  font-variant-numeric: tabular-nums;
+}

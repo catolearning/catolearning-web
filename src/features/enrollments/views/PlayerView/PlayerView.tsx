@@ -5,20 +5,21 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { useToast } from '@/shared/ui/Toast';
-import { RequireRole } from '@/features/auth';
+import { RequireRole, useAuth } from '@/features/auth';
 import { LINK_REFRESH_MS, RateCourse, useCourse, type Course } from '@/features/courses';
 import type { EmbedControls } from '@/shared/ui/LessonEmbed';
 import Button from '@/shared/ui/Button';
-import ProgressBar from '@/shared/ui/ProgressBar';
 import QueryState from '@/shared/ui/QueryState';
 import Toggle from '@/shared/ui/Toggle';
 import cx from '@/shared/lib/cx';
+import { IconChevronLeft } from '@/shared/ui/icons';
 import LessonPlayer, { useFrameFullscreen } from '@/features/enrollments/components/LessonPlayer';
 import CourseContents from '@/features/enrollments/components/CourseContents';
 import UpNext from '@/features/enrollments/components/UpNext';
+import ProgressRing from '@/features/enrollments/components/ProgressRing';
 import { useMyProgress, useSetLessonComplete } from '@/features/enrollments/queries/progress';
 import { clock, outlineOf, secondsOf, type OutlineLesson } from '@/features/enrollments/lib/courseOutline';
-import { autoplayNext, lastLesson, savedPosition } from '@/features/enrollments/lib/playerMemory';
+import { autoplayNext, lastLesson, savedPosition, theaterMode } from '@/features/enrollments/lib/playerMemory';
 import styles from './PlayerView.module.css';
 
 /** A lesson counts as watched at 90%, so skipping the closing credits still finishes it. */
@@ -26,7 +27,12 @@ const WATCHED_SHARE = 0.9;
 /** How often (in seconds of video) the resume point is written down. */
 const SAVE_EVERY_SECONDS = 5;
 
+type ChapterMarker = NonNullable<OutlineLesson['videoMeta']>['chapters'][number];
+
 export default function PlayerView({ courseId }: { courseId: string }) {
+  // The page's shape while the session loads, instead of a blank screen.
+  const { isReady } = useAuth();
+  if (!isReady) return <PlayerSkeleton />;
   return (
     <RequireRole role="student">
       <PlayerLoader courseId={courseId} />
@@ -41,6 +47,7 @@ function PlayerLoader({ courseId }: { courseId: string }) {
   const courseQuery = useCourse(courseId, { refreshEveryMs: LINK_REFRESH_MS });
   const progressQuery = useMyProgress();
 
+  if ((courseQuery.isPending || progressQuery.isPending) && !courseQuery.error && !progressQuery.error) return <PlayerSkeleton />;
   return (
     <QueryState queries={[courseQuery, progressQuery]} spinnerSize="lg">
       {(course, progress) =>
@@ -91,6 +98,8 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
   const [ended, setEnded] = useState(false);
   const [showResumed, setShowResumed] = useState(Boolean(playing?.startAt));
   const [autoplay, setAutoplay] = useState(autoplayNext.get);
+  const [theater, setTheater] = useState(theaterMode.get);
+  const [activeChapter, setActiveChapter] = useState(-1);
   const controls = useRef<EmbedControls | null>(null);
   const fullscreen = useFrameFullscreen();
   const stageRef = useRef<HTMLDivElement>(null);
@@ -105,6 +114,7 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
   const doneCount = lessons.filter((l) => completed.has(l.lessonId)).length;
   const percent = lessons.length ? Math.round((doneCount / lessons.length) * 100) : 0;
   const isDone = Boolean(current && completed.has(current.lessonId));
+  const chapters = useMemo(() => current?.videoMeta?.chapters ?? [], [current]);
 
   // Remember the lesson, and put it in the URL so a reload stays on it.
   const currentId = current?.lessonId;
@@ -116,6 +126,12 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
     window.history.replaceState(window.history.state, '', url);
   }, [course._id, currentId]);
 
+  // The tab shows what's playing.
+  const currentTitle = current?.lessonTitle;
+  useEffect(() => {
+    document.title = currentTitle ? `${currentTitle} · ${course.courseTitle} — CatoLearning` : `${course.courseTitle} — CatoLearning`;
+  }, [currentTitle, course.courseTitle]);
+
   const play = useCallback(
     (lesson: OutlineLesson) => {
       // The newest copy carries a fresh signed link.
@@ -124,6 +140,7 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
       setPlaying({ lesson: fresh, startAt, autoplay: true });
       setShowResumed(startAt > 0);
       setEnded(false);
+      setActiveChapter(-1);
       lastSaved.current = startAt;
       // Picked from further down the page: bring the video back into view.
       if ((stageRef.current?.getBoundingClientRect().top ?? 0) < -80) stageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -151,6 +168,8 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
       savedPosition.set(current.lessonId, seconds);
     }
     if (duration > 0 && seconds / duration >= WATCHED_SHARE) markWatched(current);
+    // The chapter being watched: the last one that has started.
+    setActiveChapter(chapters.findLastIndex((c) => secondsOf(c.time) <= seconds + 0.5));
   };
 
   const handleEnded = () => {
@@ -177,140 +196,225 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
     autoplayNext.set(on);
   };
 
-  const chapters = current?.videoMeta?.chapters ?? [];
+  const toggleTheater = useCallback(() => {
+    setTheater((on) => {
+      theaterMode.set(!on);
+      return !on;
+    });
+  }, []);
+
+  const seekToChapter = (index: number) => {
+    setActiveChapter(index);
+    controls.current?.seek(secondsOf(chapters[index].time));
+    controls.current?.play();
+  };
+
+  // Shortcuts while the page (not the video) has focus; the video keeps its own (space, arrows).
+  const goPrevious = useCallback(() => previous && play(previous), [previous, play]);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (event.ctrlKey || event.metaKey || event.altKey || target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      const key = event.key.toLowerCase();
+      if (key === 'n') playNext();
+      else if (key === 'p') goPrevious();
+      else if (key === 't' && window.matchMedia('(min-width: 1024px)').matches) toggleTheater();
+      else return;
+      event.preventDefault();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [playNext, goPrevious, toggleTheater]);
 
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <Link href="/my-enrollments" className={styles.back}>
-          ← My Enrollments
-        </Link>
-        <div className={styles.headerMain}>
+    <>
+      <header className={styles.topbar}>
+        <div className={styles.topbarInner}>
+          <Link href="/my-enrollments" className={styles.back} aria-label="Back to My Enrollments">
+            <IconChevronLeft />
+            <span className={styles.backText}>My Enrollments</span>
+          </Link>
+          <span className={styles.divider} aria-hidden="true" />
           <p className={styles.courseTitle}>{course.courseTitle}</p>
-          <div className={styles.progress}>
-            <ProgressBar percent={percent} className={styles.progressBar} />
-            <span className={styles.progressText}>
-              {doneCount} of {lessons.length} lessons done · {percent}%
+          <div className={styles.topActions}>
+            <span className={styles.progress}>
+              <ProgressRing percent={percent} label={`${doneCount} of ${lessons.length} lessons done`} />
+              <span className={styles.progressText} aria-hidden="true">
+                {doneCount}/{lessons.length} done
+              </span>
             </span>
+            <button type="button" className={styles.theaterButton} aria-pressed={theater} onClick={toggleTheater} title="Theater mode (T)">
+              {theater ? 'Show lessons' : 'Hide lessons'}
+            </button>
           </div>
         </div>
       </header>
 
-      <div className={styles.layout}>
-        <div ref={stageRef} className={styles.stage}>
-          {playing ? (
-            <LessonPlayer
-              key={playing.lesson.lessonId}
-              lessonUrl={playing.lesson.lessonUrl!}
-              frameRef={fullscreen.frameRef}
-              canFullscreen={fullscreen.canFullscreen}
-              startAt={playing.startAt}
-              autoplay={playing.autoplay}
-              controlsRef={controls}
-              onTimeUpdate={handleTimeUpdate}
-              onEnded={handleEnded}
-              overlay={ended && <UpNext key={playing.lesson.lessonId} next={next} autoplay={autoplay} onPlayNext={playNext} onReplay={replay} />}
-            />
-          ) : (
-            <Image className={styles.cover} src={course.courseThumbnail} alt="" width={1056} height={594} priority />
-          )}
-        </div>
+      <div className={styles.page}>
+        <div className={cx(styles.layout, theater && styles.theater)}>
+          <div ref={stageRef} className={styles.stage}>
+            {playing ? (
+              <LessonPlayer
+                key={playing.lesson.lessonId}
+                lessonUrl={playing.lesson.lessonUrl!}
+                frameRef={fullscreen.frameRef}
+                canFullscreen={fullscreen.canFullscreen}
+                startAt={playing.startAt}
+                autoplay={playing.autoplay}
+                controlsRef={controls}
+                onTimeUpdate={handleTimeUpdate}
+                onEnded={handleEnded}
+                overlay={ended && <UpNext key={playing.lesson.lessonId} next={next} autoplay={autoplay} onPlayNext={playNext} onReplay={replay} />}
+              />
+            ) : (
+              <Image className={styles.cover} src={course.courseThumbnail} alt="" width={1056} height={594} priority />
+            )}
+          </div>
 
-        <div className={styles.info}>
-          {current ? (
-            <>
-              <p className={styles.eyebrow}>
-                Lesson {current.number} of {lessons.length} · {current.moduleTitle}
-              </p>
-              <h1 className={styles.lessonTitle}>{current.lessonTitle}</h1>
-              {showResumed && playing && (
-                <p className={styles.resumed}>
-                  Picked up where you left off, at {clock(playing.startAt)}.{' '}
-                  <button type="button" className={styles.link} onClick={startOver}>
-                    Start over
-                  </button>
+          <div className={styles.info}>
+            {current ? (
+              <>
+                <p className={styles.eyebrow}>
+                  Lesson {current.number} of {lessons.length} · {current.moduleTitle}
                 </p>
-              )}
+                <h1 className={styles.lessonTitle}>{current.lessonTitle}</h1>
+                {showResumed && playing && (
+                  <p className={styles.resumed}>
+                    Picked up where you left off, at {clock(playing.startAt)}.{' '}
+                    <button type="button" className={styles.link} onClick={startOver}>
+                      Start over
+                    </button>
+                  </p>
+                )}
 
-              <div className={styles.toolbar}>
-                <div className={styles.nav}>
-                  <Button variant="secondary" size="sm" disabled={!previous} onClick={() => previous && play(previous)}>
+                <div className={styles.toolbar}>
+                  <Button variant="secondary" size="sm" className={styles.prev} disabled={!previous} onClick={goPrevious} title={previous ? `Previous: ${previous.lessonTitle} (P)` : undefined}>
                     ← Previous
                   </Button>
-                  <Button variant="secondary" size="sm" disabled={!next} onClick={playNext}>
-                    Next →
-                  </Button>
-                </div>
-                <div className={styles.tools}>
-                  <span className={styles.autoplay}>
-                    <span id="autoplay-label">Autoplay</span>
-                    <Toggle checked={autoplay} onChange={changeAutoplay} aria-labelledby="autoplay-label" />
-                  </span>
-                  {fullscreen.canFullscreen && (
-                    <Button variant="ghost" size="sm" onClick={fullscreen.toggle}>
-                      Fullscreen
-                    </Button>
-                  )}
                   <Button
                     variant={isDone ? 'secondary' : 'primary'}
                     size="sm"
-                    className={cx(isDone && styles.doneButton)}
+                    className={cx(styles.complete, isDone && styles.doneButton)}
                     aria-pressed={isDone}
                     onClick={() => toggleComplete(current, !isDone)}
                   >
-                    {isDone ? '✓ Completed' : 'Mark as complete'}
+                    {isDone ? '✓ Completed' : 'Mark complete'}
                   </Button>
+                  <Button variant="secondary" size="sm" className={styles.next} disabled={!next} onClick={playNext} title={next ? `Next: ${next.lessonTitle} (N)` : undefined}>
+                    Next →
+                  </Button>
+                  <div className={styles.tools}>
+                    <span className={styles.autoplay}>
+                      <span id="autoplay-label">Autoplay next</span>
+                      <Toggle checked={autoplay} onChange={changeAutoplay} aria-labelledby="autoplay-label" />
+                    </span>
+                    {fullscreen.canFullscreen && (
+                      <Button variant="ghost" size="sm" onClick={fullscreen.toggle}>
+                        Fullscreen
+                      </Button>
+                    )}
+                  </div>
                 </div>
+
+                {chapters.length > 0 && (
+                  <ChapterChips chapters={chapters} active={activeChapter} onSeek={seekToChapter} />
+                )}
+              </>
+            ) : (
+              <p className={styles.empty}>The lessons for this course are on their way. Check back soon.</p>
+            )}
+          </div>
+
+          <CourseContents
+            className={styles.contents}
+            lessons={lessons}
+            modules={course.courseContent.map((m) => m.moduleTitle)}
+            currentId={current?.lessonId ?? null}
+            completed={completed}
+            onPlay={play}
+            onToggleComplete={toggleComplete}
+          />
+
+          <div className={styles.extras}>
+            {lessons.length > 0 && doneCount === lessons.length && (
+              <div className={styles.finished} role="status">
+                <p className={styles.finishedTitle}>You&apos;ve completed this course. Well done!</p>
+                <p>How was it? Your rating helps other students choose.</p>
               </div>
-
-              {chapters.length > 0 && (
-                <section className={styles.chapters} aria-label="Chapters">
-                  <h2 className={styles.sectionTitle}>Chapters</h2>
-                  <ol className={styles.chapterList}>
-                    {chapters.map((chapter) => (
-                      <li key={`${chapter.time}-${chapter.label}`}>
-                        <button type="button" className={styles.chapter} onClick={() => controls.current?.seek(secondsOf(chapter.time))}>
-                          <span className={styles.chapterTime}>{chapter.time}</span>
-                          <span>{chapter.label}</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ol>
-                </section>
-              )}
-            </>
-          ) : (
-            <p className={styles.empty}>The lessons for this course are on their way. Check back soon.</p>
-          )}
+            )}
+            <section className={styles.about}>
+              <h2 className={styles.sectionTitle}>About this course</h2>
+              <p className={styles.byline}>
+                {course.courseTitle}
+                {course.educator && <> · by {course.educator.name}</>}
+              </p>
+              <RateCourse course={course} className={styles.rate} />
+              {/* .rich-text (styles/globals.css) owns this block's type */}
+              <div className={cx('rich-text', styles.description)} dangerouslySetInnerHTML={{ __html: course.courseDescription }} />
+            </section>
+          </div>
         </div>
+      </div>
+    </>
+  );
+}
 
-        <CourseContents
-          className={styles.contents}
-          lessons={lessons}
-          modules={course.courseContent.map((m) => m.moduleTitle)}
-          currentId={current?.lessonId ?? null}
-          completed={completed}
-          onPlay={play}
-          onToggleComplete={toggleComplete}
-        />
+// The lesson's chapters as a row of chips: wrapping on wide screens, one
+// swipeable line on phones. The one being watched is highlighted (and kept
+// in view) as the video plays.
+function ChapterChips({ chapters, active, onSeek }: { chapters: ChapterMarker[]; active: number; onSeek: (index: number) => void }) {
+  const listRef = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    const list = listRef.current;
+    const chip = list?.children[active] as HTMLElement | undefined;
+    if (!list || !chip || list.scrollWidth <= list.clientWidth) return;
+    list.scrollTo({ left: chip.offsetLeft - list.offsetLeft - 16, behavior: 'smooth' });
+  }, [active]);
 
-        <div className={styles.extras}>
-          {lessons.length > 0 && doneCount === lessons.length && (
-            <div className={styles.finished} role="status">
-              <p className={styles.finishedTitle}>You&apos;ve completed this course. Well done!</p>
-              <p>How was it? Your rating helps other students choose.</p>
-            </div>
-          )}
-          <section className={styles.about}>
-            <h2 className={styles.sectionTitle}>About this course</h2>
-            <p className={styles.byline}>
-              {course.courseTitle}
-              {course.educator && <> · by {course.educator.name}</>}
-            </p>
-            <RateCourse course={course} className={styles.rate} />
-            {/* .rich-text (styles/globals.css) owns this block's type */}
-            <div className={cx('rich-text', styles.description)} dangerouslySetInnerHTML={{ __html: course.courseDescription }} />
-          </section>
+  return (
+    <section className={styles.chapters} aria-labelledby="chapters-heading">
+      <h2 id="chapters-heading" className={styles.sectionTitle}>
+        Chapters <span className={styles.count}>{chapters.length}</span>
+      </h2>
+      <ol ref={listRef} className={styles.chapterList}>
+        {chapters.map((chapter, index) => (
+          <li key={`${chapter.time}-${chapter.label}`}>
+            <button
+              type="button"
+              className={cx(styles.chip, index === active && styles.chipActive)}
+              aria-current={index === active ? 'time' : undefined}
+              onClick={() => onSeek(index)}
+            >
+              <span className={styles.chipTime}>{chapter.time}</span>
+              <span className={styles.chipLabel}>{chapter.label}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+// The page's layout in grey while the session and course load.
+function PlayerSkeleton() {
+  return (
+    <div aria-busy="true" aria-label="Loading the course">
+      <div className={styles.topbar}>
+        <div className={styles.topbarInner}>
+          <span className={cx(styles.bone, styles.boneTitle)} />
+        </div>
+      </div>
+      <div className={styles.page}>
+        <div className={styles.layout}>
+          <div className={styles.stage}>
+            <div className={cx(styles.bone, styles.boneVideo)} />
+          </div>
+          <div className={styles.info}>
+            <span className={cx(styles.bone, styles.boneLine)} style={{ width: '30%' }} />
+            <span className={cx(styles.bone, styles.boneHeading)} style={{ width: '70%' }} />
+            <span className={cx(styles.bone, styles.boneLine)} style={{ width: '45%' }} />
+          </div>
+          <div className={cx(styles.contents, styles.bone, styles.boneList)} />
         </div>
       </div>
     </div>

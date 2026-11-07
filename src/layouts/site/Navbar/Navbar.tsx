@@ -23,7 +23,7 @@ const ROLE_LINKS: Record<Role, { href: string; label: string }> = {
 const NAV_LINKS = [{ href: '/course-list', label: 'Courses' }];
 
 // Pages that get a plain white bar instead of the tinted home/course one.
-const PLAIN_NAVBAR_PATHS = ['/course-list', '/player', '/my-enrollments', '/checkout'];
+const PLAIN_NAVBAR_PATHS = ['/course-list', '/my-enrollments', '/checkout'];
 
 const Navbar = () => {
   const pathname = usePathname();

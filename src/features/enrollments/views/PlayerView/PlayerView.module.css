@@ -1,62 +1,106 @@
-/* Phones: the video sticks to the top while the lessons scroll under it,
-   then the lesson, the course's lessons and the course details stack.
+/* A focused learning space (no site navbar or footer, see app/(learn)).
+   Phones: a slim top bar, then the video pinned to the top while the lesson,
+   the course's lessons and the course details scroll under it.
    From 1024px: video, lesson and details on the left, the lessons in a
-   sticky, independently scrolling column on the right. */
-.page {
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: 16px 16px 40px;
+   sticky, independently scrolling column on the right (hidden in theater mode). */
+
+/* ---- Top bar ------------------------------------------------------------ */
+
+.topbar {
+  border-bottom: 1px solid var(--color-gray-200);
+  background: var(--color-white);
 }
 
-.header {
+.topbarInner {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 16px;
+  align-items: center;
+  gap: 12px;
+  max-width: 1440px;
+  min-height: 56px;
+  margin: 0 auto;
+  padding: 8px 16px;
 }
 
 .back {
-  align-self: flex-start;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  margin-left: -6px;
+  padding: 6px;
+  border-radius: var(--radius-sm);
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
   font-weight: 500;
-  color: var(--color-primary);
+  color: var(--color-gray-700);
+  transition: var(--transition);
 }
 
 .back:hover {
-  text-decoration: underline;
+  background: var(--color-gray-100);
+  color: var(--color-gray-900);
 }
 
-.headerMain {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.backText,
+.divider,
+.progressText,
+.theaterButton {
+  display: none;
 }
 
 .courseTitle {
-  font-size: var(--text-base);
-  line-height: var(--leading-base);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
   font-weight: 600;
   color: var(--color-gray-900);
 }
 
-.progress {
+.topActions {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
 }
 
-.progressBar {
-  flex: 1;
-  max-width: 240px;
-  background: var(--color-gray-200);
+.progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .progressText {
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
-  color: var(--color-gray-500);
+  color: var(--color-gray-600);
   white-space: nowrap;
+}
+
+.theaterButton {
+  padding: 6px 12px;
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 500;
+  color: var(--color-gray-700);
+  transition: var(--transition);
+}
+
+.theaterButton:hover {
+  background: var(--color-gray-100);
+}
+
+/* ---- Layout ------------------------------------------------------------- */
+
+.page {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 16px 48px;
 }
 
 .layout {
@@ -71,7 +115,6 @@
   top: 0;
   z-index: 30;
   margin: 0 -16px;
-  scroll-margin-top: 0;
 }
 
 .cover {
@@ -79,6 +122,8 @@
   width: 100%;
   height: auto;
 }
+
+/* ---- The lesson --------------------------------------------------------- */
 
 .info {
   display: flex;
@@ -114,20 +159,27 @@
   text-decoration: underline;
 }
 
+/* Phones: Previous · Mark complete · Next as one even row, the settings under it. */
 .toolbar {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.prev,
+.next,
+.complete {
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.tools {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: 8px;
-}
-
-.nav,
-.tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   gap: 8px;
 }
 
@@ -135,7 +187,6 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-right: 4px;
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
   color: var(--color-gray-700);
@@ -154,43 +205,82 @@
   color: var(--color-gray-900);
 }
 
+.count {
+  margin-left: 4px;
+  font-weight: 400;
+  color: var(--color-gray-500);
+}
+
+/* ---- Chapters ----------------------------------------------------------- */
+
 .chapters {
-  margin-top: 16px;
+  margin-top: 12px;
 }
 
+/* One swipeable line on phones, bleeding to the screen edges. */
 .chapterList {
-  display: grid;
-  gap: 2px;
-  margin-top: 8px;
+  display: flex;
+  gap: 8px;
+  margin: 8px -16px 0;
+  padding: 2px 16px 6px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
 }
 
-.chapter {
-  display: flex;
-  gap: 12px;
-  width: 100%;
-  padding: 8px 10px;
-  border-radius: var(--radius-sm);
+.chapterList::-webkit-scrollbar {
+  display: none;
+}
+
+.chapterList li {
+  flex-shrink: 0;
+  scroll-snap-align: start;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 260px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-gray-200);
+  border-radius: 999px;
+  background: var(--color-white);
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
   color: var(--color-gray-800);
-  text-align: left;
   transition: var(--transition);
 }
 
-.chapter:hover {
-  background: var(--color-gray-100);
+.chip:hover {
+  border-color: var(--color-gray-300);
+  background: var(--color-gray-50);
 }
 
-.chapterTime {
-  min-width: 3.5rem;
+.chipActive,
+.chipActive:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-gray-900);
+}
+
+.chipTime {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   color: var(--color-primary);
 }
 
+.chipLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .empty {
   color: var(--color-gray-600);
 }
+
+/* ---- Course details ----------------------------------------------------- */
 
 .extras {
   display: flex;
@@ -234,37 +324,120 @@
   margin-top: 16px;
 }
 
+/* ---- Loading skeleton --------------------------------------------------- */
+
+.bone {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: var(--color-gray-200);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.boneTitle {
+  width: 40%;
+  height: 16px;
+}
+
+.boneVideo {
+  aspect-ratio: 16 / 9;
+  border-radius: 0;
+  background: var(--color-gray-800);
+}
+
+.boneLine {
+  height: 14px;
+}
+
+.boneHeading {
+  height: 28px;
+}
+
+.boneList {
+  min-height: 320px;
+  border-radius: var(--radius-lg);
+}
+
+/* ---- Wider screens ------------------------------------------------------ */
+
 @media (min-width: 640px) {
+  .topbarInner {
+    padding: 8px 24px;
+  }
+
+  .backText,
+  .divider,
+  .progressText {
+    display: inline;
+  }
+
+  .divider {
+    width: 1px;
+    height: 24px;
+    background: var(--color-gray-200);
+  }
+
+  .courseTitle {
+    font-size: var(--text-base);
+    line-height: var(--leading-base);
+  }
+
   .page {
-    padding: 24px 24px 48px;
+    padding: 24px 24px 64px;
   }
 
   .stage {
     margin: 0;
   }
 
-  .headerMain {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-  }
-
-  .progress {
-    flex-shrink: 0;
-  }
-
-  .progressBar {
-    width: 200px;
-  }
-
   .lessonTitle {
     font-size: var(--text-2xl);
     line-height: var(--leading-2xl);
   }
+
+  /* One line: Previous, Next … settings, Mark complete. */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .prev {
+    order: 1;
+  }
+
+  .next {
+    order: 2;
+  }
+
+  .tools {
+    order: 3;
+    margin-left: auto;
+    gap: 16px;
+  }
+
+  .complete {
+    order: 4;
+  }
+
+  .chapterList {
+    flex-wrap: wrap;
+    margin: 8px 0 0;
+    padding: 0;
+    overflow: visible;
+  }
 }
 
 @media (min-width: 1024px) {
+  .theaterButton {
+    display: inline-block;
+  }
+
   .page {
     padding: 24px 32px 64px;
   }
@@ -300,10 +473,25 @@
     top: 16px;
     align-self: start;
   }
+
+  /* Theater mode: the lesson list hidden, the video as wide as is comfortable to watch. */
+  .theater {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'stage'
+      'info'
+      'extras';
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .theater .contents {
+    display: none;
+  }
 }
 
 @media (min-width: 1280px) {
-  .layout {
+  .layout:not(.theater) {
     grid-template-columns: minmax(0, 1fr) 400px;
   }
 }
