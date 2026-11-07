@@ -236,7 +236,7 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
 
   return (
     <div className={cx(styles.shell, theme === 'dark' && styles.dark)}>
-      <header className={styles.topbar}>
+      <header className={cx(styles.topbar, theme === 'light' && styles.ink)}>
         <div className={styles.topbarInner}>
           <Link href="/my-enrollments" className={styles.back} aria-label="Back to My Enrollments">
             <IconChevronLeft />
@@ -269,7 +269,7 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
 
       <div className={styles.page}>
         <div className={cx(styles.layout, theater && styles.theater)}>
-          <div ref={stageRef} className={styles.stage}>
+          <div ref={stageRef} className={cx(styles.stage, theme === 'light' && cx(styles.ink, styles.cinema))}>
             {playing ? (
               <LessonPlayer
                 key={playing.lesson.lessonId}
@@ -415,16 +415,16 @@ function ChapterChips({ chapters, active, onSeek }: { chapters: ChapterMarker[];
 // The page's layout in grey while the session and course load.
 function PlayerSkeleton() {
   return (
-    // Dark like the player's default, so the page doesn't flash white first.
-    <div className={cx(styles.shell, styles.dark)} aria-busy="true" aria-label="Loading the course">
-      <div className={styles.topbar}>
+    // The default look (light with the dark cinema strip).
+    <div className={styles.shell} aria-busy="true" aria-label="Loading the course">
+      <div className={cx(styles.topbar, styles.ink)}>
         <div className={styles.topbarInner}>
           <span className={cx(styles.bone, styles.boneTitle)} />
         </div>
       </div>
       <div className={styles.page}>
         <div className={styles.layout}>
-          <div className={styles.stage}>
+          <div className={cx(styles.stage, styles.ink, styles.cinema)}>
             <div className={cx(styles.bone, styles.boneVideo)} />
           </div>
           <div className={styles.info}>
