@@ -34,3 +34,6 @@ export const useSaveCourse = () =>
   );
 
 export const useDeleteCourse = () => useApiMutation(coursesService.deleteCourse, AFFECTED);
+
+export const useRateCourse = () =>
+  useApiMutation(({ courseId, rating }: { courseId: string; rating: number }) => coursesService.rateCourse(courseId, rating), [keys.courses.all, keys.dashboard.all]);

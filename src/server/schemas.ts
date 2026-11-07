@@ -109,6 +109,9 @@ export const testimonialInput = z.object({ ...testimonialFields, role: testimoni
 // No defaults here: zod applies them even to omitted fields, which would blank out what a partial update didn't send.
 export const testimonialPatch = z.object(testimonialFields).partial();
 
+// A student's star rating for a course they're enrolled in (whole stars, like the display).
+export const ratingInput = z.object({ rating: z.number().int().min(1).max(5) });
+
 export const enrollmentInput = z.object({ studentId: z.string(), courseId: z.string() });
 
 export const paymentInput = z.object({

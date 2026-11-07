@@ -1,49 +1,309 @@
-/* Stacked (player first) on mobile; 5-column grid from 768px with the
-   player (3 cols, sticky) left of the syllabus (2 cols). */
+/* Phones: the video sticks to the top while the lessons scroll under it,
+   then the lesson, the course's lessons and the course details stack.
+   From 1024px: video, lesson and details on the left, the lessons in a
+   sticky, independently scrolling column on the right. */
 .page {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 16px 16px 40px;
+}
+
+.header {
   display: flex;
-  flex-direction: column-reverse;
-  gap: 40px;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.back {
+  align-self: flex-start;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 500;
+  color: var(--color-primary);
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.headerMain {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.courseTitle {
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: 600;
+  color: var(--color-gray-900);
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.progressBar {
+  flex: 1;
+  max-width: 240px;
+  background: var(--color-gray-200);
+}
+
+.progressText {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-500);
+  white-space: nowrap;
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Full-bleed and pinned on phones and tablets. */
+.stage {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  margin: 0 -16px;
+  scroll-margin-top: 0;
+}
+
+.cover {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.eyebrow {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-gray-500);
+}
+
+.lessonTitle {
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  font-weight: 600;
+  color: var(--color-gray-900);
+}
+
+.resumed {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-600);
+}
+
+.link {
+  font-weight: 500;
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.nav,
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.autoplay {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 4px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-700);
+}
+
+.doneButton {
+  border-color: var(--color-green-200);
+  background: var(--color-green-50);
+  color: var(--color-green-700);
+}
+
+.sectionTitle {
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: 600;
+  color: var(--color-gray-900);
+}
+
+.chapters {
+  margin-top: 16px;
+}
+
+.chapterList {
+  display: grid;
+  gap: 2px;
+  margin-top: 8px;
+}
+
+.chapter {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-800);
+  text-align: left;
+  transition: var(--transition);
+}
+
+.chapter:hover {
+  background: var(--color-gray-100);
+}
+
+.chapterTime {
+  min-width: 3.5rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.empty {
+  color: var(--color-gray-600);
+}
+
+.extras {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.finished {
   padding: 16px;
+  border: 1px solid var(--color-green-200);
+  border-radius: var(--radius-lg);
+  background: var(--color-green-50);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-green-700);
+}
+
+.finishedTitle {
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: 600;
+}
+
+.about {
+  padding-top: 16px;
+  border-top: 1px solid var(--color-gray-200);
+}
+
+.byline {
+  margin-top: 4px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-500);
+}
+
+.rate {
+  margin-top: 16px;
+}
+
+.description {
+  margin-top: 16px;
 }
 
 @media (min-width: 640px) {
   .page {
-    padding: 40px;
-  }
-}
-
-@media (min-width: 768px) {
-  .page {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    align-items: start;
-    padding-left: 64px;
-    padding-right: 64px;
+    padding: 24px 24px 48px;
   }
 
-  .syllabus {
-    grid-column: span 2 / span 2;
-    order: 2;
+  .stage {
+    margin: 0;
   }
 
-  .player {
-    grid-column: span 3 / span 3;
-    order: 1;
-    position: sticky;
-    top: 24px;
-    margin-top: 40px;
+  .headerMain {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .progress {
+    flex-shrink: 0;
+  }
+
+  .progressBar {
+    width: 200px;
+  }
+
+  .lessonTitle {
+    font-size: var(--text-2xl);
+    line-height: var(--leading-2xl);
   }
 }
 
 @media (min-width: 1024px) {
   .page {
-    padding-left: 96px;
-    padding-right: 96px;
+    padding: 24px 32px 64px;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      'stage contents'
+      'info contents'
+      'extras contents';
+    column-gap: 32px;
+    row-gap: 20px;
+  }
+
+  .stage {
+    grid-area: stage;
+    position: static;
+  }
+
+  .info {
+    grid-area: info;
+  }
+
+  .extras {
+    grid-area: extras;
+  }
+
+  .contents {
+    grid-area: contents;
+    position: sticky;
+    top: 16px;
+    align-self: start;
   }
 }
 
-.cover {
-  width: 100%;
-  height: auto;
+@media (min-width: 1280px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 400px;
+  }
 }

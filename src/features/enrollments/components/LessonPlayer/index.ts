@@ -1,1 +1,1 @@
-export { default } from './LessonPlayer';
+export { default, useFrameFullscreen } from './LessonPlayer';

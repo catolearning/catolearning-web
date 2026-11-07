@@ -22,3 +22,6 @@ export const deleteCourse = (id: string) => http.delete(`/courses/${id}`);
 
 // Site-wide aggregates for the homepage's social-proof numbers.
 export const getPlatformStats = () => http.get<PlatformStats>('/stats/platform');
+
+/** The signed-in student's 1–5 star rating for a course they're enrolled in. */
+export const rateCourse = (courseId: string, rating: number) => http.post<{ courseId: string; rating: number }>(`/me/ratings/${courseId}`, { rating });

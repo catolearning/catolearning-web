@@ -1,0 +1,188 @@
+.contents {
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+  overflow: hidden;
+}
+
+.module + .module {
+  border-top: 1px solid var(--color-gray-200);
+}
+
+.moduleButton {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  background: var(--color-gray-50);
+  text-align: left;
+  transition: var(--transition);
+}
+
+.moduleButton:hover {
+  background: var(--color-gray-100);
+}
+
+.moduleButton:focus-visible,
+.lessonButton:focus-visible,
+.tick:focus-visible {
+  box-shadow: inset var(--focus-ring);
+  outline: none;
+}
+
+.moduleText {
+  flex: 1;
+  min-width: 0;
+}
+
+.moduleTitle {
+  display: block;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 600;
+  color: var(--color-gray-800);
+}
+
+.moduleMeta {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-gray-500);
+}
+
+.chevron {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: var(--color-gray-500);
+  transition: transform var(--duration) var(--ease);
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.lessons {
+  padding: 4px 0;
+}
+
+.submodule {
+  padding: 10px 16px 4px 52px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-gray-500);
+}
+
+.lesson {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  transition: var(--transition);
+}
+
+.lesson:hover {
+  background: var(--color-gray-50);
+}
+
+/* The playing lesson: tinted, with a bar on its left edge. */
+.current,
+.current:hover {
+  background: var(--color-primary-soft);
+}
+
+.current::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--color-primary);
+}
+
+.tick {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: 12px 0 12px 18px;
+  border: 2px solid var(--color-gray-400);
+  border-radius: 50%;
+  color: var(--color-white);
+  transition: var(--transition);
+}
+
+.tick:hover {
+  border-color: var(--color-primary);
+}
+
+.tickDone,
+.tickDone:hover {
+  border-color: var(--color-green-700);
+  background: var(--color-green-700);
+}
+
+.lessonButton {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 16px 10px 12px;
+  text-align: left;
+}
+
+.lessonButton:disabled {
+  cursor: default;
+}
+
+.lessonTitle {
+  display: block;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-800);
+}
+
+.current .lessonTitle {
+  font-weight: 600;
+  color: var(--color-gray-900);
+}
+
+.lessonButton:disabled .lessonTitle {
+  color: var(--color-gray-500);
+}
+
+.lessonMeta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-gray-500);
+}
+
+.current .lessonMeta {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.metaIcon {
+  width: 12px;
+  height: 12px;
+}
+
+/* Beside the video, the list scrolls on its own and the page stays put. */
+@media (min-width: 1024px) {
+  .contents {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 32px);
+  }
+
+  .list {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}

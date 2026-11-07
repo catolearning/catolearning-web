@@ -1,0 +1,37 @@
+// What the player remembers in this browser, so a student picks up exactly
+// where they left off: the last lesson per course, the second reached in
+// each lesson, and whether the next lesson should autoplay. Storage can be
+// blocked (private mode), so every access is guarded and falls back.
+
+const read = (key: string) => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+const write = (key: string, value: string | null) => {
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+  } catch {
+    // Not remembered; the player still works.
+  }
+};
+
+export const lastLesson = {
+  get: (courseId: string) => read(`player:last:${courseId}`),
+  set: (courseId: string, lessonId: string) => write(`player:last:${courseId}`, lessonId),
+};
+
+/** Seconds into a lesson's video. Cleared when the lesson is finished, so a rewatch starts at 0. */
+export const savedPosition = {
+  get: (lessonId: string) => Number(read(`player:pos:${lessonId}`)) || 0,
+  set: (lessonId: string, seconds: number) => write(`player:pos:${lessonId}`, String(Math.floor(seconds))),
+  clear: (lessonId: string) => write(`player:pos:${lessonId}`, null),
+};
+
+export const autoplayNext = {
+  get: () => read('player:autoplay') !== 'off',
+  set: (on: boolean) => write('player:autoplay', on ? 'on' : 'off'),
+};

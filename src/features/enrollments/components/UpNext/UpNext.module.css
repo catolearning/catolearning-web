@@ -1,0 +1,119 @@
+/* Covers the video; the frame clips it, and it goes fullscreen with it. */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  background: rgb(0 0 0 / 0.82);
+  color: var(--color-white);
+  text-align: center;
+  animation: fade-in 200ms ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.kicker {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.75);
+}
+
+.title {
+  max-width: 32rem;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: 600;
+}
+
+/* Fills over the countdown; a transform, so it stays smooth. */
+.countdown {
+  width: 160px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.25);
+}
+
+.countdownFill {
+  display: block;
+  height: 100%;
+  background: var(--color-white);
+  transform-origin: left;
+  animation: countdown 5s linear forwards;
+}
+
+@keyframes countdown {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 600;
+  transition: var(--transition);
+}
+
+.primary {
+  background: var(--color-white);
+  color: var(--color-gray-900);
+}
+
+.primary:hover {
+  background: var(--color-gray-200);
+}
+
+.secondary {
+  border: 1px solid rgb(255 255 255 / 0.5);
+  color: var(--color-white);
+}
+
+.secondary:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.playIcon {
+  width: 16px;
+  height: 16px;
+}
+
+@media (min-width: 640px) {
+  .title {
+    font-size: var(--text-xl);
+    line-height: var(--leading-xl);
+  }
+}

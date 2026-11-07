@@ -4,13 +4,18 @@ import { route } from '@/server/guard';
 
 type Params = { courseId: string; lessonId: string };
 
+async function requireEnrollment(studentId: string, courseId: string) {
+  if (!(await prisma.enrollment.findUnique({ where: { studentId_courseId: { studentId, courseId } } }))) {
+    throw new ApiError(403, 'Not enrolled in this course');
+  }
+}
+
+// Marks a lesson watched (the player also calls this itself at 90% watched).
 export const POST = route<Params>(
   async (_req, { params, caller }) => {
     const studentId = caller!.id;
     const { courseId, lessonId } = params;
-    if (!(await prisma.enrollment.findUnique({ where: { studentId_courseId: { studentId, courseId } } }))) {
-      throw new ApiError(403, 'Not enrolled in this course');
-    }
+    await requireEnrollment(studentId, courseId);
     const existing = await prisma.progress.findUnique({ where: { studentId_courseId: { studentId, courseId } } });
     const completed = idList(existing?.lessonCompleted ?? []);
     const row = !existing
@@ -19,6 +24,23 @@ export const POST = route<Params>(
         ? existing
         : await prisma.progress.update({ where: { id: existing.id }, data: { lessonCompleted: [...completed, lessonId] } });
     return { courseId: row.courseId, lessonCompleted: idList(row.lessonCompleted) };
+  },
+  { roles: ['student'] }
+);
+
+// Un-marks it, from the tick in the player's course contents.
+export const DELETE = route<Params>(
+  async (_req, { params, caller }) => {
+    const studentId = caller!.id;
+    const { courseId, lessonId } = params;
+    await requireEnrollment(studentId, courseId);
+    const existing = await prisma.progress.findUnique({ where: { studentId_courseId: { studentId, courseId } } });
+    const completed = idList(existing?.lessonCompleted ?? []);
+    const row =
+      existing && completed.includes(lessonId)
+        ? await prisma.progress.update({ where: { id: existing.id }, data: { lessonCompleted: completed.filter((id) => id !== lessonId) } })
+        : existing;
+    return { courseId, lessonCompleted: idList(row?.lessonCompleted ?? []) };
   },
   { roles: ['student'] }
 );

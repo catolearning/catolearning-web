@@ -7,3 +7,6 @@ export const listMyProgress = () => http.get<CourseProgress[]>('/me/progress');
 
 export const markLessonComplete = (courseId: string, lessonId: string) =>
   http.post<CourseProgress>(`/me/progress/${courseId}/lessons/${encodeURIComponent(lessonId)}`);
+
+export const unmarkLessonComplete = (courseId: string, lessonId: string) =>
+  http.delete<CourseProgress>(`/me/progress/${courseId}/lessons/${encodeURIComponent(lessonId)}`);

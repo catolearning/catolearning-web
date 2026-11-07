@@ -1,82 +1,27 @@
-/* Holds the video and the watermark, and is what goes fullscreen. */
+/* Holds the video, the watermark and the Up next card; it's what goes fullscreen.
+   Black behind the iframe so a loading lesson doesn't flash white. */
 .frame {
   position: relative;
   overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: var(--color-black);
 }
 
 .frame:fullscreen {
   display: flex;
   align-items: center;
-  background: var(--color-black);
+  aspect-ratio: auto;
 }
 
 .embed {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  height: 100%;
+  border: 0;
 }
 
 .frame:fullscreen .embed {
+  height: auto;
+  aspect-ratio: 16 / 9;
   max-height: 100%;
-}
-
-.bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 12px;
-}
-
-.title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--text-xl);
-  line-height: var(--leading-xl);
-}
-
-.actions {
-  display: flex;
-  flex-shrink: 0;
-  gap: 8px;
-}
-
-.fullscreen {
-  padding: 6px 16px;
-  border: 1px solid var(--color-gray-300);
-  border-radius: var(--radius-sm);
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  font-weight: 500;
-  color: var(--color-gray-700);
-  transition: var(--transition);
-}
-
-.fullscreen:hover {
-  background: var(--color-gray-100);
-}
-
-.complete {
-  flex-shrink: 0;
-  padding: 6px 16px;
-  border-radius: var(--radius-sm);
-  background: var(--color-primary);
-  color: var(--color-white);
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  font-weight: 500;
-  transition: var(--transition);
-}
-
-.complete:hover {
-  background: var(--color-primary-hover);
-}
-
-.completed,
-.completed:hover {
-  background: var(--color-green-50);
-  border: 1px solid var(--color-green-200);
-  color: var(--color-green-700);
-  cursor: default;
 }
