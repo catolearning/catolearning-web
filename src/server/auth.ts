@@ -41,8 +41,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   events: {
     async signIn({ user, profile }) {
       if (!user.email) return;
-      if (adminEmails().includes(user.email.toLowerCase()) && user.role !== 'admin') {
+      const isConfigAdmin = adminEmails().includes(user.email.toLowerCase());
+      if (isConfigAdmin && user.role !== 'admin') {
         await prisma.user.update({ where: { email: user.email }, data: { role: 'admin' } });
+      }
+      // One device per student account, so accounts can't be shared: signing in ends every other session.
+      // The session for this sign-in already exists (Auth.js creates it before this event) and is the newest.
+      // Admins are exempt; they use the panel from several devices.
+      if (user.id && !isConfigAdmin && user.role !== 'admin') {
+        const sessions = await prisma.session.findMany({ where: { userId: user.id }, orderBy: { expires: 'desc' }, select: { sessionToken: true } });
+        if (sessions.length > 1) {
+          await prisma.session.deleteMany({ where: { sessionToken: { in: sessions.slice(1).map((session) => session.sessionToken) } } });
+        }
       }
       // The Google account is the source of truth for name and photo: this fills in accounts an admin
       // created ahead of time (by email, with a typed name and the generic avatar) and keeps photos current.
