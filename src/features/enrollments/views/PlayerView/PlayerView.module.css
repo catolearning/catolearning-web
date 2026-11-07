@@ -511,44 +511,58 @@
   }
 }
 
+/* Wide screens, Udemy-style: the top bar pinned; under it the video filling
+   the left side edge to edge on its dark band, with the lesson and course
+   details below it; on the right, the course content as a full-height panel
+   flush to the screen edge that scrolls on its own. */
 @media (min-width: 1024px) {
   .theaterButton {
     display: inline-block;
   }
 
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+
+  .topbarInner {
+    max-width: none;
+  }
+
   .page {
-    padding: 24px 32px 64px;
+    max-width: none;
+    padding: 0;
   }
 
   .layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-columns: minmax(0, 1fr) 380px;
     grid-template-rows: auto auto 1fr;
     grid-template-areas:
       'stage contents'
       'info contents'
       'extras contents';
-    column-gap: 32px;
-    row-gap: 20px;
+    gap: 0;
   }
 
+  /* The video keeps to the screen's height, centred on the band on very wide screens. */
   .stage {
     grid-area: stage;
     position: static;
+    scroll-margin-top: 57px;
   }
 
-  /* The cinema strip: a dark band from the screen's left edge to the video's
-     right (both edges in theater mode), running up under the top bar.
-     box-shadow paints the band outside the box, clip-path trims it to the sides wanted. */
-  .cinema {
-    margin-top: -24px;
-    padding: 24px 0;
-    box-shadow: 0 0 0 100vmax var(--color-surface);
-    clip-path: inset(0 0 0 -100vmax);
+  .stage > * {
+    max-width: calc((100dvh - 57px - 96px) * 16 / 9);
+    margin: 0 auto;
   }
 
-  .theater .cinema {
-    clip-path: inset(0 -100vmax);
+  .info,
+  .extras {
+    width: 100%;
+    max-width: 1080px;
+    padding: 24px 32px 0;
   }
 
   .info {
@@ -557,23 +571,32 @@
 
   .extras {
     grid-area: extras;
+    padding-bottom: 64px;
   }
 
-  .contents {
+  /* `.layout .contents` outranks the panel's own card styles. */
+  .layout .contents {
     grid-area: contents;
     position: sticky;
-    top: 16px;
+    top: 57px;
     align-self: start;
+    height: calc(100dvh - 57px);
+    border: 0;
+    border-left: 1px solid var(--color-gray-200);
+    border-radius: 0;
   }
 
-  /* Theater mode: the lesson list hidden, the video as wide as is comfortable to watch. */
+  /* Theater mode: no panel; the video spans the whole width. */
   .theater {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       'stage'
       'info'
       'extras';
-    max-width: 1200px;
+  }
+
+  .theater .info,
+  .theater .extras {
     margin: 0 auto;
   }
 
@@ -584,6 +607,6 @@
 
 @media (min-width: 1280px) {
   .layout:not(.theater) {
-    grid-template-columns: minmax(0, 1fr) 400px;
+    grid-template-columns: minmax(0, 1fr) 420px;
   }
 }

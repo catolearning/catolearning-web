@@ -269,7 +269,7 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
 
       <div className={styles.page}>
         <div className={cx(styles.layout, theater && styles.theater)}>
-          <div ref={stageRef} className={cx(styles.stage, theme === 'light' && cx(styles.ink, styles.cinema))}>
+          <div ref={stageRef} className={cx(styles.stage, styles.ink)}>
             {playing ? (
               <LessonPlayer
                 key={playing.lesson.lessonId}
@@ -350,6 +350,7 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
             completed={completed}
             onPlay={play}
             onToggleComplete={toggleComplete}
+            onClose={toggleTheater}
           />
 
           <div className={styles.extras}>
@@ -424,7 +425,7 @@ function PlayerSkeleton() {
       </div>
       <div className={styles.page}>
         <div className={styles.layout}>
-          <div className={cx(styles.stage, styles.ink, styles.cinema)}>
+          <div className={cx(styles.stage, styles.ink)}>
             <div className={cx(styles.bone, styles.boneVideo)} />
           </div>
           <div className={styles.info}>

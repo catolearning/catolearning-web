@@ -5,6 +5,42 @@
   overflow: hidden;
 }
 
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-gray-200);
+}
+
+.heading {
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: 600;
+  color: var(--color-gray-900);
+}
+
+.close {
+  display: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  color: var(--color-gray-600);
+  transition: var(--transition);
+}
+
+.close:hover {
+  background: var(--color-gray-100);
+  color: var(--color-gray-900);
+}
+
+.close:focus-visible {
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+
 .module + .module {
   border-top: 1px solid var(--color-gray-200);
 }
@@ -175,14 +211,20 @@
 }
 
 /* Beside the video, the list scrolls on its own and the page stays put. */
+/* Beside the video, the panel fills the height it's given and the list scrolls on its own. */
 @media (min-width: 1024px) {
   .contents {
     display: flex;
     flex-direction: column;
-    max-height: calc(100dvh - 32px);
+  }
+
+  .close {
+    display: grid;
   }
 
   .list {
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
   }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { IconChevronDown, IconPlay } from '@/shared/ui/icons';
+import { IconChevronDown, IconClose, IconPlay } from '@/shared/ui/icons';
 import cx from '@/shared/lib/cx';
 import { shortDuration, type OutlineLesson } from '@/features/enrollments/lib/courseOutline';
 import styles from './CourseContents.module.css';
@@ -13,6 +13,8 @@ interface CourseContentsProps {
   completed: Set<string>;
   onPlay: (lesson: OutlineLesson) => void;
   onToggleComplete: (lesson: OutlineLesson, done: boolean) => void;
+  /** Hides the panel (theater mode); the button shows on wide screens only. */
+  onClose?: () => void;
   className?: string;
 }
 
@@ -25,7 +27,7 @@ const Check = () => (
 // The course's lessons beside the video: one collapsible section per module
 // (the playing lesson's opens by itself), a tick per lesson that marks it
 // done or not, and the playing lesson highlighted and kept in view.
-export default function CourseContents({ lessons, modules, currentId, completed, onPlay, onToggleComplete, className }: CourseContentsProps) {
+export default function CourseContents({ lessons, modules, currentId, completed, onPlay, onToggleComplete, onClose, className }: CourseContentsProps) {
   const current = lessons.find((l) => l.lessonId === currentId);
   // Sections the student opened or closed themselves; the rest follow the playing lesson.
   const [toggled, setToggled] = useState<Record<number, boolean>>({});
@@ -45,7 +47,17 @@ export default function CourseContents({ lessons, modules, currentId, completed,
   }, [currentId]);
 
   return (
-    <nav className={cx(styles.contents, className)} aria-label="Course content">
+    <nav className={cx(styles.contents, className)} aria-labelledby="course-content-heading">
+      <div className={styles.head}>
+        <h2 id="course-content-heading" className={styles.heading}>
+          Course content
+        </h2>
+        {onClose && (
+          <button type="button" className={styles.close} onClick={onClose} aria-label="Hide course content" title="Hide course content (T)">
+            <IconClose />
+          </button>
+        )}
+      </div>
       <div ref={listRef} className={styles.list}>
         {modules.map((title, index) => {
           const moduleLessons = lessons.filter((l) => l.moduleIndex === index);
