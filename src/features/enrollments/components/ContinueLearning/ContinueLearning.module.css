@@ -1,41 +1,84 @@
-/* Phones: thumbnail on top, then the text, then a full-width button.
-   From 640px: thumbnail, text and button side by side. */
+/* A dark hero card: the course's own artwork, blurred, glows behind a deep
+   gradient, so each course gets its own colour. It lays itself out by its
+   own width (container queries), since pages give it different room:
+   narrow, everything stacked; from 560px the thumbnail beside the text with
+   a full-width button under; from 860px all in one row. */
 .card {
-  display: grid;
-  gap: 16px;
-  padding: 16px;
-  border: 1px solid var(--color-gray-200);
-  border-radius: var(--radius-lg);
-  background: var(--color-white);
-  box-shadow: var(--shadow-sm);
+  position: relative;
+  isolation: isolate;
+  display: block;
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: var(--radius-2xl);
+  background: var(--color-gray-900);
+  color: var(--color-white);
   text-align: left;
-  animation: rise 250ms var(--ease);
+  box-shadow: var(--shadow-lg);
+  transition: var(--transition);
+  animation: rise 300ms var(--ease);
 }
 
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
 }
 
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-xl);
+}
+
+.card:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--color-primary-ring), var(--shadow-xl);
+}
+
+/* The artwork, blurred and enlarged so only its colours remain. */
+.glow {
+  z-index: -2;
+  object-fit: cover;
+  opacity: 0.75;
+  filter: blur(48px) saturate(1.4);
+  transform: scale(1.4);
+}
+
+/* Darkens the glow enough for white text (≥ 4.5:1 everywhere, checked
+   against a pure white glow). */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(100deg, rgb(17 24 39 / 0.86) 30%, rgb(17 24 39 / 0.66));
+}
+
+.inner {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+}
+
+/* ---- Thumbnail ---------------------------------------------------------- */
+
 .thumb {
   position: relative;
-  display: block;
   overflow: hidden;
-  border-radius: var(--radius-sm);
-  background: var(--color-gray-800);
+  border-radius: var(--radius-xl);
+  background: var(--color-black);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
 }
 
 .image {
   display: block;
   width: 100%;
   height: auto;
-  transition: transform 300ms var(--ease);
+  transition: transform 400ms var(--ease);
 }
 
 .card:hover .image {
-  transform: scale(1.03);
+  transform: scale(1.05);
 }
 
 .play {
@@ -43,16 +86,34 @@
   inset: 0;
   display: grid;
   place-items: center;
-  background: rgb(0 0 0 / 0.25);
+  background: rgb(0 0 0 / 0.2);
 }
 
 .playIcon {
-  width: 44px;
-  height: 44px;
-  padding: 12px;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 0.92);
+  width: 52px;
+  height: 52px;
+  padding: 15px 13px 15px 17px;
+  border-radius: var(--radius-full);
+  background: rgb(255 255 255 / 0.95);
   color: var(--color-gray-900);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.35);
+  transition: transform var(--duration) var(--ease);
+}
+
+.card:hover .playIcon {
+  transform: scale(1.08);
+}
+
+.timeChip {
+  position: absolute;
+  right: 8px;
+  bottom: 12px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: rgb(0 0 0 / 0.75);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 600;
 }
 
 /* How far into this lesson, along the thumbnail's bottom edge. */
@@ -60,120 +121,214 @@
   position: absolute;
   inset: auto 0 0;
   height: 4px;
-  background: rgb(255 255 255 / 0.35);
+  background: rgb(255 255 255 / 0.3);
 }
 
 .lessonFill {
   display: block;
   height: 100%;
-  background: var(--color-red-600);
+  background: var(--color-red-500);
   transform-origin: left;
 }
+
+/* ---- Text --------------------------------------------------------------- */
 
 .body {
   min-width: 0;
 }
 
 .kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.badge {
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: rgb(255 255 255 / 0.14);
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--color-primary);
+}
+
+.module {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: rgb(255 255 255 / 0.8);
 }
 
 .title {
-  margin-top: 4px;
-  font-size: var(--text-lg);
-  line-height: var(--leading-lg);
-  font-weight: 600;
-  color: var(--color-gray-900);
+  margin-top: 10px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  font-weight: 700;
 }
 
 .lesson {
-  margin-top: 2px;
+  margin-top: 4px;
   overflow: hidden;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
-  color: var(--color-gray-600);
+  color: rgb(255 255 255 / 0.8);
 }
+
+.lessonNumber {
+  font-weight: 600;
+  color: var(--color-white);
+}
+
+/* ---- Course progress ---------------------------------------------------- */
 
 .progress {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  margin-top: 12px;
+  gap: 8px 12px;
+  margin-top: 16px;
 }
 
-.progressBar {
+/* One segment per lesson: done, the one up next, still to come. */
+.segments {
+  display: flex;
   flex: 1;
-  max-width: 220px;
-  background: var(--color-gray-200);
+  gap: 3px;
+  min-width: 140px;
+  max-width: 320px;
+}
+
+.segment {
+  flex: 1;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: rgb(255 255 255 / 0.18);
+}
+
+.done {
+  background: var(--color-blue-400);
+}
+
+.current {
+  background: var(--color-white);
+  box-shadow: 0 0 8px rgb(255 255 255 / 0.6);
+}
+
+.bar {
+  flex: 1;
+  min-width: 140px;
+  max-width: 320px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: rgb(255 255 255 / 0.18);
+}
+
+.barFill {
+  display: block;
+  height: 100%;
+  background: var(--color-blue-400);
+  transform-origin: left;
 }
 
 .progressText {
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
-  color: var(--color-gray-500);
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.8);
   white-space: nowrap;
 }
+
+/* ---- Button ------------------------------------------------------------- */
 
 .action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   padding: 12px 20px;
-  border-radius: var(--radius-md);
-  background: var(--color-primary);
-  color: var(--color-white);
-  font-weight: 600;
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+  color: var(--color-gray-900);
+  font-weight: 700;
+  white-space: nowrap;
   transition: var(--transition);
 }
 
-.action:hover {
-  background: var(--color-primary-hover);
-}
-
-.action:focus-visible {
-  box-shadow: var(--focus-ring);
-  outline: none;
+.card:hover .action {
+  background: var(--color-blue-50);
 }
 
 .actionIcon {
-  flex-shrink: 0;
   width: 18px;
   height: 18px;
 }
 
 .actionMeta {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+  padding-left: 12px;
+  border-left: 1px solid var(--color-gray-200);
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
-  font-weight: 400;
-  opacity: 0.85;
+  font-weight: 500;
+  color: var(--color-gray-600);
 }
 
-@media (min-width: 640px) {
-  .card {
-    grid-template-columns: 200px minmax(0, 1fr) auto;
+.clockIcon {
+  width: 14px;
+  height: 14px;
+}
+
+@container (min-width: 560px) {
+  .inner {
+    grid-template-columns: minmax(180px, 38%) minmax(0, 1fr);
+    grid-template-areas:
+      'thumb body'
+      'action action';
     align-items: center;
-    gap: 20px;
+    gap: 20px 24px;
+    padding: 20px;
+  }
+
+  .thumb {
+    grid-area: thumb;
+  }
+
+  .body {
+    grid-area: body;
+  }
+
+  .action {
+    grid-area: action;
   }
 
   .title {
-    font-size: var(--text-xl);
-    line-height: var(--leading-xl);
+    font-size: var(--text-2xl);
+    line-height: var(--leading-2xl);
   }
 }
 
-@media (min-width: 1024px) {
-  .card {
-    grid-template-columns: 240px minmax(0, 1fr) auto;
-    padding: 20px;
+@container (min-width: 860px) {
+  .inner {
+    grid-template-columns: 300px minmax(0, 1fr) auto;
+    grid-template-areas: 'thumb body action';
+    gap: 32px;
+    padding: 24px 32px 24px 24px;
   }
 }

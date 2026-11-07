@@ -9,6 +9,9 @@ export interface ContinuePick {
   lessonCount: number;
   /** Share of the course's lessons done, 0–100. */
   percent: number;
+  doneCount: number;
+  /** Every lesson in order, for a lesson-by-lesson progress strip. */
+  states: ('done' | 'current' | 'todo')[];
   /** Seconds already watched of this lesson (0 if it starts fresh). */
   watchedSeconds: number;
   /** The lesson's length in seconds. */
@@ -55,6 +58,8 @@ export function pickContinue(courses: Course[], progress: CourseProgress[]): Con
     lesson,
     lessonCount: lessons.length,
     percent: lessons.length ? Math.round((doneCount / lessons.length) * 100) : 0,
+    doneCount,
+    states: lessons.map((l) => (l.lessonId === lesson.lessonId ? 'current' : done.has(l.lessonId) ? 'done' : 'todo')),
     watchedSeconds: watched < totalSeconds ? watched : 0,
     totalSeconds,
     started: Boolean(last) || doneCount > 0,
