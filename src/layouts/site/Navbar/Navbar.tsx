@@ -28,7 +28,7 @@ const PLAIN_NAVBAR_PATHS = ['/course-list', '/player', '/my-enrollments', '/chec
 const Navbar = () => {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, role, signOut } = useAuth();
+  const { user, role, isReady, signOut } = useAuth();
   const { open: openSignIn } = useSignInModal();
   const isPlainNavbarPage = PLAIN_NAVBAR_PATHS.some((path) => pathname.includes(path));
   const roleLink = role ? ROLE_LINKS[role] : null;
@@ -53,7 +53,11 @@ const Navbar = () => {
       </nav>
       <div className={styles.account}>
         {roleLink && <Link href={roleLink.href}>{roleLink.label}</Link>}
-        {user && role ? (
+        {/* Until the session is known (the server-rendered page and the first moments after a reload)
+            show neither, so signed-in users never see "Sign in" flash before their avatar. */}
+        {!isReady ? (
+          <span className={styles.accountPending} aria-hidden="true" />
+        ) : user && role ? (
           <AvatarMenu user={user} role={role} onSignOut={handleSignOut} />
         ) : (
           <button type="button" onClick={() => openSignIn()} className={styles.signIn}>
@@ -63,7 +67,9 @@ const Navbar = () => {
       </div>
       {/* For Phone Screens — the primary links live in the bottom tab bar instead */}
       <div className={styles.accountMobile}>
-        {user && role ? (
+        {!isReady ? (
+          <span className={cx(styles.accountPending, styles.accountPendingMobile)} aria-hidden="true" />
+        ) : user && role ? (
           <AvatarMenu user={user} role={role} size="sm" onSignOut={handleSignOut} />
         ) : (
           <button type="button" onClick={() => openSignIn()} className={cx(styles.signIn, styles.signInMobile)}>

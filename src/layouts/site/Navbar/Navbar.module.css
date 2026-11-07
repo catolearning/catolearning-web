@@ -77,6 +77,18 @@
   }
 }
 
+/* Holds the avatar's space (avatar + chevron) while the session loads, so nothing jumps. */
+.accountPending {
+  display: block;
+  width: 54px;
+  height: 36px;
+}
+
+.accountPendingMobile {
+  width: 46px;
+  height: 32px;
+}
+
 .signIn {
   padding: 6px 16px;
   border-radius: var(--radius-full);
