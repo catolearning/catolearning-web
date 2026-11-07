@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { calculateRating, discountedPrice } from '@/features/courses/lib/courseStats';
 import { formatPrice } from '@/shared/lib/format';
 import type { Course } from '@/features/courses/types';
+import Badge from '@/shared/ui/Badge';
 import StarRating from '@/shared/ui/StarRating';
 import styles from './CourseCard.module.css';
 
@@ -41,11 +42,18 @@ const CourseCard = ({ course, headingLevel = 3, priority = false }: CourseCardPr
       <div className={styles.body}>
         <Title className={styles.title}>{course.courseTitle}</Title>
         <p className={styles.educator}>{course.educator?.name}</p>
-        <div className={styles.rating}>
-          <p className={styles.ratingValue}>{rating}</p>
-          <StarRating rating={rating} />
-          <p className={styles.ratingCount}>({course.courseRatings.length})</p>
-        </div>
+        {course.isComingSoon ? (
+          // Same height as the rating row, so a grid of mixed cards stays aligned.
+          <div className={styles.rating}>
+            <Badge tone="info">Coming soon</Badge>
+          </div>
+        ) : (
+          <div className={styles.rating}>
+            <p className={styles.ratingValue}>{rating}</p>
+            <StarRating rating={rating} />
+            <p className={styles.ratingCount}>({course.courseRatings.length})</p>
+          </div>
+        )}
         <p className={styles.price}>{formatPrice(discountedPrice(course))}</p>
       </div>
     </Link>

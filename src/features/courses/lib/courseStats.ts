@@ -30,3 +30,11 @@ export const calculateNoOfLessons = (course: Course) =>
 // Price after the course's percentage discount (unrounded).
 export const discountedPrice = (course: Pick<Course, 'coursePrice' | 'discount'>) =>
   course.coursePrice - ((course.discount || 0) * course.coursePrice) / 100;
+
+/** A course is a draft, listed as coming soon, or published. */
+export const courseStatus = (course: Pick<Course, 'isPublished' | 'isComingSoon'>) =>
+  course.isPublished
+    ? ({ label: 'Published', tone: 'success' } as const)
+    : course.isComingSoon
+      ? ({ label: 'Coming soon', tone: 'info' } as const)
+      : ({ label: 'Draft', tone: 'neutral' } as const);

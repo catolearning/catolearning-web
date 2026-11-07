@@ -44,38 +44,48 @@ export default function PurchaseCard({ course, previewUrl, isEnrolled, onEnroll 
         />
       )}
       <div className={styles.body}>
-        <div className={styles.deadline}>
-          <Image className={styles.clockIcon} src={assets.time_left_clock_icon} alt="time left clock icon" width={15} height={18} />
-          <p className={styles.deadlineText}>
-            <span className={styles.deadlineStrong}>5 days</span> left at this price!
-          </p>
-        </div>
+        {course.isComingSoon ? (
+          <p className={styles.launching}>Coming soon. Enrollment opens when the course launches.</p>
+        ) : (
+          <div className={styles.deadline}>
+            <Image className={styles.clockIcon} src={assets.time_left_clock_icon} alt="time left clock icon" width={15} height={18} />
+            <p className={styles.deadlineText}>
+              <span className={styles.deadlineStrong}>5 days</span> left at this price!
+            </p>
+          </div>
+        )}
 
         <div className={styles.pricing}>
           <p className={styles.price}>{formatPrice(discountedPrice(course))}</p>
-          <p className={styles.originalPrice}>{formatPrice(course.coursePrice)}</p>
-          <p className={styles.discount}>{course.discount}% off</p>
+          {course.discount > 0 && (
+            <>
+              <p className={styles.originalPrice}>{formatPrice(course.coursePrice)}</p>
+              <p className={styles.discount}>{course.discount}% off</p>
+            </>
+          )}
         </div>
 
-        <div className={styles.stats}>
-          <div className={styles.stat}>
-            <Image src={assets.star} alt="star icon" width={18} height={17} />
-            <p>{calculateRating(course)}</p>
+        {calculateNoOfLessons(course) > 0 && (
+          <div className={styles.stats}>
+            <div className={styles.stat}>
+              <Image src={assets.star} alt="star icon" width={18} height={17} />
+              <p>{calculateRating(course)}</p>
+            </div>
+            <div className={styles.divider} />
+            <div className={styles.stat}>
+              <Image src={assets.time_clock_icon} alt="clock icon" width={18} height={18} />
+              <p>{calculateCourseDuration(course)}</p>
+            </div>
+            <div className={styles.divider} />
+            <div className={styles.stat}>
+              <Image src={assets.lesson_icon} alt="clock icon" width={21} height={18} />
+              <p>{calculateNoOfLessons(course)} lessons</p>
+            </div>
           </div>
-          <div className={styles.divider} />
-          <div className={styles.stat}>
-            <Image src={assets.time_clock_icon} alt="clock icon" width={18} height={18} />
-            <p>{calculateCourseDuration(course)}</p>
-          </div>
-          <div className={styles.divider} />
-          <div className={styles.stat}>
-            <Image src={assets.lesson_icon} alt="clock icon" width={21} height={18} />
-            <p>{calculateNoOfLessons(course)} lessons</p>
-          </div>
-        </div>
+        )}
 
-        <button type="button" onClick={onEnroll} className={styles.enroll}>
-          {isEnrolled ? 'Already Enrolled' : 'Enroll Now'}
+        <button type="button" onClick={onEnroll} className={styles.enroll} disabled={course.isComingSoon}>
+          {course.isComingSoon ? 'Coming soon' : isEnrolled ? 'Already Enrolled' : 'Enroll Now'}
         </button>
 
         <div className={styles.perks}>

@@ -78,11 +78,13 @@ const courseFields = z.object({
   coursePrice: z.number().nonnegative(),
   discount: z.number().min(0).max(100),
   isPublished: z.boolean(),
+  isComingSoon: z.boolean().default(false),
   educatorId: z.string(),
   courseContent: courseContent.transform(stripBunnyUrls),
 });
 
-export const courseInput = courseFields.superRefine(publishable);
+// Publishing a course ends its coming-soon period.
+export const courseInput = courseFields.superRefine(publishable).transform((c) => ({ ...c, isComingSoon: c.isComingSoon && !c.isPublished }));
 
 const personInput = {
   name: z.string().trim().min(1),

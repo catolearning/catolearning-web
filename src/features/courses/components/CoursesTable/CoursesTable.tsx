@@ -6,7 +6,7 @@ import { useToast } from '@/shared/ui/Toast';
 import Badge from '@/shared/ui/Badge';
 import CollectionTable, { type Column } from '@/shared/data-table/CollectionTable';
 import { useDeleteCourse } from '@/features/courses/queries/courses';
-import { calculateRating, discountedPrice } from '@/features/courses/lib/courseStats';
+import { calculateRating, courseStatus, discountedPrice } from '@/features/courses/lib/courseStats';
 import { formatCurrency } from '@/shared/lib/format';
 import type { Course } from '@/features/courses/types';
 import styles from './CoursesTable.module.css';
@@ -45,7 +45,10 @@ export default function CoursesTable({ rows, emptyLabel }: CoursesTableProps) {
     {
       key: 'isPublished',
       label: 'Status',
-      render: (row) => <Badge tone={row.isPublished ? 'success' : 'neutral'}>{row.isPublished ? 'Published' : 'Draft'}</Badge>,
+      render: (row) => {
+        const status = courseStatus(row);
+        return <Badge tone={status.tone}>{status.label}</Badge>;
+      },
     },
   ];
 

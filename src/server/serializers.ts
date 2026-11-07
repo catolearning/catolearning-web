@@ -42,9 +42,9 @@ type CourseRow = Prisma.CourseGetPayload<{ include: typeof courseInclude }>;
 
 // Playback URLs are built per request: Bunny lessons get a fresh signed
 // embed URL, and paid lessons only reach callers who can watch the course —
-// everyone else sees free previews only.
-function withLessonUrls(content: Module[], canWatch: boolean): Module[] {
-  const locked = (lesson: Lesson) => !canWatch && !lesson.isPreviewFree;
+// everyone else sees free previews only (none before a course launches).
+function withLessonUrls(content: Module[], canWatch: boolean, previewsOpen: boolean): Module[] {
+  const locked = (lesson: Lesson) => !canWatch && !(previewsOpen && lesson.isPreviewFree);
   const lessonUrl = (lesson: Lesson) => {
     const video = lesson.videoMeta;
     if (!video?.videoId) return lesson.lessonUrl;
@@ -77,9 +77,10 @@ export const toCourse = (row: CourseRow, canWatch: boolean): Course => ({
   coursePrice: row.coursePrice,
   discount: row.discount,
   isPublished: row.isPublished,
+  isComingSoon: row.isComingSoon,
   educatorId: row.educatorId,
   educator: person(row.educator),
-  courseContent: withLessonUrls(row.courseContent as unknown as Module[], canWatch),
+  courseContent: withLessonUrls(row.courseContent as unknown as Module[], canWatch, row.isPublished),
   courseRatings: row.ratings.map((r) => ({ userId: r.userId, rating: r.rating })),
   enrollmentCount: row._count.enrollments,
   createdAt: row.createdAt.toISOString(),

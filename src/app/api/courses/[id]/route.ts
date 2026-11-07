@@ -8,12 +8,12 @@ import { courseInclude, toCourse, toCourses } from '@/server/serializers';
 
 type Params = { id: string };
 
-// Drafts 404 for anyone but admins. The frontend treats null as "no such
+// Drafts 404 for anyone but admins; coming-soon courses are public (checkout still refuses them). The frontend treats null as "no such
 // course".
 export const GET = route<Params>(
   async (_req, { params, caller }) => {
     const row = await prisma.course.findUnique({ where: { id: params.id }, include: courseInclude });
-    if (!row || (!row.isPublished && caller?.role !== 'admin')) return null;
+    if (!row || (!row.isPublished && !row.isComingSoon && caller?.role !== 'admin')) return null;
     return (await toCourses([row], caller))[0];
   },
   { public: true }

@@ -51,7 +51,7 @@ function Editor({ educators, course, isEdit = false }: EditorProps) {
       { id: course?._id, input },
       {
         onSuccess: () => {
-          toast.success(input.isPublished ? 'Course published' : 'Course saved as draft');
+          toast.success(input.isPublished ? 'Course published' : input.isComingSoon ? 'Course listed as coming soon' : 'Course saved as draft');
           router.push(LIST_PATH);
         },
         onError: (error) => toast.error(error.message),

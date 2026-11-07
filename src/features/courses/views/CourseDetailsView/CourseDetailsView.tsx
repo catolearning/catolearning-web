@@ -63,13 +63,16 @@ function CourseDetails({ course }: { course: Course }) {
 
       <div className={styles.main}>
         <CourseHeader course={course} />
-        <CourseSyllabus
-          course={course}
-          actionLabel="Preview"
-          canPlay={(lesson) => lesson.isPreviewFree}
-          onPlay={(lesson) => setPreviewUrl(lesson.lessonUrl)}
-          className={styles.syllabus}
-        />
+        {/* A coming-soon course may have no curriculum yet, and its previews stay closed until launch. */}
+        {course.courseContent.length > 0 && (
+          <CourseSyllabus
+            course={course}
+            actionLabel="Preview"
+            canPlay={(lesson) => lesson.isPreviewFree && !course.isComingSoon}
+            onPlay={(lesson) => setPreviewUrl(lesson.lessonUrl)}
+            className={styles.syllabus}
+          />
+        )}
 
         <div className={styles.description}>
           <h3 className={styles.descriptionTitle}>Course Description</h3>

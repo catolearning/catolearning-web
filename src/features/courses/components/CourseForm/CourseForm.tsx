@@ -54,7 +54,7 @@ export default function CourseForm({ initialCourse, educators, onSubmit, onCance
   // 1 is itself a type="submit" button, so the browser's native required-
   // field validation (title/description) gates advancing with no extra
   // validation code. The two submit buttons on step 2 carry which one was
-  // clicked (draft vs publish) as their value.
+  // clicked (draft, coming soon or publish) as their value.
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (step === 1) {
@@ -63,6 +63,7 @@ export default function CourseForm({ initialCourse, educators, onSubmit, onCance
     }
     const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
     const isPublished = submitter?.value === 'publish';
+    const isComingSoon = submitter?.value === 'coming-soon';
     const courseContent = curriculum.modules.map((mod, modIndex) => ({
       moduleId: mod.moduleId,
       moduleOrder: modIndex + 1,
@@ -82,6 +83,7 @@ export default function CourseForm({ initialCourse, educators, onSubmit, onCance
       coursePrice: Number(details.price) || 0,
       discount: Number(details.discount) || 0,
       isPublished,
+      isComingSoon,
       educatorId: details.educatorId,
       courseContent,
     });

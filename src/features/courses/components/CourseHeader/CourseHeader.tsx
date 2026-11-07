@@ -1,4 +1,5 @@
 import { calculateRating } from '@/features/courses/lib/courseStats';
+import Badge from '@/shared/ui/Badge';
 import StarRating from '@/shared/ui/StarRating';
 import cx from '@/shared/lib/cx';
 import type { Course } from '@/features/courses/types';
@@ -17,12 +18,18 @@ export default function CourseHeader({ course }: { course: Course }) {
       {/* .rich-text (styles/globals.css) sets this block's type; .teaser bumps it from 768px */}
       <div className={cx('rich-text', styles.teaser)} dangerouslySetInnerHTML={{ __html: course.courseDescription.slice(0, 200) }} />
 
-      <div className={styles.meta}>
-        <p>{rating}</p>
-        <StarRating rating={rating} size="sm" />
-        <p className={styles.accent}>({plural(course.courseRatings.length, 'rating')})</p>
-        <p>{plural(course.enrollmentCount, 'student')}</p>
-      </div>
+      {course.isComingSoon ? (
+        <div className={styles.meta}>
+          <Badge tone="info">Coming soon</Badge>
+        </div>
+      ) : (
+        <div className={styles.meta}>
+          <p>{rating}</p>
+          <StarRating rating={rating} size="sm" />
+          <p className={styles.accent}>({plural(course.courseRatings.length, 'rating')})</p>
+          <p>{plural(course.enrollmentCount, 'student')}</p>
+        </div>
+      )}
 
       <p className={styles.byline}>
         Course by <span className={styles.educator}>{course.educator?.name}</span>

@@ -4,7 +4,7 @@ import { http } from '@/api/http';
 export interface CourseFilters {
   educatorId?: string;
   search?: string;
-  /** Storefront lists pass true so drafts stay hidden. */
+  /** Storefront lists pass true so drafts stay hidden (coming-soon courses still show, last). */
   publishedOnly?: boolean;
 }
 

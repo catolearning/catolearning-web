@@ -8,6 +8,7 @@ import ImageField from '@/shared/ui/ImageField';
 import Input from '@/shared/ui/Input';
 import Select from '@/shared/ui/Select';
 import type { Course } from '@/features/courses/types';
+import { courseStatus } from '@/features/courses/lib/courseStats';
 import { useImageUpload } from '@/features/media';
 import type { Educator } from '@/features/people';
 import { THUMBNAIL_PICKS } from '../courseFormUtils';
@@ -63,9 +64,7 @@ export default function DetailsStep({ values, onChange, initialCourse, educators
         <div className={styles.heading}>
           <h2 className={styles.title}>Course details</h2>
           {initialCourse && (
-            <Badge tone={initialCourse.isPublished ? 'success' : 'neutral'}>
-              Currently {initialCourse.isPublished ? 'published' : 'draft'}
-            </Badge>
+            <Badge tone={courseStatus(initialCourse).tone}>Currently {courseStatus(initialCourse).label.toLowerCase()}</Badge>
           )}
         </div>
 

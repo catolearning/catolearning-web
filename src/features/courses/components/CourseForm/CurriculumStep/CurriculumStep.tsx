@@ -14,8 +14,9 @@ import styles from './CurriculumStep.module.css';
 
 // Step 2 of the course wizard: the draggable video pool beside the
 // module > submodule > lesson tree. One DndContext covers both so a pool
-// video can be dropped straight onto a submodule or lesson. The two submit
-// buttons carry which one was clicked (draft vs publish) as their value.
+// video can be dropped straight onto a submodule or lesson. The submit
+// buttons carry which one was clicked (draft, coming soon or publish) as their value.
+// Coming soon needs no lessons yet: the course is listed but can't be bought.
 interface CurriculumStepProps {
   curriculum: Curriculum;
   /** The course educator's Video Library — the only videos a lesson can use. */
@@ -60,6 +61,9 @@ export default function CurriculumStep({ curriculum, poolLibraries, videos, isSa
       <div className={styles.actions}>
         <Button type="submit" name="publishAction" value="draft" variant="secondary" size="lg" disabled={isSaving}>
           Save as Draft
+        </Button>
+        <Button type="submit" name="publishAction" value="coming-soon" variant="secondary" size="lg" disabled={isSaving}>
+          Save as Coming soon
         </Button>
         <Button type="submit" name="publishAction" value="publish" size="lg" disabled={isSaving}>
           {isSaving ? 'Saving…' : 'Publish'}

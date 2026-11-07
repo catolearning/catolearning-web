@@ -110,6 +110,8 @@ model Course {
   coursePrice       Float
   discount          Float    @default(0)
   isPublished       Boolean  @default(false)
+  /// Listed on the storefront ahead of launch, but not buyable or playable. Never true alongside isPublished.
+  isComingSoon      Boolean  @default(false)
   /// Module[] tree (see features/courses/types.ts). Bunny lessons keep only
   /// videoMeta; their lessonUrl is built per request.
   courseContent     Json     @default("[]")

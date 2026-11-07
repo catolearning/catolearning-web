@@ -8,7 +8,7 @@ import type { Educator, Student } from '@/features/people/types';
 // Test data loaded by prisma/seed.ts. Normalized like the database: rows
 // reference each other by id only.
 
-type CourseRecord = Omit<Course, 'educator' | 'enrollmentCount'>;
+type CourseRecord = Omit<Course, 'educator' | 'enrollmentCount' | 'isComingSoon'>;
 type EducatorRecord = Omit<Educator, 'courseCount'>;
 type StudentRecord = Omit<Student, 'enrollmentCount'>;
 type EnrollmentRecord = Omit<Enrollment, 'student' | 'course' | 'paymentStatus'>;

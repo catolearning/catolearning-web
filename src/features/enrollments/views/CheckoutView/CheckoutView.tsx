@@ -29,7 +29,7 @@ function CheckoutLoader({ courseId }: { courseId: string }) {
 
   return (
     <QueryState queries={[courseQuery, enrollmentsQuery]} spinnerSize="lg">
-      {(course) => (course ? <CheckoutContent course={course} alreadyEnrolled={enrollmentsQuery.isEnrolledIn(course._id)} /> : notFound())}
+      {(course) => (course && !course.isComingSoon ? <CheckoutContent course={course} alreadyEnrolled={enrollmentsQuery.isEnrolledIn(course._id)} /> : notFound())}
     </QueryState>
   );
 }

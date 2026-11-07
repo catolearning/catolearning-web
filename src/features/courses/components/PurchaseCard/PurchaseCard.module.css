@@ -34,6 +34,17 @@
   color: var(--color-red-500);
 }
 
+.launching {
+  font-weight: 500;
+  color: var(--color-blue-700);
+}
+
+.enroll:disabled {
+  background: var(--color-gray-200);
+  color: var(--color-gray-700);
+  cursor: not-allowed;
+}
+
 .deadlineStrong {
   font-weight: 500;
 }

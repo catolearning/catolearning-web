@@ -5,25 +5,25 @@ import { parseBody, route, searchParams } from '@/server/guard';
 import { courseInput } from '@/server/schemas';
 import { courseInclude, toCourse, toCourses } from '@/server/serializers';
 
-// Signed-out visitors and students only ever see published courses; admins
-// see drafts too.
+// Signed-out visitors and students only ever see published and coming-soon
+// courses (those last); admins see drafts too.
 export const GET = route(
   async (req, { caller }) => {
     const params = searchParams(req);
     const educatorId = params.get('educatorId') || undefined;
     const search = params.get('search')?.trim();
-    const publishedOnly = params.get('published') === 'true' || caller?.role !== 'admin';
+    const listedOnly = params.get('published') === 'true' || caller?.role !== 'admin';
     const rows = await prisma.course.findMany({
       where: {
         AND: [
-          publishedOnly ? { isPublished: true } : {},
+          listedOnly ? { OR: [{ isPublished: true }, { isComingSoon: true }] } : {},
           educatorId ? { educatorId } : {},
           // SQLite's LIKE already ignores case (for ASCII), so no `mode` is needed.
           search ? { courseTitle: { contains: search } } : {},
         ],
       },
       include: courseInclude,
-      orderBy: { createdAt: 'asc' },
+      orderBy: listedOnly ? [{ isComingSoon: 'asc' }, { createdAt: 'asc' }] : { createdAt: 'asc' },
     });
     return toCourses(rows, caller);
   },

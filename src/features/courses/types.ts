@@ -47,6 +47,8 @@ export interface Course {
   /** Percentage off coursePrice. */
   discount: number;
   isPublished: boolean;
+  /** Listed ahead of launch: visible, but not buyable and with no previews. Never true alongside isPublished. */
+  isComingSoon: boolean;
   educatorId: Id;
   educator: PersonSummary | null;
   courseContent: Module[];
@@ -58,7 +60,7 @@ export interface Course {
 /** What the course editor sends on create/update; the server owns the rest. */
 export type CourseInput = Pick<
   Course,
-  'courseTitle' | 'courseDescription' | 'courseThumbnail' | 'coursePrice' | 'discount' | 'isPublished' | 'educatorId' | 'courseContent'
+  'courseTitle' | 'courseDescription' | 'courseThumbnail' | 'coursePrice' | 'discount' | 'isPublished' | 'isComingSoon' | 'educatorId' | 'courseContent'
 >;
 
 export interface CourseSummary {
