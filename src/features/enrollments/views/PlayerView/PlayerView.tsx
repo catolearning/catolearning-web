@@ -198,6 +198,26 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
     autoplayNext.set(on);
   };
 
+  // A phone held sideways fills the screen with the video, but after the
+  // student shrinks it from fullscreen, the page stays normal until the phone
+  // has been upright again (else shrinking would seem to do nothing).
+  const [autoFill, setAutoFill] = useState(true);
+  useEffect(() => {
+    const landscape = window.matchMedia('(orientation: landscape)');
+    const onFullscreenChange = () => {
+      if (!document.fullscreenElement && landscape.matches) setAutoFill(false);
+    };
+    const onTurn = () => {
+      if (!landscape.matches) setAutoFill(true);
+    };
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    landscape.addEventListener('change', onTurn);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFullscreenChange);
+      landscape.removeEventListener('change', onTurn);
+    };
+  }, []);
+
   const toggleTheme = () => {
     const nextTheme = theme === 'dark' ? 'light' : 'dark';
     setTheme(nextTheme);
@@ -269,7 +289,7 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
 
       <div className={styles.page}>
         <div className={cx(styles.layout, theater && styles.theater)}>
-          <div ref={stageRef} className={cx(styles.stage, styles.ink)}>
+          <div ref={stageRef} className={cx(styles.stage, styles.ink, autoFill && styles.autoFill)}>
             {playing ? (
               <LessonPlayer
                 key={playing.lesson.lessonId}

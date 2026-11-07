@@ -313,9 +313,22 @@
 }
 
 /* Turning a phone sideways while watching: the video fills the screen, like
-   YouTube. Turning it back restores the page. */
+   YouTube. Turning it back restores the page. (Off after a shrink from
+   fullscreen until the phone is upright again: see `autoFill`.) */
 @media (max-width: 1023px) and (orientation: landscape) and (max-height: 540px) {
-  .layout .stage {
+  /* Sideways but not filling (after a shrink): a pinned video taller than
+     the screen would hide the page, so it scrolls with it at a size that
+     leaves room around it. */
+  .stage {
+    position: static;
+  }
+
+  .stage > * {
+    max-width: calc(75dvh * 16 / 9);
+    margin: 0 auto;
+  }
+
+  .layout .stage.autoFill {
     position: fixed;
     inset: 0;
     z-index: 100;
@@ -323,7 +336,8 @@
     background: var(--color-black);
   }
 
-  .layout .stage > * {
+  .layout .stage.autoFill > * {
+    max-width: none;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -333,7 +347,7 @@
     container-type: size;
   }
 
-  .layout .stage iframe {
+  .layout .stage.autoFill iframe {
     width: min(100cqw, 100cqh * 16 / 9);
     height: auto;
     aspect-ratio: 16 / 9;
