@@ -10,10 +10,24 @@ import Button from '@/shared/ui/Button';
 import QueryState from '@/shared/ui/QueryState';
 import SearchInput from '@/shared/ui/SearchInput';
 import Select from '@/shared/ui/Select';
+import Toggle from '@/shared/ui/Toggle';
 import LogsChart from '@/features/logs/components/LogsChart';
 import LogDetail from '@/features/logs/components/LogDetail';
 import { LEVEL_LABEL, LEVEL_TONE } from '@/features/logs/lib/levels';
 import styles from './LogsView.module.css';
+
+const AUTO_REFRESH_MS = 10_000;
+const AUTO_REFRESH_KEY = 'logs:auto-refresh';
+
+// Remembered per browser; storage can be unavailable (private mode), so it's best effort.
+const readAutoRefresh = () => {
+  if (typeof window === 'undefined') return false;
+  try {
+    return localStorage.getItem(AUTO_REFRESH_KEY) === 'on';
+  } catch {
+    return false;
+  }
+};
 
 const statusClass = (status: number) => (status >= 500 ? styles.status5xx : status >= 400 ? styles.status4xx : styles.status2xx);
 
@@ -25,6 +39,17 @@ export default function LogsView() {
   const [searchText, setSearchText] = useState('');
   const [filters, setFilters] = useState<LogFilters>({ search: '', level: '', range: '24h' });
   const [selected, setSelected] = useState<LogEntry | null>(null);
+  // Admin pages only render in the browser (the role gate waits for the session), so storage can be read up front.
+  const [autoRefresh, setAutoRefresh] = useState(readAutoRefresh);
+
+  const changeAutoRefresh = (on: boolean) => {
+    setAutoRefresh(on);
+    try {
+      localStorage.setItem(AUTO_REFRESH_KEY, on ? 'on' : 'off');
+    } catch {
+      // Not remembered; it still works for this visit.
+    }
+  };
 
   // Waits for a pause in typing before querying.
   useEffect(() => {
@@ -32,8 +57,9 @@ export default function LogsView() {
     return () => clearTimeout(timer);
   }, [searchText]);
 
-  const logsQuery = useLogs(filters);
-  const statsQuery = useLogStats(filters);
+  const refreshMs = autoRefresh ? AUTO_REFRESH_MS : false;
+  const logsQuery = useLogs(filters, refreshMs);
+  const statsQuery = useLogStats(filters, refreshMs);
   const refresh = () => Promise.all([logsQuery.refetch(), statsQuery.refetch()]);
 
   return (
@@ -53,6 +79,10 @@ export default function LogsView() {
         <Button variant="secondary" onClick={refresh} disabled={logsQuery.isFetching || statsQuery.isFetching}>
           {logsQuery.isFetching || statsQuery.isFetching ? 'Refreshing…' : 'Refresh'}
         </Button>
+        <div className={styles.auto}>
+          <Toggle checked={autoRefresh} onChange={changeAutoRefresh} aria-labelledby="logs-auto-refresh" />
+          <span id="logs-auto-refresh">Auto-refresh</span>
+        </div>
       </div>
 
       <QueryState queries={[statsQuery]}>{(stats) => <LogsChart stats={stats} range={filters.range} />}</QueryState>
@@ -113,7 +143,9 @@ export default function LogsView() {
         }}
       </QueryState>
 
-      <p className={styles.note}>API requests from the last 7 days. Older ones are deleted automatically.</p>
+      <p className={styles.note}>
+        API requests from the last 7 days. Older ones are deleted automatically.{autoRefresh && ' Auto-refresh updates this page every 10 seconds while it’s open.'}
+      </p>
 
       {selected && <LogDetail entry={selected} onClose={() => setSelected(null)} />}
     </div>
