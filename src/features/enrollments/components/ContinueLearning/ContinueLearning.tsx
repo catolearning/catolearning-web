@@ -20,7 +20,7 @@ const minutes = (seconds: number) => {
 };
 
 // One tap back into learning: the lesson a student should watch next (see
-// pickContinue), as the page's hero. The course artwork glows behind it,
+// pickContinue), as the page's hero. The course artwork tints it softly,
 // the thumbnail shows how far into the lesson they are, and a strip shows
 // every lesson of the course. Renders nothing for anyone but a student with
 // an unfinished course, so it can sit on any page.
