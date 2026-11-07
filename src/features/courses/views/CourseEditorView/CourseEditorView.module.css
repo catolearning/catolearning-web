@@ -1,0 +1,20 @@
+.autosave {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-bottom: 16px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-500);
+}
+
+.error {
+  color: var(--color-red-600);
+}
+
+.discard {
+  font-weight: 500;
+  color: var(--color-primary);
+  text-decoration: underline;
+}

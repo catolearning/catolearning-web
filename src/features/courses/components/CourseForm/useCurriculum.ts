@@ -12,6 +12,7 @@ import {
   renumberDefaultModuleTitles,
   modulesFromCourse,
   type EditorLesson,
+  type EditorModule,
   type EditorSubmodule,
 } from './courseFormUtils';
 
@@ -19,8 +20,8 @@ import {
 // plus every mutation on it, including the single drag-and-drop router.
 // Returned `actions` is passed down to the module/submodule/lesson cards so
 // they don't each need a dozen individual callback props.
-export function useCurriculum(initialCourse: Course | undefined) {
-  const [modules, setModules] = useState(() => renumberDefaultModuleTitles(modulesFromCourse(initialCourse)));
+export function useCurriculum(initialCourse: Course | undefined, initialModules?: EditorModule[]) {
+  const [modules, setModules] = useState(() => initialModules ?? renumberDefaultModuleTitles(modulesFromCourse(initialCourse)));
   // The pool video currently being dragged (null when not dragging) —
   // drives both the DragOverlay preview and the submodule/lesson drop
   // highlighting, which only makes sense while a pool video is in flight.

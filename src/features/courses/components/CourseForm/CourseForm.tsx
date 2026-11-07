@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLibraries, useVideos } from '@/features/library';
 import QueryState from '@/shared/ui/QueryState';
 import type { Course, CourseInput } from '@/features/courses/types';
 import type { Educator } from '@/features/people';
-import { THUMBNAIL_PICKS, serializeLesson } from './courseFormUtils';
+import { THUMBNAIL_PICKS } from './courseFormUtils';
+import { draftToInput, type CourseDraft, type SaveAs } from './courseDraft';
 import { useCurriculum } from './useCurriculum';
 import StepIndicator from './StepIndicator';
 import DetailsStep, { type CourseDetails } from './DetailsStep';
@@ -16,8 +17,12 @@ const STEPS = ['Course details', 'Modules, submodules & lessons'];
 
 interface CourseFormProps {
   initialCourse?: Course;
+  /** Unsaved edits restored from this browser; they take the place of initialCourse's values. */
+  initialDraft?: CourseDraft;
   educators: Educator[];
   onSubmit: (input: CourseInput) => void;
+  /** Called after every edit, for autosave. Keep it stable (useCallback). */
+  onChange?: (draft: CourseDraft) => void;
   onCancel: () => void;
   isSaving?: boolean;
 }
@@ -30,21 +35,32 @@ interface CourseFormProps {
 // Module/submodule/lesson order is never stored as a manual field — it's
 // always derived from array position, so dragging a row is the only way to
 // reorder and the saved *Order fields always match what's on screen.
-export default function CourseForm({ initialCourse, educators, onSubmit, onCancel, isSaving = false }: CourseFormProps) {
-  const [details, setDetails] = useState<CourseDetails>(() => ({
-    title: initialCourse?.courseTitle ?? '',
-    description: initialCourse?.courseDescription ?? '',
-    thumbnail: initialCourse?.courseThumbnail ?? THUMBNAIL_PICKS[0],
-    price: String(initialCourse?.coursePrice ?? 0),
-    discount: String(initialCourse?.discount ?? 0),
-    educatorId: initialCourse?.educatorId ?? educators[0]?._id ?? '',
-  }));
+export default function CourseForm({ initialCourse, initialDraft, educators, onSubmit, onChange, onCancel, isSaving = false }: CourseFormProps) {
+  const [details, setDetails] = useState<CourseDetails>(
+    () =>
+      initialDraft?.details ?? {
+        title: initialCourse?.courseTitle ?? '',
+        description: initialCourse?.courseDescription ?? '',
+        thumbnail: initialCourse?.courseThumbnail ?? THUMBNAIL_PICKS[0],
+        price: String(initialCourse?.coursePrice ?? 0),
+        discount: String(initialCourse?.discount ?? 0),
+        educatorId: initialCourse?.educatorId ?? educators[0]?._id ?? '',
+      }
+  );
   const updateDetail = (key: keyof CourseDetails, value: string) => setDetails((prev) => ({ ...prev, [key]: value }));
-  const curriculum = useCurriculum(initialCourse);
+  const curriculum = useCurriculum(initialCourse, initialDraft?.modules);
   // Two-step wizard: course details first, modules/submodules/lessons on
   // their own "page" after — keeps the title/description/thumbnail fields
   // from fighting the wide module+video-pool layout for space.
   const [step, setStep] = useState(1);
+
+  // Report every edit for autosave. State keeps its identity until edited,
+  // so comparing with the first render skips the mount (and StrictMode's re-run).
+  const initial = useRef({ details, modules: curriculum.modules });
+  useEffect(() => {
+    if (details === initial.current.details && curriculum.modules === initial.current.modules) return;
+    onChange?.({ details, modules: curriculum.modules });
+  }, [details, curriculum.modules, onChange]);
 
   // The shared Video Library a lesson can pick from.
   const librariesQuery = useLibraries();
@@ -53,7 +69,7 @@ export default function CourseForm({ initialCourse, educators, onSubmit, onCance
   // One <form>, one onSubmit, branching on the wizard step — "Next" on step
   // 1 is itself a type="submit" button, so the browser's native required-
   // field validation (title/description) gates advancing with no extra
-  // validation code. The two submit buttons on step 2 carry which one was
+  // validation code. The submit buttons on step 2 carry which one was
   // clicked (draft, coming soon or publish) as their value.
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -62,31 +78,8 @@ export default function CourseForm({ initialCourse, educators, onSubmit, onCance
       return;
     }
     const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
-    const isPublished = submitter?.value === 'publish';
-    const isComingSoon = submitter?.value === 'coming-soon';
-    const courseContent = curriculum.modules.map((mod, modIndex) => ({
-      moduleId: mod.moduleId,
-      moduleOrder: modIndex + 1,
-      moduleTitle: mod.moduleTitle,
-      moduleContent: mod.submodules.map((sub, subIndex) => ({
-        submoduleId: sub.submoduleId,
-        submoduleOrder: subIndex + 1,
-        submoduleTitle: sub.submoduleTitle,
-        submoduleContent: sub.lessons.map((l, lIndex) => serializeLesson(l, lIndex + 1)),
-      })),
-    }));
-
-    onSubmit({
-      courseTitle: details.title,
-      courseDescription: details.description,
-      courseThumbnail: details.thumbnail,
-      coursePrice: Number(details.price) || 0,
-      discount: Number(details.discount) || 0,
-      isPublished,
-      isComingSoon,
-      educatorId: details.educatorId,
-      courseContent,
-    });
+    const saveAs: SaveAs = submitter?.value === 'publish' ? 'publish' : submitter?.value === 'coming-soon' ? 'coming-soon' : 'draft';
+    onSubmit(draftToInput({ details, modules: curriculum.modules }, saveAs));
   };
 
   return (
