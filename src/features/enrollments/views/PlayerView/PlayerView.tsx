@@ -12,7 +12,7 @@ import Button from '@/shared/ui/Button';
 import QueryState from '@/shared/ui/QueryState';
 import Toggle from '@/shared/ui/Toggle';
 import cx from '@/shared/lib/cx';
-import { IconChevronLeft, IconMoon, IconSun } from '@/shared/ui/icons';
+import { IconChevronLeft, IconClose, IconMoon, IconRotate, IconSun } from '@/shared/ui/icons';
 import LessonPlayer, { useFrameFullscreen } from '@/features/enrollments/components/LessonPlayer';
 import CourseContents from '@/features/enrollments/components/CourseContents';
 import UpNext from '@/features/enrollments/components/UpNext';
@@ -198,6 +198,36 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
     autoplayNext.set(on);
   };
 
+  // Landscape on phones. Android: fullscreen the frame and lock the screen
+  // sideways. iPhone can do neither for a page, so the frame is turned with
+  // CSS instead (`rotated`), filling the screen until the student exits.
+  const [rotated, setRotated] = useState(false);
+  const inLandscape = rotated || fullscreen.isFullscreen;
+  const enterLandscape = async () => {
+    const frame = fullscreen.frameRef.current;
+    if (fullscreen.canFullscreen && frame) {
+      try {
+        await frame.requestFullscreen({ navigationUI: 'hide' });
+      } catch {
+        setRotated(true);
+        return;
+      }
+      // Not every browser may lock (desktop never can); then it simply stays fullscreen.
+      const orientation = screen.orientation as ScreenOrientation & { lock?: (to: string) => Promise<void> };
+      await orientation.lock?.('landscape').catch(() => {});
+      return;
+    }
+    setRotated(true);
+  };
+  const exitLandscape = useCallback(() => {
+    setRotated(false);
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }, []);
+  // Leaving fullscreen (back gesture, Esc) releases the screen lock.
+  useEffect(() => {
+    if (!fullscreen.isFullscreen) screen.orientation?.unlock?.();
+  }, [fullscreen.isFullscreen]);
+
   const toggleTheme = () => {
     const nextTheme = theme === 'dark' ? 'light' : 'dark';
     setTheme(nextTheme);
@@ -224,7 +254,8 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
       const target = event.target as HTMLElement | null;
       if (event.ctrlKey || event.metaKey || event.altKey || target?.closest('input, textarea, select, [contenteditable="true"]')) return;
       const key = event.key.toLowerCase();
-      if (key === 'n') playNext();
+      if (key === 'escape' && rotated) exitLandscape();
+      else if (key === 'n') playNext();
       else if (key === 'p') goPrevious();
       else if (key === 't' && window.matchMedia('(min-width: 1024px)').matches) toggleTheater();
       else return;
@@ -232,7 +263,7 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [playNext, goPrevious, toggleTheater]);
+  }, [playNext, goPrevious, toggleTheater, rotated, exitLandscape]);
 
   return (
     <div className={cx(styles.shell, theme === 'dark' && styles.dark)}>
@@ -269,7 +300,7 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
 
       <div className={styles.page}>
         <div className={cx(styles.layout, theater && styles.theater)}>
-          <div ref={stageRef} className={cx(styles.stage, styles.ink)}>
+          <div ref={stageRef} className={cx(styles.stage, styles.ink, rotated && styles.rotated)}>
             {playing ? (
               <LessonPlayer
                 key={playing.lesson.lessonId}
@@ -281,7 +312,16 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
                 controlsRef={controls}
                 onTimeUpdate={handleTimeUpdate}
                 onEnded={handleEnded}
-                overlay={ended && <UpNext key={playing.lesson.lessonId} next={next} autoplay={autoplay} onPlayNext={playNext} onReplay={replay} />}
+                overlay={
+                  <>
+                    {ended && <UpNext key={playing.lesson.lessonId} next={next} autoplay={autoplay} onPlayNext={playNext} onReplay={replay} />}
+                    {inLandscape && (
+                      <button type="button" className={styles.exitLandscape} onClick={exitLandscape} aria-label="Exit full screen">
+                        <IconClose />
+                      </button>
+                    )}
+                  </>
+                }
               />
             ) : (
               <Image className={styles.cover} src={course.courseThumbnail} alt="" width={1056} height={594} priority />
@@ -325,8 +365,14 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
                       <span id="autoplay-label">Autoplay next</span>
                       <Toggle checked={autoplay} onChange={changeAutoplay} aria-labelledby="autoplay-label" />
                     </span>
+                    {playing && (
+                      <Button variant="secondary" size="sm" className={styles.landscapeButton} onClick={enterLandscape}>
+                        <IconRotate className={styles.buttonIcon} />
+                        Landscape
+                      </Button>
+                    )}
                     {fullscreen.canFullscreen && (
-                      <Button variant="ghost" size="sm" onClick={fullscreen.toggle}>
+                      <Button variant="ghost" size="sm" className={styles.fullscreenButton} onClick={fullscreen.toggle}>
                         Fullscreen
                       </Button>
                     )}
