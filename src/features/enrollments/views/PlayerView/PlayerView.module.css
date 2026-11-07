@@ -289,20 +289,11 @@
   color: var(--color-gray-500);
 }
 
-/* ---- Landscape (phones and tablets) ------------------------------------- */
+/* ---- Fullscreen and landscape ------------------------------------------- */
 
-/* Phones get Landscape; Fullscreen is for wide screens (see the 1024px block). */
-.fullscreenButton {
-  display: none;
-}
-
-.buttonIcon {
-  width: 16px;
-  height: 16px;
-}
-
-/* Inside the video frame, so it shows in fullscreen and turned modes too. */
-.exitLandscape {
+/* Inside the video frame, so it shows while the frame is fullscreen (the
+   player's own exit button can't reach a fullscreen it didn't start). */
+.exitFullscreen {
   position: absolute;
   top: 12px;
   left: 12px;
@@ -316,57 +307,9 @@
   color: var(--color-white);
 }
 
-.exitLandscape:focus-visible {
+.exitFullscreen:focus-visible {
   box-shadow: var(--focus-ring);
   outline: none;
-}
-
-/* iPhone's stand-in for fullscreen + rotation lock: the stage covers the
-   screen and, while the phone is upright, the video is turned sideways. */
-.stage.rotated {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  margin: 0;
-  background: var(--color-black);
-}
-
-.stage.rotated > * {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 100vw;
-  height: 100dvh;
-  aspect-ratio: auto;
-  transform: translate(-50%, -50%);
-}
-
-@media (orientation: portrait) {
-  .stage.rotated > * {
-    width: 100dvh;
-    height: 100vw;
-    transform: translate(-50%, -50%) rotate(90deg);
-  }
-}
-
-:global(body):has(.rotated) {
-  overflow: hidden;
-}
-
-/* Bunny fills any letterbox space in its own page white, so in these
-   screen-filling modes the player itself is sized to 16:9 (as large as fits,
-   via container units) and centred on the black frame. */
-.stage.rotated > * {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  container-type: size;
-}
-
-.stage.rotated iframe {
-  width: min(100cqw, 100cqh * 16 / 9);
-  height: auto;
-  aspect-ratio: 16 / 9;
 }
 
 /* Turning a phone sideways while watching: the video fills the screen, like
@@ -626,14 +569,6 @@
 @media (min-width: 1024px) {
   .theaterButton {
     display: inline-block;
-  }
-
-  .landscapeButton {
-    display: none;
-  }
-
-  .fullscreenButton {
-    display: inline-flex;
   }
 
   .topbar {

@@ -236,9 +236,3 @@ export const IconMoon = (props: IconProps) => (
   </Svg>
 );
 
-export const IconRotate = (props: IconProps) => (
-  <Svg {...props}>
-    <rect x="3" y="8" width="18" height="10" rx="2" />
-    <path d="M8 4.5a6 6 0 0 1 8.2 1.3M16.5 3v3h-3" />
-  </Svg>
-);
