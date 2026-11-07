@@ -22,6 +22,25 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+const SIGNED_IN_KEY = 'auth:signed-in';
+
+// Best effort: storage can be unavailable (private mode), and then the notice is just skipped.
+const readSignedIn = () => {
+  try {
+    return localStorage.getItem(SIGNED_IN_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+const writeSignedIn = (on: boolean) => {
+  try {
+    if (on) localStorage.setItem(SIGNED_IN_KEY, '1');
+    else localStorage.removeItem(SIGNED_IN_KEY);
+  } catch {
+    // Ignored, see readSignedIn.
+  }
+};
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     // Rechecked every minute and on tab focus, so a device signed out by a sign-in elsewhere
@@ -36,21 +55,20 @@ function AuthStateProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const toast = useToast();
   const { data: session, status } = useSession();
-  const previousStatus = useRef(status);
   const isSigningOut = useRef(false);
 
-  // Signed in a moment ago, signed out now, and not by the sign-out button: the
-  // session was ended elsewhere, almost always by a sign-in on another device.
+  // The browser remembers that it was signed in. Finding itself signed out later, without the
+  // Sign out button, means the session was ended elsewhere: almost always a sign-in on another
+  // device (students get one at a time). Checked on every load too, since people refresh to see.
   useEffect(() => {
-    if (previousStatus.current === 'authenticated' && status === 'unauthenticated') {
-      // The button's own sign-out lands here too; the flag stays set until then.
-      if (isSigningOut.current) isSigningOut.current = false;
-      else {
-        queryClient.clear();
-        toast.warn('You were signed out because your account was used on another device.');
-      }
+    if (status === 'authenticated') writeSignedIn(true);
+    if (status !== 'unauthenticated') return;
+    if (readSignedIn() && !isSigningOut.current) {
+      queryClient.clear();
+      toast.warn('You were signed out because your account was signed in on another device.');
     }
-    previousStatus.current = status;
+    isSigningOut.current = false;
+    writeSignedIn(false);
   }, [status, queryClient, toast]);
 
   const value = useMemo<AuthContextValue>(() => {
@@ -65,6 +83,7 @@ function AuthStateProvider({ children }: { children: ReactNode }) {
       signInWithGoogle: authService.signInWithGoogle,
       signOut: async () => {
         isSigningOut.current = true;
+        writeSignedIn(false);
         try {
           await authService.signOut();
         } catch (error) {
