@@ -4,3 +4,9 @@
   align-items: center;
   text-align: center;
 }
+
+.continue {
+  width: calc(100% - 32px);
+  max-width: 1100px;
+  margin: 32px 0;
+}

@@ -41,3 +41,9 @@ export const theaterMode = {
   get: () => read('player:theater') === 'on',
   set: (on: boolean) => write('player:theater', on ? 'on' : null),
 };
+
+/** The course watched most recently in this browser, for the Continue learning card. */
+export const recentCourse = {
+  get: () => read('player:recent'),
+  set: (courseId: string) => write('player:recent', courseId),
+};

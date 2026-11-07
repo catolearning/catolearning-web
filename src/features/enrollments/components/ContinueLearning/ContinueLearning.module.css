@@ -1,0 +1,179 @@
+/* Phones: thumbnail on top, then the text, then a full-width button.
+   From 640px: thumbnail, text and button side by side. */
+.card {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+  animation: rise 250ms var(--ease);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.thumb {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--color-gray-800);
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 300ms var(--ease);
+}
+
+.card:hover .image {
+  transform: scale(1.03);
+}
+
+.play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.25);
+}
+
+.playIcon {
+  width: 44px;
+  height: 44px;
+  padding: 12px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.92);
+  color: var(--color-gray-900);
+}
+
+/* How far into this lesson, along the thumbnail's bottom edge. */
+.lessonTrack {
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: rgb(255 255 255 / 0.35);
+}
+
+.lessonFill {
+  display: block;
+  height: 100%;
+  background: var(--color-red-600);
+  transform-origin: left;
+}
+
+.body {
+  min-width: 0;
+}
+
+.kicker {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.title {
+  margin-top: 4px;
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: 600;
+  color: var(--color-gray-900);
+}
+
+.lesson {
+  margin-top: 2px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-600);
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.progressBar {
+  flex: 1;
+  max-width: 220px;
+  background: var(--color-gray-200);
+}
+
+.progressText {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-gray-500);
+  white-space: nowrap;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-weight: 600;
+  transition: var(--transition);
+}
+
+.action:hover {
+  background: var(--color-primary-hover);
+}
+
+.action:focus-visible {
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+
+.actionIcon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+
+.actionMeta {
+  display: block;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+@media (min-width: 640px) {
+  .card {
+    grid-template-columns: 200px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .title {
+    font-size: var(--text-xl);
+    line-height: var(--leading-xl);
+  }
+}
+
+@media (min-width: 1024px) {
+  .card {
+    grid-template-columns: 240px minmax(0, 1fr) auto;
+    padding: 20px;
+  }
+}

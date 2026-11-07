@@ -15,3 +15,7 @@
   font-weight: 600;
   color: var(--color-gray-800);
 }
+
+.continue {
+  margin-top: 24px;
+}

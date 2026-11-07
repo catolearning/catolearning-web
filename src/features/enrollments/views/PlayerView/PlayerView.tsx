@@ -19,7 +19,7 @@ import UpNext from '@/features/enrollments/components/UpNext';
 import ProgressRing from '@/features/enrollments/components/ProgressRing';
 import { useMyProgress, useSetLessonComplete } from '@/features/enrollments/queries/progress';
 import { clock, outlineOf, secondsOf, type OutlineLesson } from '@/features/enrollments/lib/courseOutline';
-import { autoplayNext, lastLesson, savedPosition, theaterMode } from '@/features/enrollments/lib/playerMemory';
+import { autoplayNext, lastLesson, recentCourse, savedPosition, theaterMode } from '@/features/enrollments/lib/playerMemory';
 import styles from './PlayerView.module.css';
 
 /** A lesson counts as watched at 90%, so skipping the closing credits still finishes it. */
@@ -121,6 +121,7 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
   useEffect(() => {
     if (!currentId) return;
     lastLesson.set(course._id, currentId);
+    recentCourse.set(course._id);
     const url = new URL(window.location.href);
     url.searchParams.set('lesson', currentId);
     window.history.replaceState(window.history.state, '', url);

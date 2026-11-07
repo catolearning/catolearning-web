@@ -3,6 +3,7 @@
 import { RequireRole } from '@/features/auth';
 import QueryState from '@/shared/ui/QueryState';
 import EnrollmentsTable from '@/features/enrollments/components/EnrollmentsTable';
+import ContinueLearning from '@/features/enrollments/components/ContinueLearning';
 import { useCourses } from '@/features/courses';
 import { useMyEnrollments } from '@/features/enrollments/queries/enrollments';
 import { useMyProgress } from '@/features/enrollments/queries/progress';
@@ -13,6 +14,7 @@ export default function MyEnrollmentsView() {
     <RequireRole role="student">
       <div className={styles.page}>
         <h1 className={styles.title}>My Enrollments</h1>
+        <ContinueLearning className={styles.continue} />
         <MyEnrollments />
       </div>
     </RequireRole>
