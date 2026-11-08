@@ -28,7 +28,8 @@ export default function ModuleCard({ module, index, actions, isDraggingPoolVideo
     data: { type: 'module' },
   });
   const style = { transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1 };
-  const [expanded, setExpanded] = useState(true);
+  // Closed until clicked; only a still-empty (just added) module opens, ready to fill in.
+  const [expanded, setExpanded] = useState(() => module.submodules.length === 0);
   const stats = moduleStats(module);
   const { moduleId } = module;
 
@@ -41,6 +42,7 @@ export default function ModuleCard({ module, index, actions, isDraggingPoolVideo
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
+          aria-expanded={expanded}
           className={styles.toggle}
           aria-label={expanded ? 'Collapse module' : 'Expand module'}
         >

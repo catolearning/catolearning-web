@@ -29,7 +29,8 @@ export default function SubmoduleCard({ submodule, index, moduleId, actions, isD
   });
   const style = { transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1 };
   const dropTarget = isDraggingPoolVideo && isOver;
-  const [expanded, setExpanded] = useState(true);
+  // Closed until clicked; only a still-empty (just added) submodule opens, ready to fill in.
+  const [expanded, setExpanded] = useState(() => submodule.lessons.length === 0);
   const stats = submoduleStats(submodule);
   const { submoduleId } = submodule;
 
@@ -42,6 +43,7 @@ export default function SubmoduleCard({ submodule, index, moduleId, actions, isD
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
+          aria-expanded={expanded}
           className={styles.toggle}
           aria-label={expanded ? 'Collapse submodule' : 'Expand submodule'}
         >
