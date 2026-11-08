@@ -75,7 +75,7 @@ function CourseDetails({ course }: { course: Course }) {
         )}
 
         <div className={styles.description}>
-          <h3 className={styles.descriptionTitle}>Course Description</h3>
+          <h2 className={styles.descriptionTitle}>Course Description</h2>
           {/* .rich-text (styles/globals.css) owns this block's type */}
           <div className={cx('rich-text', styles.descriptionBody)} dangerouslySetInnerHTML={{ __html: course.courseDescription }} />
         </div>

@@ -15,6 +15,13 @@ export function formatDuration(totalMinutes: number) {
   return parts.join(', ');
 }
 
+// Minutes -> "27m" or "1h 5m", where space is tight (lesson lists).
+export function formatDurationShort(minutes: number) {
+  const total = Math.round(minutes);
+  const hours = Math.floor(total / 60);
+  return hours ? `${hours}h${total % 60 ? ` ${total % 60}m` : ''}` : `${total}m`;
+}
+
 // Seconds -> "m:ss", for video duration badges. Videos carry real
 // second-level durations (unlike lessons, which are whole minutes only).
 export const formatClock = (totalSeconds: number | undefined) => {

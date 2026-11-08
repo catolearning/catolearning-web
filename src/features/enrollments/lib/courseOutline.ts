@@ -22,13 +22,6 @@ export function outlineOf(course: Course): OutlineLesson[] {
   return lessons;
 }
 
-/** "27m", "1h 5m". */
-export function shortDuration(minutes: number) {
-  const total = Math.round(minutes);
-  const hours = Math.floor(total / 60);
-  return hours ? `${hours}h${total % 60 ? ` ${total % 60}m` : ''}` : `${total}m`;
-}
-
 /** Seconds -> "4:05" or "1:02:09". */
 export function clock(seconds: number) {
   const s = Math.max(0, Math.floor(seconds));

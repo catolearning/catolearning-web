@@ -1,167 +1,129 @@
 'use client';
 
-import { useState, type Dispatch, type SetStateAction } from 'react';
-import Image from 'next/image';
-import { assets } from '@/assets/assets';
+import { useState } from 'react';
 import { thumbnailStyle } from '@/features/library';
-import { calculateModuleTime } from '@/features/courses/lib/courseStats';
 import cx from '@/shared/lib/cx';
-import { formatLessonClock } from '@/shared/lib/format';
-import type { Course, Lesson, Submodule } from '@/features/courses/types';
+import { formatDurationShort, formatLessonClock } from '@/shared/lib/format';
+import { IconChevronDown, IconPlay } from '@/shared/ui/icons';
+import type { Course, Lesson, Module } from '@/features/courses/types';
 import styles from './CourseSyllabus.module.css';
 
-const Chevron = ({ open, small = false }: { open: boolean; small?: boolean }) => (
-  <Image
-    src={assets.down_arrow_icon}
-    alt="arrow icon"
-    width={small ? 8 : 10}
-    height={small ? 6 : 7}
-    className={cx(styles.chevron, open && styles.chevronOpen)}
-  />
-);
+const lessonsIn = (module: Module) => module.moduleContent.flatMap((sub) => sub.submoduleContent);
+const minutesIn = (lessons: Lesson[]) => lessons.reduce((total, lesson) => total + lesson.lessonDuration, 0);
+const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
-// One row per lesson inside a submodule. Thumbnail-forward, YouTube
-// playlist style: a colour swatch from the lesson's saved videoMeta (or a
-// stable default) with a duration badge in the corner and an optional
-// completed checkmark, the whole thumbnail clickable when playable.
 interface LessonItemProps {
   lesson: Lesson;
-  completed: boolean;
   actionLabel: string;
   onPlay?: () => void;
 }
 
-function LessonItem({ lesson, completed, actionLabel, onPlay }: LessonItemProps) {
+// One lesson: a thumbnail swatch from its saved videoMeta (or a stable
+// default) with its length, the title (up to two lines), and the play action
+// for lessons that can be watched here (free previews).
+function LessonItem({ lesson, actionLabel, onPlay }: LessonItemProps) {
   return (
     <li className={styles.lesson}>
-      <div onClick={onPlay} className={cx(styles.thumb, onPlay && styles.clickable)} style={thumbnailStyle(lesson.videoMeta)}>
-        {completed && (
-          <span className={styles.tick}>
-            <Image src={assets.blue_tick_icon} alt="completed" width={14} height={14} className={styles.tickIcon} />
-          </span>
-        )}
+      {/* A mouse shortcut; the button below is the accessible control. */}
+      <span onClick={onPlay} className={cx(styles.thumb, onPlay && styles.clickable)} style={thumbnailStyle(lesson.videoMeta)} aria-hidden="true">
         <span className={styles.clock}>{formatLessonClock(lesson.lessonDuration)}</span>
-      </div>
+      </span>
       <div className={styles.lessonText}>
         <p className={styles.lessonTitle}>{lesson.lessonTitle}</p>
         {onPlay && (
-          <p onClick={onPlay} className={styles.action}>
+          <button type="button" onClick={onPlay} className={styles.action} aria-label={`${actionLabel}: ${lesson.lessonTitle}`}>
+            <IconPlay className={styles.actionIcon} />
             {actionLabel}
-          </p>
+          </button>
         )}
       </div>
     </li>
   );
 }
 
-// "Course Structure": module accordion, each holding submodules of lessons.
-// Shared by the course page (free-preview lessons, "Preview") and the
-// player (every lesson with a URL, "Watch", collapsible submodules and
-// completed ticks).
-/** 1-based position of a lesson, shown as "module.submodule.lesson". */
-export interface LessonPosition {
-  module: number;
-  submodule: number;
-  lesson: number;
-}
-
-type OpenState = Record<string, boolean>;
-
 interface CourseSyllabusProps {
   course: Course;
   actionLabel: string;
   /** Whether a lesson gets the play action. */
   canPlay: (lesson: Lesson) => boolean;
-  onPlay: (lesson: Lesson, position: LessonPosition) => void;
-  completedLessonIds?: string[];
-  collapsibleSubmodules?: boolean;
-  /** Initially expanded modules (by index) and submodules (by "mIndex-sIndex"). */
-  defaultOpen?: { modules: OpenState; submodules: OpenState } | null;
+  onPlay: (lesson: Lesson) => void;
   className?: string;
 }
 
-export default function CourseSyllabus({
-  course,
-  actionLabel,
-  canPlay,
-  onPlay,
-  completedLessonIds = [],
-  collapsibleSubmodules = false,
-  defaultOpen,
-  className,
-}: CourseSyllabusProps) {
-  const [openModules, setOpenModules] = useState<OpenState>(defaultOpen?.modules ?? {});
-  const [openSubmodules, setOpenSubmodules] = useState<OpenState>(defaultOpen?.submodules ?? {});
-  const toggle = (setter: Dispatch<SetStateAction<OpenState>>, key: string | number) =>
-    setter((prev) => ({ ...prev, [key]: !prev[key] }));
+// "Course Structure" on a course's page, Udemy style: a summary line with
+// Expand all, then one section per module (the first open) listing its
+// submodules' lessons. Sections open to their full height (no max-height
+// cap, which cut long modules off), and only fade in, so nothing animates
+// layout.
+export default function CourseSyllabus({ course, actionLabel, canPlay, onPlay, className }: CourseSyllabusProps) {
+  const modules = course.courseContent;
+  const [open, setOpen] = useState<Set<number>>(() => new Set(modules.length ? [0] : []));
+  const allOpen = modules.length > 0 && open.size === modules.length;
+  const allLessons = modules.flatMap(lessonsIn);
 
-  const renderLessons = (submodule: Submodule, mIndex: number, sIndex: number) => (
-    <ul className={styles.lessons}>
-      {submodule.submoduleContent.map((lesson, i) => (
-        <LessonItem
-          key={i}
-          lesson={lesson}
-          completed={completedLessonIds.includes(lesson.lessonId)}
-          actionLabel={actionLabel}
-          onPlay={canPlay(lesson) ? () => onPlay(lesson, { module: mIndex + 1, submodule: sIndex + 1, lesson: i + 1 }) : undefined}
-        />
-      ))}
-    </ul>
-  );
+  const toggle = (index: number) =>
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(index)) next.delete(index);
+      else next.add(index);
+      return next;
+    });
 
   return (
-    <div className={cx(styles.syllabus, className)}>
-      <h2 className={styles.heading}>Course Structure</h2>
+    <section className={cx(styles.syllabus, className)} aria-labelledby="syllabus-heading">
+      <h2 id="syllabus-heading" className={styles.heading}>
+        Course Structure
+      </h2>
+      <div className={styles.summary}>
+        <p>
+          {plural(modules.length, 'section')} · {plural(allLessons.length, 'lesson')} · {formatDurationShort(minutesIn(allLessons))} total
+        </p>
+        {modules.length > 1 && (
+          <button type="button" className={styles.expandAll} onClick={() => setOpen(allOpen ? new Set() : new Set(modules.map((_, i) => i)))}>
+            {allOpen ? 'Collapse all' : 'Expand all'}
+          </button>
+        )}
+      </div>
+
       <div className={styles.modules}>
-        {course.courseContent.map((module, mIndex) => {
-          const lessonCount = module.moduleContent.reduce((sum, sub) => sum + sub.submoduleContent.length, 0);
-          const open = Boolean(openModules[mIndex]);
-
+        {modules.map((module, mIndex) => {
+          const lessons = lessonsIn(module);
+          const isOpen = open.has(mIndex);
+          const panelId = `syllabus-module-${mIndex}`;
           return (
-            <div key={mIndex} className={styles.module}>
-              <div className={styles.moduleHeader} onClick={() => toggle(setOpenModules, mIndex)}>
-                <div className={styles.moduleHeading}>
-                  <Chevron open={open} />
-                  <p className={styles.moduleTitle}>{module.moduleTitle}</p>
-                </div>
-                <p className={styles.moduleMeta}>
-                  {lessonCount} lessons - {calculateModuleTime(module)}
-                </p>
-              </div>
-
-              <div className={cx(styles.collapse, open && styles.expanded)}>
-                <div className={styles.submodules}>
-                  {module.moduleContent.map((submodule, sIndex) => {
-                    const subKey = `${mIndex}-${sIndex}`;
-                    const subOpen = Boolean(openSubmodules[subKey]);
-
-                    return (
-                      <div key={sIndex} className={styles.submodule}>
-                        {collapsibleSubmodules ? (
-                          <>
-                            <div className={styles.submoduleHeader} onClick={() => toggle(setOpenSubmodules, subKey)}>
-                              <Chevron open={subOpen} small />
-                              <p className={styles.submoduleTitle}>{submodule.submoduleTitle}</p>
-                            </div>
-                            <div className={cx(styles.collapse, subOpen && styles.expanded)}>
-                              {renderLessons(submodule, mIndex, sIndex)}
-                            </div>
-                          </>
-                        ) : (
-                          <>
-                            <p className={styles.submoduleTitle}>{submodule.submoduleTitle}</p>
-                            {renderLessons(submodule, mIndex, sIndex)}
-                          </>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
+            <div key={module.moduleId} className={styles.module}>
+              <h3 className={styles.moduleHeading}>
+                <button type="button" className={styles.moduleHeader} aria-expanded={isOpen} aria-controls={panelId} onClick={() => toggle(mIndex)}>
+                  <IconChevronDown className={cx(styles.chevron, isOpen && styles.chevronOpen)} />
+                  <span className={styles.moduleText}>
+                    <span className={styles.moduleTitle}>{module.moduleTitle}</span>
+                    <span className={styles.moduleMeta}>
+                      {plural(lessons.length, 'lesson')} · {formatDurationShort(minutesIn(lessons))}
+                    </span>
+                  </span>
+                </button>
+              </h3>
+              <div id={panelId} hidden={!isOpen} className={styles.panel}>
+                {module.moduleContent.map((submodule) => (
+                  <div key={submodule.submoduleId} className={styles.submodule}>
+                    <p className={styles.submoduleTitle}>{submodule.submoduleTitle}</p>
+                    <ul className={styles.lessons}>
+                      {submodule.submoduleContent.map((lesson) => (
+                        <LessonItem
+                          key={lesson.lessonId}
+                          lesson={lesson}
+                          actionLabel={actionLabel}
+                          onPlay={canPlay(lesson) ? () => onPlay(lesson) : undefined}
+                        />
+                      ))}
+                    </ul>
+                  </div>
+                ))}
               </div>
             </div>
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }

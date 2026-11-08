@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { IconChevronDown, IconClose, IconPlay } from '@/shared/ui/icons';
 import cx from '@/shared/lib/cx';
-import { shortDuration, type OutlineLesson } from '@/features/enrollments/lib/courseOutline';
+import { formatDurationShort } from '@/shared/lib/format';
+import type { OutlineLesson } from '@/features/enrollments/lib/courseOutline';
 import styles from './CourseContents.module.css';
 
 interface CourseContentsProps {
@@ -78,7 +79,7 @@ export default function CourseContents({ lessons, modules, currentId, completed,
                   <span className={styles.moduleText}>
                     <span className={styles.moduleTitle}>{title}</span>
                     <span className={styles.moduleMeta}>
-                      {done}/{moduleLessons.length} done · {shortDuration(minutes)}
+                      {done}/{moduleLessons.length} done · {formatDurationShort(minutes)}
                     </span>
                   </span>
                   <IconChevronDown className={cx(styles.chevron, open && styles.chevronOpen)} />
@@ -117,7 +118,7 @@ export default function CourseContents({ lessons, modules, currentId, completed,
                             {lesson.lessonUrl ? (
                               <>
                                 <IconPlay className={styles.metaIcon} />
-                                {isCurrent ? 'Playing' : shortDuration(lesson.lessonDuration)}
+                                {isCurrent ? 'Playing' : formatDurationShort(lesson.lessonDuration)}
                               </>
                             ) : (
                               'Video coming soon'
