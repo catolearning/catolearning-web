@@ -51,6 +51,8 @@ const CoursesListView = ({ input }: { input?: string }) => {
 
   return (
     <div className={styles.page}>
+      <div className={styles.backdrop} />
+
       <header className={styles.header}>
         <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
           <Link href="/">Home</Link>
