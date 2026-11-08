@@ -1,3 +1,4 @@
+import type { Ref } from 'react';
 import Image from 'next/image';
 import { assets } from '@/assets/assets';
 import { calculateCourseDuration, calculateRating, calculateNoOfLessons, discountedPrice } from '@/features/courses/lib/courseStats';
@@ -23,11 +24,13 @@ interface PurchaseCardProps {
   previewUrl: string | null;
   isEnrolled: boolean;
   onEnroll: () => void;
+  /** The course page scrolls here when a preview starts. */
+  ref?: Ref<HTMLDivElement>;
 }
 
-export default function PurchaseCard({ course, previewUrl, isEnrolled, onEnroll }: PurchaseCardProps) {
+export default function PurchaseCard({ course, previewUrl, isEnrolled, onEnroll, ref }: PurchaseCardProps) {
   return (
-    <div className={styles.card}>
+    <div ref={ref} className={styles.card}>
       {previewUrl ? (
         <LessonEmbed lessonUrl={previewUrl} autoplay className={styles.player} />
       ) : (

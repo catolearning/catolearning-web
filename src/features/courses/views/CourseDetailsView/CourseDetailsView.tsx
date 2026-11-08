@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { notFound, useRouter } from 'next/navigation';
 import { useToast } from '@/shared/ui/Toast';
 import { useAuth, useSignInModal } from '@/features/auth';
@@ -35,6 +35,17 @@ function CourseDetails({ course }: { course: Course }) {
   const { open: openSignIn } = useSignInModal();
   const { isEnrolledIn } = useMyEnrollments();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const purchaseRef = useRef<HTMLDivElement>(null);
+
+  // Previews play in the purchase card, which can be off-screen (above the
+  // lesson list on phones, or scrolled past): bring it into view.
+  const playPreview = (url: string | null) => {
+    setPreviewUrl(url);
+    const card = purchaseRef.current?.getBoundingClientRect();
+    if (card && (card.top < 0 || card.top > window.innerHeight * 0.5)) {
+      purchaseRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   // Enrollment only means anything for a signed-in student — a signed-out
   // visitor (or an admin previewing this page) was never
@@ -69,7 +80,7 @@ function CourseDetails({ course }: { course: Course }) {
             course={course}
             actionLabel="Preview"
             canPlay={(lesson) => lesson.isPreviewFree && !course.isComingSoon}
-            onPlay={(lesson) => setPreviewUrl(lesson.lessonUrl)}
+            onPlay={(lesson) => playPreview(lesson.lessonUrl)}
             className={styles.syllabus}
           />
         )}
@@ -81,7 +92,7 @@ function CourseDetails({ course }: { course: Course }) {
         </div>
       </div>
 
-      <PurchaseCard course={course} previewUrl={previewUrl} isEnrolled={isEnrolled} onEnroll={handleEnroll} />
+      <PurchaseCard ref={purchaseRef} course={course} previewUrl={previewUrl} isEnrolled={isEnrolled} onEnroll={handleEnroll} />
     </div>
   );
 }
