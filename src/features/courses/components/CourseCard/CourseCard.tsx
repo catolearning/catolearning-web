@@ -27,6 +27,8 @@ const CourseCard = ({ course, headingLevel = 3, priority = false }: CourseCardPr
   const rating = calculateRating(course);
   const lessons = course.courseContent.flatMap((m) => m.moduleContent.flatMap((s) => s.submoduleContent));
   const minutes = lessons.reduce((total, lesson) => total + lesson.lessonDuration, 0);
+  // Coming-soon courses keep their previews closed until launch.
+  const hasPreview = !course.isComingSoon && lessons.some((lesson) => lesson.isPreviewFree);
   const Title = headingLevel === 2 ? 'h2' : 'h3';
 
   return (
@@ -47,6 +49,7 @@ const CourseCard = ({ course, headingLevel = 3, priority = false }: CourseCardPr
         {lessons.length > 0 && (
           <p className={styles.facts}>
             {lessons.length} lesson{lessons.length === 1 ? '' : 's'} · {formatDurationShort(minutes)}
+            {hasPreview && <span className={styles.preview}> · Free preview</span>}
           </p>
         )}
         {/* Same height whichever shows, so a grid of mixed cards stays aligned. A
@@ -64,7 +67,15 @@ const CourseCard = ({ course, headingLevel = 3, priority = false }: CourseCardPr
             <Badge tone="success">New</Badge>
           )}
         </div>
-        <p className={styles.price}>{formatPrice(discountedPrice(course))}</p>
+        <p className={styles.price}>
+          {formatPrice(discountedPrice(course))}
+          {course.discount > 0 && (
+            <span className={styles.originalPrice}>
+              <span className="sr-only">, was </span>
+              {formatPrice(course.coursePrice)}
+            </span>
+          )}
+        </p>
       </div>
     </Link>
   );
