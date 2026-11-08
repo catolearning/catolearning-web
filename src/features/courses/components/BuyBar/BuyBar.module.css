@@ -1,0 +1,76 @@
+/* Slides up from the bottom; sits on the site's 57px tab bar below 768px
+   (where that bar shows) and at the very bottom up to 1280px, where the
+   card itself stays in view. */
+.bar {
+  position: fixed;
+  right: 0;
+  bottom: 57px;
+  left: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--color-gray-200);
+  background: var(--color-white);
+  box-shadow: 0 -4px 16px rgb(17 24 39 / 0.08);
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+  transition: opacity 200ms var(--ease), transform 200ms var(--ease);
+}
+
+.visible {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.price {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.amount {
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: 700;
+  color: var(--color-gray-900);
+}
+
+.original {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-600);
+  text-decoration: line-through;
+}
+
+.button {
+  flex-shrink: 0;
+  padding: 10px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--color-primary);
+  font-weight: 600;
+  color: var(--color-white);
+}
+
+.button:focus-visible {
+  box-shadow: 0 0 0 3px var(--color-primary-ring);
+  outline: none;
+}
+
+@media (min-width: 768px) {
+  .bar {
+    bottom: 0;
+    padding: 12px 32px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .bar {
+    display: none;
+  }
+}

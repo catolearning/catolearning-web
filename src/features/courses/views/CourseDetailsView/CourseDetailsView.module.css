@@ -1,20 +1,10 @@
-/* Stacked (purchase card first) on mobile, side by side from 768px */
+/* Phones: header, purchase card, then the sections, one column.
+   From 1280px: header and sections on the left, the purchase card pinned
+   on the right as you scroll. */
 .page {
   position: relative;
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: space-between;
-  gap: 40px;
-  padding: 40px 32px 0;
+  padding: 24px 16px 96px;
   text-align: left;
-}
-
-@media (min-width: 768px) {
-  .page {
-    flex-direction: row;
-    align-items: flex-start;
-    padding: 80px 144px 0;
-  }
 }
 
 /* Cyan wash fading down behind the top of the page */
@@ -28,38 +18,116 @@
   background-image: linear-gradient(to bottom, rgb(165 243 252 / 0.7), rgb(165 243 252 / 0));
 }
 
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.aside {
+  width: 100%;
+  max-width: 520px;
+}
+
 .main {
-  position: relative;
-  z-index: 10;
-  max-width: 36rem;
   min-width: 0;
-  color: var(--color-gray-500);
 }
 
-.syllabus {
-  padding-top: 32px;
+.section + .section {
+  margin-top: 48px;
 }
 
-.description {
-  padding: 80px 0;
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-}
-
-@media (min-width: 768px) {
-  .description {
-    font-size: var(--text-default);
-    line-height: var(--leading-default);
-  }
-}
-
-.descriptionTitle {
+.sectionTitle {
   font-size: var(--text-h3);
   line-height: var(--leading-h3);
   font-weight: 600;
-  color: var(--color-gray-800);
+  color: var(--color-gray-900);
 }
 
-.descriptionBody {
-  padding-top: 12px;
+/* Long descriptions start folded, fading out at the bottom. */
+.about {
+  position: relative;
+  margin-top: 12px;
+}
+
+.folded {
+  max-height: 14rem;
+  overflow: hidden;
+}
+
+.folded::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 5rem;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0), var(--color-white));
+}
+
+.showMore {
+  margin-top: 8px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 600;
+  color: var(--color-blue-700);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.showMore:focus-visible {
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+
+/* Side padding matches the navbar's at every size, so the edges line up. */
+@media (min-width: 640px) {
+  .page {
+    padding: 32px 40px 96px;
+  }
+}
+
+@media (min-width: 768px) {
+  .page {
+    padding: 40px 56px 96px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .page {
+    padding: 56px 144px 96px;
+  }
+}
+
+/* Two columns once there's room beside the card (the navbar's 144px sides). */
+@media (min-width: 1280px) {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-areas:
+      'header aside'
+      'main aside';
+    grid-template-rows: auto 1fr;
+    gap: 40px 48px;
+  }
+
+  .layout > header {
+    grid-area: header;
+  }
+
+  .aside {
+    grid-area: aside;
+    align-self: start;
+    max-width: none;
+  }
+
+  .main {
+    grid-area: main;
+  }
+}
+
+/* Pinned only where the whole card fits on screen. */
+@media (min-width: 1280px) and (min-height: 800px) {
+  .aside {
+    position: sticky;
+    top: 24px;
+  }
 }

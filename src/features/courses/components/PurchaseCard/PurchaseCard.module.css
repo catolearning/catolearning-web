@@ -1,169 +1,223 @@
 .card {
   position: relative;
   z-index: 10;
-  max-width: var(--max-w-course-card);
   overflow: hidden;
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-xl);
+  background: var(--color-white);
+  box-shadow: var(--shadow-lg);
+  scroll-margin-top: 16px;
+}
+
+/* ---- Thumbnail or the playing preview ---------------------------------- */
+
+.media {
+  position: relative;
+  background: var(--color-black);
 }
 
 .player {
+  display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
+  border: 0;
 }
 
 .thumbnail {
+  display: block;
   width: 100%;
   height: auto;
 }
+
+/* Covers the thumbnail: a dimmed overlay with a big play button. */
+.previewButton {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.6), rgb(0 0 0 / 0.15));
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 600;
+  color: var(--color-white);
+}
+
+.previewIcon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-full);
+  background: var(--color-white);
+  color: var(--color-gray-900);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.3);
+  transition: transform var(--duration) var(--ease);
+}
+
+.previewIcon svg {
+  width: 22px;
+  height: 22px;
+  margin-left: 3px;
+}
+
+.previewButton:hover .previewIcon {
+  transform: scale(1.08);
+}
+
+.previewButton:focus-visible {
+  box-shadow: inset var(--focus-ring);
+  outline: none;
+}
+
+/* ---- Price and button --------------------------------------------------- */
 
 .body {
   padding: 20px;
 }
 
-.deadline {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.clockIcon {
-  width: 14px;
-  height: auto;
-}
-
-.deadlineText {
-  color: var(--color-red-500);
-}
-
-.launching {
-  font-weight: 500;
-  color: var(--color-blue-700);
-}
-
-.enroll:disabled {
-  background: var(--color-gray-200);
-  color: var(--color-gray-700);
-  cursor: not-allowed;
-}
-
-.deadlineStrong {
-  font-weight: 500;
-}
-
 .pricing {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-top: 8px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
 }
 
 .price {
   font-size: var(--text-2xl);
   line-height: var(--leading-2xl);
-  font-weight: 600;
-  color: var(--color-gray-800);
-}
-
-.originalPrice,
-.discount {
-  color: var(--color-gray-500);
+  font-weight: 700;
+  color: var(--color-gray-900);
 }
 
 .originalPrice {
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  color: var(--color-gray-600);
   text-decoration: line-through;
 }
 
-.stats {
+.discount {
+  padding: 0 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-green-50);
+  font-size: var(--text-xs);
+  line-height: 20px;
+  font-weight: 700;
+  color: var(--color-green-700);
+}
+
+.cta {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding-top: 8px;
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  color: var(--color-gray-500);
-}
-
-.stat {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.divider {
-  width: 1px;
-  height: 16px;
-  background: rgb(107 114 128 / 0.4);
-}
-
-.enroll {
+  justify-content: center;
+  gap: 8px;
   width: 100%;
   margin-top: 16px;
-  padding: 12px 0;
-  border-radius: var(--radius-sm);
+  padding: 13px 16px;
+  border-radius: var(--radius-lg);
   background: var(--color-primary);
+  font-weight: 600;
   color: var(--color-white);
-  font-weight: 500;
+  transition: var(--transition);
 }
 
-.perks {
-  padding-top: 24px;
+.cta:hover {
+  background: var(--color-primary-hover);
 }
 
-.perksTitle {
-  font-size: var(--text-lg);
-  line-height: var(--leading-lg);
-  font-weight: 500;
-  color: var(--color-gray-800);
+.cta:focus-visible {
+  box-shadow: 0 0 0 3px var(--color-primary-ring);
+  outline: none;
 }
 
-.perkList {
-  margin-left: 16px;
-  padding-top: 8px;
-  list-style-type: disc;
+.cta:disabled {
+  background: var(--color-gray-200);
+  color: var(--color-gray-700);
+  cursor: not-allowed;
+}
+
+.ctaIcon {
+  width: 18px;
+  height: 18px;
+}
+
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 10px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  text-align: center;
+  color: var(--color-gray-600);
+}
+
+.note a {
+  color: var(--color-blue-700);
+  text-decoration: underline;
+}
+
+.noteIcon {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---- What's included ---------------------------------------------------- */
+
+.includes {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-gray-200);
+}
+
+.includesTitle {
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: 600;
+  color: var(--color-gray-900);
+}
+
+.includesList {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
-  color: var(--color-gray-500);
+  color: var(--color-gray-700);
 }
 
-@media (min-width: 640px) {
-  .card {
-    min-width: 420px;
-  }
+.includesList li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
 }
 
-@media (min-width: 768px) {
-  .card {
-    background: var(--color-white);
-    box-shadow: var(--shadow-card);
-  }
+.check {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  color: var(--color-green-700);
+}
 
-  .price {
-    font-size: var(--text-4xl);
-    line-height: var(--leading-4xl);
-  }
+/* In place of the price for a student who already has the course. */
+.owned {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: 600;
+  color: var(--color-green-700);
+}
 
-  .originalPrice,
-  .discount {
-    font-size: var(--text-lg);
-    line-height: var(--leading-lg);
-  }
-
-  .stats {
-    padding-top: 16px;
-    font-size: var(--text-default);
-    line-height: var(--leading-default);
-  }
-
-  .enroll {
-    margin-top: 24px;
-  }
-
-  .perksTitle {
-    font-size: var(--text-xl);
-    line-height: var(--leading-xl);
-  }
-
-  .perkList {
-    font-size: var(--text-default);
-    line-height: var(--leading-default);
-  }
+.ownedIcon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
 }

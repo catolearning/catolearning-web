@@ -1,101 +1,127 @@
 import type { Ref } from 'react';
 import Image from 'next/image';
-import { assets } from '@/assets/assets';
-import { calculateCourseDuration, calculateRating, calculateNoOfLessons, discountedPrice } from '@/features/courses/lib/courseStats';
-import { formatPrice } from '@/shared/lib/format';
+import Link from 'next/link';
+import { discountedPrice } from '@/features/courses/lib/courseStats';
+import { formatDurationShort, formatPrice } from '@/shared/lib/format';
 import LessonEmbed from '@/shared/ui/LessonEmbed';
+import { IconCheck, IconLock, IconPlay } from '@/shared/ui/icons';
 import type { Course } from '@/features/courses/types';
 import styles from './PurchaseCard.module.css';
 
-const PERKS = [
-  'Lifetime access with free updates.',
-  'Step-by-step, hands-on project guidance.',
-  'Downloadable notes and practice sets.',
-  'Quizzes to test your knowledge.',
-  'Certificate of completion.',
-];
-
-// Sticky-feeling sidebar card on a course page: thumbnail (or the free
-// preview player once a preview lesson is clicked), price, quick stats,
-// the enroll button and what's included.
 interface PurchaseCardProps {
   course: Course;
   /** Free-preview lesson playing in place of the thumbnail. */
   previewUrl: string | null;
   isEnrolled: boolean;
   onEnroll: () => void;
+  /** Plays the course's first free preview; absent when it has none. */
+  onPreview?: () => void;
   /** The course page scrolls here when a preview starts. */
   ref?: Ref<HTMLDivElement>;
+  /** The main button, watched by the phone's buy bar. */
+  ctaRef?: Ref<HTMLElement | null>;
 }
 
-export default function PurchaseCard({ course, previewUrl, isEnrolled, onEnroll, ref }: PurchaseCardProps) {
+// The buying side of a course's page: the thumbnail (or the free preview
+// playing), the price, one button that fits the student's situation, and
+// what the course honestly includes, all computed from the course itself.
+export default function PurchaseCard({ course, previewUrl, isEnrolled, onEnroll, onPreview, ref, ctaRef }: PurchaseCardProps) {
+  const lessons = course.courseContent.flatMap((m) => m.moduleContent.flatMap((s) => s.submoduleContent));
+  const minutes = lessons.reduce((total, lesson) => total + lesson.lessonDuration, 0);
+  const previews = lessons.filter((lesson) => lesson.isPreviewFree).length;
+
+  const includes = [
+    lessons.length > 0 && `${formatDurationShort(minutes)} of on-demand video`,
+    lessons.length > 0 && `${lessons.length} lesson${lessons.length === 1 ? '' : 's'} in ${course.courseContent.length} section${course.courseContent.length === 1 ? '' : 's'}`,
+    previews > 0 && !course.isComingSoon && `${previews} free preview${previews === 1 ? '' : 's'} to try first`,
+    'Lifetime access',
+    'Watch on phone, tablet or laptop',
+    'Picks up where you left off',
+  ].filter(Boolean) as string[];
+
   return (
     <div ref={ref} className={styles.card}>
-      {previewUrl ? (
-        <LessonEmbed lessonUrl={previewUrl} autoplay className={styles.player} />
-      ) : (
-        // Above the fold and the page's largest image: load it right away.
-        <Image
-          className={styles.thumbnail}
-          src={course.courseThumbnail}
-          alt=""
-          width={1056}
-          height={594}
-          sizes="(min-width: 768px) 424px, 100vw"
-          loading="eager"
-          fetchPriority="high"
-        />
-      )}
-      <div className={styles.body}>
-        {course.isComingSoon ? (
-          <p className={styles.launching}>Coming soon. Enrollment opens when the course launches.</p>
+      <div className={styles.media}>
+        {previewUrl ? (
+          <LessonEmbed lessonUrl={previewUrl} autoplay className={styles.player} />
         ) : (
-          <div className={styles.deadline}>
-            <Image className={styles.clockIcon} src={assets.time_left_clock_icon} alt="time left clock icon" width={15} height={18} />
-            <p className={styles.deadlineText}>
-              <span className={styles.deadlineStrong}>5 days</span> left at this price!
+          <>
+            {/* Above the fold and the page's largest image: load it right away. */}
+            <Image
+              className={styles.thumbnail}
+              src={course.courseThumbnail}
+              alt=""
+              width={1056}
+              height={594}
+              sizes="(min-width: 1024px) 400px, 100vw"
+              loading="eager"
+              fetchPriority="high"
+            />
+            {onPreview && (
+              <button type="button" className={styles.previewButton} onClick={onPreview}>
+                <span className={styles.previewIcon} aria-hidden="true">
+                  <IconPlay />
+                </span>
+                Preview this course
+              </button>
+            )}
+          </>
+        )}
+      </div>
+
+      <div className={styles.body}>
+        {isEnrolled ? (
+          <p className={styles.owned}>
+            <IconCheck className={styles.ownedIcon} />
+            You own this course. Lifetime access.
+          </p>
+        ) : (
+          <div className={styles.pricing}>
+            <p className={styles.price}>{formatPrice(discountedPrice(course))}</p>
+            {course.discount > 0 && (
+              <>
+                <p className={styles.originalPrice}>
+                  <span className="sr-only">Original price </span>
+                  {formatPrice(course.coursePrice)}
+                </p>
+                <p className={styles.discount}>{course.discount}% off</p>
+              </>
+            )}
+          </div>
+        )}
+
+        {course.isComingSoon ? (
+          <>
+            <button type="button" className={styles.cta} disabled ref={ctaRef as Ref<HTMLButtonElement>}>
+              Coming soon
+            </button>
+            <p className={styles.note}>Enrollment opens when the course launches.</p>
+          </>
+        ) : isEnrolled ? (
+          <Link href={`/player/${course._id}`} className={styles.cta} ref={ctaRef as Ref<HTMLAnchorElement>}>
+            <IconPlay className={styles.ctaIcon} />
+            Go to course
+          </Link>
+        ) : (
+          <>
+            <button type="button" onClick={onEnroll} className={styles.cta} ref={ctaRef as Ref<HTMLButtonElement>}>
+              Enroll now
+            </button>
+            <p className={styles.note}>
+              <IconLock className={styles.noteIcon} />
+              Secure payment via Razorpay · <Link href="/refund-policy">Refund policy</Link>
             </p>
-          </div>
+          </>
         )}
 
-        <div className={styles.pricing}>
-          <p className={styles.price}>{formatPrice(discountedPrice(course))}</p>
-          {course.discount > 0 && (
-            <>
-              <p className={styles.originalPrice}>{formatPrice(course.coursePrice)}</p>
-              <p className={styles.discount}>{course.discount}% off</p>
-            </>
-          )}
-        </div>
-
-        {calculateNoOfLessons(course) > 0 && (
-          <div className={styles.stats}>
-            <div className={styles.stat}>
-              <Image src={assets.star} alt="star icon" width={18} height={17} />
-              <p>{calculateRating(course)}</p>
-            </div>
-            <div className={styles.divider} />
-            <div className={styles.stat}>
-              <Image src={assets.time_clock_icon} alt="clock icon" width={18} height={18} />
-              <p>{calculateCourseDuration(course)}</p>
-            </div>
-            <div className={styles.divider} />
-            <div className={styles.stat}>
-              <Image src={assets.lesson_icon} alt="clock icon" width={21} height={18} />
-              <p>{calculateNoOfLessons(course)} lessons</p>
-            </div>
-          </div>
-        )}
-
-        <button type="button" onClick={onEnroll} className={styles.enroll} disabled={course.isComingSoon}>
-          {course.isComingSoon ? 'Coming soon' : isEnrolled ? 'Already Enrolled' : 'Enroll Now'}
-        </button>
-
-        <div className={styles.perks}>
-          <p className={styles.perksTitle}>What&apos;s in the course?</p>
-          <ul className={styles.perkList}>
-            {PERKS.map((perk) => (
-              <li key={perk}>{perk}</li>
+        <div className={styles.includes}>
+          <h2 className={styles.includesTitle}>This course includes</h2>
+          <ul className={styles.includesList}>
+            {includes.map((item) => (
+              <li key={item}>
+                <IconCheck className={styles.check} />
+                {item}
+              </li>
             ))}
           </ul>
         </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { notFound, useRouter } from 'next/navigation';
 import { useToast } from '@/shared/ui/Toast';
 import { useAuth, useSignInModal } from '@/features/auth';
@@ -10,13 +10,22 @@ import QueryState from '@/shared/ui/QueryState';
 import CourseHeader from '@/features/courses/components/CourseHeader';
 import CourseSyllabus from '@/features/courses/components/CourseSyllabus';
 import PurchaseCard from '@/features/courses/components/PurchaseCard';
+import CourseEducator from '@/features/courses/components/CourseEducator';
+import BuyBar from '@/features/courses/components/BuyBar';
+import { plainText } from '@/features/courses/lib/courseText';
 import cx from '@/shared/lib/cx';
-import type { Course } from '@/features/courses/types';
+import type { Course, Lesson } from '@/features/courses/types';
 import styles from './CourseDetailsView.module.css';
 
-// A course's public page: header, module accordion (each holding
-// submodules of lessons), lesson preview player, and the enroll button —
-// which hands off to the checkout page rather than enrolling directly.
+/** The header's subtitle shows this much of the description; "About" only appears when there's more. */
+const SUBTITLE_CHARS = 220;
+/** Longer descriptions start folded, with Show more. */
+const FOLD_CHARS = 700;
+
+// A course's public page. Phones: title and facts, the purchase card, then
+// the content, the description and the educator, with a buy bar once the
+// card's button has scrolled away. Wide screens: the same on the left and
+// the purchase card pinned on the right. Enrolling hands off to checkout.
 export default function CourseDetailsView({ courseId }: { courseId: string }) {
   // Keeps free-preview links fresh on a page left open.
   const courseQuery = useCourse(courseId, { refreshEveryMs: LINK_REFRESH_MS });
@@ -35,10 +44,29 @@ function CourseDetails({ course }: { course: Course }) {
   const { open: openSignIn } = useSignInModal();
   const { isEnrolledIn } = useMyEnrollments();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const purchaseRef = useRef<HTMLDivElement>(null);
+  const ctaRef = useRef<HTMLElement | null>(null);
+  const [showBuyBar, setShowBuyBar] = useState(false);
+
+  // Enrollment only means anything for a signed-in student; a signed-out
+  // visitor (or an admin previewing this page) was never enrolled.
+  const isEnrolled = isEnrolledIn(course._id);
+  const canPreview = (lesson: Lesson) => lesson.isPreviewFree && !course.isComingSoon && Boolean(lesson.lessonUrl);
+  const firstPreview = course.courseContent.flatMap((m) => m.moduleContent.flatMap((s) => s.submoduleContent)).find(canPreview);
+  const description = plainText(course.courseDescription);
+
+  // The buy bar appears once the card's button is above the screen (scrolled past), not before it's been seen.
+  useEffect(() => {
+    const cta = ctaRef.current;
+    if (!cta || course.isComingSoon) return;
+    const observer = new IntersectionObserver(([entry]) => setShowBuyBar(!entry.isIntersecting && entry.boundingClientRect.top < 0));
+    observer.observe(cta);
+    return () => observer.disconnect();
+  }, [course.isComingSoon, isEnrolled]);
 
   // Previews play in the purchase card, which can be off-screen (above the
-  // lesson list on phones, or scrolled past): bring it into view.
+  // content on phones, or scrolled past): bring it into view.
   const playPreview = (url: string | null) => {
     setPreviewUrl(url);
     const card = purchaseRef.current?.getBoundingClientRect();
@@ -46,11 +74,6 @@ function CourseDetails({ course }: { course: Course }) {
       purchaseRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
-
-  // Enrollment only means anything for a signed-in student — a signed-out
-  // visitor (or an admin previewing this page) was never
-  // enrolled in anything.
-  const isEnrolled = isEnrolledIn(course._id);
 
   const handleEnroll = () => {
     if (!isSignedIn) {
@@ -61,10 +84,6 @@ function CourseDetails({ course }: { course: Course }) {
       toast.info('Switch to a student account to enroll');
       return;
     }
-    if (isEnrolled) {
-      toast.warn('Already Enrolled');
-      return;
-    }
     router.push(`/checkout/${course._id}`);
   };
 
@@ -72,27 +91,56 @@ function CourseDetails({ course }: { course: Course }) {
     <div className={styles.page}>
       <div className={styles.backdrop} />
 
-      <div className={styles.main}>
-        <CourseHeader course={course} />
-        {/* A coming-soon course may have no curriculum yet, and its previews stay closed until launch. */}
-        {course.courseContent.length > 0 && (
-          <CourseSyllabus
-            course={course}
-            actionLabel="Preview"
-            canPlay={(lesson) => lesson.isPreviewFree && !course.isComingSoon}
-            onPlay={(lesson) => playPreview(lesson.lessonUrl)}
-            className={styles.syllabus}
-          />
-        )}
+      <div className={styles.layout}>
+        <CourseHeader course={course} isEnrolled={isEnrolled} />
 
-        <div className={styles.description}>
-          <h2 className={styles.descriptionTitle}>Course Description</h2>
-          {/* .rich-text (styles/globals.css) owns this block's type */}
-          <div className={cx('rich-text', styles.descriptionBody)} dangerouslySetInnerHTML={{ __html: course.courseDescription }} />
+        <aside className={styles.aside} aria-label="Enroll">
+          <PurchaseCard
+            ref={purchaseRef}
+            ctaRef={ctaRef}
+            course={course}
+            previewUrl={previewUrl}
+            isEnrolled={isEnrolled}
+            onEnroll={handleEnroll}
+            onPreview={firstPreview ? () => playPreview(firstPreview.lessonUrl) : undefined}
+          />
+        </aside>
+
+        <div className={styles.main}>
+          {/* A coming-soon course may have no curriculum yet, and its previews stay closed until launch. */}
+          {course.courseContent.length > 0 && (
+            <CourseSyllabus
+              course={course}
+              actionLabel="Preview"
+              canPlay={canPreview}
+              onPlay={(lesson) => playPreview(lesson.lessonUrl)}
+              className={styles.section}
+            />
+          )}
+
+          {/* The header already shows a short description in full. */}
+          {description.length > SUBTITLE_CHARS && (
+            <section className={styles.section} aria-labelledby="about-heading">
+              <h2 id="about-heading" className={styles.sectionTitle}>
+                About this course
+              </h2>
+              <div className={cx(styles.about, description.length > FOLD_CHARS && !aboutOpen && styles.folded)}>
+                {/* .rich-text (styles/globals.css) owns this block's type */}
+                <div className="rich-text" dangerouslySetInnerHTML={{ __html: course.courseDescription }} />
+              </div>
+              {description.length > FOLD_CHARS && (
+                <button type="button" className={styles.showMore} aria-expanded={aboutOpen} onClick={() => setAboutOpen((open) => !open)}>
+                  {aboutOpen ? 'Show less' : 'Show more'}
+                </button>
+              )}
+            </section>
+          )}
+
+          {course.educator && <CourseEducator educator={course.educator} className={styles.section} />}
         </div>
       </div>
 
-      <PurchaseCard ref={purchaseRef} course={course} previewUrl={previewUrl} isEnrolled={isEnrolled} onEnroll={handleEnroll} />
+      {!course.isComingSoon && <BuyBar course={course} isEnrolled={isEnrolled} visible={showBuyBar} onEnroll={handleEnroll} />}
     </div>
   );
 }

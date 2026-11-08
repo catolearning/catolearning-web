@@ -50,7 +50,8 @@ export interface Course {
   /** Listed ahead of launch: visible, but not buyable and with no previews. Never true alongside isPublished. */
   isComingSoon: boolean;
   educatorId: Id;
-  educator: PersonSummary | null;
+  /** With the educator's bio, for the course page's "Your educator". */
+  educator: (PersonSummary & { bio?: string }) | null;
   courseContent: Module[];
   courseRatings: CourseRating[];
   enrollmentCount: number;

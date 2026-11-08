@@ -79,7 +79,7 @@ export const toCourse = (row: CourseRow, canWatch: boolean): Course => ({
   isPublished: row.isPublished,
   isComingSoon: row.isComingSoon,
   educatorId: row.educatorId,
-  educator: person(row.educator),
+  educator: row.educator ? { ...person(row.educator)!, bio: row.educator.bio || undefined } : null,
   courseContent: withLessonUrls(row.courseContent as unknown as Module[], canWatch, row.isPublished),
   courseRatings: row.ratings.map((r) => ({ userId: r.userId, rating: r.rating })),
   enrollmentCount: row._count.enrollments,
