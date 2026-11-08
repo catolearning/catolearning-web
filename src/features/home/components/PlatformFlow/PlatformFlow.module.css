@@ -1,6 +1,6 @@
 .section {
   width: 100%;
-  max-width: 64rem;
+  max-width: 72rem;
   margin: 0 auto;
   padding: 64px 16px;
   scroll-margin-top: 16px;
@@ -16,52 +16,73 @@
   color: var(--color-blue-700);
 }
 
-/* Three cards; one column on phones. */
 .steps {
   display: grid;
-  gap: 16px;
+  gap: 20px;
   margin-top: 40px;
   text-align: left;
 }
 
+/* ---- Step card ---------------------------------------------------------- */
+
 .step {
-  position: relative;
-  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   border: 1px solid var(--color-gray-200);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-2xl);
   background: var(--color-white);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-md);
+  transition: var(--transition);
 }
 
-/* The step's number, large and faint in the corner. */
-.number {
-  position: absolute;
-  top: 12px;
-  right: 20px;
-  font-family: var(--font-serif);
-  font-size: 48px;
-  line-height: 1;
-  font-weight: 700;
-  color: var(--color-blue-100);
+.step:hover {
+  box-shadow: var(--shadow-xl);
 }
 
-.icon {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-lg);
+/* The preview sits on a soft, dotted "desk" with a fixed height, so the
+   cards line up and nothing shifts when the real courses load. */
+.stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 276px;
+  padding: 18px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 1px 1px, rgb(37 99 235 / 0.12) 1px, transparent 0) 0 0 / 16px 16px,
+    linear-gradient(160deg, var(--color-blue-50), var(--color-white) 70%);
+  border-bottom: 1px solid var(--color-gray-200);
+  pointer-events: none;
+  user-select: none;
+}
+
+.stage > * {
+  transition: transform 300ms var(--ease);
+}
+
+.step:hover .stage > * {
+  transform: translateY(-4px);
+}
+
+.body {
+  padding: 20px 24px 24px;
+}
+
+.stepNumber {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
   background: var(--color-blue-50);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 700;
   color: var(--color-blue-700);
 }
 
-.icon svg {
-  width: 24px;
-  height: 24px;
-}
-
 .title {
-  margin-top: 16px;
+  margin-top: 10px;
   font-size: var(--text-lg);
   line-height: var(--leading-lg);
   font-weight: 600;
@@ -75,13 +96,364 @@
   color: var(--color-gray-700);
 }
 
+/* ---- Shared look of the miniature UI ------------------------------------ */
+
+.window,
+.purchase,
+.player {
+  position: relative;
+  width: 100%;
+  max-width: 300px;
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+  box-shadow: 0 12px 32px rgb(17 24 39 / 0.14), 0 2px 6px rgb(17 24 39 / 0.06);
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--color-gray-800);
+}
+
+/* ---- Step 1: search and course cards ------------------------------------ */
+
+.window {
+  padding: 10px;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px 4px 8px;
+  border: 1px solid var(--color-gray-300);
+  border-radius: 6px;
+}
+
+.searchIcon {
+  width: 12px;
+  height: 12px;
+  color: var(--color-gray-500);
+}
+
+.searchText {
+  flex: 1;
+  color: var(--color-gray-500);
+}
+
+.searchButton {
+  padding: 3px 10px;
+  border-radius: 4px;
+  background: var(--color-primary);
+  font-weight: 600;
+  color: var(--color-white);
+}
+
+.miniCards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.miniCard {
+  overflow: hidden;
+  border: 1px solid var(--color-gray-200);
+  border-radius: 6px;
+}
+
+.miniThumb {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.miniBody {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px;
+}
+
+.miniTitle {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  height: 28px;
+  font-weight: 600;
+  color: var(--color-gray-900);
+}
+
+.miniEducator {
+  overflow: hidden;
+  font-size: 10px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--color-gray-500);
+}
+
+.miniRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.miniBadge {
+  padding: 0 5px;
+  border-radius: var(--radius-full);
+  background: var(--color-green-50);
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--color-green-700);
+}
+
+.miniPrice {
+  font-weight: 700;
+  color: var(--color-gray-900);
+}
+
+/* ---- Step 2: purchase card ---------------------------------------------- */
+
+.purchase {
+  max-width: 230px;
+  overflow: visible;
+}
+
+.purchaseMedia {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.purchaseThumb {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.purchaseOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.1));
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--color-white);
+}
+
+.purchasePlay {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background: var(--color-white);
+  color: var(--color-gray-900);
+}
+
+.purchasePlay svg {
+  width: 12px;
+  height: 12px;
+  margin-left: 2px;
+}
+
+.purchaseBody {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+}
+
+.purchasePrice {
+  font-size: 15px;
+  line-height: 18px;
+  font-weight: 700;
+  color: var(--color-gray-900);
+}
+
+.purchaseButton {
+  padding: 6px;
+  border-radius: 5px;
+  background: var(--color-primary);
+  text-align: center;
+  font-weight: 600;
+  color: var(--color-white);
+}
+
+.purchaseNote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 9px;
+  color: var(--color-gray-600);
+}
+
+.lockIcon {
+  width: 10px;
+  height: 10px;
+}
+
+/* A "done" toast floating over the card's corner. */
+.toast {
+  position: absolute;
+  right: -28px;
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border: 1px solid var(--color-green-200);
+  border-radius: var(--radius-full);
+  background: var(--color-white);
+  box-shadow: 0 6px 16px rgb(17 24 39 / 0.15);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--color-green-700);
+}
+
+.toastIcon {
+  width: 12px;
+  height: 12px;
+}
+
+/* ---- Step 3: player ----------------------------------------------------- */
+
+.player {
+  max-width: 236px;
+  overflow: hidden;
+}
+
+.video {
+  position: relative;
+  background: var(--color-black);
+}
+
+.videoFrame {
+  display: block;
+  width: 100%;
+  height: auto;
+  opacity: 0.85;
+}
+
+.resume {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 0.7);
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--color-white);
+}
+
+.videoBar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px 4px;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.7), transparent);
+}
+
+.videoTrack {
+  flex: 1;
+  height: 3px;
+  border-radius: var(--radius-full);
+  background: rgb(255 255 255 / 0.35);
+}
+
+.videoFill {
+  display: block;
+  width: 46%;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-red-500);
+}
+
+.videoTime {
+  font-size: 9px;
+  color: var(--color-white);
+}
+
+.lessonList li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-top: 1px solid var(--color-gray-100);
+}
+
+.lessonPlaying {
+  position: relative;
+  background: var(--color-blue-50);
+}
+
+.lessonPlaying::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: var(--color-primary);
+}
+
+.tick,
+.tickDone {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--color-gray-400);
+  border-radius: var(--radius-full);
+}
+
+.tickDone {
+  border-color: var(--color-green-700);
+  background: var(--color-green-700);
+  color: var(--color-white);
+}
+
+.tickDone svg {
+  width: 9px;
+  height: 9px;
+  stroke-width: 3;
+}
+
+.lessonName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.lessonPlaying .lessonName {
+  font-weight: 600;
+  color: var(--color-gray-900);
+}
+
+.playing {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--color-blue-700);
+}
+
 @media (min-width: 768px) {
   .section {
     padding: 80px 32px;
   }
 
   .steps {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 24px;
   }
 }
