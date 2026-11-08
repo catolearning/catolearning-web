@@ -36,7 +36,9 @@
 }
 
 .title {
-  min-height: 3rem;
+  /* Exactly two lines tall: any more and the clipped third line peeks out. */
+  min-height: calc(var(--leading-sm) * 2);
+  max-height: calc(var(--leading-sm) * 2);
   overflow: hidden;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -54,6 +56,12 @@
   line-height: var(--leading-xs);
 }
 
+.facts {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-gray-600);
+}
+
 .educator {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -66,6 +74,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  min-height: 22px;
 }
 
 .ratingValue {
@@ -105,6 +114,8 @@
   }
 
   .title {
+    min-height: calc(var(--leading-base) * 2);
+    max-height: calc(var(--leading-base) * 2);
     font-size: var(--text-base);
     line-height: var(--leading-base);
   }

@@ -18,7 +18,8 @@ export const calculateCourseDuration = (course: Course) =>
 export const calculateRating = (course: Pick<Course, 'courseRatings'>) => {
   if (!course.courseRatings || course.courseRatings.length === 0) return 0;
   const total = course.courseRatings.reduce((sum, r) => sum + r.rating, 0);
-  return Math.floor(total / course.courseRatings.length);
+  // One decimal (4.6), not rounded down to a whole star count.
+  return Math.round((total / course.courseRatings.length) * 10) / 10;
 };
 
 export const calculateNoOfLessons = (course: Course) =>

@@ -15,7 +15,7 @@ const CoursesSection = () => {
   return (
     <div className={styles.section}>
       <SectionHeader title="Learn from top economics faculty">
-        Discover our top-rated economics courses for IES, UPSC, UGC NET/SET, and HSST — each one mapped to the exact exam syllabus.
+        Economics courses for IES, UPSC, UGC NET/SET, and HSST, each one mapped to the exact exam syllabus. Watch a free preview before you enroll.
       </SectionHeader>
       <div className={styles.carousel}>
         <QueryState queries={[coursesQuery]}>{(courses) => <FeaturedCoursesCarousel courses={courses} />}</QueryState>

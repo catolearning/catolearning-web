@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { calculateRating, discountedPrice } from '@/features/courses/lib/courseStats';
-import { formatPrice } from '@/shared/lib/format';
+import { formatDurationShort, formatPrice } from '@/shared/lib/format';
 import type { Course } from '@/features/courses/types';
 import Badge from '@/shared/ui/Badge';
 import StarRating from '@/shared/ui/StarRating';
@@ -25,6 +25,8 @@ interface CourseCardProps {
 
 const CourseCard = ({ course, headingLevel = 3, priority = false }: CourseCardProps) => {
   const rating = calculateRating(course);
+  const lessons = course.courseContent.flatMap((m) => m.moduleContent.flatMap((s) => s.submoduleContent));
+  const minutes = lessons.reduce((total, lesson) => total + lesson.lessonDuration, 0);
   const Title = headingLevel === 2 ? 'h2' : 'h3';
 
   return (
@@ -42,18 +44,26 @@ const CourseCard = ({ course, headingLevel = 3, priority = false }: CourseCardPr
       <div className={styles.body}>
         <Title className={styles.title}>{course.courseTitle}</Title>
         <p className={styles.educator}>{course.educator?.name}</p>
-        {course.isComingSoon ? (
-          // Same height as the rating row, so a grid of mixed cards stays aligned.
-          <div className={styles.rating}>
-            <Badge tone="info">Coming soon</Badge>
-          </div>
-        ) : (
-          <div className={styles.rating}>
-            <p className={styles.ratingValue}>{rating}</p>
-            <StarRating rating={rating} />
-            <p className={styles.ratingCount}>({course.courseRatings.length})</p>
-          </div>
+        {lessons.length > 0 && (
+          <p className={styles.facts}>
+            {lessons.length} lesson{lessons.length === 1 ? '' : 's'} · {formatDurationShort(minutes)}
+          </p>
         )}
+        {/* Same height whichever shows, so a grid of mixed cards stays aligned. A
+            course without ratings says "New" rather than showing zero stars. */}
+        <div className={styles.rating}>
+          {course.isComingSoon ? (
+            <Badge tone="info">Coming soon</Badge>
+          ) : course.courseRatings.length ? (
+            <>
+              <p className={styles.ratingValue}>{rating.toFixed(1)}</p>
+              <StarRating rating={rating} />
+              <p className={styles.ratingCount}>({course.courseRatings.length})</p>
+            </>
+          ) : (
+            <Badge tone="success">New</Badge>
+          )}
+        </div>
         <p className={styles.price}>{formatPrice(discountedPrice(course))}</p>
       </div>
     </Link>

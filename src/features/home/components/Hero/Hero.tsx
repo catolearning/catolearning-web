@@ -26,7 +26,7 @@ const Hero = () => {
           </span>
         </h1>
         <p className={styles.introDesktop}>
-          Catolearning brings together expert economics faculty, syllabus-mapped content, and a focused community to help you clear India&apos;s toughest competitive exams.
+          CatoLearning brings together expert economics faculty and syllabus-mapped video lessons you can try free, to help you clear India&apos;s toughest competitive exams.
         </p>
         <p className={styles.introMobile}>
           Expert economics faculty and syllabus-mapped courses to help you clear India&apos;s toughest exams.
@@ -35,9 +35,9 @@ const Hero = () => {
           <Link href="/course-list" className={styles.primary}>
             Explore Courses
           </Link>
-          <Link href="/#trusted-by" className={styles.secondary}>
-            Learn more
-            <Image src={assets.arrow_icon} alt="arrow_icon" width={15} height={11} />
+          <Link href="/#how-it-works" className={styles.secondary}>
+            How it works
+            <Image src={assets.arrow_icon} alt="" width={15} height={11} />
           </Link>
         </div>
         <div className={styles.socialProof}>

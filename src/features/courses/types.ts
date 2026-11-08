@@ -72,5 +72,8 @@ export interface CourseSummary {
 export interface PlatformStats {
   totalStudents: number;
   totalCourses: number;
+  /** Length of every published lesson together. */
+  totalMinutes: number;
+  ratingCount: number;
   averageRating: string;
 }

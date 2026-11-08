@@ -286,23 +286,10 @@ video {
    changes is what restarts the fill from 0% instead of jumping. */
 /* Scales instead of animating width: transform runs on the compositor,
    width would re-run layout every frame. */
-@keyframes platform-flow-progress {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-
-.platform-flow-progress {
-  transform-origin: left;
-  animation-name: platform-flow-progress;
-  animation-timing-function: linear;
-  animation-fill-mode: forwards;
-}
-
-/* Visitors who ask for less motion get still rows and a full progress bar. */
+/* Visitors who ask for less motion get still rows. */
 @media (prefers-reduced-motion: reduce) {
   .marquee-track,
-  .marquee-track-x4,
-  .platform-flow-progress {
+  .marquee-track-x4 {
     animation: none;
   }
 }
