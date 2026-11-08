@@ -149,3 +149,7 @@
     line-height: var(--leading-lg);
   }
 }
+
+.nowrap {
+  white-space: nowrap;
+}

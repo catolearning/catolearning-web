@@ -1,49 +1,161 @@
 'use client';
 
-import Image from 'next/image';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { assets } from '@/assets/assets';
 import { useCourses } from '@/features/courses/queries/courses';
-import QueryState from '@/shared/ui/QueryState';
-import SearchBar from '@/layouts/site/SearchBar';
 import CourseCard from '@/features/courses/components/CourseCard';
+import { findCourses, hasFreePreview, SORT_LABELS, type SortKey } from '@/features/courses/lib/courseFinder';
+import ErrorState from '@/shared/ui/ErrorState';
+import cx from '@/shared/lib/cx';
+import { IconClose, IconSearch } from '@/shared/ui/icons';
 import styles from './CoursesListView.module.css';
 
-// The course catalog, optionally filtered by a search term from the URL.
+/** Typing settles this long before the URL follows (so the back button isn't flooded). */
+const URL_DELAY_MS = 400;
+
+// The course catalogue. Searching filters as you type (titles, educators,
+// descriptions and lesson names), alongside an educator filter, "free
+// preview only" and sorting. The search lives in the URL
+// (/course-list/<query>), so results can be shared and survive a reload.
 const CoursesListView = ({ input }: { input?: string }) => {
-  const coursesQuery = useCourses({ search: input, publishedOnly: true });
+  const coursesQuery = useCourses({ publishedOnly: true });
+  const [query, setQuery] = useState(input ?? '');
+  const [educatorId, setEducatorId] = useState('');
+  const [previewOnly, setPreviewOnly] = useState(false);
+  const [sort, setSort] = useState<SortKey>('recommended');
+
+  const courses = useMemo(() => coursesQuery.data ?? [], [coursesQuery.data]);
+  const results = useMemo(() => findCourses(courses, { query, educatorId, previewOnly, sort }), [courses, query, educatorId, previewOnly, sort]);
+  const educators = useMemo(() => {
+    const byId = new Map(courses.flatMap((c) => (c.educator ? [[c.educator._id, c.educator.name] as const] : [])));
+    return [...byId].sort((a, b) => a[1].localeCompare(b[1]));
+  }, [courses]);
+  const anyPreview = courses.some(hasFreePreview);
+  const filtered = Boolean(query.trim() || educatorId || previewOnly);
+
+  // Keep the URL in step with the search without reloading the page.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const q = query.trim();
+      const path = q ? `/course-list/${encodeURIComponent(q)}` : '/course-list';
+      if (window.location.pathname !== path) window.history.replaceState(window.history.state, '', path);
+    }, URL_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [query]);
+
+  const clearAll = () => {
+    setQuery('');
+    setEducatorId('');
+    setPreviewOnly(false);
+  };
 
   return (
     <div className={styles.page}>
-      <div className={styles.header}>
-        <div>
-          <h1 className={styles.title}>Course List</h1>
-          <p className={styles.breadcrumb}>
-            <Link href="/" className={styles.crumbLink}>
-              Home
-            </Link>{' '}
-            / <span>Course List</span>
-          </p>
+      <div className={styles.backdrop} />
+
+      <header className={styles.header}>
+        <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
+          <Link href="/">Home</Link>
+          <span aria-hidden="true">›</span>
+          <span aria-current="page">Courses</span>
+        </nav>
+        <h1 className={styles.title}>Explore courses</h1>
+        <p className={styles.lead}>Economics courses for IES, UPSC, UGC NET/SET and HSST, mapped to the exam syllabus. Every course with a free preview can be tried first.</p>
+
+        <form className={styles.search} role="search" onSubmit={(e) => e.preventDefault()}>
+          <IconSearch className={styles.searchIcon} />
+          <label htmlFor="course-search" className="sr-only">
+            Search courses
+          </label>
+          <input
+            id="course-search"
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search by course, topic or educator"
+            className={styles.searchInput}
+            autoComplete="off"
+          />
+          {query && (
+            <button type="button" className={styles.clear} onClick={() => setQuery('')} aria-label="Clear search">
+              <IconClose />
+            </button>
+          )}
+        </form>
+      </header>
+
+      <div className={styles.toolbar}>
+        <div className={styles.filters}>
+          {educators.length > 1 && (
+            <label className={styles.select}>
+              <span className="sr-only">Educator</span>
+              <select value={educatorId} onChange={(e) => setEducatorId(e.target.value)}>
+                <option value="">All educators</option>
+                {educators.map(([id, name]) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {anyPreview && (
+            <button type="button" aria-pressed={previewOnly} className={cx(styles.toggle, previewOnly && styles.toggleOn)} onClick={() => setPreviewOnly((on) => !on)}>
+              Free preview
+            </button>
+          )}
+          <label className={styles.select}>
+            <span className={styles.sortLabel}>Sort:</span>
+            <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label="Sort courses">
+              {(Object.keys(SORT_LABELS) as SortKey[]).map((key) => (
+                <option key={key} value={key}>
+                  {SORT_LABELS[key]}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
-        <SearchBar data={input} />
+        {coursesQuery.data && (
+          <p className={styles.count} role="status">
+            {results.length} {results.length === 1 ? 'course' : 'courses'}
+            {query.trim() && <> for “{query.trim()}”</>}
+            {filtered && (
+              <button type="button" className={styles.clearAll} onClick={clearAll}>
+                Clear filters
+              </button>
+            )}
+          </p>
+        )}
       </div>
-      {input && (
-        <div className={styles.filter}>
-          <p>{input}</p>
-          <Link href="/course-list">
-            <Image className={styles.clear} src={assets.cross_icon} alt="Clear filter" width={11} height={11} />
-          </Link>
+
+      {coursesQuery.error ? (
+        <ErrorState message={coursesQuery.error.message} onRetry={() => coursesQuery.refetch()} />
+      ) : !coursesQuery.data ? (
+        // The grid's shape while loading, so nothing jumps when the cards arrive.
+        <div className={styles.grid} aria-busy="true" aria-label="Loading courses">
+          {Array.from({ length: 8 }, (_, i) => (
+            <div key={i} className={styles.skeleton}>
+              <span className={styles.skeletonThumb} />
+              <span className={styles.skeletonLine} />
+              <span className={cx(styles.skeletonLine, styles.short)} />
+            </div>
+          ))}
+        </div>
+      ) : results.length ? (
+        <div className={styles.grid}>
+          {results.map((course, i) => (
+            <CourseCard key={course._id} course={course} headingLevel={2} priority={i < 4} />
+          ))}
+        </div>
+      ) : (
+        <div className={styles.empty}>
+          <h2 className={styles.emptyTitle}>No courses match{query.trim() ? ` “${query.trim()}”` : ' these filters'}</h2>
+          <p className={styles.emptyText}>Try a shorter search, another topic (like “demand” or “growth”), or clear the filters.</p>
+          <button type="button" className={styles.emptyButton} onClick={clearAll}>
+            Show all courses
+          </button>
         </div>
       )}
-      <QueryState queries={[coursesQuery]}>
-        {(courses) => (
-          <div className={styles.grid}>
-            {courses.map((course, i) => (
-              <CourseCard key={course._id} course={course} headingLevel={2} priority={i < 4} />
-            ))}
-          </div>
-        )}
-      </QueryState>
     </div>
   );
 };

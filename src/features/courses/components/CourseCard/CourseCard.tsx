@@ -48,7 +48,7 @@ const CourseCard = ({ course, headingLevel = 3, priority = false }: CourseCardPr
         <p className={styles.educator}>{course.educator?.name}</p>
         {lessons.length > 0 && (
           <p className={styles.facts}>
-            {lessons.length} lesson{lessons.length === 1 ? '' : 's'} · {formatDurationShort(minutes)}
+            {lessons.length} lesson{lessons.length === 1 ? '' : 's'} · <span className={styles.nowrap}>{formatDurationShort(minutes)}</span>
             {hasPreview && <span className={styles.preview}> · Free preview</span>}
           </p>
         )}
