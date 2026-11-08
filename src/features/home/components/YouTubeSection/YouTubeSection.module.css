@@ -1,0 +1,282 @@
+.section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 64px 16px;
+  background: var(--color-white);
+}
+
+/* ---- Channel bar -------------------------------------------------------- */
+
+.channel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 1100px;
+  margin-top: 32px;
+  padding: 12px 12px 12px 16px;
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-xl);
+  background: var(--color-gray-50);
+  text-align: left;
+}
+
+.mark {
+  flex-shrink: 0;
+  width: 36px;
+  height: 26px;
+}
+
+.channelText {
+  flex: 1;
+  min-width: 0;
+}
+
+.channelName {
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: 600;
+  color: var(--color-gray-900);
+}
+
+.channelFacts {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-600);
+}
+
+.subscribe {
+  flex-shrink: 0;
+  padding: 9px 20px;
+  border-radius: var(--radius-full);
+  background: var(--color-gray-900);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 600;
+  color: var(--color-white);
+  transition: var(--transition);
+}
+
+.subscribe:hover {
+  background: var(--color-red-700);
+}
+
+/* ---- Featured player and list ------------------------------------------- */
+
+.layout {
+  display: grid;
+  gap: 24px;
+  width: 100%;
+  max-width: 1100px;
+  margin-top: 16px;
+  text-align: left;
+}
+
+.frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--color-slate-900);
+}
+
+.iframe,
+.poster,
+.skeleton {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.skeleton {
+  display: block;
+  background: var(--color-gray-200);
+}
+
+.poster {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+/* hqdefault is 4:3 with black bars; covering a 16:9 box crops them off. */
+.posterImage {
+  object-fit: cover;
+}
+
+.bigPlay {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 50px;
+  border-radius: 14px;
+  background: var(--color-red-600);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
+  color: var(--color-white);
+  transition: transform var(--duration) var(--ease), background-color var(--duration) var(--ease);
+}
+
+.bigPlay svg {
+  width: 28px;
+  height: 28px;
+}
+
+.poster:hover .bigPlay,
+.poster:focus-visible .bigPlay {
+  background: var(--color-red-700);
+  transform: scale(1.08);
+}
+
+.poster:focus-visible,
+.item:focus-visible,
+.subscribe:focus-visible,
+.more:focus-visible {
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+
+.featuredText {
+  margin-top: 12px;
+}
+
+.featuredTitle {
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: 600;
+  color: var(--color-gray-900);
+}
+
+.meta {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-600);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Phones: the playing video is right above, so it isn't listed twice. */
+.itemActive {
+  display: none !important;
+}
+
+.item {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  padding: 8px;
+  border-radius: var(--radius-lg);
+  text-align: left;
+  transition: var(--transition);
+}
+
+.item:hover {
+  background: var(--color-gray-100);
+}
+
+.itemActive,
+.itemActive:hover {
+  background: var(--color-gray-100);
+  box-shadow: inset 3px 0 0 var(--color-gray-900);
+}
+
+.itemThumb {
+  position: relative;
+  flex-shrink: 0;
+  width: 140px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-gray-200);
+}
+
+.nowPlaying {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  background: rgb(15 23 42 / 0.85);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 600;
+  color: var(--color-white);
+}
+
+.itemText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.itemTitle {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 600;
+  color: var(--color-gray-900);
+}
+
+.more {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 40px;
+  padding: 12px 28px;
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-full);
+  background: var(--color-white);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: 600;
+  color: var(--color-gray-900);
+  transition: var(--transition);
+}
+
+.more:hover {
+  border-color: var(--color-gray-400);
+  box-shadow: var(--shadow-sm);
+}
+
+@media (min-width: 640px) {
+  .section {
+    padding: 80px 40px;
+  }
+
+  .itemThumb {
+    width: 168px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .section {
+    padding-left: 144px;
+    padding-right: 144px;
+  }
+
+  .itemActive {
+    display: flex !important;
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .itemThumb {
+    width: 136px;
+  }
+}

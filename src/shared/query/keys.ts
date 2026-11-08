@@ -51,6 +51,7 @@ export const keys = {
     mine: (userId: string | undefined) => ['progress', 'mine', userId] as const,
   },
   testimonials: ['testimonials'] as const,
+  youtube: ['youtube'] as const,
   logs: {
     all: ['logs'] as const,
     list: (filters: object) => ['logs', 'list', filters] as const,

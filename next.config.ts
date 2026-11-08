@@ -2,7 +2,7 @@ import type { NextConfig } from 'next';
 
 // Third parties the browser talks to: Razorpay Checkout (script, iframe, its API),
 // Bunny Stream (player iframe, TUS uploads, thumbnails on the library CDN),
-// YouTube lesson embeds and Google profile photos. Next's own inline
+// YouTube lesson and home-page embeds and Google profile photos. Next's own inline
 // bootstrapping scripts need 'unsafe-inline' without a nonce setup.
 const csp = [
   "default-src 'self'",
@@ -11,7 +11,7 @@ const csp = [
   "img-src 'self' data: blob: https://lh3.googleusercontent.com https://*.b-cdn.net https://*.razorpay.com",
   "font-src 'self' data:",
   "connect-src 'self' https://*.razorpay.com https://video.bunnycdn.com",
-  'frame-src https://*.razorpay.com https://iframe.mediadelivery.net https://player.mediadelivery.net https://www.youtube.com',
+  'frame-src https://*.razorpay.com https://iframe.mediadelivery.net https://player.mediadelivery.net https://www.youtube.com https://www.youtube-nocookie.com',
   "media-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
@@ -53,7 +53,11 @@ const nextConfig: NextConfig = {
     contentDispositionType: 'attachment',
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     // Profile photos of Google accounts.
-    remotePatterns: [{ protocol: 'https', hostname: 'lh3.googleusercontent.com' }],
+    remotePatterns: [
+      { protocol: 'https', hostname: 'lh3.googleusercontent.com' },
+      // Thumbnails of the home page's YouTube videos.
+      { protocol: 'https', hostname: 'i.ytimg.com', pathname: '/vi/**' },
+    ],
   },
 };
 
