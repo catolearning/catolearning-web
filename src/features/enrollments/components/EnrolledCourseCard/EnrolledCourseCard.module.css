@@ -1,10 +1,8 @@
-/* Phones: a compact row (small thumbnail beside the title, progress and
-   buttons under both). From 640px: a card with the thumbnail on top. */
+/* A card with the thumbnail across its full width on top, on every screen
+   size (a small thumbnail beside the title left phones' cards looking unfinished). */
 .card {
-  display: grid;
-  grid-template-columns: 112px minmax(0, 1fr);
-  column-gap: 12px;
-  padding: 12px;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--color-gray-200);
   border-radius: var(--radius-xl);
@@ -20,18 +18,17 @@
 
 .thumb {
   position: relative;
-  grid-row: 1 / span 3;
-  align-self: start;
   display: block;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: var(--radius-md);
   background: var(--color-gray-800);
 }
 
 .image {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
   transition: transform 400ms var(--ease);
 }
 
@@ -63,18 +60,10 @@
 }
 
 .body {
-  display: contents;
-}
-
-.status,
-.title,
-.meta {
-  grid-column: 2;
-}
-
-.progress,
-.actions {
-  grid-column: 1 / -1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 16px;
 }
 
 /* Status pill: blue in progress, grey not started, green completed. */
@@ -103,7 +92,7 @@
 }
 
 .title {
-  margin-top: 6px;
+  margin-top: 10px;
   overflow: hidden;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -127,7 +116,7 @@
   flex-direction: column;
   gap: 6px;
   margin-top: auto;
-  padding-top: 12px;
+  padding-top: 16px;
 }
 
 .track {
@@ -201,31 +190,4 @@
 .secondary:focus-visible {
   box-shadow: var(--focus-ring);
   outline: none;
-}
-
-@media (min-width: 640px) {
-  .card {
-    display: flex;
-    flex-direction: column;
-    padding: 0;
-  }
-
-  .thumb {
-    border-radius: 0;
-  }
-
-  .body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    padding: 16px;
-  }
-
-  .title {
-    margin-top: 10px;
-  }
-
-  .progress {
-    padding-top: 16px;
-  }
 }
