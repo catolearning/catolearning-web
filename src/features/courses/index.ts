@@ -4,3 +4,4 @@ export { default as CourseCard } from './components/CourseCard';
 export { default as RateCourse } from './components/RateCourse';
 export { LINK_REFRESH_MS, useCourse, useCourses, usePlatformStats } from './queries/courses';
 export { calculateCourseDuration, calculateNoOfLessons, calculateRating, discountedPrice } from './lib/courseStats';
+export { courseJsonLd, courseMetadata, fetchPublicCourse, jsonLdHtml } from './lib/courseSeo';
