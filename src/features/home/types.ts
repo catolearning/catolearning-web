@@ -20,10 +20,21 @@ export type TestimonialInput = Pick<Testimonial, 'name' | 'role' | 'image' | 'ra
 export interface YouTubeVideo {
   id: string;
   title: string;
+  /** The exam a title starts with ("Kerala SET Economics"), shown apart from the topic. */
+  series: string | null;
   publishedAt: string;
   views: number;
   /** Vertical Shorts, which don't suit a 16:9 player. */
   isShort: boolean;
+  /** As YouTube shows it ("36:56"), or null when it couldn't be read. */
+  duration: string | null;
+}
+
+/** A playlist on the channel; they're organised by exam. */
+export interface YouTubePlaylist {
+  id: string;
+  title: string;
+  videos: YouTubeVideo[];
 }
 
 export interface YouTubeChannel {
@@ -33,4 +44,5 @@ export interface YouTubeChannel {
   subscribers: string | null;
   videoCount: string | null;
   videos: YouTubeVideo[];
+  playlists: YouTubePlaylist[];
 }
