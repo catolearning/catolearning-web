@@ -8,7 +8,8 @@ import type { Educator, Student } from '@/features/people/types';
 // Test data loaded by prisma/seed.ts. Normalized like the database: rows
 // reference each other by id only.
 
-type CourseRecord = Omit<Course, 'educator' | 'enrollmentCount' | 'isComingSoon'>;
+// Slugs come from the titles when seeding (see seed.ts).
+type CourseRecord = Omit<Course, 'educator' | 'enrollmentCount' | 'isComingSoon' | 'slug'>;
 type EducatorRecord = Omit<Educator, 'courseCount'>;
 type StudentRecord = Omit<Student, 'enrollmentCount'>;
 type EnrollmentRecord = Omit<Enrollment, 'student' | 'course' | 'paymentStatus'>;

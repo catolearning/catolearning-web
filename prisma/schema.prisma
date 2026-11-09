@@ -105,6 +105,9 @@ model Educator {
 model Course {
   id                String   @id @default(cuid())
   courseTitle       String
+  /// The readable part of the course's URL (/course/<slug>). Follows the title
+  /// while the course is a draft; fixed once listed unless an admin edits it.
+  slug              String   @unique
   courseDescription String
   courseThumbnail   String
   coursePrice       Float

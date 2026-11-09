@@ -40,6 +40,8 @@ export interface CourseRating {
 export interface Course {
   _id: Id;
   courseTitle: string;
+  /** The readable part of the course page's URL: /course/<slug>. */
+  slug: string;
   /** Trusted HTML — must be sanitized server-side once educators author it. */
   courseDescription: string;
   courseThumbnail: string;
@@ -61,8 +63,19 @@ export interface Course {
 /** What the course editor sends on create/update; the server owns the rest. */
 export type CourseInput = Pick<
   Course,
-  'courseTitle' | 'courseDescription' | 'courseThumbnail' | 'coursePrice' | 'discount' | 'isPublished' | 'isComingSoon' | 'educatorId' | 'courseContent'
->;
+  | 'courseTitle'
+  | 'courseDescription'
+  | 'courseThumbnail'
+  | 'coursePrice'
+  | 'discount'
+  | 'isPublished'
+  | 'isComingSoon'
+  | 'educatorId'
+  | 'courseContent'
+> & {
+  /** Empty or missing: the server picks one (from the title while the course is a draft). */
+  slug?: string;
+};
 
 export interface CourseSummary {
   _id: Id;

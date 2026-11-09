@@ -60,7 +60,7 @@ export default function EnrolledCourseCard({ course, status, doneCount, lessonCo
             {ACTION[status]}
             <span className="sr-only">: {course.courseTitle}</span>
           </Link>
-          <Link href={`/course/${course._id}`} className={styles.secondary}>
+          <Link href={`/course/${course.slug}`} className={styles.secondary}>
             Course details
             <span className="sr-only"> for {course.courseTitle}</span>
           </Link>

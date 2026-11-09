@@ -32,7 +32,7 @@ const CourseCard = ({ course, headingLevel = 3, priority = false }: CourseCardPr
   const Title = headingLevel === 2 ? 'h2' : 'h3';
 
   return (
-    <Link href={'/course/' + course._id} className={styles.card}>
+    <Link href={`/course/${course.slug}`} className={styles.card}>
       <Image
         className={styles.thumbnail}
         src={course.courseThumbnail}

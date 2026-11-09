@@ -14,6 +14,7 @@ export type SaveAs = 'draft' | 'coming-soon' | 'publish';
 export function draftToInput({ details, modules }: CourseDraft, saveAs: SaveAs): CourseInput {
   return {
     courseTitle: details.title,
+    slug: details.slug ?? '',
     courseDescription: details.description,
     courseThumbnail: details.thumbnail,
     coursePrice: Number(details.price) || 0,

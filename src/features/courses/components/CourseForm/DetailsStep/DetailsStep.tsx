@@ -7,6 +7,7 @@ import FormField from '@/shared/ui/FormField';
 import ImageField from '@/shared/ui/ImageField';
 import Input from '@/shared/ui/Input';
 import Select from '@/shared/ui/Select';
+import { slugify } from '@/shared/lib/slug';
 import type { Course } from '@/features/courses/types';
 import { courseStatus } from '@/features/courses/lib/courseStats';
 import { useImageUpload } from '@/features/media';
@@ -25,6 +26,8 @@ const RichTextEditor = dynamic(() => import('@/shared/ui/RichTextEditor'), {
 // Raw form values; CourseForm converts price/discount to numbers on save.
 export interface CourseDetails {
   title: string;
+  /** The course page's URL part; empty means automatic. */
+  slug: string;
   description: string;
   thumbnail: string;
   price: string;
@@ -53,6 +56,9 @@ export default function DetailsStep({ values, onChange, initialCourse, educators
     onChange('thumbnail', await uploadImage(new File([image], `thumbnail.${ext}`, { type: image.type })));
     setDesigning(false);
   };
+  // What an empty URL field gives: the listed course's current slug, or one from the title.
+  const isListed = !!initialCourse && (initialCourse.isPublished || initialCourse.isComingSoon);
+  const automaticSlug = (isListed ? initialCourse.slug : slugify(values.title)) || 'course';
   const field = (key: keyof CourseDetails) => ({
     value: values[key],
     onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => onChange(key, e.target.value),
@@ -70,6 +76,28 @@ export default function DetailsStep({ values, onChange, initialCourse, educators
 
         <FormField label="Title">
           <Input required {...field('title')} />
+        </FormField>
+
+        <FormField
+          label="Course URL"
+          hint={
+            isListed
+              ? 'People may already have this link. Changing it breaks their old links, so leave it as it is unless you mean to.'
+              : 'Leave empty to follow the title. It stays fixed once the course is listed.'
+          }
+        >
+          <div className={styles.url}>
+            <span className={styles.urlPrefix} aria-hidden="true">
+              catolearning.com/course/
+            </span>
+            <Input
+              value={values.slug}
+              onChange={(e) => onChange('slug', e.target.value)}
+              onBlur={(e) => onChange('slug', slugify(e.target.value))}
+              placeholder={automaticSlug}
+              className={styles.urlInput}
+            />
+          </div>
         </FormField>
 
         <FormField label="Description">
@@ -93,7 +121,12 @@ export default function DetailsStep({ values, onChange, initialCourse, educators
           />
         </FormField>
         {designing && (
-          <ThumbnailDesigner initialTitle={values.title} onCancel={() => setDesigning(false)} onConfirm={applyDesign} isSaving={imageUpload.isPending} />
+          <ThumbnailDesigner
+            initialTitle={values.title}
+            onCancel={() => setDesigning(false)}
+            onConfirm={applyDesign}
+            isSaving={imageUpload.isPending}
+          />
         )}
 
         <div className={styles.pricing}>

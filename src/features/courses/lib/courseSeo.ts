@@ -9,11 +9,11 @@ import { calculateRating, discountedPrice } from './courseStats';
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
 const DESCRIPTION_LENGTH = 155;
 
-/** A published or coming-soon course, or null (drafts and unknown ids look the same to the public API). */
-export async function fetchPublicCourse(id: string): Promise<Course | null> {
+/** A published or coming-soon course by slug or id, or null (drafts and unknown ones look the same to the public API). */
+export async function fetchPublicCourse(idOrSlug: string): Promise<Course | null> {
   const port = process.env.PORT || 3000;
   try {
-    const res = await fetch(`http://127.0.0.1:${port}/api/courses/${encodeURIComponent(id)}`, { next: { revalidate: 300 } });
+    const res = await fetch(`http://127.0.0.1:${port}/api/courses/${encodeURIComponent(idOrSlug)}`, { next: { revalidate: 300 } });
     if (!res.ok) return null;
     return (await res.json()) as Course | null;
   } catch {
@@ -48,10 +48,10 @@ const describe = (course: Course) =>
   plainText(course.courseDescription) ||
   `${course.courseTitle}${course.educator ? ` with ${course.educator.name}` : ''}: an online economics course on CatoLearning.`;
 
-export function courseMetadata(course: Course | null, id: string): Metadata {
+export function courseMetadata(course: Course | null): Metadata {
   if (!course) return { title: 'Course not found', robots: { index: false } };
   const description = describe(course);
-  const url = `/course/${id}`;
+  const url = `/course/${course.slug}`;
   const image = { url: course.courseThumbnail, alt: course.courseTitle };
   return {
     title: course.courseTitle,
@@ -63,7 +63,7 @@ export function courseMetadata(course: Course | null, id: string): Metadata {
 }
 
 /** schema.org Course, with only what the course really has (no rating until someone rates it). */
-export function courseJsonLd(course: Course, id: string) {
+export function courseJsonLd(course: Course) {
   const total = minutes(course);
   const ratingCount = course.courseRatings?.length ?? 0;
   return {
@@ -71,7 +71,7 @@ export function courseJsonLd(course: Course, id: string) {
     '@type': 'Course',
     name: course.courseTitle,
     description: describe(course),
-    url: absolute(`/course/${id}`),
+    url: absolute(`/course/${course.slug}`),
     image: absolute(course.courseThumbnail),
     inLanguage: 'en',
     provider: { '@type': 'Organization', name: 'CatoLearning', sameAs: SITE_URL },
@@ -82,7 +82,7 @@ export function courseJsonLd(course: Course, id: string) {
         price: Math.round(discountedPrice(course) * 100) / 100,
         priceCurrency: 'INR',
         availability: course.isComingSoon ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
-        url: absolute(`/course/${id}`),
+        url: absolute(`/course/${course.slug}`),
       },
     ],
     hasCourseInstance: [

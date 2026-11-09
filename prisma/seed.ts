@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3';
 import { PrismaClient } from '../src/generated/prisma/client';
+import { slugify } from '../src/shared/lib/slug';
 import { seed } from './seed-data';
 
 // Loads the demo data into an empty database: `npm run db:seed`.
@@ -17,7 +18,14 @@ async function main() {
 
   await prisma.educator.createMany({ data: seed.educators.map((e) => ({ id: e._id, name: e.name, image: e.imageUrl, bio: e.bio })) });
   await prisma.user.createMany({
-    data: seed.students.map((s) => ({ id: s._id, name: s.name, email: s.email, image: s.imageUrl, role: 'student' as const, createdAt: date(s.joinedAt) })),
+    data: seed.students.map((s) => ({
+      id: s._id,
+      name: s.name,
+      email: s.email,
+      image: s.imageUrl,
+      role: 'student' as const,
+      createdAt: date(s.joinedAt),
+    })),
   });
 
   for (const c of seed.courses) {
@@ -25,6 +33,7 @@ async function main() {
       data: {
         id: c._id,
         courseTitle: c.courseTitle,
+        slug: slugify(c.courseTitle),
         courseDescription: c.courseDescription,
         courseThumbnail: c.courseThumbnail,
         coursePrice: c.coursePrice,

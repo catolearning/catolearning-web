@@ -5,6 +5,7 @@ import { useLibraries, useVideos } from '@/features/library';
 import QueryState from '@/shared/ui/QueryState';
 import type { Course, CourseInput } from '@/features/courses/types';
 import type { Educator } from '@/features/people';
+import { slugify } from '@/shared/lib/slug';
 import { THUMBNAIL_PICKS } from './courseFormUtils';
 import { draftToInput, type CourseDraft, type SaveAs } from './courseDraft';
 import { useCurriculum } from './useCurriculum';
@@ -35,18 +36,29 @@ interface CourseFormProps {
 // Module/submodule/lesson order is never stored as a manual field — it's
 // always derived from array position, so dragging a row is the only way to
 // reorder and the saved *Order fields always match what's on screen.
-export default function CourseForm({ initialCourse, initialDraft, educators, onSubmit, onChange, onCancel, isSaving = false }: CourseFormProps) {
-  const [details, setDetails] = useState<CourseDetails>(
-    () =>
-      initialDraft?.details ?? {
-        title: initialCourse?.courseTitle ?? '',
-        description: initialCourse?.courseDescription ?? '',
-        thumbnail: initialCourse?.courseThumbnail ?? THUMBNAIL_PICKS[0],
-        price: String(initialCourse?.coursePrice ?? 0),
-        discount: String(initialCourse?.discount ?? 0),
-        educatorId: initialCourse?.educatorId ?? educators[0]?._id ?? '',
-      }
-  );
+export default function CourseForm({
+  initialCourse,
+  initialDraft,
+  educators,
+  onSubmit,
+  onChange,
+  onCancel,
+  isSaving = false,
+}: CourseFormProps) {
+  const [details, setDetails] = useState<CourseDetails>(() => {
+    // A slug that is just the title's is left empty (automatic); a hand-picked one shows. Older backups have no slug.
+    const slug = initialCourse && initialCourse.slug !== slugify(initialCourse.courseTitle) ? initialCourse.slug : '';
+    if (initialDraft) return { ...initialDraft.details, slug: initialDraft.details.slug ?? slug };
+    return {
+      title: initialCourse?.courseTitle ?? '',
+      slug,
+      description: initialCourse?.courseDescription ?? '',
+      thumbnail: initialCourse?.courseThumbnail ?? THUMBNAIL_PICKS[0],
+      price: String(initialCourse?.coursePrice ?? 0),
+      discount: String(initialCourse?.discount ?? 0),
+      educatorId: initialCourse?.educatorId ?? educators[0]?._id ?? '',
+    };
+  });
   const updateDetail = (key: keyof CourseDetails, value: string) => setDetails((prev) => ({ ...prev, [key]: value }));
   const curriculum = useCurriculum(initialCourse, initialDraft?.modules);
   // Two-step wizard: course details first, modules/submodules/lessons on
@@ -87,13 +99,7 @@ export default function CourseForm({ initialCourse, initialDraft, educators, onS
       <StepIndicator steps={STEPS} current={step} className={styles.steps} />
 
       {step === 1 && (
-        <DetailsStep
-          values={details}
-          onChange={updateDetail}
-          initialCourse={initialCourse}
-          educators={educators}
-          onCancel={onCancel}
-        />
+        <DetailsStep values={details} onChange={updateDetail} initialCourse={initialCourse} educators={educators} onCancel={onCancel} />
       )}
 
       {step === 2 && (

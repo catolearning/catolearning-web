@@ -1,5 +1,6 @@
 import { ApiError } from '@/api/errors';
 import type { Prisma } from '@/generated/prisma/client';
+import { courseSlug, courseWhere } from '@/server/courseSlug';
 import { prisma } from '@/server/db';
 import { withCurrentVideoSettings } from '@/server/library';
 import { parseBody, route } from '@/server/guard';
@@ -9,28 +10,33 @@ import { courseInclude, toCourse, toCourses } from '@/server/serializers';
 type Params = { id: string };
 
 // Drafts 404 for anyone but admins; coming-soon courses are public (checkout still refuses them). The frontend treats null as "no such
-// course".
+// course". `id` may also be the course's slug: course pages are /course/<slug>.
 export const GET = route<Params>(
   async (_req, { params, caller }) => {
-    const row = await prisma.course.findUnique({ where: { id: params.id }, include: courseInclude });
+    const row = await prisma.course.findUnique({ where: await courseWhere(params.id), include: courseInclude });
     if (!row || (!row.isPublished && !row.isComingSoon && caller?.role !== 'admin')) return null;
     return (await toCourses([row], caller))[0];
   },
-  { public: true }
+  { public: true },
 );
 
 export const PATCH = route<Params>(
   async (req, { params }) => {
     const input = await parseBody(req, courseInput);
+    const current = await prisma.course.findUniqueOrThrow({
+      where: { id: params.id },
+      select: { id: true, slug: true, isPublished: true, isComingSoon: true },
+    });
+    const slug = await courseSlug(input, current);
     const courseContent = await withCurrentVideoSettings(input.courseContent);
     const row = await prisma.course.update({
       where: { id: params.id },
-      data: { ...input, courseContent: courseContent as unknown as Prisma.InputJsonValue },
+      data: { ...input, slug, courseContent: courseContent as unknown as Prisma.InputJsonValue },
       include: courseInclude,
     });
     return toCourse(row, true);
   },
-  { roles: ['admin'] }
+  { roles: ['admin'] },
 );
 
 // Deleting would cascade to enrollments and progress, so a course students
@@ -41,5 +47,5 @@ export const DELETE = route<Params>(
     if (enrolled) throw new ApiError(409, `${enrolled} student(s) are enrolled in this course. Unpublish it instead of deleting it`);
     await prisma.course.delete({ where: { id: params.id } });
   },
-  { roles: ['admin'] }
+  { roles: ['admin'] },
 );

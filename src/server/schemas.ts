@@ -1,6 +1,7 @@
 import 'server-only';
 import { z } from 'zod';
 import sanitizeHtml from 'sanitize-html';
+import { slugify } from '@/shared/lib/slug';
 
 // Request bodies. The server owns ids, timestamps, counts and prices; these
 // schemas only accept what the client is allowed to set.
@@ -36,9 +37,9 @@ const courseContent = z.array(
         submoduleOrder: z.number().int(),
         submoduleTitle: z.string(),
         submoduleContent: z.array(lesson),
-      })
+      }),
     ),
-  })
+  }),
 );
 
 // Bunny lessons store no URL — it's built per request (serializers.ts).
@@ -52,7 +53,10 @@ const stripBunnyUrls = (content: z.infer<typeof courseContent>) =>
   }));
 
 const sanitizeDescription = (html: string) =>
-  sanitizeHtml(html, { allowedTags: [...sanitizeHtml.defaults.allowedTags, 'h1', 'h2', 'img'], allowedAttributes: { a: ['href', 'target', 'rel'], img: ['src', 'alt'] } });
+  sanitizeHtml(html, {
+    allowedTags: [...sanitizeHtml.defaults.allowedTags, 'h1', 'h2', 'img'],
+    allowedAttributes: { a: ['href', 'target', 'rel'], img: ['src', 'alt'] },
+  });
 
 // A published course must be watchable: at least one lesson, and every
 // lesson has a video (a Bunny video, or an older lesson's URL).
@@ -61,7 +65,12 @@ const publishable = (course: { isPublished: boolean; courseContent: z.infer<type
   const lessons = course.courseContent.flatMap((m) => m.moduleContent.flatMap((s) => s.submoduleContent));
   const missing = lessons.filter((l) => !l.videoMeta?.videoId && !l.lessonUrl).length;
   if (!lessons.length) ctx.addIssue({ code: 'custom', path: ['courseContent'], message: 'Add at least one lesson before publishing' });
-  else if (missing) ctx.addIssue({ code: 'custom', path: ['courseContent'], message: `${missing} lesson(s) have no video yet. Pick a video for each lesson, or save as draft` });
+  else if (missing)
+    ctx.addIssue({
+      code: 'custom',
+      path: ['courseContent'],
+      message: `${missing} lesson(s) have no video yet. Pick a video for each lesson, or save as draft`,
+    });
 };
 
 // Images next/image can render: site assets, admin uploads (/api/uploads)
@@ -69,10 +78,18 @@ const publishable = (course: { isPublished: boolean; courseContent: z.infer<type
 // pages that show them, so they're refused here.
 const imageSrc = z
   .string()
-  .refine((v) => v === '' || /^\/(assets|api\/uploads)\//.test(v) || v.startsWith('https://lh3.googleusercontent.com/'), 'Upload the image instead of linking it');
+  .refine(
+    (v) => v === '' || /^\/(assets|api\/uploads)\//.test(v) || v.startsWith('https://lh3.googleusercontent.com/'),
+    'Upload the image instead of linking it',
+  );
 
 const courseFields = z.object({
   courseTitle: z.string().trim().min(1),
+  // Empty means automatic (see courseSlug in src/server/courseSlug.ts).
+  slug: z
+    .string()
+    .optional()
+    .transform((s) => slugify(s ?? '') || undefined),
   courseDescription: z.string().transform(sanitizeDescription),
   courseThumbnail: imageSrc.refine(Boolean, 'Choose a thumbnail'),
   coursePrice: z.number().nonnegative(),
@@ -84,7 +101,9 @@ const courseFields = z.object({
 });
 
 // Publishing a course ends its coming-soon period.
-export const courseInput = courseFields.superRefine(publishable).transform((c) => ({ ...c, isComingSoon: c.isComingSoon && !c.isPublished }));
+export const courseInput = courseFields
+  .superRefine(publishable)
+  .transform((c) => ({ ...c, isComingSoon: c.isComingSoon && !c.isPublished }));
 
 const personInput = {
   name: z.string().trim().min(1),
@@ -105,7 +124,11 @@ const testimonialFields = {
   feedback: z.string().trim().min(1).max(600),
   position: z.number().int().min(0).optional(),
 };
-export const testimonialInput = z.object({ ...testimonialFields, role: testimonialFields.role.default(''), image: testimonialFields.image.default('') });
+export const testimonialInput = z.object({
+  ...testimonialFields,
+  role: testimonialFields.role.default(''),
+  image: testimonialFields.image.default(''),
+});
 // No defaults here: zod applies them even to omitted fields, which would blank out what a partial update didn't send.
 export const testimonialPatch = z.object(testimonialFields).partial();
 

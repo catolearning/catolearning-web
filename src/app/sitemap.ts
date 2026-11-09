@@ -7,22 +7,22 @@ const STATIC_PAGES = ['', '/course-list', '/about', '/contact', '/privacy', '/te
 // public API, which isn't running yet at build time.
 export const dynamic = 'force-dynamic';
 
-async function publishedCourseIds(): Promise<string[]> {
+async function listedCourseSlugs(): Promise<string[]> {
   const port = process.env.PORT || 3000;
   try {
     const res = await fetch(`http://127.0.0.1:${port}/api/courses?published=true`, { next: { revalidate: 3600 } });
     if (!res.ok) return [];
-    const courses: { _id: string }[] = await res.json();
-    return courses.map((course) => course._id);
+    const courses: { slug: string }[] = await res.json();
+    return courses.map((course) => course.slug).filter(Boolean);
   } catch {
     return [];
   }
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const courseIds = await publishedCourseIds();
+  const courseSlugs = await listedCourseSlugs();
   return [
     ...STATIC_PAGES.map((path) => ({ url: `${SITE_URL}${path}`, changeFrequency: 'weekly' as const, priority: path ? 0.5 : 1 })),
-    ...courseIds.map((id) => ({ url: `${SITE_URL}/course/${id}`, changeFrequency: 'weekly' as const, priority: 0.8 })),
+    ...courseSlugs.map((slug) => ({ url: `${SITE_URL}/course/${slug}`, changeFrequency: 'weekly' as const, priority: 0.8 })),
   ];
 }

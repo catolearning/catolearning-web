@@ -72,6 +72,7 @@ function withLessonUrls(content: Module[], canWatch: boolean, previewsOpen: bool
 export const toCourse = (row: CourseRow, canWatch: boolean): Course => ({
   _id: row.id,
   courseTitle: row.courseTitle,
+  slug: row.slug,
   courseDescription: row.courseDescription,
   courseThumbnail: row.courseThumbnail,
   coursePrice: row.coursePrice,

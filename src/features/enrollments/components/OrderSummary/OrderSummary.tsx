@@ -36,7 +36,7 @@ export default function OrderSummary({ course, isPaying, onPay, className }: Ord
       <button type="button" onClick={onPay} disabled={isPaying} className={styles.pay}>
         {isPaying ? 'Processing…' : `Pay ${formatPrice(finalPrice)}`}
       </button>
-      <Link href={`/course/${course._id}`} className={styles.back}>
+      <Link href={`/course/${course.slug}`} className={styles.back}>
         Back to course
       </Link>
     </div>
