@@ -191,8 +191,9 @@
   }
 }
 
+/* Wide screens fit more cards per row rather than stretching each one. */
 @media (min-width: 1280px) {
   .grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   }
 }
