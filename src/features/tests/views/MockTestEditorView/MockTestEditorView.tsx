@@ -1,0 +1,266 @@
+'use client';
+
+import Link from 'next/link';
+import { useState, type FormEvent } from 'react';
+import ImportModal from '@/features/tests/components/ImportModal';
+import QuestionDrawer from '@/features/tests/components/QuestionDrawer';
+import QuestionList from '@/features/tests/components/QuestionList';
+import SectionsEditor from '@/features/tests/components/SectionsEditor';
+import {
+  useAdminMockTest,
+  useDeleteQuestion,
+  useImportQuestions,
+  useReorderQuestions,
+  useSaveQuestion,
+  useUpdateMockTest,
+} from '@/features/tests/queries/mockTests';
+import type { AdminMockTest, AdminQuestion, MockTestInput, QuestionInput } from '@/features/tests/types';
+import Badge from '@/shared/ui/Badge';
+import Button from '@/shared/ui/Button';
+import Card from '@/shared/ui/Card';
+import ConfirmDialog from '@/shared/ui/ConfirmDialog';
+import FormField from '@/shared/ui/FormField';
+import { IconPlus, IconUpload } from '@/shared/ui/icons';
+import Input from '@/shared/ui/Input';
+import QueryState from '@/shared/ui/QueryState';
+import Textarea from '@/shared/ui/Textarea';
+import { useToast } from '@/shared/ui/Toast';
+import styles from './MockTestEditorView.module.css';
+
+const errorText = (error: unknown, fallback: string) => (error instanceof Error ? error.message : fallback);
+
+function DetailsForm({ test, onSave, isSaving }: { test: AdminMockTest; onSave: (input: Partial<MockTestInput>) => Promise<unknown>; isSaving: boolean }) {
+  const [form, setForm] = useState({
+    title: test.title,
+    durationMinutes: test.durationMinutes,
+    description: test.description,
+    instructions: test.instructions,
+  });
+  const dirty = form.title !== test.title || form.durationMinutes !== test.durationMinutes || form.description !== test.description || form.instructions !== test.instructions;
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    onSave(form);
+  };
+  return (
+    <form onSubmit={submit} className={styles.details}>
+      <div className={styles.row}>
+        <FormField label="Title" htmlFor="t-title" className={styles.grow}>
+          <Input id="t-title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
+        </FormField>
+        <FormField label="Duration (minutes)" htmlFor="t-duration">
+          <Input
+            id="t-duration"
+            type="number"
+            min={1}
+            max={600}
+            value={form.durationMinutes}
+            onChange={(e) => setForm({ ...form, durationMinutes: Math.round(Number(e.target.value)) })}
+            required
+            className={styles.duration}
+          />
+        </FormField>
+      </div>
+      <FormField label="Short description" htmlFor="t-description">
+        <Textarea id="t-description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={2} />
+      </FormField>
+      <FormField label="Instructions" htmlFor="t-instructions" hint="Shown before the student starts. One point per line.">
+        <Textarea id="t-instructions" value={form.instructions} onChange={(e) => setForm({ ...form, instructions: e.target.value })} rows={5} />
+      </FormField>
+      {dirty && (
+        <div className={styles.formActions}>
+          <Button type="submit" size="sm" disabled={isSaving}>
+            {isSaving ? 'Saving…' : 'Save details'}
+          </Button>
+        </div>
+      )}
+    </form>
+  );
+}
+
+function Editor({ test }: { test: AdminMockTest }) {
+  const toast = useToast();
+  const updateTest = useUpdateMockTest();
+  const saveQuestion = useSaveQuestion();
+  const deleteQuestion = useDeleteQuestion();
+  const reorder = useReorderQuestions(test._id);
+  const importQuestions = useImportQuestions();
+  const [drawer, setDrawer] = useState<{ question: AdminQuestion | null; sectionId: string } | null>(null);
+  const [deleting, setDeleting] = useState<AdminQuestion | null>(null);
+  const [importing, setImporting] = useState(false);
+
+  const run = async (action: () => Promise<unknown>, success: string, failure: string) => {
+    try {
+      await action();
+      toast.success(success);
+      return true;
+    } catch (error) {
+      toast.error(errorText(error, failure));
+      return false;
+    }
+  };
+
+  const saveTest = (input: Partial<MockTestInput>, success = 'Test saved') => run(() => updateTest.mutateAsync({ id: test._id, input }), success, "Couldn't save the test");
+
+  const handleSaveQuestion = async (input: QuestionInput) => {
+    const ok = await run(
+      () => saveQuestion.mutateAsync({ testId: test._id, questionId: drawer?.question?._id, input }),
+      drawer?.question ? 'Question updated' : 'Question added',
+      "Couldn't save the question",
+    );
+    if (ok) setDrawer(null);
+  };
+
+  const handleReorder = (sectionId: string, ids: string[]) => {
+    // The whole test's order goes to the server; only this section changed.
+    const order = test.sections.flatMap((s) =>
+      s.id === sectionId ? ids.map((id) => ({ id, sectionId })) : test.questions.filter((q) => q.sectionId === s.id).map((q) => ({ id: q._id, sectionId: s.id })),
+    );
+    reorder.mutate(order, { onError: (error) => toast.error(errorText(error, "Couldn't reorder")) });
+  };
+
+  // Questions are numbered through the whole test, as in the exam.
+  const groups = test.sections.map((section) => ({ section, questions: test.questions.filter((q) => q.sectionId === section.id) }));
+  const startAts = groups.map((_, i) => 1 + groups.slice(0, i).reduce((n, g) => n + g.questions.length, 0));
+
+  return (
+    <div className={styles.page}>
+      <Link href="/admin/mock-tests" className={styles.back}>
+        ← All mock tests
+      </Link>
+
+      <header className={styles.header}>
+        <div className={styles.headline}>
+          <h1 className={styles.title}>{test.title}</h1>
+          <p className={styles.meta}>
+            <Badge tone={test.isPublished ? 'success' : 'neutral'}>{test.isPublished ? 'Published' : 'Draft'}</Badge>
+            <span>
+              {test.questionCount} questions · {test.totalMarks} marks · {test.durationMinutes} min
+            </span>
+          </p>
+        </div>
+        <div className={styles.headerActions}>
+          {test.isPublished && (
+            <Button variant="secondary" size="sm" href={`/mock-tests/${test.slug}`}>
+              View as student
+            </Button>
+          )}
+          <Button
+            size="sm"
+            variant={test.isPublished ? 'secondary' : 'primary'}
+            disabled={updateTest.isPending}
+            onClick={() => saveTest({ isPublished: !test.isPublished }, test.isPublished ? 'Test unpublished' : 'Test published')}
+          >
+            {test.isPublished ? 'Unpublish' : 'Publish'}
+          </Button>
+        </div>
+      </header>
+
+      {!!test.attemptCount && (
+        <p className={styles.warning}>
+          {`${test.attemptCount} ${test.attemptCount === 1 ? 'attempt has' : 'attempts have'} been submitted. Scores are kept as they were graded, so editing questions or marks now won't change past results.`}
+        </p>
+      )}
+
+      <Card padding="md">
+        <h2 className={styles.cardTitle}>Details</h2>
+        <DetailsForm key={`${test.title}|${test.durationMinutes}|${test.description}|${test.instructions}`} test={test} onSave={saveTest} isSaving={updateTest.isPending} />
+      </Card>
+
+      <Card padding="md">
+        <h2 className={styles.cardTitle}>Sections and marking</h2>
+        <SectionsEditor
+          key={JSON.stringify(test.sections)}
+          sections={test.sections}
+          isSaving={updateTest.isPending}
+          onSave={(sections) => saveTest({ sections }, 'Sections saved')}
+        />
+      </Card>
+
+      <Card padding="md">
+        <div className={styles.questionsHeader}>
+          <h2 className={styles.cardTitle}>Questions</h2>
+          <Button variant="secondary" size="sm" onClick={() => setImporting(true)}>
+            <IconUpload /> Import CSV
+          </Button>
+        </div>
+        {!test.sections.length && <p className={styles.empty}>Add a section first.</p>}
+        {groups.map(({ section, questions }, i) => {
+          const startAt = startAts[i];
+          return (
+            <section key={section.id} className={styles.section}>
+              <h3 className={styles.sectionTitle}>
+                {section.title}
+                <span className={styles.sectionMeta}>
+                  {questions.length} questions · {section.marksPerQuestion} marks each
+                  {section.negativeMarks ? ` · −${section.negativeMarks} per wrong answer` : ''}
+                </span>
+              </h3>
+              {questions.length ? (
+                <QuestionList
+                  questions={questions}
+                  startAt={startAt}
+                  onEdit={(question) => setDrawer({ question, sectionId: section.id })}
+                  onDelete={setDeleting}
+                  onReorder={(ids) => handleReorder(section.id, ids)}
+                />
+              ) : (
+                <p className={styles.empty}>No questions in this section yet.</p>
+              )}
+              <Button variant="dashed" size="sm" onClick={() => setDrawer({ question: null, sectionId: section.id })} className={styles.add}>
+                <IconPlus /> Add question
+              </Button>
+            </section>
+          );
+        })}
+      </Card>
+
+      {drawer && (
+        <QuestionDrawer
+          key={drawer.question?._id ?? `new-${drawer.sectionId}`}
+          sections={test.sections}
+          question={drawer.question}
+          defaultSectionId={drawer.sectionId}
+          isSaving={saveQuestion.isPending}
+          onSave={handleSaveQuestion}
+          onClose={() => setDrawer(null)}
+        />
+      )}
+
+      {deleting && (
+        <ConfirmDialog
+          title="Delete this question?"
+          message={deleting.text.slice(0, 160) || 'This image question will be removed.'}
+          onCancel={() => setDeleting(null)}
+          onConfirm={async () => {
+            const question = deleting;
+            setDeleting(null);
+            await run(() => deleteQuestion.mutateAsync({ testId: test._id, questionId: question._id }), 'Question deleted', "Couldn't delete the question");
+          }}
+        />
+      )}
+
+      {importing && (
+        <ImportModal
+          isImporting={importQuestions.isPending}
+          onImport={async (csv) => {
+            try {
+              const result = await importQuestions.mutateAsync({ testId: test._id, csv });
+              if (result.imported) toast.success(`Imported ${result.imported} question(s)`);
+              return result;
+            } catch (error) {
+              return { imported: 0, errors: [{ row: 0, message: errorText(error, "Couldn't import the file") }] };
+            }
+          }}
+          onClose={() => setImporting(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+// Admin editor for one mock test: details, sections with their marking
+// scheme, and the questions (typed in, or imported from CSV).
+export default function MockTestEditorView({ testId }: { testId: string }) {
+  const testQuery = useAdminMockTest(testId);
+  return <QueryState queries={[testQuery]}>{(test) => <Editor test={test} />}</QueryState>;
+}

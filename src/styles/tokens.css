@@ -63,6 +63,48 @@
   --color-yellow-500: #eab308;
   --color-yellow-700: #a16207;
 
+  --color-orange-700: #c2410c;
+
+  --color-purple-50: #faf5ff;
+  --color-purple-600: #9333ea;
+  --color-purple-700: #7e22ce;
+
+  /* NTA exam replica (mock tests): the colours of the NTA computer-based test,
+     matched to nta.ac.in/Quiz so the practice screen looks like the real one. */
+  --nta-topbar: #286090;
+  --nta-navy: #012b55;
+  --nta-text: #555555;
+  --nta-heading: #333333;
+  --nta-value: #f7931e;
+  --nta-timer: #0098da;
+  --nta-band: #f3f3f3;
+  --nta-band-edge: #ebebeb;
+  --nta-well: #f5f5f5;
+  --nta-note: #a94442;
+  --nta-arrow: #0054ff;
+  --nta-green: #5cb85c;
+  --nta-green-border: #4cae4c;
+  --nta-orange: #f0ad4e;
+  --nta-orange-border: #eea236;
+  --nta-blue: #337ab7;
+  --nta-blue-border: #2e6da4;
+  --nta-btn-border: #cccccc;
+  --nta-btn-text: #333333;
+  --nta-grey-top: #e3e3e3;
+  --nta-grey-bottom: #f0f0f0;
+  --nta-grey-border: #cdcdcc;
+  --nta-grey-text: #303030;
+  --nta-red-top: #dc4302;
+  --nta-red-bottom: #e84600;
+  --nta-green-top: #2fab00;
+  --nta-green-bottom: #2cc700;
+  --nta-purple-light: #7d58b7;
+  --nta-purple: #50209c;
+  --nta-purple-dark: #3a1771;
+  --nta-badge: #18ff00;
+  --nta-photo-border: #666666;
+  --nta-photo-bg: #f7f7f7;
+
   /* Semantic */
   --color-text: var(--color-gray-800);
   --color-text-muted: var(--color-gray-500);

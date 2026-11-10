@@ -50,6 +50,7 @@ model User {
   enrollments Enrollment[]
   payments    Payment[]
   progress    Progress[]
+  attempts    TestAttempt[]
 }
 
 // ---- Auth.js ------------------------------------------------------------
@@ -257,4 +258,68 @@ model Log {
   error      String?
 
   @@index([createdAt])
+}
+
+// ---- Mock tests (UGC NET practice) -----------------------------------------
+
+// A timed MCQ test. Free for every signed-in student. `sections` holds
+// [{ id, title, marksPerQuestion, negativeMarks }]; questions point at a
+// section by its stable id.
+model MockTest {
+  id              String   @id @default(cuid())
+  title           String
+  slug            String   @unique
+  description     String   @default("")
+  instructions    String   @default("")
+  durationMinutes Int
+  sections        Json     @default("[]")
+  isPublished     Boolean  @default(false)
+  createdAt       DateTime @default(now())
+
+  questions MockQuestion[]
+  attempts  TestAttempt[]
+}
+
+model MockQuestion {
+  id           String  @id @default(cuid())
+  sectionId    String
+  position     Int
+  text         String
+  imageUrl     String?
+  // string[4]
+  options      Json
+  correctIndex Int
+  explanation  String  @default("")
+
+  testId String
+  test   MockTest @relation(fields: [testId], references: [id], onDelete: Cascade)
+
+  @@index([testId, sectionId, position])
+}
+
+// One sitting of a test. The server owns the clock (`deadline`); scores are
+// computed once, at submit, and kept.
+model TestAttempt {
+  id            String    @id @default(cuid())
+  startedAt     DateTime  @default(now())
+  deadline      DateTime
+  submittedAt   DateTime?
+  // { [questionId]: optionIndex }
+  answers       Json      @default("{}")
+  // questionIds marked for review
+  marked        Json      @default("[]")
+  score         Float?
+  correct       Int?
+  wrong         Int?
+  unattempted   Int?
+  // [{ sectionId, score, correct, wrong, unattempted }]
+  sectionScores Json?
+
+  testId String
+  test   MockTest @relation(fields: [testId], references: [id], onDelete: Restrict)
+  userId String
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([testId, submittedAt])
+  @@index([userId, testId])
 }

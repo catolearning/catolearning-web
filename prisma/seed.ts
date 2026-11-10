@@ -83,6 +83,15 @@ async function main() {
     data: seed.libraries.map((l) => ({ id: l._id, name: l.name, videoIds: l.videoIds, createdAt: date(l.createdAt) })),
   });
   await prisma.testimonial.createMany({ data: seed.testimonials.map((t, position) => ({ ...t, position })) });
+  for (const { questions, ...test } of seed.mockTests) {
+    await prisma.mockTest.create({
+      data: {
+        ...test,
+        isPublished: true,
+        questions: { create: questions.map((q, position) => ({ ...q, sectionId: test.sections[0].id, position })) },
+      },
+    });
+  }
 
   console.log('Seeded demo data.');
 }

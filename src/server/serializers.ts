@@ -4,6 +4,7 @@ import type { Course, Lesson, Module } from '@/features/courses/types';
 import type { Enrollment, Payment, PaymentStatus } from '@/features/enrollments/types';
 import type { CaptionTrack, ChapterMarker, Library, Video } from '@/features/library/types';
 import type { Testimonial } from '@/features/home/types';
+import type { AdminQuestion, AttemptDetail, AttemptSummary, ExamQuestion, LeaderboardEntry, MockTestSummary, ReviewQuestion } from '@/features/tests/types';
 import type { LogEntry } from '@/features/logs/types';
 import type { Admin, Educator, Student } from '@/features/people/types';
 import type { PersonSummary } from '@/shared/types';
@@ -11,6 +12,7 @@ import type { Prisma } from '@/generated/prisma/client';
 import { embedUrl } from './bunny';
 import type { Caller } from './guard';
 import { idList, prisma } from './db';
+import { answerMap, optionList, orderQuestions, percentileOf, rankings, sectionList, sectionScoreList, timeTaken, totalMarks, type RankedAttempt } from './mockTests';
 
 // Database rows -> the response shapes in each feature's types.ts. Each
 // `*Include` is the Prisma include its serializer needs.
@@ -229,3 +231,128 @@ export const toLibrary = (row: Prisma.LibraryGetPayload<object>): Library => ({
   videoIds: idList(row.videoIds),
   createdAt: row.createdAt.toISOString(),
 });
+
+// ---- Mock tests -------------------------------------------------------------
+
+export const mockTestInclude = {
+  questions: { select: { sectionId: true } },
+  _count: { select: { attempts: { where: { submittedAt: { not: null } } } } },
+} satisfies Prisma.MockTestInclude;
+
+type MockTestRow = Prisma.MockTestGetPayload<object> & { questions: { sectionId: string }[] };
+
+/** `withAdminFields` adds the attempt count; pass the row with mockTestInclude for it. */
+export const toMockTestSummary = (row: MockTestRow & { _count?: { attempts: number } }, withAdminFields = false): MockTestSummary => {
+  const sections = sectionList(row.sections);
+  const questions = row.questions.filter((q) => sections.some((s) => s.id === q.sectionId));
+  return {
+    _id: row.id,
+    slug: row.slug,
+    title: row.title,
+    description: row.description,
+    instructions: row.instructions,
+    durationMinutes: row.durationMinutes,
+    sections: sections.map((s) => ({ ...s, questionCount: questions.filter((q) => q.sectionId === s.id).length })),
+    questionCount: questions.length,
+    totalMarks: totalMarks(sections, questions),
+    isPublished: row.isPublished,
+    createdAt: row.createdAt.toISOString(),
+    ...(withAdminFields && { attemptCount: row._count?.attempts ?? 0 }),
+  };
+};
+
+type QuestionRow = Prisma.MockQuestionGetPayload<object>;
+
+export const toAdminQuestion = (row: QuestionRow): AdminQuestion => ({
+  _id: row.id,
+  sectionId: row.sectionId,
+  position: row.position,
+  text: row.text,
+  imageUrl: row.imageUrl ?? undefined,
+  options: optionList(row.options),
+  correctIndex: row.correctIndex,
+  explanation: row.explanation,
+});
+
+// Sent while an attempt is open: never the answer or the explanation.
+export const toExamQuestion = (row: QuestionRow): ExamQuestion => ({
+  _id: row.id,
+  sectionId: row.sectionId,
+  text: row.text,
+  imageUrl: row.imageUrl ?? undefined,
+  options: optionList(row.options),
+});
+
+export const toReviewQuestion = (row: QuestionRow, answers: Record<string, number>): ReviewQuestion => ({
+  ...toExamQuestion(row),
+  correctIndex: row.correctIndex,
+  explanation: row.explanation,
+  chosenIndex: answers[row.id] ?? null,
+});
+
+type AttemptRow = Prisma.TestAttemptGetPayload<object>;
+
+export const toAttemptSummary = (row: AttemptRow, marks: number): AttemptSummary => ({
+  _id: row.id,
+  testId: row.testId,
+  startedAt: row.startedAt.toISOString(),
+  deadline: row.deadline.toISOString(),
+  submittedAt: row.submittedAt?.toISOString() ?? null,
+  score: row.score,
+  totalMarks: marks,
+  correct: row.correct,
+  wrong: row.wrong,
+  unattempted: row.unattempted,
+  timeTakenSeconds: timeTaken(row),
+});
+
+/** What a student sees of an attempt: the exam while it's open, the result and review once submitted. */
+export async function toAttemptDetail(attemptId: string): Promise<AttemptDetail> {
+  const row = await prisma.testAttempt.findUniqueOrThrow({ where: { id: attemptId }, include: { test: { include: { questions: true } } } });
+  const summary = toMockTestSummary(row.test);
+  const questions = orderQuestions(row.test.questions, sectionList(row.test.sections));
+  const answers = answerMap(row.answers);
+  const base = toAttemptSummary(row, summary.totalMarks);
+  if (!row.submittedAt) {
+    return {
+      ...base,
+      status: 'open',
+      test: summary,
+      questions: questions.map(toExamQuestion),
+      answers,
+      marked: idList(row.marked),
+      serverNow: new Date().toISOString(),
+    };
+  }
+  const ranked = await rankings(row.testId);
+  const mine = ranked.find((r) => r.attemptId === row.id);
+  return {
+    ...base,
+    status: 'submitted',
+    test: summary,
+    questions: questions.map((q) => toReviewQuestion(q, answers)),
+    sectionScores: sectionScoreList(row.sectionScores),
+    rank: mine?.rank ?? null,
+    percentile: mine ? percentileOf(ranked, mine.score) : null,
+    rankedCount: ranked.length,
+    isRanked: !!mine,
+  };
+}
+
+// Students see each other on the leaderboard as "Asha K.", never their email.
+const shortName = (name: string | null) => {
+  const [first = 'Student', ...rest] = (name ?? '').trim().split(/\s+/).filter(Boolean);
+  const last = rest.at(-1);
+  return last ? `${first} ${last[0].toUpperCase()}.` : first;
+};
+
+export const toLeaderboardEntries = (ranked: RankedAttempt[], users: Map<string, { id: string; name: string | null; image: string | null }>): LeaderboardEntry[] =>
+  ranked.map((r) => {
+    const u = users.get(r.userId);
+    return {
+      rank: r.rank,
+      student: { _id: r.userId, name: shortName(u?.name ?? null), imageUrl: avatarOf(u?.image) },
+      score: r.score,
+      timeTakenSeconds: r.timeTakenSeconds,
+    };
+  });

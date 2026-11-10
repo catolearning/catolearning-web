@@ -1,0 +1,82 @@
+.frame {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--color-white);
+  color: var(--nta-text);
+  font-size: 14px;
+  line-height: 1.42857;
+}
+
+/* globals.css gives every element the site font, so it's set on each one here. */
+.frame * {
+  font-family: var(--font-nta), Helvetica, Arial, sans-serif;
+}
+
+/* The navbar's wordmark keeps the site font. */
+.logoBar a,
+.logoBar a * {
+  font-family: var(--font-sans);
+}
+
+.topBar {
+  height: 23px;
+  background: var(--nta-topbar);
+}
+
+.logoBar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  padding: 8px 16px;
+}
+
+@media (min-width: 768px) {
+  .logoBar {
+    min-height: 89px;
+    padding: 10px 40px;
+  }
+}
+
+.tagline {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding-left: 16px;
+  border-left: 3px solid var(--nta-heading);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--nta-heading);
+}
+
+.band {
+  background: linear-gradient(90deg, var(--nta-band-edge), var(--nta-band) 30%, var(--color-white) 55%, var(--nta-band) 80%, var(--nta-band-edge));
+}
+
+.bandInner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 5px 16px;
+}
+
+@media (min-width: 1024px) {
+  .bandInner {
+    padding: 2px 30px;
+  }
+}
+
+.page {
+  flex: 1;
+  width: 100%;
+  max-width: 1170px;
+  margin: 0 auto;
+}
+
+.footer {
+  padding: 16px;
+  background: var(--nta-navy);
+  font-size: 13px;
+  color: var(--color-white);
+  text-align: center;
+}

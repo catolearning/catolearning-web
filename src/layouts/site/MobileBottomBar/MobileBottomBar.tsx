@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { assets } from '@/assets/assets';
 import { useAuth } from '@/features/auth';
-import { IconDashboard } from '@/shared/ui/icons';
+import { IconDashboard, IconTests, type IconComponent } from '@/shared/ui/icons';
 import cx from '@/shared/lib/cx';
 import type { Role } from '@/shared/types';
 import styles from './MobileBottomBar.module.css';
@@ -16,11 +16,14 @@ interface Tab {
   href: string;
   /** Asset path; panel tabs fall back to the dashboard icon. */
   icon?: string;
+  /** Inline icon, for tabs with no asset. */
+  Icon?: IconComponent;
 }
 
 const BASE_TABS: Tab[] = [
   { name: 'Home', href: '/', icon: assets.home_icon },
   { name: 'Courses', href: '/course-list', icon: assets.search_icon },
+  { name: 'Tests', href: '/mock-tests', Icon: IconTests },
 ];
 
 // Third tab mirrors the desktop navbar's role link (My Enrollments / Admin
@@ -83,6 +86,8 @@ const MobileBottomBar = () => {
           >
             {tab.icon ? (
               <Image src={tab.icon} alt="" width={20} height={20} className={styles.icon} />
+            ) : tab.Icon ? (
+              <tab.Icon className={styles.icon} />
             ) : (
               <IconDashboard className={styles.icon} />
             )}

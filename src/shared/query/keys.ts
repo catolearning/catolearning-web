@@ -50,6 +50,18 @@ export const keys = {
     all: ['progress'] as const,
     mine: (userId: string | undefined) => ['progress', 'mine', userId] as const,
   },
+  mockTests: {
+    all: ['mockTests'] as const,
+    list: ['mockTests', 'list'] as const,
+    detail: (idOrSlug: string) => ['mockTests', 'detail', idOrSlug] as const,
+    admin: (id: string) => ['mockTests', 'admin', id] as const,
+    leaderboard: (id: string, userId: string | undefined) => ['mockTests', 'leaderboard', id, userId] as const,
+  },
+  attempts: {
+    all: ['attempts'] as const,
+    mine: (userId: string | undefined) => ['attempts', 'mine', userId] as const,
+    detail: (id: string) => ['attempts', 'detail', id] as const,
+  },
   testimonials: ['testimonials'] as const,
   youtube: ['youtube'] as const,
   logs: {

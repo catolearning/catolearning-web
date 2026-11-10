@@ -1,0 +1,6 @@
+.title {
+  font-weight: 500;
+  color: var(--color-primary-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

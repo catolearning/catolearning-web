@@ -1,0 +1,71 @@
+.panel {
+  max-width: 40rem;
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+}
+
+.body {
+  padding: 16px 20px;
+  overflow-y: auto;
+}
+
+.body > * + * {
+  margin-top: 12px;
+}
+
+.help {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-muted);
+}
+
+.help code {
+  font-size: var(--text-xs);
+  color: var(--color-text);
+}
+
+.link {
+  color: var(--color-primary-text);
+  text-decoration: underline;
+}
+
+.file {
+  font-size: var(--text-sm);
+}
+
+.csv {
+  width: 100%;
+  font-family: ui-monospace, monospace;
+  font-size: var(--text-xs);
+}
+
+.errors {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}
+
+.errors ul {
+  margin-top: 6px;
+  padding-left: 18px;
+  list-style: disc;
+}
+
+.success {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-success-soft);
+  color: var(--color-success);
+  font-size: var(--text-sm);
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--color-border);
+}

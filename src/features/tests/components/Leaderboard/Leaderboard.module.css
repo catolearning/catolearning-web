@@ -1,0 +1,70 @@
+.heading {
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.note {
+  margin-top: 6px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-muted);
+}
+
+.scroll {
+  margin-top: 12px;
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.table th {
+  padding: 8px 12px;
+  text-align: left;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-text-muted);
+  background: var(--color-surface-muted);
+}
+
+.table td {
+  padding: 8px 12px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.table .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.rank {
+  width: 4rem;
+  font-weight: 600;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.avatar {
+  border-radius: var(--radius-full);
+  object-fit: cover;
+}
+
+.you {
+  color: var(--color-text-muted);
+}
+
+.me td {
+  background: var(--color-primary-soft);
+}

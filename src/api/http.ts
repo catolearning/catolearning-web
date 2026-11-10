@@ -16,12 +16,14 @@ function buildUrl(path: string, query?: Query) {
   return url.toString();
 }
 
-async function request<T>(method: string, path: string, { body, query }: { body?: unknown; query?: Query } = {}): Promise<T> {
+async function request<T>(method: string, path: string, { body, query, keepalive }: { body?: unknown; query?: Query; keepalive?: boolean } = {}): Promise<T> {
   // FormData (file uploads) sets its own multipart Content-Type.
   const isForm = body instanceof FormData;
   const res = await fetch(buildUrl(path, query), {
     method,
     credentials: 'include',
+    // Lets a request finish after the tab closes (small bodies only).
+    keepalive,
     headers: body === undefined || isForm ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
   });
@@ -36,6 +38,6 @@ async function request<T>(method: string, path: string, { body, query }: { body?
 export const http = {
   get: <T>(path: string, query?: Query) => request<T>('GET', path, { query }),
   post: <T>(path: string, body?: unknown) => request<T>('POST', path, { body }),
-  patch: <T>(path: string, body?: unknown) => request<T>('PATCH', path, { body }),
+  patch: <T>(path: string, body?: unknown, options?: { keepalive?: boolean }) => request<T>('PATCH', path, { body, ...options }),
   delete: <T = void>(path: string) => request<T>('DELETE', path),
 };

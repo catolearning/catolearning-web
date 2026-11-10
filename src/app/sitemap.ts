@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
-const STATIC_PAGES = ['', '/course-list', '/about', '/contact', '/privacy', '/terms', '/refund-policy'];
+const STATIC_PAGES = ['', '/course-list', '/mock-tests', '/about', '/contact', '/privacy', '/terms', '/refund-policy'];
 
 // Built per request (courses cached for an hour): published courses come from our own
 // public API, which isn't running yet at build time.
@@ -19,10 +19,23 @@ async function listedCourseSlugs(): Promise<string[]> {
   }
 }
 
+async function mockTestSlugs(): Promise<string[]> {
+  const port = process.env.PORT || 3000;
+  try {
+    const res = await fetch(`http://127.0.0.1:${port}/api/mock-tests`, { next: { revalidate: 3600 } });
+    if (!res.ok) return [];
+    const tests: { slug: string }[] = await res.json();
+    return tests.map((test) => test.slug).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const courseSlugs = await listedCourseSlugs();
+  const [courseSlugs, testSlugs] = await Promise.all([listedCourseSlugs(), mockTestSlugs()]);
   return [
     ...STATIC_PAGES.map((path) => ({ url: `${SITE_URL}${path}`, changeFrequency: 'weekly' as const, priority: path ? 0.5 : 1 })),
     ...courseSlugs.map((slug) => ({ url: `${SITE_URL}/course/${slug}`, changeFrequency: 'weekly' as const, priority: 0.8 })),
+    ...testSlugs.map((slug) => ({ url: `${SITE_URL}/mock-tests/${slug}`, changeFrequency: 'weekly' as const, priority: 0.6 })),
   ];
 }

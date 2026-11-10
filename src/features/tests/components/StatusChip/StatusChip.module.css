@@ -1,0 +1,95 @@
+.chip {
+  position: relative;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  color: var(--color-white);
+  font-weight: 400;
+  line-height: 1;
+}
+
+button.chip {
+  cursor: pointer;
+}
+
+button.chip:focus-visible {
+  outline: 2px solid var(--nta-arrow);
+  outline-offset: 2px;
+}
+
+/* Sizes, from the NTA page: 40x32 palette buttons, larger legend counts. */
+.palette {
+  width: 40px;
+  height: 32px;
+  font-size: 14px;
+}
+
+.legend {
+  width: 40px;
+  height: 36px;
+  font-size: 16px;
+}
+
+.icon {
+  width: 30px;
+  height: 30px;
+  font-size: 0;
+}
+
+.notVisited {
+  border: 1px solid var(--nta-grey-border);
+  border-radius: 4px 4px 7px 7px;
+  background: linear-gradient(var(--nta-grey-top), var(--nta-grey-bottom));
+  color: var(--nta-grey-text);
+}
+
+/* Not answered and answered share the slanted tab: tall on the left, short on the right. */
+.notAnswered,
+.answered {
+  clip-path: polygon(0 0, 100% 20%, 100% 80%, 0 100%);
+}
+
+.palette.notAnswered,
+.palette.answered,
+.palette.marked,
+.palette.answeredMarked {
+  width: 32px;
+  margin: 0 4px;
+}
+
+.legend.notAnswered,
+.legend.answered,
+.legend.marked,
+.legend.answeredMarked {
+  width: 36px;
+  margin: 0 2px;
+}
+
+.notAnswered {
+  background: linear-gradient(var(--nta-red-top), var(--nta-red-bottom));
+}
+
+.answered {
+  background: linear-gradient(var(--nta-green-top), var(--nta-green-bottom));
+}
+
+.marked,
+.answeredMarked {
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 22%, var(--nta-purple-light), var(--nta-purple) 55%, var(--nta-purple-dark));
+}
+
+/* The small green badge on "answered and marked for review". */
+.answeredMarked::after {
+  content: '';
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 30%;
+  height: 30%;
+  border: 1px solid var(--color-white);
+  border-radius: 2px;
+  background: var(--nta-badge);
+}

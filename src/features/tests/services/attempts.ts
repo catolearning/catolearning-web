@@ -1,0 +1,14 @@
+import type { AttemptDetail, AttemptSave, AttemptSummary, SubmittedAttempt } from '@/features/tests/types';
+import { http } from '@/api/http';
+
+export const listMyAttempts = () => http.get<AttemptSummary[]>('/me/attempts');
+
+/** Starts the test, or returns the attempt already running. */
+export const startAttempt = (testId: string) => http.post<{ _id: string }>('/me/attempts', { testId });
+
+export const getAttempt = (id: string) => http.get<AttemptDetail>(`/me/attempts/${id}`);
+
+/** 409 once the attempt is submitted or out of time. */
+export const saveAttempt = (id: string, save: AttemptSave, keepalive = false) => http.patch<void>(`/me/attempts/${id}`, save, { keepalive });
+
+export const submitAttempt = (id: string) => http.post<SubmittedAttempt>(`/me/attempts/${id}/submit`);

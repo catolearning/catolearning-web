@@ -1,0 +1,62 @@
+import { ApiError } from '@/api/errors';
+import type { Prisma } from '@/generated/prisma/client';
+import { prisma } from '@/server/db';
+import { parseBody, route, searchParams } from '@/server/guard';
+import { assertPublishable, mockTestSlug, mockTestWhere, orderQuestions, sectionList } from '@/server/mockTests';
+import { mockTestPatch } from '@/server/schemas';
+import { mockTestInclude, toAdminQuestion, toMockTestSummary } from '@/server/serializers';
+
+type Params = { id: string };
+
+// A test by id or slug. Students get the summary (no questions); admins can
+// ask for ?full=1 to edit the questions with their answers.
+export const GET = route<Params>(
+  async (req, { params, caller }) => {
+    const isAdmin = caller?.role === 'admin';
+    const row = await prisma.mockTest.findFirst({ where: await mockTestWhere(params.id), include: mockTestInclude });
+    if (!row || (!row.isPublished && !isAdmin)) throw new ApiError(404, 'Mock test not found');
+    const summary = toMockTestSummary(row, isAdmin);
+    if (!isAdmin || searchParams(req).get('full') !== '1') return summary;
+    const questions = await prisma.mockQuestion.findMany({ where: { testId: row.id } });
+    return { ...summary, questions: orderQuestions(questions, sectionList(row.sections)).map(toAdminQuestion) };
+  },
+  { public: true }
+);
+
+export const PATCH = route<Params>(
+  async (req, { params }) => {
+    const input = await parseBody(req, mockTestPatch);
+    const current = await prisma.mockTest.findUniqueOrThrow({ where: { id: params.id } });
+    const sections = input.sections ?? sectionList(current.sections);
+    // A section can only go once it's empty, so no question is left without one.
+    if (input.sections) {
+      const kept = new Set(input.sections.map((s) => s.id));
+      const stranded = await prisma.mockQuestion.count({ where: { testId: current.id, sectionId: { notIn: [...kept] } } });
+      if (stranded) throw new ApiError(409, 'Move or delete the questions of a section before removing it');
+    }
+    if (input.isPublished ?? current.isPublished) await assertPublishable(current.id, sections);
+    const willPublish = input.isPublished ?? current.isPublished;
+    const row = await prisma.mockTest.update({
+      where: { id: params.id },
+      data: {
+        ...input,
+        sections: input.sections as unknown as Prisma.InputJsonValue | undefined,
+        // The slug freezes once the test has been public (shared links keep working).
+        slug: await mockTestSlug(input.title ?? current.title, { ...current, isPublished: current.isPublished || willPublish }),
+      },
+      include: mockTestInclude,
+    });
+    return toMockTestSummary(row, true);
+  },
+  { roles: ['admin'] }
+);
+
+// Students' results would vanish with it, so a test someone has taken can only be unpublished.
+export const DELETE = route<Params>(
+  async (_req, { params }) => {
+    const attempts = await prisma.testAttempt.count({ where: { testId: params.id } });
+    if (attempts) throw new ApiError(409, `${attempts} attempt(s) were made on this test. Unpublish it instead of deleting it`);
+    await prisma.mockTest.delete({ where: { id: params.id } });
+  },
+  { roles: ['admin'] }
+);

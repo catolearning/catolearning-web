@@ -10,6 +10,7 @@ import {
   IconLogs,
   IconPayments,
   IconTestimonials,
+  IconTests,
   IconVideo,
 } from '@/shared/ui/icons';
 import type { ReactNode } from 'react';
@@ -20,6 +21,7 @@ const NAV_ITEMS: NavItem[] = [
   { name: 'Dashboard', path: '/admin', icon: IconDashboard, exact: true },
   { name: 'Courses', path: '/admin/courses', icon: IconCourses },
   { name: 'Video Library', path: '/admin/library', icon: IconVideo },
+  { name: 'Mock Tests', path: '/admin/mock-tests', icon: IconTests },
   { name: 'Students', path: '/admin/students', icon: IconStudents },
   { name: 'Educators', path: '/admin/educators', icon: IconEducators },
   { name: 'Enrollments', path: '/admin/enrollments', icon: IconEnrollments },
@@ -33,6 +35,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/admin': 'Dashboard',
   '/admin/courses': 'Courses',
   '/admin/library': 'Video Library',
+  '/admin/mock-tests': 'Mock Tests',
   '/admin/students': 'Students',
   '/admin/educators': 'Educators',
   '/admin/enrollments': 'Enrollments',

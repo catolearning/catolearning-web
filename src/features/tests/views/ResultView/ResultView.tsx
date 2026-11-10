@@ -1,0 +1,212 @@
+'use client';
+
+import Image from 'next/image';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import Leaderboard from '@/features/tests/components/Leaderboard';
+import { formatTimeTaken } from '@/features/tests/lib/examState';
+import { useAttempt } from '@/features/tests/queries/attempts';
+import type { ReviewQuestion, SubmittedAttempt } from '@/features/tests/types';
+import Button from '@/shared/ui/Button';
+import QueryState from '@/shared/ui/QueryState';
+import Spinner from '@/shared/ui/Spinner';
+import cx from '@/shared/lib/cx';
+import { formatDateTime } from '@/shared/lib/format';
+import styles from './ResultView.module.css';
+
+type Filter = 'all' | 'correct' | 'wrong' | 'skipped';
+
+const outcomeOf = (q: ReviewQuestion): Exclude<Filter, 'all'> => (q.chosenIndex === null ? 'skipped' : q.chosenIndex === q.correctIndex ? 'correct' : 'wrong');
+
+const OUTCOME_LABELS = { correct: 'Correct', wrong: 'Wrong', skipped: 'Not answered' };
+
+function ReviewItem({ question, number }: { question: ReviewQuestion; number: number }) {
+  const outcome = outcomeOf(question);
+  return (
+    <li className={styles.reviewItem}>
+      <div className={styles.reviewHead}>
+        <h3 className={styles.reviewNumber}>Question {number}</h3>
+        <span className={cx(styles.outcome, styles[outcome])}>{OUTCOME_LABELS[outcome]}</span>
+      </div>
+      {question.text && <p className={styles.questionText}>{question.text}</p>}
+      {question.imageUrl && (
+        <Image
+          src={question.imageUrl}
+          alt={question.text ? 'Figure for this question' : `Question ${number} with its options`}
+          width={950}
+          height={350}
+          sizes="(min-width: 1024px) 800px, 100vw"
+          className={styles.figure}
+        />
+      )}
+      <ul className={styles.options}>
+        {question.options.map((option, i) => {
+          const isCorrect = i === question.correctIndex;
+          const isChosen = i === question.chosenIndex;
+          return (
+            <li key={i} className={cx(styles.option, isCorrect && styles.optionCorrect, isChosen && !isCorrect && styles.optionWrong)}>
+              <span className={styles.optionLetter}>{i + 1}.</span>
+              <span className={styles.optionText}>{option || `Option ${i + 1}`}</span>
+              {(isCorrect || isChosen) && (
+                <span className={styles.optionTag}>
+                  {isCorrect && isChosen ? 'Your answer · correct' : isCorrect ? 'Correct answer' : 'Your answer'}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {question.explanation && (
+        <div className={styles.explanation}>
+          <strong>Explanation</strong>
+          <p>{question.explanation}</p>
+        </div>
+      )}
+    </li>
+  );
+}
+
+function Result({ attempt }: { attempt: SubmittedAttempt }) {
+  const [filter, setFilter] = useState<Filter>('all');
+  const { test } = attempt;
+  const sectionTitle = (id: string) => test.sections.find((s) => s.id === id)?.title ?? '';
+  const answered = (attempt.correct ?? 0) + (attempt.wrong ?? 0);
+  const accuracy = answered ? Math.round(((attempt.correct ?? 0) / answered) * 100) : 0;
+  const counts = { all: attempt.questions.length, correct: attempt.correct ?? 0, wrong: attempt.wrong ?? 0, skipped: attempt.unattempted ?? 0 };
+  const numbered = attempt.questions.map((q, i) => ({ q, number: i + 1 })).filter(({ q }) => filter === 'all' || outcomeOf(q) === filter);
+
+  return (
+    <div className={styles.page}>
+      <Link href={`/mock-tests/${test.slug}`} className={styles.back}>
+        ← {test.title}
+      </Link>
+      <h1 className={styles.title}>Your result</h1>
+      <p className={styles.meta}>Submitted {attempt.submittedAt && formatDateTime(attempt.submittedAt)}</p>
+
+      <section className={styles.scoreCard} aria-label="Score">
+        <div className={styles.bigScore}>
+          <span className={styles.scoreValue}>{attempt.score}</span>
+          <span className={styles.scoreTotal}>/ {attempt.totalMarks}</span>
+        </div>
+        <dl className={styles.stats}>
+          <div>
+            <dt>Rank</dt>
+            <dd>{attempt.rank ? `#${attempt.rank} of ${attempt.rankedCount}` : '—'}</dd>
+          </div>
+          <div>
+            <dt>Percentile</dt>
+            <dd>{attempt.percentile ?? '—'}</dd>
+          </div>
+          <div>
+            <dt>Correct</dt>
+            <dd className={styles.correctText}>{attempt.correct}</dd>
+          </div>
+          <div>
+            <dt>Wrong</dt>
+            <dd className={styles.wrongText}>{attempt.wrong}</dd>
+          </div>
+          <div>
+            <dt>Not answered</dt>
+            <dd>{attempt.unattempted}</dd>
+          </div>
+          <div>
+            <dt>Accuracy</dt>
+            <dd>{accuracy}%</dd>
+          </div>
+          <div>
+            <dt>Time taken</dt>
+            <dd>{attempt.timeTakenSeconds !== null ? formatTimeTaken(attempt.timeTakenSeconds) : '—'}</dd>
+          </div>
+        </dl>
+        {!attempt.isRanked && <p className={styles.rankNote}>This was a retake. Only your first attempt counts for the leaderboard.</p>}
+      </section>
+
+      <section>
+        <h2 className={styles.heading}>By section</h2>
+        <div className={styles.scroll}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th scope="col">Section</th>
+                <th scope="col">Score</th>
+                <th scope="col">Correct</th>
+                <th scope="col">Wrong</th>
+                <th scope="col">Not answered</th>
+              </tr>
+            </thead>
+            <tbody>
+              {attempt.sectionScores.map((s) => {
+                const section = test.sections.find((x) => x.id === s.sectionId);
+                return (
+                  <tr key={s.sectionId}>
+                    <td>{sectionTitle(s.sectionId)}</td>
+                    <td className={styles.strong}>
+                      {s.score}
+                      {section && ` / ${section.questionCount * section.marksPerQuestion}`}
+                    </td>
+                    <td>{s.correct}</td>
+                    <td>{s.wrong}</td>
+                    <td>{s.unattempted}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div className={styles.cta}>
+        <Button href={`/mock-tests/${test.slug}`}>Take it again</Button>
+        <Button variant="secondary" href="/mock-tests">
+          More mock tests
+        </Button>
+      </div>
+
+      <Leaderboard testId={test._id} />
+
+      <section>
+        <h2 className={styles.heading}>Answer review</h2>
+        <div className={styles.filters} role="group" aria-label="Show questions">
+          {(['all', 'wrong', 'skipped', 'correct'] as const).map((f) => (
+            <button key={f} type="button" className={cx(styles.filter, filter === f && styles.filterActive)} onClick={() => setFilter(f)} aria-pressed={filter === f}>
+              {f === 'all' ? 'All' : OUTCOME_LABELS[f]} ({counts[f]})
+            </button>
+          ))}
+        </div>
+        <ol className={styles.review}>
+          {numbered.map(({ q, number }) => (
+            <ReviewItem key={q._id} question={q} number={number} />
+          ))}
+        </ol>
+        {!numbered.length && <p className={styles.meta}>No questions here.</p>}
+      </section>
+    </div>
+  );
+}
+
+// Score, rank and section breakdown, then every question with the right
+// answer and its explanation. An attempt still running goes back to the exam.
+export default function ResultView({ attemptId }: { attemptId: string }) {
+  const router = useRouter();
+  const attemptQuery = useAttempt(attemptId);
+  const isOpen = attemptQuery.data?.status === 'open';
+
+  useEffect(() => {
+    if (isOpen) router.replace(`/test/${attemptId}`);
+  }, [attemptId, isOpen, router]);
+
+  return (
+    <QueryState queries={[attemptQuery]}>
+      {(attempt) =>
+        attempt.status === 'submitted' ? (
+          <Result attempt={attempt} />
+        ) : (
+          <div className={styles.loading}>
+            <Spinner />
+          </div>
+        )
+      }
+    </QueryState>
+  );
+}

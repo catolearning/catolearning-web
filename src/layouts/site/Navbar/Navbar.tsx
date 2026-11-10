@@ -20,10 +20,13 @@ const ROLE_LINKS: Record<Role, { href: string; label: string }> = {
 // page. Anchors into home page sections (e.g. '/#testimonials') work from
 // any page since Link still navigates there first; Testimonials is left
 // out while there are none to show.
-const NAV_LINKS = [{ href: '/course-list', label: 'Courses' }];
+const NAV_LINKS = [
+  { href: '/course-list', label: 'Courses' },
+  { href: '/mock-tests', label: 'Mock Tests' },
+];
 
 // Pages that get a plain white bar instead of the tinted home/course one.
-const PLAIN_NAVBAR_PATHS = ['/my-enrollments', '/checkout'];
+const PLAIN_NAVBAR_PATHS = ['/my-enrollments', '/checkout', '/mock-tests', '/test-results'];
 
 const Navbar = () => {
   const pathname = usePathname();

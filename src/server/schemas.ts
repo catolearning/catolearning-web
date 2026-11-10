@@ -159,3 +159,66 @@ export const captionInput = z.object({
   language: z.string().regex(/^[a-z]{2,3}(-[A-Za-z]{2})?$/, 'Pick a language'),
   label: z.string().trim().min(1, 'Give the track a label'),
 });
+
+// ---- Mock tests -----------------------------------------------------------
+
+const testSection = z.object({
+  id: z.string().min(1),
+  title: z.string().trim().min(1, 'Give each section a title'),
+  marksPerQuestion: z.number().positive().max(100),
+  negativeMarks: z.number().min(0).max(100),
+});
+
+const mockTestFields = {
+  title: z.string().trim().min(1),
+  description: z.string().trim().max(2000),
+  instructions: z.string().trim().max(5000),
+  durationMinutes: z.number().int().min(1).max(600),
+  sections: z
+    .array(testSection)
+    .refine((list) => new Set(list.map((s) => s.id)).size === list.length, 'Section ids must be unique'),
+  isPublished: z.boolean(),
+};
+// Publishing also needs questions; the route checks that against the database.
+export const mockTestInput = z.object({
+  ...mockTestFields,
+  description: mockTestFields.description.default(''),
+  instructions: mockTestFields.instructions.default(''),
+  sections: mockTestFields.sections.default([]),
+  isPublished: mockTestFields.isPublished.default(false),
+});
+export const mockTestPatch = z.object(mockTestFields).partial();
+
+const questionFields = z.object({
+  sectionId: z.string().min(1),
+  text: z.string().trim().max(10_000),
+  imageUrl: imageSrc.optional(),
+  options: z.array(z.string().trim().max(2000)).length(4, 'A question has 4 options'),
+  correctIndex: z.number().int().min(0).max(3),
+  explanation: z.string().trim().max(10_000),
+});
+
+// A question is text with four written options, or (like NTA's papers) an
+// image that shows the question and its options, with the text optional.
+export const completeQuestion = (q: { text: string; imageUrl?: string | null; options: string[] }, ctx: z.RefinementCtx) => {
+  if (!q.text && !q.imageUrl) ctx.addIssue({ code: 'custom', path: ['text'], message: 'Write the question or add an image of it' });
+  if (!q.imageUrl && q.options.some((o) => !o)) ctx.addIssue({ code: 'custom', path: ['options'], message: 'Fill in every option' });
+};
+
+export const questionInput = questionFields
+  .extend({ text: questionFields.shape.text.default(''), explanation: questionFields.shape.explanation.default('') })
+  .superRefine(completeQuestion);
+export const questionPatch = questionFields.partial();
+// An edit's result (patch merged over the stored question) must still be a complete question.
+export const editedQuestion = questionFields.pick({ text: true, options: true }).extend({ imageUrl: z.string().nullish() }).superRefine(completeQuestion);
+
+// The full order of a test's questions, each with the section it now sits in.
+export const questionOrderInput = z.object({ order: z.array(z.object({ id: z.string(), sectionId: z.string() })) });
+
+export const questionImportInput = z.object({ csv: z.string().min(1, 'The file is empty').max(5_000_000) });
+
+export const attemptSave = z.object({
+  answers: z.record(z.string(), z.number().int().min(0).max(3)),
+  marked: z.array(z.string()).max(1000),
+});
+export const attemptStart = z.object({ testId: z.string().min(1) });

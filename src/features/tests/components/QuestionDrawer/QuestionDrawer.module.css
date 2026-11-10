@@ -1,0 +1,48 @@
+.body > * + * {
+  margin-top: 16px;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.legend {
+  margin-bottom: 6px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: var(--transition);
+}
+
+.option input[type='radio'] {
+  margin-top: 10px;
+  accent-color: var(--color-success);
+}
+
+.correct {
+  border-color: var(--color-green-300);
+  background: var(--color-success-soft);
+}
+
+.letter {
+  margin-top: 6px;
+  width: 1.25rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.optionText {
+  flex: 1;
+  resize: vertical;
+}

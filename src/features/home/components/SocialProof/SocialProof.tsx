@@ -35,9 +35,8 @@ const StarIcon = ({ filled }: { filled: boolean }) => (
   </svg>
 );
 
-// Only what the platform offers today (no mock tests or doubt support
-// until they exist).
-const TRUST_BADGES = ['Expert-Led Faculty', 'Syllabus-Mapped Content', 'Free Lesson Previews', 'Learn on Any Device'];
+// Only what the platform offers today (no doubt support until it exists).
+const TRUST_BADGES = ['Expert-Led Faculty', 'Syllabus-Mapped Content', 'Free Lesson Previews', 'Free UGC NET Mock Tests', 'Learn on Any Device'];
 
 const SocialProof = () => {
   // Placeholder numbers for the moment before stats load, so the hero

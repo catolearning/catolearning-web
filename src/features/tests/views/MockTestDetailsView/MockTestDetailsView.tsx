@@ -1,0 +1,179 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useAuth, useSignInModal } from '@/features/auth';
+import Leaderboard from '@/features/tests/components/Leaderboard';
+import { formatTimeTaken } from '@/features/tests/lib/examState';
+import { useMyAttempts } from '@/features/tests/queries/attempts';
+import { useMockTest } from '@/features/tests/queries/mockTests';
+import type { MockTestSummary } from '@/features/tests/types';
+import Button from '@/shared/ui/Button';
+import QueryState from '@/shared/ui/QueryState';
+import { formatDateTime, formatDurationShort } from '@/shared/lib/format';
+import styles from './MockTestDetailsView.module.css';
+
+function StartPanel({ test }: { test: MockTestSummary }) {
+  const router = useRouter();
+  const { user, isReady } = useAuth();
+  const { open: openSignIn } = useSignInModal();
+  const attemptsQuery = useMyAttempts();
+  const mine = (attemptsQuery.data ?? []).filter((a) => a.testId === test._id);
+  const open = mine.find((a) => !a.submittedAt);
+  const submitted = mine.filter((a) => a.submittedAt);
+
+  // A running attempt goes straight back to the exam; a new one starts with the instructions page, like the real exam.
+  const begin = () => {
+    if (!user) return openSignIn();
+    router.push(open ? `/test/${open._id}` : `/test/instructions/${test._id}`);
+  };
+
+  const label = open ? 'Resume test' : submitted.length ? 'Take it again' : 'Start test';
+
+  return (
+    <aside className={styles.startCard}>
+      <dl className={styles.stats}>
+        <div>
+          <dt>Questions</dt>
+          <dd>{test.questionCount}</dd>
+        </div>
+        <div>
+          <dt>Marks</dt>
+          <dd>{test.totalMarks}</dd>
+        </div>
+        <div>
+          <dt>Time</dt>
+          <dd>{formatDurationShort(test.durationMinutes)}</dd>
+        </div>
+      </dl>
+      <Button fullWidth size="lg" onClick={begin} disabled={!isReady}>
+        {user ? label : 'Sign in to start'}
+      </Button>
+      <p className={styles.startNote}>
+        {open
+          ? 'Your timer kept running while you were away.'
+          : submitted.length
+            ? 'Retakes are scored, but only your first attempt counts for the leaderboard.'
+            : 'The timer starts as soon as you begin and keeps running if you leave.'}
+      </p>
+    </aside>
+  );
+}
+
+function History({ testId, totalMarks }: { testId: string; totalMarks: number }) {
+  const { user } = useAuth();
+  const attemptsQuery = useMyAttempts();
+  const submitted = (attemptsQuery.data ?? []).filter((a) => a.testId === testId && a.submittedAt);
+  if (!user || !submitted.length) return null;
+  return (
+    <section>
+      <h2 className={styles.heading}>Your attempts</h2>
+      <div className={styles.scroll}>
+        <table className={styles.table}>
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Score</th>
+              <th scope="col">Correct / wrong / skipped</th>
+              <th scope="col">Time</th>
+              <th scope="col">
+                <span className="sr-only">Result</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {submitted.map((a) => (
+              <tr key={a._id}>
+                <td>{formatDateTime(a.startedAt)}</td>
+                <td className={styles.score}>
+                  {a.score}/{totalMarks}
+                </td>
+                <td>
+                  {a.correct} / {a.wrong} / {a.unattempted}
+                </td>
+                <td>{a.timeTakenSeconds !== null && formatTimeTaken(a.timeTakenSeconds)}</td>
+                <td>
+                  <Link href={`/test-results/${a._id}`} className={styles.link}>
+                    View result
+                  </Link>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+// A mock test's landing page: its pattern and instructions, the start or
+// resume button, the student's past attempts and the leaderboard.
+export default function MockTestDetailsView({ slug }: { slug: string }) {
+  const testQuery = useMockTest(slug);
+  const { user } = useAuth();
+  const instructionsFor = (test: MockTestSummary) => test.instructions.split('\n').map((line) => line.replace(/^\s*[-•*\d.)]+\s*/, '').trim()).filter(Boolean);
+
+  return (
+    <div className={styles.page}>
+      <QueryState queries={[testQuery]}>
+        {(test) => (
+          <>
+            <Link href="/mock-tests" className={styles.back}>
+              ← All mock tests
+            </Link>
+            <div className={styles.layout}>
+              <div className={styles.main}>
+                <h1 className={styles.title}>{test.title}</h1>
+                {test.description && <p className={styles.description}>{test.description}</p>}
+
+                <section>
+                  <h2 className={styles.heading}>Exam pattern</h2>
+                  <div className={styles.scroll}>
+                    <table className={styles.table}>
+                      <thead>
+                        <tr>
+                          <th scope="col">Section</th>
+                          <th scope="col">Questions</th>
+                          <th scope="col">Marks each</th>
+                          <th scope="col">Wrong answer</th>
+                          <th scope="col">Total</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {test.sections.map((s) => (
+                          <tr key={s.id}>
+                            <td>{s.title}</td>
+                            <td>{s.questionCount}</td>
+                            <td>{s.marksPerQuestion}</td>
+                            <td>{s.negativeMarks ? `−${s.negativeMarks}` : 'No negative marking'}</td>
+                            <td>{s.questionCount * s.marksPerQuestion}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+
+                <section>
+                  <h2 className={styles.heading}>Instructions</h2>
+                  <ul className={styles.instructions}>
+                    {instructionsFor(test).map((line, i) => (
+                      <li key={i}>{line}</li>
+                    ))}
+                    <li>The clock runs on our server: closing the tab doesn&apos;t pause it, and the test submits itself when time is up.</li>
+                    <li>Your answers are saved as you pick them, so you can resume after a reload.</li>
+                    <li>Use the question palette to jump around, and mark questions for review. Marked questions that have an answer are still evaluated.</li>
+                  </ul>
+                </section>
+
+                <History testId={test._id} totalMarks={test.totalMarks} />
+                {user && <Leaderboard testId={test._id} />}
+              </div>
+              <StartPanel test={test} />
+            </div>
+          </>
+        )}
+      </QueryState>
+    </div>
+  );
+}

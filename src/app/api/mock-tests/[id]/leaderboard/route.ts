@@ -1,0 +1,27 @@
+import { ApiError } from '@/api/errors';
+import { prisma } from '@/server/db';
+import { route } from '@/server/guard';
+import { percentileOf, rankings, sectionList, totalMarks } from '@/server/mockTests';
+import { toLeaderboardEntries } from '@/server/serializers';
+
+type Params = { id: string };
+
+const TOP = 10;
+
+// Top students by their first attempt, plus where the caller stands.
+export const GET = route<Params>(async (_req, { params, caller }) => {
+  const test = await prisma.mockTest.findUnique({ where: { id: params.id }, include: { questions: { select: { sectionId: true } } } });
+  if (!test || (!test.isPublished && caller!.role !== 'admin')) throw new ApiError(404, 'Mock test not found');
+  const ranked = await rankings(test.id);
+  const mine = ranked.find((r) => r.userId === caller!.id);
+  const shown = [...ranked.slice(0, TOP), ...(mine && mine.rank > TOP ? [mine] : [])];
+  const users = await prisma.user.findMany({ where: { id: { in: shown.map((r) => r.userId) } }, select: { id: true, name: true, image: true } });
+  const entries = toLeaderboardEntries(shown, new Map(users.map((u) => [u.id, u])));
+  const meEntry = mine ? entries.find((e) => e.student._id === caller!.id)! : null;
+  return {
+    top: entries.slice(0, TOP),
+    me: meEntry && { ...meEntry, percentile: percentileOf(ranked, meEntry.score) },
+    rankedCount: ranked.length,
+    totalMarks: totalMarks(sectionList(test.sections), test.questions),
+  };
+});

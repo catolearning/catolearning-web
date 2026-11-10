@@ -1,0 +1,511 @@
+/* The NTA mock test screen (nta.ac.in/Quiz), measured from the real page:
+   Bootstrap 3 buttons, a 300px scrolling question box, a dotted legend
+   panel and the 40x32 palette. Columns stack below 1024px, as theirs do. */
+
+/* ---- Candidate band ---- */
+
+.band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+
+.candidate {
+  padding-left: 15px;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.photo {
+  flex-shrink: 0;
+  padding: 3px 9px;
+  border: 2px solid var(--nta-photo-border);
+  background: var(--nta-photo-bg);
+}
+
+.photoImg {
+  display: block;
+  width: 56px;
+  height: 64px;
+  object-fit: cover;
+}
+
+.candidateTable {
+  margin-left: 5px;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.candidateTable th {
+  padding: 0 5px;
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--nta-text);
+}
+
+.candidateTable td {
+  color: var(--nta-text);
+}
+
+.value {
+  font-weight: 700;
+  color: var(--nta-value);
+}
+
+.timer {
+  display: inline-block;
+  padding: 0 10px;
+  border-radius: 20px;
+  background: var(--nta-timer);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-white);
+}
+
+.language {
+  width: 262px;
+  max-width: 100%;
+  height: 34px;
+  padding: 6px 12px;
+  border: 1px solid var(--nta-btn-border);
+  border-radius: 2px;
+  background: var(--color-white);
+  font-size: 14px;
+  color: var(--nta-text);
+}
+
+/* ---- Layout ---- */
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 24px;
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+}
+
+.questionCol {
+  position: relative;
+}
+
+/* NTA's question column is 758px of the 1170px page; the ">" tab sits in the gap before the palette. */
+@media (min-width: 1024px) {
+  .questionCol {
+    flex: 0 0 64.8%;
+    max-width: 64.8%;
+  }
+
+  .collapsed .questionCol {
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+}
+
+.sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 10px 15px 0;
+  border-bottom: 1px solid var(--nta-btn-border);
+}
+
+.sectionTab {
+  padding: 6px 14px;
+  border: 1px solid var(--nta-btn-border);
+  border-bottom: 0;
+  background: var(--nta-well);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--nta-btn-text);
+}
+
+.sectionTabActive {
+  border-color: var(--nta-blue-border);
+  background: var(--nta-blue);
+  color: var(--color-white);
+}
+
+/* ---- Question box ---- */
+
+.questionArea {
+  height: 300px;
+  margin: 40px 15px 0;
+  overflow-y: scroll;
+}
+
+@media (min-width: 1024px) {
+  /* Taller screens get a taller box; 300px is the NTA page's height at 768px. */
+  .questionArea {
+    height: clamp(300px, calc(100dvh - 468px), 70dvh);
+  }
+}
+
+.questionTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--nta-heading);
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--nta-heading);
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--nta-arrow);
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--color-white);
+}
+
+/* NTA question papers are set in a Times face; the text keeps its line breaks (List I / List II). */
+.layout .questionText,
+.layout .optionList,
+.layout .optionList * {
+  font-family: 'Times New Roman', Times, serif;
+}
+
+.questionContent {
+  padding: 0 10px;
+  color: var(--color-black);
+}
+
+.questionText {
+  white-space: pre-wrap;
+  font-size: 19px;
+  line-height: 1.45;
+}
+
+.figure {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  margin-top: 8px;
+}
+
+.optionList {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.optionList li {
+  display: flex;
+  padding: 12px 0 12px 45px;
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+.optionNumber {
+  flex-shrink: 0;
+  width: 48px;
+}
+
+.optionText {
+  white-space: pre-wrap;
+}
+
+.radios {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 10px 0 0;
+  padding: 8px;
+}
+
+.radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--nta-text);
+  cursor: pointer;
+}
+
+.radio input {
+  margin: 0 4px 0 0;
+}
+
+.toTop {
+  display: flex;
+  justify-content: flex-end;
+  padding: 6px 0;
+}
+
+.questionFooter {
+  margin: 0 15px;
+  padding-top: 14px;
+  border-bottom: 1px solid var(--nta-heading);
+}
+
+/* ---- Bootstrap 3 buttons, as the NTA page uses them ---- */
+
+.btn {
+  display: inline-block;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.42857;
+  letter-spacing: 1.04px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.btnSuccess {
+  border-color: var(--nta-green-border);
+  background: var(--nta-green);
+  color: var(--color-white);
+}
+
+.btnWarning {
+  border-color: var(--nta-orange-border);
+  background: var(--nta-orange);
+  color: var(--color-white);
+}
+
+.btnPrimary {
+  border-color: var(--nta-blue-border);
+  background: var(--nta-blue);
+  color: var(--color-white);
+}
+
+.btnDefault {
+  border-color: var(--nta-btn-border);
+  background: var(--color-white);
+  color: var(--nta-btn-text);
+}
+
+.btnSuccess:hover:not(:disabled),
+.btnWarning:hover:not(:disabled),
+.btnPrimary:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+.btnDefault:hover:not(:disabled) {
+  background: var(--nta-grey-top);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 10px 15px 5px 30px;
+}
+
+.well {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 15px;
+  background: var(--nta-well);
+}
+
+.backNext {
+  display: flex;
+}
+
+.backNext .btn + .btn {
+  margin-left: -1px;
+}
+
+/* The black ">" tab at the palette's left edge. */
+.collapse {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .collapse {
+    position: absolute;
+    top: 221px;
+    right: -22px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 21px;
+    height: 42px;
+    background: var(--color-black);
+    font-size: 26px;
+    line-height: 1;
+    color: var(--color-white);
+  }
+
+  .collapsed .collapse {
+    right: 0;
+  }
+}
+
+/* ---- Palette ---- */
+
+.paletteCol {
+  padding: 0 15px;
+}
+
+@media (min-width: 1024px) {
+  .paletteCol {
+    flex: 0 0 33.3333%;
+    max-width: 33.3333%;
+    margin-left: auto;
+  }
+}
+
+.paletteCol[hidden] {
+  display: none;
+}
+
+.legend {
+  margin-top: 10px;
+  padding: 15px;
+  border: 3px dotted var(--nta-text);
+  font-size: 16px;
+  line-height: 1.43;
+}
+
+.legend table {
+  width: 100%;
+}
+
+.legend td {
+  padding: 8px 6px 8px 0;
+  vertical-align: middle;
+  color: var(--nta-text);
+}
+
+.legend td:nth-child(odd) {
+  width: 1%;
+  padding: 8px 18px 8px 6px;
+}
+
+.paletteSection {
+  margin-top: 14px;
+  padding: 6px 10px;
+  background: var(--nta-blue);
+  font-weight: 700;
+  color: var(--color-white);
+}
+
+.palette {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 4px 0;
+  max-width: 343px;
+  height: 300px;
+  margin: 45px 0 20px;
+  padding-left: 15px;
+  overflow-y: scroll;
+}
+
+.palette > * {
+  margin-right: -1px;
+}
+
+/* ---- Exam Summary ---- */
+
+.summary {
+  padding: 30px 16px 40px;
+  text-align: center;
+}
+
+.summaryTitle {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--nta-heading);
+}
+
+.summaryScroll {
+  margin-top: 20px;
+  overflow-x: auto;
+}
+
+.summaryTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+
+.summaryTable th {
+  padding: 8px;
+  font-weight: 700;
+  color: var(--nta-text);
+  vertical-align: bottom;
+}
+
+.summaryTable td {
+  padding: 8px;
+  color: var(--nta-text);
+}
+
+.summaryTable th + th,
+.summaryTable td + td {
+  border-left: 1px solid var(--color-gray-200);
+}
+
+.summaryTable tbody tr:last-child td {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--color-gray-200);
+}
+
+.summaryQuestion {
+  margin-top: 30px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--nta-heading);
+}
+
+.summaryActions {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 18px;
+}
+
+.summaryActions .btn {
+  padding: 8px 14px;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: rgb(255 255 255 / 0.94);
+  font-size: 15px;
+  color: var(--nta-heading);
+}
+
+.loading {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+}

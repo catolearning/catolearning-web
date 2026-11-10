@@ -584,6 +584,30 @@ for (const course of courses) {
   course.courseRatings = (RATINGS[course._id] ?? []).slice(0, raters.length).map((rating, i): CourseRating => ({ userId: raters[i].studentId, rating }));
 }
 
+// A short UGC NET Paper 1 practice set, so the mock test pages have something to show.
+const mockTests = [
+  {
+    title: 'UGC NET Paper 1 – Practice Set 1',
+    slug: 'ugc-net-paper-1-practice-set-1',
+    description: 'Ten Paper 1 questions across teaching, research, reasoning, ICT, higher education and environment. A quick warm-up in the exam format.',
+    instructions: ['Each question has four options and one correct answer.', 'Every correct answer gets 2 marks. There is no negative marking.'].join('\n'),
+    durationMinutes: 20,
+    sections: [{ id: 'paper-1', title: 'Paper 1', marksPerQuestion: 2, negativeMarks: 0 }],
+    questions: [
+      { text: 'The memory level of teaching is associated with which thinker?', options: ['Herbart', 'Morrison', 'Hunt', 'Bloom'], correctIndex: 0, explanation: 'Herbart gave the memory level, Morrison the understanding level and Hunt the reflective level.' },
+      { text: 'The reflective level of teaching was proposed by:', options: ['Herbart', 'Morrison', 'Hunt', 'Skinner'], correctIndex: 2, explanation: "Hunt's reflective level is the highest of the three levels of teaching." },
+      { text: 'Which of the following is a non-probability sampling method?', options: ['Simple random sampling', 'Stratified sampling', 'Snowball sampling', 'Cluster sampling'], correctIndex: 2, explanation: 'In snowball sampling, participants recruit further participants, so not every member of the population has a known chance of selection.' },
+      { text: 'A hypothesis stating that there is no relationship between two variables is called:', options: ['An alternative hypothesis', 'A null hypothesis', 'A directional hypothesis', 'A research hypothesis'], correctIndex: 1, explanation: 'The null hypothesis (H0) states no effect or no relationship; research tries to reject it.' },
+      { text: 'What comes next in the series?\n2, 6, 12, 20, 30, ?', options: ['40', '42', '44', '36'], correctIndex: 1, explanation: 'The terms are n(n + 1): 1×2, 2×3, 3×4, 4×5, 5×6, so the next is 6×7 = 42.' },
+      { text: 'Statements: All roses are flowers. Some flowers fade quickly.\nWhich conclusion definitely follows?', options: ['All roses fade quickly', 'Some roses fade quickly', 'No rose fades quickly', 'None of the above follows definitely'], correctIndex: 3, explanation: 'The flowers that fade quickly may or may not include roses, so none of the conclusions is certain.' },
+      { text: 'In computing, 1 kilobyte (KB) is conventionally equal to:', options: ['1000 bytes', '1024 bytes', '1012 bytes', '1048 bytes'], correctIndex: 1, explanation: 'Memory sizes use powers of two: 1 KB = 2¹⁰ = 1024 bytes.' },
+      { text: 'Which protocol is used to send email from a client to a mail server?', options: ['SMTP', 'FTP', 'HTTP', 'POP3'], correctIndex: 0, explanation: 'SMTP sends mail; POP3 and IMAP are used to receive it.' },
+      { text: 'The University Grants Commission became a statutory body through an Act of Parliament in:', options: ['1948', '1953', '1956', '1961'], correctIndex: 2, explanation: 'The UGC was inaugurated in 1953 and made a statutory body by the UGC Act, 1956.' },
+      { text: 'The Paris Agreement aims to keep the rise in global average temperature well below:', options: ['1 °C above pre-industrial levels', '2 °C above pre-industrial levels', '3 °C above pre-industrial levels', '4 °C above pre-industrial levels'], correctIndex: 1, explanation: 'Its goal is well below 2 °C, while pursuing efforts to limit warming to 1.5 °C.' },
+    ],
+  },
+];
+
 export const seed = {
   courses,
   educators,
@@ -594,4 +618,5 @@ export const seed = {
   libraries,
   progress,
   testimonials,
+  mockTests,
 };
