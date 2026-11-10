@@ -398,6 +398,29 @@
   white-space: nowrap;
 }
 
+.pdfBadge {
+  flex-shrink: 0;
+  padding: 1px 5px;
+  border-radius: var(--radius-sm);
+  background: var(--color-red-600);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  color: var(--color-white);
+}
+
+.notesLocked {
+  margin-top: 12px;
+  font-size: var(--text-sm);
+  color: var(--color-gray-600);
+}
+
+.newTab {
+  flex-shrink: 0;
+  font-size: var(--text-xs);
+  color: var(--color-gray-500);
+}
+
 .empty {
   color: var(--color-gray-600);
 }

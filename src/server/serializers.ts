@@ -4,6 +4,7 @@ import type { Course, Lesson, Module } from '@/features/courses/types';
 import type { Enrollment, Payment, PaymentStatus } from '@/features/enrollments/types';
 import type { CaptionTrack, ChapterMarker, Library, Video } from '@/features/library/types';
 import type { Testimonial } from '@/features/home/types';
+import type { FileCollection, LibraryFile } from '@/features/files/types';
 import type { AdminQuestion, AttemptDetail, AttemptSummary, ExamQuestion, LeaderboardEntry, MockTestSummary, ReviewQuestion } from '@/features/tests/types';
 import type { LogEntry } from '@/features/logs/types';
 import type { Admin, Educator, Student } from '@/features/people/types';
@@ -356,3 +357,26 @@ export const toLeaderboardEntries = (ranked: RankedAttempt[], users: Map<string,
       timeTakenSeconds: r.timeTakenSeconds,
     };
   });
+
+// ---- File library -----------------------------------------------------------
+
+export const toFileCollection = (row: Prisma.FileCollectionGetPayload<object>, stats?: { count: number; bytes: number }): FileCollection => ({
+  _id: row.id,
+  name: row.name,
+  fileCount: stats?.count ?? 0,
+  totalBytes: stats?.bytes ?? 0,
+  createdAt: row.createdAt.toISOString(),
+});
+
+export const libraryFileInclude = { collection: { select: { name: true } } } satisfies Prisma.LibraryFileInclude;
+
+export const toLibraryFile = (row: Prisma.LibraryFileGetPayload<{ include: typeof libraryFileInclude }>, usage: Map<string, number>): LibraryFile => ({
+  _id: row.id,
+  title: row.title,
+  fileName: row.fileName,
+  sizeBytes: row.sizeBytes,
+  collectionId: row.collectionId,
+  collectionName: row.collection.name,
+  createdAt: row.createdAt.toISOString(),
+  usedIn: usage.get(row.id) ?? 0,
+});

@@ -29,11 +29,13 @@ export default function PurchaseCard({ course, previewUrl, isEnrolled, onEnroll,
   const lessons = course.courseContent.flatMap((m) => m.moduleContent.flatMap((s) => s.submoduleContent));
   const minutes = lessons.reduce((total, lesson) => total + lesson.lessonDuration, 0);
   const previews = lessons.filter((lesson) => lesson.isPreviewFree).length;
+  const documents = lessons.reduce((total, lesson) => total + (lesson.attachments?.length ?? 0), 0);
 
   const includes = [
     lessons.length > 0 && `${formatDurationShort(minutes)} of on-demand video`,
     lessons.length > 0 && `${lessons.length} lesson${lessons.length === 1 ? '' : 's'} in ${course.courseContent.length} section${course.courseContent.length === 1 ? '' : 's'}`,
     previews > 0 && !course.isComingSoon && `${previews} free preview${previews === 1 ? '' : 's'} to try first`,
+    documents > 0 && `${documents} PDF${documents === 1 ? '' : 's'} of notes and slides to read in the course`,
     'Lifetime access',
     'Watch on phone, tablet or laptop',
     'Picks up where you left off',

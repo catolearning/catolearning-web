@@ -323,3 +323,32 @@ model TestAttempt {
   @@index([testId, submittedAt])
   @@index([userId, testId])
 }
+
+// ---- File library (lesson PDFs) -------------------------------------------
+
+// Admin-made groups of PDFs, like the Video Library's collections. Only the
+// grouping lives here: the files sit flat in the Bunny Storage zone (it has
+// no move), so moving a file between collections is just a row update.
+model FileCollection {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+
+  files LibraryFile[]
+}
+
+// One PDF in Bunny Storage (lesson-documents/<id>.pdf). Lessons keep a copy
+// of its title and size in their `attachments`, refreshed when it changes.
+model LibraryFile {
+  // 32 hex characters: also the file's name on Bunny Storage.
+  id        String   @id
+  title     String
+  fileName  String
+  sizeBytes Int
+  createdAt DateTime @default(now())
+
+  collectionId String
+  collection   FileCollection @relation(fields: [collectionId], references: [id], onDelete: Restrict)
+
+  @@index([collectionId])
+}

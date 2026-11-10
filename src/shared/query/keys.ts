@@ -50,6 +50,16 @@ export const keys = {
     all: ['progress'] as const,
     mine: (userId: string | undefined) => ['progress', 'mine', userId] as const,
   },
+  fileCollections: {
+    all: ['fileCollections'] as const,
+    list: ['fileCollections', 'list'] as const,
+    detail: (id: string) => ['fileCollections', 'detail', id] as const,
+  },
+  files: {
+    all: ['files'] as const,
+    /** One collection's files, or every file (the lesson picker) when no id. */
+    list: (collectionId?: string) => ['files', 'list', collectionId ?? 'all'] as const,
+  },
   mockTests: {
     all: ['mockTests'] as const,
     list: ['mockTests', 'list'] as const,

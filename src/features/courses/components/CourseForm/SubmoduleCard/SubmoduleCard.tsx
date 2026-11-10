@@ -20,9 +20,11 @@ interface SubmoduleCardProps {
   moduleId: string;
   actions: CurriculumActions;
   isDraggingPoolVideo: boolean;
+  /** A file-pool PDF is being dragged: lessons (not submodules) are its drop targets. */
+  isDraggingPoolFile: boolean;
 }
 
-export default function SubmoduleCard({ submodule, index, moduleId, actions, isDraggingPoolVideo }: SubmoduleCardProps) {
+export default function SubmoduleCard({ submodule, index, moduleId, actions, isDraggingPoolVideo, isDraggingPoolFile }: SubmoduleCardProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging, isOver } = useSortable({
     id: submodule.submoduleId,
     data: { type: 'submodule', moduleId },
@@ -73,6 +75,7 @@ export default function SubmoduleCard({ submodule, index, moduleId, actions, isD
               submoduleId={submoduleId}
               actions={actions}
               isDraggingPoolVideo={isDraggingPoolVideo}
+                isDraggingPoolFile={isDraggingPoolFile}
             />
           ))}
         </SortableContext>

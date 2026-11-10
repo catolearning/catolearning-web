@@ -1,0 +1,16 @@
+.missing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 100dvh;
+  padding: 16px;
+  text-align: center;
+  color: var(--color-gray-700);
+}
+
+.link {
+  color: var(--color-primary-text);
+  text-decoration: underline;
+}

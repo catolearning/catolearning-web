@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { useToast } from '@/shared/ui/Toast';
 import { RequireRole, useAuth } from '@/features/auth';
-import { LINK_REFRESH_MS, RateCourse, useCourse, type Course } from '@/features/courses';
+import { LINK_REFRESH_MS, RateCourse, useCourse, type Course, type LessonAttachment } from '@/features/courses';
 import type { EmbedControls } from '@/shared/ui/LessonEmbed';
 import Button from '@/shared/ui/Button';
 import QueryState from '@/shared/ui/QueryState';
@@ -17,6 +17,7 @@ import LessonPlayer from '@/features/enrollments/components/LessonPlayer';
 import CourseContents from '@/features/enrollments/components/CourseContents';
 import UpNext from '@/features/enrollments/components/UpNext';
 import ProgressRing from '@/features/enrollments/components/ProgressRing';
+import { useMyEnrollments } from '@/features/enrollments/queries/enrollments';
 import { useMyProgress, useSetLessonComplete } from '@/features/enrollments/queries/progress';
 import { clock, outlineOf, secondsOf, type OutlineLesson } from '@/features/enrollments/lib/courseOutline';
 import { autoplayNext, lastLesson, playerTheme, recentCourse, savedPosition, theaterMode } from '@/features/enrollments/lib/playerMemory';
@@ -107,6 +108,8 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
   const autoMarked = useRef(new Set<string>());
 
   const current = playing?.lesson ?? null;
+  // Lesson notes are for enrolled students only, even on a free-preview lesson.
+  const isEnrolled = useMyEnrollments().isEnrolledIn(course._id);
   const index = current ? playable.findIndex((l) => l.lessonId === current.lessonId) : -1;
   const previous = index > 0 ? playable[index - 1] : null;
   const next = index >= 0 && index < playable.length - 1 ? playable[index + 1] : null;
@@ -348,6 +351,15 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
                 {chapters.length > 0 && (
                   <ChapterChips chapters={chapters} active={activeChapter} onSeek={seekToChapter} />
                 )}
+
+                {!!current.attachments?.length &&
+                  (isEnrolled ? (
+                    <LessonDocuments courseId={course._id} lessonId={current.lessonId} documents={current.attachments} />
+                  ) : (
+                    <p className={styles.notesLocked}>
+                      🔒 This lesson has {current.attachments.length} PDF{current.attachments.length === 1 ? '' : 's'} of notes and slides, for enrolled students.
+                    </p>
+                  ))}
               </>
             ) : (
               <p className={styles.empty}>The lessons for this course are on their way. Check back soon.</p>
@@ -386,6 +398,39 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
         </div>
       </div>
     </div>
+  );
+}
+
+// The lesson's PDFs (notes, slides). Each opens in its own tab, in the
+// protected reader (/read/...), so the video here keeps its place; there's
+// no download link anywhere.
+function LessonDocuments({ courseId, lessonId, documents }: { courseId: string; lessonId: string; documents: LessonAttachment[] }) {
+  return (
+    <section className={styles.chapters} aria-labelledby="documents-heading">
+      <h2 id="documents-heading" className={styles.sectionTitle}>
+        Notes &amp; slides <span className={styles.count}>{documents.length}</span>
+      </h2>
+      <ul className={styles.chapterList}>
+        {documents.map((doc) => (
+          <li key={doc.documentId}>
+            <a
+              href={`/read/${courseId}/${encodeURIComponent(lessonId)}/${doc.documentId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.chip}
+              title={`${doc.title} (opens in a new tab)`}
+            >
+              <span className={styles.pdfBadge}>PDF</span>
+              <span className={styles.chipLabel}>{doc.title}</span>
+              <span className={styles.newTab} aria-hidden>
+                ↗
+              </span>
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

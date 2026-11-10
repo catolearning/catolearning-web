@@ -80,6 +80,14 @@ export const IconLogs = (props: IconProps) => (
   </Svg>
 );
 
+export const IconFile = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" />
+    <path d="M14 3v5h5" />
+    <path d="M9 13.5h1.5a1.5 1.5 0 0 0 0-3H9v6" />
+  </Svg>
+);
+
 export const IconTests = (props: IconProps) => (
   <Svg {...props}>
     <rect x="4.5" y="3.5" width="15" height="17" rx="1.5" />

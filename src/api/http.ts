@@ -35,9 +35,20 @@ async function request<T>(method: string, path: string, { body, query, keepalive
   return res.status === 204 ? (undefined as T) : res.json();
 }
 
+// Raw bytes, for the in-player document viewer. Errors read like request()'s.
+async function getBytes(path: string, headers?: Record<string, string>): Promise<ArrayBuffer> {
+  const res = await fetch(buildUrl(path), { credentials: 'include', headers, cache: 'no-store' });
+  if (!res.ok) {
+    const payload = await res.json().catch(() => null);
+    throw new ApiError(res.status, payload?.message ?? res.statusText);
+  }
+  return res.arrayBuffer();
+}
+
 export const http = {
   get: <T>(path: string, query?: Query) => request<T>('GET', path, { query }),
   post: <T>(path: string, body?: unknown) => request<T>('POST', path, { body }),
   patch: <T>(path: string, body?: unknown, options?: { keepalive?: boolean }) => request<T>('PATCH', path, { body, ...options }),
   delete: <T = void>(path: string) => request<T>('DELETE', path),
+  getBytes,
 };

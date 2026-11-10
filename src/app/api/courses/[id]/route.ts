@@ -2,6 +2,7 @@ import { ApiError } from '@/api/errors';
 import type { Prisma } from '@/generated/prisma/client';
 import { courseSlug, courseWhere } from '@/server/courseSlug';
 import { prisma } from '@/server/db';
+import { withCurrentFileSettings } from '@/server/fileLibrary';
 import { withCurrentVideoSettings } from '@/server/library';
 import { parseBody, route } from '@/server/guard';
 import { courseInput } from '@/server/schemas';
@@ -28,7 +29,7 @@ export const PATCH = route<Params>(
       select: { id: true, slug: true, isPublished: true, isComingSoon: true },
     });
     const slug = await courseSlug(input, current);
-    const courseContent = await withCurrentVideoSettings(input.courseContent);
+    const courseContent = await withCurrentFileSettings(await withCurrentVideoSettings(input.courseContent));
     const row = await prisma.course.update({
       where: { id: params.id },
       data: { ...input, slug, courseContent: courseContent as unknown as Prisma.InputJsonValue },

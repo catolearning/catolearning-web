@@ -16,6 +16,12 @@ const videoMeta = z.object({
   captions: z.array(z.object({ language: z.string(), label: z.string() })),
 });
 
+const lessonAttachment = z.object({
+  documentId: z.string().regex(/^[a-f0-9]{32}$/),
+  title: z.string().trim().min(1, 'Give each document a title').max(200),
+  sizeBytes: z.number().int().nonnegative(),
+});
+
 const lesson = z.object({
   lessonId: z.string(),
   lessonOrder: z.number().int(),
@@ -24,6 +30,7 @@ const lesson = z.object({
   lessonUrl: z.string().nullable(),
   isPreviewFree: z.boolean(),
   videoMeta: videoMeta.optional(),
+  attachments: z.array(lessonAttachment).max(20, 'A lesson can have at most 20 documents').optional(),
 });
 
 const courseContent = z.array(
@@ -222,3 +229,11 @@ export const attemptSave = z.object({
   marked: z.array(z.string()).max(1000),
 });
 export const attemptStart = z.object({ testId: z.string().min(1) });
+
+// ---- File library -----------------------------------------------------------
+
+export const fileCollectionInput = z.object({ name: z.string().trim().min(1, 'Name the collection').max(120) });
+export const libraryFilePatch = z.object({
+  title: z.string().trim().min(1, 'Give the file a title').max(200),
+  collectionId: z.string().min(1),
+}).partial();

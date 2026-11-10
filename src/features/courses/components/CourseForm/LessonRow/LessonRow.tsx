@@ -6,13 +6,14 @@ import { thumbnailStyle, LibraryVideoField } from '@/features/library';
 import { IconGrip, IconTrash, IconVideo } from '@/shared/ui/icons';
 import cx from '@/shared/lib/cx';
 import { formatLessonClock } from '@/shared/lib/format';
+import LessonDocuments from '../LessonDocuments';
 import type { EditorLesson } from '../courseFormUtils';
 import type { CurriculumActions } from '../useCurriculum';
 import styles from './LessonRow.module.css';
 
 // Lessons are the leaf row: smaller everything, a numbered badge, lighter
 // grip, indented under the submodule's rail. Also a drop target for a video
-// dragged out of the pool panel (isDraggingPoolVideo + isOver highlights it)
+// or PDF dragged out of a pool panel (isDraggingPoolVideo/File + isOver highlights it)
 // — useCurriculum's handleDragEnd is what actually applies the drop.
 interface LessonRowProps {
   lesson: EditorLesson;
@@ -21,15 +22,16 @@ interface LessonRowProps {
   submoduleId: string;
   actions: CurriculumActions;
   isDraggingPoolVideo: boolean;
+  isDraggingPoolFile: boolean;
 }
 
-export default function LessonRow({ lesson, index, moduleId, submoduleId, actions, isDraggingPoolVideo }: LessonRowProps) {
+export default function LessonRow({ lesson, index, moduleId, submoduleId, actions, isDraggingPoolVideo, isDraggingPoolFile }: LessonRowProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging, isOver } = useSortable({
     id: lesson.lessonKey,
     data: { type: 'lesson', moduleId, submoduleId },
   });
   const style = { transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1 };
-  const dropTarget = isDraggingPoolVideo && isOver;
+  const dropTarget = (isDraggingPoolVideo || isDraggingPoolFile) && isOver;
   const update = (patch: Partial<EditorLesson>) => actions.updateLesson(moduleId, submoduleId, lesson.lessonKey, patch);
 
   return (
@@ -70,6 +72,7 @@ export default function LessonRow({ lesson, index, moduleId, submoduleId, action
       <div className={styles.video}>
         <LibraryVideoField video={lesson.bunnyVideo} onChange={(video) => actions.setLessonVideo(moduleId, submoduleId, lesson.lessonKey, video)} />
       </div>
+      <LessonDocuments attachments={lesson.attachments ?? []} onChange={(attachments) => update({ attachments })} />
     </div>
   );
 }

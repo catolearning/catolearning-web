@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { FilePoolPanel, PoolFileCard } from '@/features/files';
 import { VideoPoolPanel, PoolVideoCard, type Library, type Video } from '@/features/library';
 import Button from '@/shared/ui/Button';
 import Card from '@/shared/ui/Card';
@@ -12,9 +13,10 @@ import type { Curriculum } from '../useCurriculum';
 import ModuleCard from '../ModuleCard';
 import styles from './CurriculumStep.module.css';
 
-// Step 2 of the course wizard: the draggable video pool beside the
+// Step 2 of the course wizard: the draggable video and file pools beside the
 // module > submodule > lesson tree. One DndContext covers both so a pool
-// video can be dropped straight onto a submodule or lesson. The submit
+// video can be dropped straight onto a submodule or lesson, and a pool PDF
+// onto a lesson. The submit
 // buttons carry which one was clicked (draft, coming soon or publish) as their value.
 // Coming soon needs no lessons yet: the course is listed but can't be bought.
 interface CurriculumStepProps {
@@ -28,7 +30,7 @@ interface CurriculumStepProps {
 }
 
 export default function CurriculumStep({ curriculum, poolLibraries, videos, isSaving, onBack, onCancel }: CurriculumStepProps) {
-  const { modules, actions, activeDragItem, handleDragStart, handleDragEnd, handleDragCancel } = curriculum;
+  const { modules, actions, activeDragItem, activeDragFile, handleDragStart, handleDragEnd, handleDragCancel } = curriculum;
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
   // Pool videos already placed on a lesson (matched by Bunny videoId, since
@@ -48,6 +50,15 @@ export default function CurriculumStep({ curriculum, poolLibraries, videos, isSa
     );
     return new Set(videos.filter((v) => usedBunnyVideoIds.has(v.videoId)).map((v) => v._id));
   }, [modules, videos]);
+
+  // How many lessons in this course already show each library PDF (the file pool marks them).
+  const fileUsage = useMemo(() => {
+    const counts = new Map<string, number>();
+    modules.forEach((mod) =>
+      mod.submodules.forEach((sub) => sub.lessons.forEach((l) => l.attachments?.forEach((a) => counts.set(a.documentId, (counts.get(a.documentId) ?? 0) + 1)))),
+    );
+    return counts;
+  }, [modules]);
 
   return (
     <Card as="section" padding="md" className={styles.card}>
@@ -83,7 +94,11 @@ export default function CurriculumStep({ curriculum, poolLibraries, videos, isSa
         onDragCancel={handleDragCancel}
       >
         <div className={styles.layout}>
-          <VideoPoolPanel libraries={poolLibraries} videos={videos} excludeVideoIds={usedPoolVideoIds} className={styles.pool} />
+          {/* Both pools share one sticky column, so either is a drag away on a long course. */}
+          <div className={styles.pools}>
+            <VideoPoolPanel libraries={poolLibraries} videos={videos} excludeVideoIds={usedPoolVideoIds} className={styles.pool} />
+            <FilePoolPanel usage={fileUsage} />
+          </div>
 
           <div className={styles.modules}>
             <SortableContext items={modules.map((mod) => mod.moduleId)} strategy={verticalListSortingStrategy}>
@@ -95,6 +110,7 @@ export default function CurriculumStep({ curriculum, poolLibraries, videos, isSa
                     index={modIndex}
                     actions={actions}
                     isDraggingPoolVideo={Boolean(activeDragItem)}
+                    isDraggingPoolFile={Boolean(activeDragFile)}
                   />
                 ))}
               </div>
@@ -105,7 +121,9 @@ export default function CurriculumStep({ curriculum, poolLibraries, videos, isSa
           </div>
         </div>
 
-        <DragOverlay>{activeDragItem ? <PoolVideoCard video={activeDragItem} dragging /> : null}</DragOverlay>
+        <DragOverlay>
+          {activeDragItem ? <PoolVideoCard video={activeDragItem} dragging /> : activeDragFile ? <PoolFileCard file={activeDragFile} dragging /> : null}
+        </DragOverlay>
       </DndContext>
     </Card>
   );
