@@ -8,6 +8,7 @@ import { useAuth } from '@/features/auth';
 import NtaFrame from '@/features/tests/components/NtaFrame';
 import StatusChip from '@/features/tests/components/StatusChip';
 import { clearMemory, formatCountdown, paletteStatus, PALETTE_LABELS, readMemory, writeMemory, type PaletteStatus } from '@/features/tests/lib/examState';
+import { OPTION_LETTERS } from '@/features/tests/lib/sections';
 import { useAttempt, useSaveAttempt, useSubmitAttempt } from '@/features/tests/queries/attempts';
 import type { AttemptSave, OpenAttempt } from '@/features/tests/types';
 import QueryState from '@/shared/ui/QueryState';
@@ -339,27 +340,28 @@ function Exam({ attempt }: { attempt: OpenAttempt }) {
                 <ol className={styles.optionList}>
                   {question.options.map((option, i) => (
                     <li key={i}>
-                      <span className={styles.optionNumber}>{i + 1}.</span>
+                      <span className={styles.optionNumber}>{OPTION_LETTERS[i]}.</span>
                       <span className={styles.optionText}>{option}</span>
                     </li>
                   ))}
                 </ol>
               )}
             </div>
-            <fieldset className={styles.radios}>
-              <legend className="sr-only">Choose your answer</legend>
-              {question.options.map((_, i) => (
-                <label key={i} className={styles.radio}>
-                  <input type="radio" name={`q-${question._id}`} checked={draft === i} onChange={() => setDraft(i)} /> {i + 1} )
-                </label>
-              ))}
-            </fieldset>
             <div className={styles.toTop}>
               <button type="button" className={styles.arrow} onClick={() => questionArea.current?.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="Go to the top of the question">
                 ↑
               </button>
             </div>
           </div>
+          {/* The answer buttons stay put under the question box, so a long passage scrolls without hiding them. */}
+          <fieldset className={styles.radios}>
+            <legend className="sr-only">Choose your answer</legend>
+            {question.options.map((_, i) => (
+              <label key={i} className={styles.radio}>
+                <input type="radio" name={`q-${question._id}`} checked={draft === i} onChange={() => setDraft(i)} /> {OPTION_LETTERS[i]} )
+              </label>
+            ))}
+          </fieldset>
           <div className={styles.questionFooter} />
 
           <div className={styles.actions}>

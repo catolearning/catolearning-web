@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Leaderboard from '@/features/tests/components/Leaderboard';
 import { formatTimeTaken } from '@/features/tests/lib/examState';
+import { OPTION_LETTERS } from '@/features/tests/lib/sections';
 import { useAttempt } from '@/features/tests/queries/attempts';
 import type { ReviewQuestion, SubmittedAttempt } from '@/features/tests/types';
 import Button from '@/shared/ui/Button';
@@ -46,8 +47,8 @@ function ReviewItem({ question, number }: { question: ReviewQuestion; number: nu
           const isChosen = i === question.chosenIndex;
           return (
             <li key={i} className={cx(styles.option, isCorrect && styles.optionCorrect, isChosen && !isCorrect && styles.optionWrong)}>
-              <span className={styles.optionLetter}>{i + 1}.</span>
-              <span className={styles.optionText}>{option || `Option ${i + 1}`}</span>
+              <span className={styles.optionLetter}>{OPTION_LETTERS[i]}.</span>
+              <span className={styles.optionText}>{option || `Option ${OPTION_LETTERS[i]}`}</span>
               {(isCorrect || isChosen) && (
                 <span className={styles.optionTag}>
                   {isCorrect && isChosen ? 'Your answer · correct' : isCorrect ? 'Correct answer' : 'Your answer'}

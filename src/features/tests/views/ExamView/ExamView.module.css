@@ -225,21 +225,27 @@
 .radios {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 10px 0 0;
-  padding: 8px;
+  margin: 0 15px;
+  padding: 10px 8px;
+  border-top: 1px solid var(--nta-btn-border);
+  background: var(--nta-well);
 }
 
 .radio {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 14px;
-  color: var(--nta-text);
+  padding: 4px 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--nta-heading);
   cursor: pointer;
 }
 
 .radio input {
-  margin: 0 4px 0 0;
+  width: 16px;
+  height: 16px;
+  margin: 0 6px 0 0;
 }
 
 .toTop {
@@ -250,7 +256,7 @@
 
 .questionFooter {
   margin: 0 15px;
-  padding-top: 14px;
+  padding-top: 0;
   border-bottom: 1px solid var(--nta-heading);
 }
 
