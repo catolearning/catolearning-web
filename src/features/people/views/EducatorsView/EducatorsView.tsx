@@ -9,6 +9,7 @@ import type { FieldSchema, FormValues } from '@/shared/data-table/RecordDrawer';
 import { assets } from '@/assets/assets';
 import { useImageUpload } from '@/features/media';
 import type { Educator, EducatorInput } from '@/features/people/types';
+import { useUndoDelete } from '@/features/bin';
 
 const fieldsFor = (upload: (file: File) => Promise<string>): FieldSchema[] => [
   { key: 'name', label: 'Name', type: 'text', required: true },
@@ -34,6 +35,7 @@ export default function EducatorsView() {
   const createEducator = useCreateEducator();
   const updateEducator = useUpdateEducator();
   const deleteEducator = useDeleteEducator();
+  const undoDelete = useUndoDelete();
   const imageUpload = useImageUpload();
   const upload = async (file: File) => (await imageUpload.mutateAsync(file)).url;
 
@@ -50,6 +52,8 @@ export default function EducatorsView() {
           onCreate={(values) => createEducator.mutateAsync(toInput(values))}
           onUpdate={(id, values) => updateEducator.mutateAsync({ id, input: toInput(values) })}
           onDelete={(id) => deleteEducator.mutateAsync(id)}
+          onDeleted={undoDelete}
+          deleteText={{ label: 'Delete', title: 'Delete this educator?', message: 'It moves to the Bin, where you can restore it for 7 days.', confirm: 'Delete' }}
         />
       )}
     </QueryState>

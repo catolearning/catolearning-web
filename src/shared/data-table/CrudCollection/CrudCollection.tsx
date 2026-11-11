@@ -17,6 +17,8 @@ interface CrudCollectionProps<T extends { _id: string }> {
   onCreate: (values: FormValues) => Promise<unknown>;
   onUpdate: (id: string, values: FormValues) => Promise<unknown>;
   onDelete: (id: string) => Promise<unknown>;
+  /** Called with the delete's response instead of the plain "removed" toast (e.g. to offer Undo). */
+  onDeleted?: (result: unknown) => void;
   /** Delete button and confirmation wording, fixed or per row (see CollectionTable). */
   deleteText?: ComponentProps<typeof CollectionTable<T>>['deleteText'];
   /** Override any of the { created, updated, removed } toasts. */
@@ -38,6 +40,7 @@ export default function CrudCollection<T extends { _id: string }>({
   onUpdate,
   onDelete,
   deleteText,
+  onDeleted,
   messages = {},
 }: CrudCollectionProps<T>) {
   const toast = useToast();
@@ -73,8 +76,9 @@ export default function CrudCollection<T extends { _id: string }>({
 
   const handleDelete = async (row: T) => {
     try {
-      await onDelete(row._id);
-      toast.success(toasts.removed);
+      const result = await onDelete(row._id);
+      if (onDeleted) onDeleted(result);
+      else toast.success(toasts.removed);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : `Couldn't delete ${noun.toLowerCase()}`);
     }

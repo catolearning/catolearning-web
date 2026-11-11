@@ -1,10 +1,11 @@
 import { ApiError } from '@/api/errors';
-import { idList, prisma } from '@/server/db';
+import { prisma } from '@/server/db';
 import { parseBody, route } from '@/server/guard';
 import { setBunnyChapters, setBunnyThumbnail, updateBunnyVideo } from '@/server/bunny';
-import { assertVideosUnused, deleteVideos, refreshLessonsUsing, toBunnyChapters } from '@/server/library';
+import { assertVideosUnused, refreshLessonsUsing, toBunnyChapters } from '@/server/library';
 import { videoPatch } from '@/server/schemas';
 import { toVideo } from '@/server/serializers';
+import { binVideo } from '@/server/bin';
 
 type Params = { id: string };
 const options = { roles: ['admin' as const] };
@@ -25,16 +26,10 @@ export const PATCH = route<Params>(async (req, { params }) => {
   return toVideo(row);
 }, options);
 
-export const DELETE = route<Params>(async (_req, { params }) => {
+// To the Bin: the file stays on Bunny until the entry is purged, and the
+// library sync skips it meanwhile.
+export const DELETE = route<Params>(async (_req, { params, caller }) => {
   if (!(await prisma.video.findUnique({ where: { id: params.id } }))) throw new ApiError(404, 'video not found');
   await assertVideosUnused([params.id]);
-  await prisma.$transaction(async (tx) => {
-    // videoIds is JSON, so the libraries holding this video are found in code.
-    for (const library of await tx.library.findMany({ select: { id: true, videoIds: true } })) {
-      const ids = idList(library.videoIds);
-      if (!ids.includes(params.id)) continue;
-      await tx.library.update({ where: { id: library.id }, data: { videoIds: ids.filter((id) => id !== params.id) } });
-    }
-  });
-  await deleteVideos([params.id]);
+  return binVideo(params.id, caller);
 }, options);

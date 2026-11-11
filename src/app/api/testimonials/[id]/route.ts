@@ -2,6 +2,7 @@ import { prisma } from '@/server/db';
 import { parseBody, route } from '@/server/guard';
 import { testimonialPatch } from '@/server/schemas';
 import { toTestimonial } from '@/server/serializers';
+import { binTestimonial } from '@/server/bin';
 
 type Params = { id: string };
 
@@ -14,8 +15,6 @@ export const PATCH = route<Params>(
 );
 
 export const DELETE = route<Params>(
-  async (_req, { params }) => {
-    await prisma.testimonial.delete({ where: { id: params.id } });
-  },
+  async (_req, { params, caller }) => binTestimonial(params.id, caller),
   { roles: ['admin'] }
 );

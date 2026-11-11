@@ -1,11 +1,12 @@
 import { ApiError } from '@/api/errors';
-import { deleteBunnyCollection, renameBunnyCollection } from '@/server/bunny';
+import { renameBunnyCollection } from '@/server/bunny';
 import { BUNNY_UNCATEGORIZED, syncWithBunny } from '@/server/bunny-sync';
 import { idList, prisma } from '@/server/db';
 import { parseBody, route } from '@/server/guard';
-import { assertVideosUnused, deleteVideos, findLibrary } from '@/server/library';
+import { assertVideosUnused, findLibrary } from '@/server/library';
 import { libraryPatch } from '@/server/schemas';
 import { toLibrary } from '@/server/serializers';
+import { binVideoCollection } from '@/server/bin';
 
 type Params = { id: string };
 const options = { roles: ['admin' as const] };
@@ -37,11 +38,10 @@ export const PATCH = route<Params>(async (req, { params }) => {
 
 // A video only ever belongs to one library (its Bunny collection), so its
 // videos go too — refused while a course lesson still plays one of them.
-export const DELETE = route<Params>(async (_req, { params }) => {
+// To the Bin with its videos: the collection and files stay on Bunny until
+// the entry is purged, and the library sync skips them meanwhile.
+export const DELETE = route<Params>(async (_req, { params, caller }) => {
   const library = await findLibrary(params.id);
   await assertVideosUnused(idList(library.videoIds));
-  await deleteVideos(idList(library.videoIds));
-  const collectionId = collectionOf(library);
-  if (collectionId) await deleteBunnyCollection(collectionId);
-  await prisma.library.delete({ where: { id: params.id } });
+  return binVideoCollection(params.id, caller);
 }, options);

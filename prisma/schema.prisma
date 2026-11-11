@@ -352,3 +352,25 @@ model LibraryFile {
 
   @@index([collectionId])
 }
+
+// ---- Bin ----------------------------------------------------------------------
+
+// A deleted piece of content, kept for 7 days so an admin can restore it.
+// `snapshot` holds the row and everything deleted with it (a test's
+// questions and attempts, a course's ratings...), so the live tables stay
+// free of deleted rows. Files on Bunny (videos, PDFs) are only deleted when
+// the entry is purged.
+model BinItem {
+  id        String   @id @default(cuid())
+  // course | mockTest | mockQuestion | video | videoCollection | file | fileCollection | educator | testimonial
+  kind      String
+  label     String
+  detail    String   @default("")
+  snapshot  Json
+  deletedAt DateTime @default(now())
+  // The admin who deleted it (a plain id: the admin may be gone by restore time).
+  deletedBy String?
+  purgeAt   DateTime
+
+  @@index([purgeAt])
+}

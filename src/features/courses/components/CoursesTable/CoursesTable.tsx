@@ -10,6 +10,7 @@ import { calculateRating, courseStatus, discountedPrice } from '@/features/cours
 import { formatCurrency } from '@/shared/lib/format';
 import type { Course } from '@/features/courses/types';
 import styles from './CoursesTable.module.css';
+import { useUndoDelete } from '@/features/bin';
 
 interface CoursesTableProps {
   rows: Course[];
@@ -21,6 +22,7 @@ const BASE_PATH = '/admin/courses';
 export default function CoursesTable({ rows, emptyLabel }: CoursesTableProps) {
   const deleteCourse = useDeleteCourse();
   const toast = useToast();
+  const undoDelete = useUndoDelete();
   const router = useRouter();
 
   const columns: Column<Course>[] = [
@@ -54,7 +56,7 @@ export default function CoursesTable({ rows, emptyLabel }: CoursesTableProps) {
 
   const handleDelete = (row: Course) =>
     deleteCourse.mutate(row._id, {
-      onSuccess: () => toast.success('Course deleted'),
+      onSuccess: (result) => undoDelete(result, 'Course deleted'),
       onError: (error) => toast.error(error.message),
     });
 
@@ -67,6 +69,7 @@ export default function CoursesTable({ rows, emptyLabel }: CoursesTableProps) {
       newLabel="New Course"
       onEdit={(row) => router.push(`${BASE_PATH}/${row._id}`)}
       onDelete={handleDelete}
+      deleteText={{ label: 'Delete', title: 'Delete this course?', message: 'It moves to the Bin, where you can restore it for 7 days.', confirm: 'Delete' }}
       emptyLabel={emptyLabel}
     />
   );

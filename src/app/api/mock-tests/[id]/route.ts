@@ -5,6 +5,7 @@ import { parseBody, route, searchParams } from '@/server/guard';
 import { assertPublishable, mockTestSlug, mockTestWhere, orderQuestions, sectionList } from '@/server/mockTests';
 import { mockTestPatch } from '@/server/schemas';
 import { mockTestInclude, toAdminQuestion, toMockTestSummary } from '@/server/serializers';
+import { binMockTest } from '@/server/bin';
 
 type Params = { id: string };
 
@@ -54,12 +55,13 @@ export const PATCH = route<Params>(
 // A test students have taken takes their scores and answer reviews with it,
 // so that needs ?force=1 (the admin confirmed it); otherwise unpublish it.
 export const DELETE = route<Params>(
-  async (req, { params }) => {
+  async (req, { params, caller }) => {
     const attempts = await prisma.testAttempt.count({ where: { testId: params.id } });
     if (attempts && searchParams(req).get('force') !== '1') {
       throw new ApiError(409, `${attempts} attempt(s) were made on this test. Unpublish it, or delete it anyway to remove them too`);
     }
-    await prisma.$transaction([prisma.testAttempt.deleteMany({ where: { testId: params.id } }), prisma.mockTest.delete({ where: { id: params.id } })]);
+    // To the Bin with its questions and attempts, restorable for BIN_DAYS.
+    return binMockTest(params.id, caller);
   },
   { roles: ['admin'] }
 );

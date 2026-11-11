@@ -30,6 +30,7 @@ import LibraryUploader from '../LibraryUploader';
 import LibraryCover from '../LibraryCover';
 import SortableVideoCard from '../SortableVideoCard';
 import styles from './LibraryDetail.module.css';
+import { useUndoDelete } from '@/features/bin';
 
 const minutesOf = (video: Video) => Math.round((video.durationSeconds || 0) / 60);
 
@@ -74,6 +75,7 @@ function LibraryPage({ library, videos }: { library: Library; videos: Video[] })
   const pathname = usePathname();
   const router = useRouter();
   const toast = useToast();
+  const undoDelete = useUndoDelete();
   const addVideo = useAddVideoToLibrary();
   const updateLibrary = useUpdateLibrary();
   const reorderLibrary = useReorderLibrary();
@@ -106,12 +108,12 @@ function LibraryPage({ library, videos }: { library: Library; videos: Video[] })
   // and unmounts it, which would drop per-call mutate() callbacks.
   const handleDeleteLibrary = () => {
     router.push(videoLibraryPath);
-    deleteLibrary.mutateAsync(library._id).then(() => toast.success('Collection deleted'), onError);
+    deleteLibrary.mutateAsync(library._id).then((result) => undoDelete(result, 'Collection deleted'), onError);
   };
 
   const handleDeleteVideo = (video: Video) => {
     setPendingDeleteVideo(null);
-    deleteVideo.mutate(video._id, { onSuccess: () => toast.success('Video deleted'), onError });
+    deleteVideo.mutate(video._id, { onSuccess: (result) => undoDelete(result, 'Video deleted'), onError });
   };
 
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
@@ -185,7 +187,7 @@ function LibraryPage({ library, videos }: { library: Library; videos: Video[] })
       {pendingDeleteVideo && (
         <ConfirmDialog
           title="Delete this video?"
-          message="This can't be undone. It's also deleted from Bunny, so a video used by a lesson can't be deleted."
+          message="It moves to the Bin, where you can restore it for 7 days; after that it's deleted from Bunny too. A video used by a lesson can't be deleted."
           onCancel={() => setPendingDeleteVideo(null)}
           onConfirm={() => handleDeleteVideo(pendingDeleteVideo)}
         />
@@ -194,7 +196,7 @@ function LibraryPage({ library, videos }: { library: Library; videos: Video[] })
       {confirmingDelete && (
         <ConfirmDialog
           title="Delete this collection?"
-          message={`This deletes all ${items.length} video${items.length === 1 ? '' : 's'} in it too.`}
+          message={`Its ${items.length} video${items.length === 1 ? '' : 's'} go${items.length === 1 ? 'es' : ''} with it. You can restore it all from the Bin for 7 days.`}
           onCancel={() => setConfirmingDelete(false)}
           onConfirm={handleDeleteLibrary}
         />

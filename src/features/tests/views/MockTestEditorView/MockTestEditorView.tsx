@@ -28,6 +28,7 @@ import QueryState from '@/shared/ui/QueryState';
 import Textarea from '@/shared/ui/Textarea';
 import { useToast } from '@/shared/ui/Toast';
 import styles from './MockTestEditorView.module.css';
+import { useUndoDelete } from '@/features/bin';
 
 const errorText = (error: unknown, fallback: string) => (error instanceof Error ? error.message : fallback);
 
@@ -81,6 +82,7 @@ function DetailsForm({ test, onSave, isSaving }: { test: AdminMockTest; onSave: 
 
 function Editor({ test }: { test: AdminMockTest }) {
   const toast = useToast();
+  const undoDelete = useUndoDelete();
   const updateTest = useUpdateMockTest();
   const saveQuestion = useSaveQuestion();
   const deleteQuestion = useDeleteQuestion();
@@ -245,7 +247,11 @@ function Editor({ test }: { test: AdminMockTest }) {
           onConfirm={async () => {
             const question = deleting;
             setDeleting(null);
-            await run(() => deleteQuestion.mutateAsync({ testId: test._id, questionId: question._id }), 'Question deleted', "Couldn't delete the question");
+            try {
+              undoDelete(await deleteQuestion.mutateAsync({ testId: test._id, questionId: question._id }), 'Question deleted');
+            } catch (error) {
+              toast.error(errorText(error, "Couldn't delete the question"));
+            }
           }}
         />
       )}
@@ -255,15 +261,20 @@ function Editor({ test }: { test: AdminMockTest }) {
           title={test.attemptCount ? 'Delete this test and its results?' : 'Delete this test?'}
           message={
             test.attemptCount
-              ? `${test.attemptCount} attempt${test.attemptCount === 1 ? ' has' : 's have'} been made on this test. Deleting it permanently removes those students' scores, answer reviews and the leaderboard. To keep them, unpublish the test instead.`
-              : "Its questions are deleted too. This can't be undone."
+              ? `${test.attemptCount} attempt${test.attemptCount === 1 ? ' has' : 's have'} been made on this test. Deleting it removes those students' scores, answer reviews and the leaderboard along with it. It stays in the Bin for 7 days, where you can restore it with everything. To keep it live instead, unpublish it.`
+              : 'It moves to the Bin with its questions, where you can restore it for 7 days.'
           }
           confirmLabel={test.attemptCount ? 'Delete anyway' : 'Delete'}
           onCancel={() => setDeletingTest(false)}
           onConfirm={async () => {
             setDeletingTest(false);
-            const ok = await run(() => deleteTest.mutateAsync({ id: test._id, force: Boolean(test.attemptCount) }), 'Test deleted', "Couldn't delete the test");
-            if (ok) router.push('/admin/mock-tests');
+            try {
+              const result = await deleteTest.mutateAsync({ id: test._id, force: Boolean(test.attemptCount) });
+              router.push('/admin/mock-tests');
+              undoDelete(result, 'Test deleted');
+            } catch (error) {
+              toast.error(errorText(error, "Couldn't delete the test"));
+            }
           }}
         />
       )}

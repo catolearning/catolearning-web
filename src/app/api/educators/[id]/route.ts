@@ -3,6 +3,7 @@ import { prisma } from '@/server/db';
 import { parseBody, route } from '@/server/guard';
 import { educatorInput } from '@/server/schemas';
 import { educatorInclude, toEducator } from '@/server/serializers';
+import { binEducator } from '@/server/bin';
 
 type Params = { id: string };
 
@@ -25,10 +26,10 @@ export const PATCH = route<Params>(
 
 // Their courses must be reassigned first.
 export const DELETE = route<Params>(
-  async (_req, { params }) => {
+  async (_req, { params, caller }) => {
     const courses = await prisma.course.count({ where: { educatorId: params.id } });
     if (courses) throw new ApiError(409, `Reassign this educator's ${courses} course(s) before deleting them`);
-    await prisma.educator.delete({ where: { id: params.id } });
+    return binEducator(params.id, caller);
   },
   { roles: ['admin'] }
 );

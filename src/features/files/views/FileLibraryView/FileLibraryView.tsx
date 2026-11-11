@@ -13,6 +13,7 @@ import QueryState from '@/shared/ui/QueryState';
 import { useToast } from '@/shared/ui/Toast';
 import { formatFileSize } from '@/shared/lib/format';
 import styles from './FileLibraryView.module.css';
+import { useUndoDelete } from '@/features/bin';
 
 // The File Library's collections (/admin/files), laid out like the Video
 // Library's. Create one, then upload PDFs into it on its own page; lessons
@@ -23,6 +24,7 @@ export default function FileLibraryView() {
   const deleteCollection = useDeleteFileCollection();
   const router = useRouter();
   const toast = useToast();
+  const undoDelete = useUndoDelete();
   const [name, setName] = useState('');
   const [deleting, setDeleting] = useState<FileCollection | null>(null);
 
@@ -89,13 +91,13 @@ export default function FileLibraryView() {
       {deleting && (
         <ConfirmDialog
           title="Delete this collection?"
-          message={deleting.fileCount ? `It still holds ${deleting.fileCount} file(s). Move or delete them first.` : 'The empty collection will be removed.'}
+          message={deleting.fileCount ? `It still holds ${deleting.fileCount} file(s). Move or delete them first.` : 'The empty collection moves to the Bin, where you can restore it for 7 days.'}
           onCancel={() => setDeleting(null)}
           onConfirm={() => {
             const target = deleting;
             setDeleting(null);
             deleteCollection.mutate(target._id, {
-              onSuccess: () => toast.success('Collection deleted'),
+              onSuccess: (result) => undoDelete(result, 'Collection deleted'),
               onError: (error) => toast.error(error.message),
             });
           }}

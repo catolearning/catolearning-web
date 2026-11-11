@@ -4,6 +4,7 @@ import { ApiError } from '@/api/errors';
 import { Prisma } from '@/generated/prisma/client';
 import type { Role } from '@/shared/types';
 import { auth } from './auth';
+import { purgeBinSoon } from './bin';
 import { recordRequest } from './logs';
 
 export interface Caller {
@@ -53,6 +54,8 @@ export function route<P = Record<string, never>>(
     }
     // Every API request ends up in the admin Logs page.
     recordRequest(req, response.status, startedAt, caller?.id ?? null, failure);
+    // Bin entries older than BIN_DAYS are purged, at most hourly.
+    purgeBinSoon();
     return response;
   };
 }

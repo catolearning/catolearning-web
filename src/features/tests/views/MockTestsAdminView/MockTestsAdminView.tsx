@@ -12,6 +12,7 @@ import Badge from '@/shared/ui/Badge';
 import QueryState from '@/shared/ui/QueryState';
 import { formatDurationShort } from '@/shared/lib/format';
 import styles from './MockTestsAdminView.module.css';
+import { useUndoDelete } from '@/features/bin';
 
 // Publishing lives in the editor, where the admin can see the questions.
 const FIELDS: FieldSchema[] = [
@@ -62,6 +63,7 @@ export default function MockTestsAdminView() {
   const createTest = useCreateMockTest();
   const updateTest = useUpdateMockTest();
   const deleteTest = useDeleteMockTest();
+  const undoDelete = useUndoDelete();
 
   return (
     <QueryState queries={[testsQuery]}>
@@ -81,15 +83,16 @@ export default function MockTestsAdminView() {
           onUpdate={(id, values) => updateTest.mutateAsync({ id, input: toInput(values) })}
           // A test with attempts goes only after a warning naming how many results go with it.
           onDelete={(id) => deleteTest.mutateAsync({ id, force: Boolean(tests.find((t) => t._id === id)?.attemptCount) })}
+          onDeleted={undoDelete}
           deleteText={(row) =>
             row.attemptCount
               ? {
                   label: 'Delete',
                   title: 'Delete this test and its results?',
-                  message: `${row.attemptCount} attempt${row.attemptCount === 1 ? ' has' : 's have'} been made on "${row.title}". Deleting it permanently removes those students' scores, answer reviews and the leaderboard. To keep them, unpublish the test instead.`,
+                  message: `${row.attemptCount} attempt${row.attemptCount === 1 ? ' has' : 's have'} been made on "${row.title}". Deleting it removes those students' scores, answer reviews and the leaderboard along with it. It stays in the Bin for 7 days, where you can restore it with everything. To keep it live instead, unpublish it.`,
                   confirm: 'Delete anyway',
                 }
-              : { label: 'Delete', title: 'Delete this test?', message: "Its questions are deleted too. This can't be undone.", confirm: 'Delete' }
+              : { label: 'Delete', title: 'Delete this test?', message: 'It moves to the Bin with its questions, where you can restore it for 7 days.', confirm: 'Delete' }
           }
         />
       )}

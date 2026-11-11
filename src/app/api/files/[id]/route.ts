@@ -1,9 +1,9 @@
-import { deleteDocument } from '@/server/bunnyStorage';
 import { prisma } from '@/server/db';
 import { assertFileUnused, fileUsage, refreshLessonsUsingFile } from '@/server/fileLibrary';
 import { parseBody, route } from '@/server/guard';
 import { libraryFilePatch } from '@/server/schemas';
 import { libraryFileInclude, toLibraryFile } from '@/server/serializers';
+import { binFile } from '@/server/bin';
 
 type Params = { id: string };
 
@@ -19,12 +19,11 @@ export const PATCH = route<Params>(
   { roles: ['admin'] }
 );
 
-// Refused while a lesson shows it. The row goes first; a failed Bunny delete only leaves an orphaned file.
+// Refused while a lesson shows it. To the Bin: the PDF stays on Bunny until the entry is purged.
 export const DELETE = route<Params>(
-  async (_req, { params }) => {
+  async (_req, { params, caller }) => {
     await assertFileUnused(params.id);
-    await prisma.libraryFile.delete({ where: { id: params.id } });
-    await deleteDocument(params.id).catch((error) => console.error(error));
+    return binFile(params.id, caller);
   },
   { roles: ['admin'] }
 );

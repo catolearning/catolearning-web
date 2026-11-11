@@ -15,6 +15,7 @@ import { BUNNY_LIBRARY_ID, BUNNY_LIBRARY_NAME } from '@/features/library/lib/bun
 import type { Library } from '@/features/library/types';
 import LibraryCard from '../LibraryCard';
 import styles from './LibraryCollections.module.css';
+import { useUndoDelete } from '@/features/bin';
 
 // The Bunny library's collections (/admin/library/[libraryId]), like a
 // library's Collections tab on bunny.net. Collections are stored as Library
@@ -28,6 +29,7 @@ export default function LibraryCollections({ libraryId }: { libraryId: string })
   const createLibrary = useCreateLibrary();
   const deleteLibrary = useDeleteLibrary();
   const toast = useToast();
+  const undoDelete = useUndoDelete();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -66,7 +68,7 @@ export default function LibraryCollections({ libraryId }: { libraryId: string })
   const handleDelete = (library: Library) => {
     setPendingDeleteLibrary(null);
     deleteLibrary.mutate(library._id, {
-      onSuccess: () => toast.success('Collection deleted'),
+      onSuccess: (result) => undoDelete(result, 'Collection deleted'),
       onError: (error) => toast.error(error.message),
     });
   };
@@ -123,7 +125,7 @@ export default function LibraryCollections({ libraryId }: { libraryId: string })
       {pendingDeleteLibrary && (
         <ConfirmDialog
           title="Delete this collection?"
-          message={`This deletes all ${pendingDeleteLibrary.videoIds.length} video${pendingDeleteLibrary.videoIds.length === 1 ? '' : 's'} in it too — it's refused while a course lesson still uses one of them.`}
+          message={`Its ${pendingDeleteLibrary.videoIds.length} video${pendingDeleteLibrary.videoIds.length === 1 ? '' : 's'} go with it, and you can restore it all from the Bin for 7 days. It's refused while a course lesson still uses one of them.`}
           onCancel={() => setPendingDeleteLibrary(null)}
           onConfirm={() => handleDelete(pendingDeleteLibrary)}
         />

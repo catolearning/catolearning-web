@@ -10,6 +10,7 @@ import {
   type BunnyCollection,
   type BunnyVideo,
 } from './bunny';
+import { binnedBunnyIds } from './bin';
 import { idList, prisma } from './db';
 import { guidsUsedByLessons, refreshLessonsUsing } from './library';
 
@@ -45,7 +46,10 @@ export function syncWithBunny(): Promise<void> {
 
 async function sync() {
   await adoptLocalLibraries();
-  const [collections, videos] = await Promise.all([listBunnyCollections(), listBunnyVideos()]);
+  const [allCollections, allVideos, binned] = await Promise.all([listBunnyCollections(), listBunnyVideos(), binnedBunnyIds()]);
+  // Binned videos and collections stay on Bunny until purged; to the library they're gone.
+  const collections = allCollections.filter((c) => !binned.collectionIds.has(c.guid));
+  const videos = allVideos.filter((v) => !binned.videoGuids.has(v.guid) && !(v.collectionId && binned.collectionIds.has(v.collectionId)));
   const rowIds = await syncVideos(videos);
   await syncLibraries(collections, videos, rowIds);
 }

@@ -7,6 +7,7 @@ import { withCurrentVideoSettings } from '@/server/library';
 import { parseBody, route } from '@/server/guard';
 import { courseInput } from '@/server/schemas';
 import { courseInclude, toCourse, toCourses } from '@/server/serializers';
+import { binCourse } from '@/server/bin';
 
 type Params = { id: string };
 
@@ -43,10 +44,11 @@ export const PATCH = route<Params>(
 // Deleting would cascade to enrollments and progress, so a course students
 // paid for can only be unpublished.
 export const DELETE = route<Params>(
-  async (_req, { params }) => {
+  async (_req, { params, caller }) => {
     const enrolled = await prisma.enrollment.count({ where: { courseId: params.id } });
     if (enrolled) throw new ApiError(409, `${enrolled} student(s) are enrolled in this course. Unpublish it instead of deleting it`);
-    await prisma.course.delete({ where: { id: params.id } });
+    // To the Bin, restorable for BIN_DAYS.
+    return binCourse(params.id, caller);
   },
   { roles: ['admin'] },
 );

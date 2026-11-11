@@ -11,6 +11,7 @@ import {
   IconLogs,
   IconPayments,
   IconTestimonials,
+  IconTrash,
   IconTests,
   IconVideo,
 } from '@/shared/ui/icons';
@@ -31,6 +32,7 @@ const NAV_ITEMS: NavItem[] = [
   { name: 'Testimonials', path: '/admin/testimonials', icon: IconTestimonials },
   { name: 'Admins', path: '/admin/admins', icon: IconAdmins },
   { name: 'Logs', path: '/admin/logs', icon: IconLogs },
+  { name: 'Bin', path: '/admin/bin', icon: IconTrash },
 ];
 
 const PAGE_TITLES: Record<string, string> = {
@@ -46,6 +48,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/admin/testimonials': 'Testimonials',
   '/admin/admins': 'Admins',
   '/admin/logs': 'Logs',
+  '/admin/bin': 'Bin',
 };
 
 function titleFor(pathname: string) {

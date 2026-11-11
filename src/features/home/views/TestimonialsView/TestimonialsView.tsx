@@ -10,6 +10,7 @@ import type { Column } from '@/shared/data-table/CollectionTable';
 import CrudCollection from '@/shared/data-table/CrudCollection';
 import type { FieldSchema, FormValues } from '@/shared/data-table/RecordDrawer';
 import styles from './TestimonialsView.module.css';
+import { useUndoDelete } from '@/features/bin';
 
 const RATING_OPTIONS = [5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: `${n} star${n === 1 ? '' : 's'}` }));
 
@@ -46,6 +47,7 @@ export default function TestimonialsView() {
   const createTestimonial = useCreateTestimonial();
   const updateTestimonial = useUpdateTestimonial();
   const deleteTestimonial = useDeleteTestimonial();
+  const undoDelete = useUndoDelete();
   const imageUpload = useImageUpload();
   const upload = async (file: File) => (await imageUpload.mutateAsync(file)).url;
 
@@ -62,6 +64,8 @@ export default function TestimonialsView() {
           onCreate={(values) => createTestimonial.mutateAsync(toInput(values))}
           onUpdate={(id, values) => updateTestimonial.mutateAsync({ id, input: toInput(values) })}
           onDelete={(id) => deleteTestimonial.mutateAsync(id)}
+          onDeleted={undoDelete}
+          deleteText={{ label: 'Delete', title: 'Delete this testimonial?', message: 'It moves to the Bin, where you can restore it for 7 days.', confirm: 'Delete' }}
         />
       )}
     </QueryState>

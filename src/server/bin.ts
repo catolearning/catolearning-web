@@ -1,0 +1,308 @@
+import 'server-only';
+import { ApiError } from '@/api/errors';
+import type { BinReceipt } from '@/features/bin/types';
+import { Prisma } from '@/generated/prisma/client';
+import { bunnyConfigured, deleteBunnyCollection, deleteBunnyVideo } from './bunny';
+import { deleteDocument } from './bunnyStorage';
+import { idList, prisma } from './db';
+import type { Caller } from './guard';
+
+// The Bin: deleted content is kept for BIN_DAYS so an admin can restore it.
+// Deleting saves a snapshot of the row and everything that goes with it, then
+// removes the rows, so the rest of the app never sees deleted content. Files
+// on Bunny (videos, lesson PDFs) are only deleted when the entry is purged:
+// after BIN_DAYS, or by "Delete forever". The Bunny sync skips binned videos
+// and collections (binnedBunnyIds) so they don't come back meanwhile.
+
+export const BIN_DAYS = 7;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export type BinKind = 'course' | 'mockTest' | 'mockQuestion' | 'video' | 'videoCollection' | 'file' | 'fileCollection' | 'educator' | 'testimonial';
+
+type Tx = Prisma.TransactionClient;
+type Row = Record<string, unknown>;
+
+// Snapshots go through JSON, so DateTime fields come back as ISO strings
+// (Prisma accepts those). JSON columns holding null need Prisma.DbNull.
+const fromSnapshot = <T extends Row>(row: Row, nullableJson: string[] = []) => {
+  const out: Row = { ...row };
+  for (const key of nullableJson) if (out[key] === null) out[key] = Prisma.DbNull;
+  return out as T;
+};
+const toSnapshot = (value: unknown) => JSON.parse(JSON.stringify(value)) as Prisma.InputJsonValue;
+
+async function putInBin(tx: Tx, caller: Caller | null, entry: { kind: BinKind; label: string; detail?: string; snapshot: unknown }): Promise<BinReceipt> {
+  const item = await tx.binItem.create({
+    data: {
+      kind: entry.kind,
+      label: entry.label,
+      detail: entry.detail ?? '',
+      snapshot: toSnapshot(entry.snapshot),
+      deletedBy: caller?.id ?? null,
+      purgeAt: new Date(Date.now() + BIN_DAYS * DAY_MS),
+    },
+  });
+  return { binItemId: item.id, label: item.label, kind: entry.kind };
+}
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+// ---- Moving things to the Bin (callers check the usual guards first) -------
+
+export async function binCourse(id: string, caller: Caller | null) {
+  const course = await prisma.course.findUniqueOrThrow({ where: { id } });
+  const [ratings, progress, payments] = await Promise.all([
+    prisma.courseRating.findMany({ where: { courseId: id } }),
+    prisma.progress.findMany({ where: { courseId: id } }),
+    prisma.payment.findMany({ where: { courseId: id }, select: { id: true } }),
+  ]);
+  const lessons = (course.courseContent as unknown as { moduleContent: { submoduleContent: unknown[] }[] }[]).flatMap((m) => m.moduleContent.flatMap((s) => s.submoduleContent)).length;
+  return prisma.$transaction(async (tx) => {
+    // Ratings and progress cascade; payments only lose their link (restored below).
+    await tx.course.delete({ where: { id } });
+    return putInBin(tx, caller, {
+      kind: 'course',
+      label: course.courseTitle,
+      detail: plural(lessons, 'lesson'),
+      snapshot: { course, ratings, progress, paymentIds: payments.map((p) => p.id) },
+    });
+  });
+}
+
+export async function binMockTest(id: string, caller: Caller | null) {
+  const test = await prisma.mockTest.findUniqueOrThrow({ where: { id } });
+  const [questions, attempts] = await Promise.all([prisma.mockQuestion.findMany({ where: { testId: id } }), prisma.testAttempt.findMany({ where: { testId: id } })]);
+  return prisma.$transaction(async (tx) => {
+    await tx.testAttempt.deleteMany({ where: { testId: id } });
+    await tx.mockTest.delete({ where: { id } }); // questions cascade
+    return putInBin(tx, caller, {
+      kind: 'mockTest',
+      label: test.title,
+      detail: `${plural(questions.length, 'question')}${attempts.length ? `, ${plural(attempts.length, 'attempt')}` : ''}`,
+      snapshot: { test, questions, attempts },
+    });
+  });
+}
+
+export async function binMockQuestion(id: string, caller: Caller | null) {
+  const question = await prisma.mockQuestion.findUniqueOrThrow({ where: { id }, include: { test: { select: { title: true } } } });
+  const { test, ...row } = question;
+  return prisma.$transaction(async (tx) => {
+    await tx.mockQuestion.delete({ where: { id } });
+    const text = row.text.trim() || 'Image question';
+    return putInBin(tx, caller, { kind: 'mockQuestion', label: text.length > 80 ? `${text.slice(0, 77)}…` : text, detail: `from "${test.title}"`, snapshot: { question: row } });
+  });
+}
+
+export async function binVideo(id: string, caller: Caller | null) {
+  const video = await prisma.video.findUniqueOrThrow({ where: { id } });
+  const libraries = await prisma.library.findMany({ select: { id: true, videoIds: true } });
+  const memberships = libraries.flatMap((l) => {
+    const index = idList(l.videoIds).indexOf(id);
+    return index < 0 ? [] : [{ libraryId: l.id, index }];
+  });
+  return prisma.$transaction(async (tx) => {
+    for (const l of libraries) {
+      const ids = idList(l.videoIds);
+      if (ids.includes(id)) await tx.library.update({ where: { id: l.id }, data: { videoIds: ids.filter((v) => v !== id) } });
+    }
+    await tx.video.delete({ where: { id } });
+    return putInBin(tx, caller, { kind: 'video', label: video.fileName, snapshot: { video, memberships } });
+  });
+}
+
+export async function binVideoCollection(id: string, caller: Caller | null) {
+  const library = await prisma.library.findUniqueOrThrow({ where: { id } });
+  const videos = await prisma.video.findMany({ where: { id: { in: idList(library.videoIds) } } });
+  return prisma.$transaction(async (tx) => {
+    await tx.video.deleteMany({ where: { id: { in: videos.map((v) => v.id) } } });
+    await tx.library.delete({ where: { id } });
+    return putInBin(tx, caller, { kind: 'videoCollection', label: library.name, detail: plural(videos.length, 'video'), snapshot: { library, videos } });
+  });
+}
+
+export async function binFile(id: string, caller: Caller | null) {
+  const file = await prisma.libraryFile.findUniqueOrThrow({ where: { id }, include: { collection: { select: { name: true } } } });
+  const { collection, ...row } = file;
+  return prisma.$transaction(async (tx) => {
+    await tx.libraryFile.delete({ where: { id } });
+    return putInBin(tx, caller, { kind: 'file', label: row.title, detail: `PDF in "${collection.name}"`, snapshot: { file: row } });
+  });
+}
+
+export async function binFileCollection(id: string, caller: Caller | null) {
+  const collection = await prisma.fileCollection.findUniqueOrThrow({ where: { id } });
+  return prisma.$transaction(async (tx) => {
+    await tx.fileCollection.delete({ where: { id } });
+    return putInBin(tx, caller, { kind: 'fileCollection', label: collection.name, detail: 'PDF collection', snapshot: { collection } });
+  });
+}
+
+export async function binEducator(id: string, caller: Caller | null) {
+  const educator = await prisma.educator.findUniqueOrThrow({ where: { id } });
+  return prisma.$transaction(async (tx) => {
+    await tx.educator.delete({ where: { id } });
+    return putInBin(tx, caller, { kind: 'educator', label: educator.name, snapshot: { educator } });
+  });
+}
+
+export async function binTestimonial(id: string, caller: Caller | null) {
+  const testimonial = await prisma.testimonial.findUniqueOrThrow({ where: { id } });
+  return prisma.$transaction(async (tx) => {
+    await tx.testimonial.delete({ where: { id } });
+    return putInBin(tx, caller, { kind: 'testimonial', label: testimonial.name, detail: 'Testimonial', snapshot: { testimonial } });
+  });
+}
+
+// ---- Restoring ------------------------------------------------------------
+
+const existingUserIds = async (ids: string[]) =>
+  new Set((await prisma.user.findMany({ where: { id: { in: [...new Set(ids)] } }, select: { id: true } })).map((u) => u.id));
+
+type Snapshot = Record<string, unknown>;
+
+const restorers: Record<BinKind, (s: Snapshot, tx: Tx) => Promise<void>> = {
+  async course(s, tx) {
+    const course = s.course as Row & { slug: string; educatorId: string };
+    if (await tx.course.findUnique({ where: { slug: course.slug }, select: { id: true } }))
+      throw new ApiError(409, `Another course now uses the URL /course/${course.slug}. Change that course's URL first`);
+    if (!(await tx.educator.findUnique({ where: { id: course.educatorId }, select: { id: true } })))
+      throw new ApiError(409, "This course's educator was deleted. Restore the educator from the Bin first");
+    await tx.course.create({ data: fromSnapshot(course) as Prisma.CourseUncheckedCreateInput });
+    const ratings = s.ratings as Row[];
+    if (ratings.length) await tx.courseRating.createMany({ data: ratings as unknown as Prisma.CourseRatingCreateManyInput[] });
+    const progress = s.progress as (Row & { studentId: string })[];
+    const students = await existingUserIds(progress.map((p) => p.studentId));
+    const kept = progress.filter((p) => students.has(p.studentId));
+    if (kept.length) await tx.progress.createMany({ data: kept as unknown as Prisma.ProgressCreateManyInput[] });
+    await tx.payment.updateMany({ where: { id: { in: s.paymentIds as string[] }, courseId: null }, data: { courseId: course.id as string } });
+  },
+  async mockTest(s, tx) {
+    const test = s.test as Row & { slug: string };
+    if (await tx.mockTest.findUnique({ where: { slug: test.slug }, select: { id: true } }))
+      throw new ApiError(409, `Another mock test now uses the URL /mock-tests/${test.slug}`);
+    await tx.mockTest.create({ data: fromSnapshot(test) as Prisma.MockTestUncheckedCreateInput });
+    const questions = s.questions as Row[];
+    if (questions.length) await tx.mockQuestion.createMany({ data: questions as unknown as Prisma.MockQuestionCreateManyInput[] });
+    const attempts = s.attempts as (Row & { userId: string })[];
+    const users = await existingUserIds(attempts.map((a) => a.userId));
+    const kept = attempts.filter((a) => users.has(a.userId)).map((a) => fromSnapshot(a, ['sectionScores']));
+    if (kept.length) await tx.testAttempt.createMany({ data: kept as unknown as Prisma.TestAttemptCreateManyInput[] });
+  },
+  async mockQuestion(s, tx) {
+    const question = s.question as Row & { testId: string; sectionId: string };
+    const test = await tx.mockTest.findUnique({ where: { id: question.testId }, select: { sections: true } });
+    if (!test) throw new ApiError(409, 'Its mock test was deleted. Restore the test from the Bin first');
+    const sections = (test.sections as { id: string }[] | null) ?? [];
+    if (!sections.some((sec) => sec.id === question.sectionId)) throw new ApiError(409, 'Its section was removed from the test. Add the section back first');
+    await tx.mockQuestion.create({ data: question as unknown as Prisma.MockQuestionUncheckedCreateInput });
+  },
+  async video(s, tx) {
+    const video = s.video as Row & { id: string; videoId: string };
+    if (await tx.video.findUnique({ where: { videoId: video.videoId }, select: { id: true } })) throw new ApiError(409, 'This video is already back in the Video Library');
+    await tx.video.create({ data: video as unknown as Prisma.VideoCreateInput });
+    for (const { libraryId, index } of s.memberships as { libraryId: string; index: number }[]) {
+      const library = await tx.library.findUnique({ where: { id: libraryId }, select: { videoIds: true } });
+      if (!library) continue;
+      const ids = idList(library.videoIds).filter((v) => v !== video.id);
+      ids.splice(Math.min(index, ids.length), 0, video.id);
+      await tx.library.update({ where: { id: libraryId }, data: { videoIds: ids } });
+    }
+  },
+  async videoCollection(s, tx) {
+    const library = s.library as Row & { collectionId: string | null; videoIds: unknown };
+    const videos = s.videos as (Row & { id: string; videoId: string })[];
+    const taken = new Set((await tx.video.findMany({ where: { videoId: { in: videos.map((v) => v.videoId) } }, select: { videoId: true } })).map((v) => v.videoId));
+    const fresh = videos.filter((v) => !taken.has(v.videoId));
+    if (fresh.length) await tx.video.createMany({ data: fresh as unknown as Prisma.VideoCreateManyInput[] });
+    // A collection the sync has made again since (Uncategorized, when a new video arrived with none) takes the videos back instead.
+    const existing = library.collectionId ? await tx.library.findFirst({ where: { collectionId: library.collectionId } }) : null;
+    if (existing) {
+      const ids = idList(existing.videoIds);
+      await tx.library.update({ where: { id: existing.id }, data: { videoIds: [...ids, ...fresh.map((v) => v.id).filter((id) => !ids.includes(id))] } });
+    } else {
+      await tx.library.create({ data: library as unknown as Prisma.LibraryCreateInput });
+    }
+  },
+  async file(s, tx) {
+    const file = s.file as Row & { collectionId: string };
+    if (!(await tx.fileCollection.findUnique({ where: { id: file.collectionId }, select: { id: true } })))
+      throw new ApiError(409, 'Its collection was deleted. Restore the collection from the Bin first');
+    await tx.libraryFile.create({ data: file as unknown as Prisma.LibraryFileUncheckedCreateInput });
+  },
+  async fileCollection(s, tx) {
+    await tx.fileCollection.create({ data: s.collection as unknown as Prisma.FileCollectionCreateInput });
+  },
+  async educator(s, tx) {
+    await tx.educator.create({ data: s.educator as unknown as Prisma.EducatorCreateInput });
+  },
+  async testimonial(s, tx) {
+    await tx.testimonial.create({ data: s.testimonial as unknown as Prisma.TestimonialCreateInput });
+  },
+};
+
+/** Puts a binned item back exactly as it was; 409 with the reason when it can't (a clash, or what it belonged to is gone). */
+export async function restoreFromBin(id: string) {
+  const item = await prisma.binItem.findUnique({ where: { id } });
+  if (!item) throw new ApiError(404, 'This item is no longer in the Bin');
+  await prisma.$transaction(async (tx) => {
+    await restorers[item.kind as BinKind](item.snapshot as Snapshot, tx);
+    await tx.binItem.delete({ where: { id } });
+  });
+  return { kind: item.kind as BinKind, label: item.label };
+}
+
+// ---- Purging --------------------------------------------------------------
+
+// Files on Bunny go when their entry is purged. A failed Bunny delete is
+// logged and the entry still goes (an orphaned file costs storage, not data).
+async function deleteFilesOf(kind: BinKind, s: Snapshot) {
+  const jobs: Promise<unknown>[] = [];
+  if (kind === 'video' && bunnyConfigured()) jobs.push(deleteBunnyVideo((s.video as { videoId: string }).videoId));
+  if (kind === 'videoCollection' && bunnyConfigured()) {
+    for (const v of s.videos as { videoId: string }[]) jobs.push(deleteBunnyVideo(v.videoId));
+    const collectionId = (s.library as { collectionId: string | null }).collectionId;
+    if (collectionId && collectionId !== 'uncategorized') jobs.push(deleteBunnyCollection(collectionId));
+  }
+  if (kind === 'file') jobs.push(deleteDocument((s.file as { id: string }).id));
+  for (const result of await Promise.allSettled(jobs)) if (result.status === 'rejected') console.error('Bin purge: Bunny delete failed', result.reason);
+}
+
+/** Deletes a binned item for good, with its files on Bunny. */
+export async function purgeFromBin(id: string) {
+  const item = await prisma.binItem.findUnique({ where: { id } });
+  if (!item) return;
+  await prisma.binItem.delete({ where: { id } });
+  await deleteFilesOf(item.kind as BinKind, item.snapshot as Snapshot);
+}
+
+export async function purgeExpired() {
+  const expired = await prisma.binItem.findMany({ where: { purgeAt: { lt: new Date() } }, select: { id: true } });
+  for (const { id } of expired) await purgeFromBin(id);
+}
+
+// Called after every API request (like log pruning), at most hourly.
+let lastPurge = 0;
+export function purgeBinSoon() {
+  if (Date.now() - lastPurge < 60 * 60 * 1000) return;
+  lastPurge = Date.now();
+  purgeExpired().catch((error) => console.error('Bin purge failed', error));
+}
+
+/** Bunny videos and collections waiting in the Bin, which the library sync must not bring back. */
+export async function binnedBunnyIds() {
+  const items = await prisma.binItem.findMany({ where: { kind: { in: ['video', 'videoCollection'] } }, select: { kind: true, snapshot: true } });
+  const videoGuids = new Set<string>();
+  const collectionIds = new Set<string>();
+  for (const { kind, snapshot } of items) {
+    const s = snapshot as Snapshot;
+    if (kind === 'video') videoGuids.add((s.video as { videoId: string }).videoId);
+    else {
+      for (const v of s.videos as { videoId: string }[]) videoGuids.add(v.videoId);
+      // Uncategorized isn't a Bunny collection: new videos with none still need it.
+      const collectionId = (s.library as { collectionId: string | null }).collectionId;
+      if (collectionId && collectionId !== 'uncategorized') collectionIds.add(collectionId);
+    }
+  }
+  return { videoGuids, collectionIds };
+}

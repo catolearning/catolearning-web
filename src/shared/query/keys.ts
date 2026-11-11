@@ -75,6 +75,10 @@ export const keys = {
     detail: (id: string) => ['attempts', 'detail', id] as const,
   },
   testimonials: ['testimonials'] as const,
+  bin: {
+    all: ['bin'] as const,
+    list: ['bin', 'list'] as const,
+  },
   youtube: ['youtube'] as const,
   logs: {
     all: ['logs'] as const,

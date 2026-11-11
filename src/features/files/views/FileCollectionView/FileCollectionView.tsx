@@ -21,6 +21,7 @@ import QueryState from '@/shared/ui/QueryState';
 import { useToast } from '@/shared/ui/Toast';
 import { formatDate, formatFileSize } from '@/shared/lib/format';
 import styles from './FileCollectionView.module.css';
+import { useUndoDelete } from '@/features/bin';
 
 interface Upload {
   name: string;
@@ -35,6 +36,7 @@ function Collection({ collection, collections }: { collection: FileCollection; c
   const remove = useDeleteFile();
   const rename = useRenameFileCollection();
   const toast = useToast();
+  const undoDelete = useUndoDelete();
   const input = useRef<HTMLInputElement>(null);
   const [uploads, setUploads] = useState<Upload[]>([]);
   const [previewing, setPreviewing] = useState<LibraryFile | null>(null);
@@ -178,13 +180,13 @@ function Collection({ collection, collections }: { collection: FileCollection; c
           message={
             deleting.usedIn
               ? `It's attached to ${deleting.usedIn} lesson(s). Remove it from those lessons first.`
-              : `"${deleting.title}" will be deleted from Bunny Storage.`
+              : `"${deleting.title}" moves to the Bin, where you can restore it for 7 days. After that it's deleted from Bunny Storage.`
           }
           onCancel={() => setDeleting(null)}
           onConfirm={() => {
             const target = deleting;
             setDeleting(null);
-            remove.mutate(target._id, { onSuccess: () => toast.success('File deleted'), onError: (error) => toast.error(error.message) });
+            remove.mutate(target._id, { onSuccess: (result) => undoDelete(result, 'File deleted'), onError: (error) => toast.error(error.message) });
           }}
         />
       )}

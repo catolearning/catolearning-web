@@ -4,6 +4,7 @@ import type { Course, Lesson, Module } from '@/features/courses/types';
 import type { Enrollment, Payment, PaymentStatus } from '@/features/enrollments/types';
 import type { CaptionTrack, ChapterMarker, Library, Video } from '@/features/library/types';
 import type { Testimonial } from '@/features/home/types';
+import type { BinEntry, BinKind } from '@/features/bin/types';
 import type { FileCollection, LibraryFile } from '@/features/files/types';
 import type { AdminAttempt, AdminQuestion, AttemptDetail, AttemptSummary, ExamQuestion, LeaderboardEntry, MockTestSummary, ReviewQuestion } from '@/features/tests/types';
 import type { LogEntry } from '@/features/logs/types';
@@ -405,4 +406,16 @@ export const toAdminAttempt = (
   questionCount: extra.questionCount,
   timeTakenSeconds: timeTaken(row),
   rank: extra.rank,
+});
+
+// ---- Bin ------------------------------------------------------------------
+
+export const toBinEntry = (row: Prisma.BinItemGetPayload<object>, names: Map<string, string>): BinEntry => ({
+  _id: row.id,
+  kind: row.kind as BinKind,
+  label: row.label,
+  detail: row.detail,
+  deletedAt: row.deletedAt.toISOString(),
+  deletedByName: (row.deletedBy && names.get(row.deletedBy)) || null,
+  purgeAt: row.purgeAt.toISOString(),
 });
