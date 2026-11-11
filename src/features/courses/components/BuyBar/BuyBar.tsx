@@ -11,17 +11,20 @@ interface BuyBarProps {
   /** Shown once the card's own button has scrolled out of view. */
   visible: boolean;
   onEnroll: () => void;
+  /** The coupon price, when one is applied on the page. */
+  couponPrice?: number;
 }
 
 // Phones and tablets: the price and the button, pinned to the bottom (above
 // the site's tab bar) once the purchase card's button has scrolled away, so
 // enrolling is always one tap. Wide screens keep the card itself in view.
-export default function BuyBar({ course, isEnrolled, visible, onEnroll }: BuyBarProps) {
+export default function BuyBar({ course, isEnrolled, visible, onEnroll, couponPrice }: BuyBarProps) {
+  const price = couponPrice ?? discountedPrice(course);
   return (
     <div className={cx(styles.bar, visible && styles.visible)} aria-hidden={!visible} inert={!visible}>
       <div className={styles.price}>
-        <span className={styles.amount}>{formatPrice(discountedPrice(course))}</span>
-        {course.discount > 0 && !isEnrolled && <span className={styles.original}>{formatPrice(course.coursePrice)}</span>}
+        <span className={styles.amount}>{formatPrice(price)}</span>
+        {price < course.coursePrice && !isEnrolled && <span className={styles.original}>{formatPrice(course.coursePrice)}</span>}
       </div>
       {isEnrolled ? (
         <Link href={`/player/${course._id}`} className={styles.button}>

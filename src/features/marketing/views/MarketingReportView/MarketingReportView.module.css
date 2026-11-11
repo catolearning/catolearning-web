@@ -1,0 +1,131 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.period {
+  width: auto;
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .totals {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.total {
+  padding: 16px;
+  background: var(--color-white);
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-lg);
+}
+
+.total dt {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-500);
+}
+
+.total dd {
+  margin-top: 4px;
+  font-size: var(--text-h2);
+  line-height: var(--leading-h2);
+  font-weight: 600;
+  color: var(--color-gray-800);
+}
+
+.panel {
+  overflow: hidden;
+  background: var(--color-white);
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-lg);
+}
+
+.headingRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 16px;
+}
+
+.heading {
+  padding: 12px 16px;
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
+  font-weight: 600;
+  color: var(--color-gray-800);
+}
+
+.link {
+  font-size: var(--text-sm);
+  color: var(--color-blue-600);
+  text-decoration: underline;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-top: 1px solid var(--color-gray-200);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  text-align: left;
+}
+
+.table th {
+  padding: 8px 16px;
+  font-weight: 500;
+  color: var(--color-gray-500);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 10px 16px;
+  border-top: 1px solid var(--color-gray-100);
+  color: var(--color-gray-800);
+}
+
+.num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.source {
+  display: block;
+  font-weight: 500;
+}
+
+.secondary {
+  display: block;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-gray-500);
+}
+
+.empty {
+  text-align: center;
+  color: var(--color-gray-500);
+}
+
+.note {
+  padding: 12px 16px;
+  border-top: 1px solid var(--color-gray-200);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-gray-500);
+}

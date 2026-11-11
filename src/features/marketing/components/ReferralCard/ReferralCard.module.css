@@ -1,0 +1,82 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+}
+
+@media (min-width: 640px) {
+  .card {
+    padding: 20px;
+  }
+}
+
+.title {
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
+  font-weight: 600;
+  color: var(--color-gray-800);
+}
+
+.text {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-500);
+}
+
+.codeRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.codeLabel {
+  font-size: var(--text-sm);
+  color: var(--color-gray-500);
+}
+
+.code {
+  font-family: ui-monospace, monospace;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--color-gray-800);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.primary,
+.secondary {
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 500;
+}
+
+.primary {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+.secondary {
+  border: 1px solid var(--color-gray-300);
+  color: var(--color-gray-800);
+}
+
+.rewards {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-gray-100);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-800);
+}

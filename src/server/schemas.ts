@@ -2,6 +2,7 @@ import 'server-only';
 import { z } from 'zod';
 import sanitizeHtml from 'sanitize-html';
 import { slugify } from '@/shared/lib/slug';
+import { normalizePhone } from './whatsapp';
 
 // Request bodies. The server owns ids, timestamps, counts and prices; these
 // schemas only accept what the client is allowed to set.
@@ -139,6 +140,77 @@ export const testimonialInput = z.object({
 // No defaults here: zod applies them even to omitted fields, which would blank out what a partial update didn't send.
 export const testimonialPatch = z.object(testimonialFields).partial();
 
+// Discount codes. Codes are letters, digits, - and _, stored uppercase.
+const couponFields = {
+  code: z
+    .string()
+    .trim()
+    .min(3, 'Codes need at least 3 characters')
+    .max(30)
+    .regex(/^[A-Za-z0-9_-]+$/, 'Use only letters, numbers, - and _')
+    .transform((c) => c.toUpperCase()),
+  kind: z.enum(['percent', 'flat']),
+  value: z.number().positive('The discount must be more than 0'),
+  courseIds: z.array(z.string()).max(200),
+  maxUses: z.number().int().positive().nullable(),
+  perUserOnce: z.boolean(),
+  startsAt: z.iso.datetime({ offset: true }).nullable(),
+  expiresAt: z.iso.datetime({ offset: true }).nullable(),
+  isActive: z.boolean(),
+  label: z.string().trim().max(120),
+};
+const couponRules = <T extends { kind?: 'percent' | 'flat'; value?: number; startsAt?: string | null; expiresAt?: string | null }>(c: T, ctx: z.RefinementCtx) => {
+  if (c.kind === 'percent' && c.value != null && c.value > 100) ctx.addIssue({ code: 'custom', path: ['value'], message: 'A percentage can be at most 100' });
+  if (c.startsAt && c.expiresAt && new Date(c.expiresAt) <= new Date(c.startsAt))
+    ctx.addIssue({ code: 'custom', path: ['expiresAt'], message: 'The coupon must end after it starts' });
+};
+export const couponInput = z
+  .object({
+    ...couponFields,
+    courseIds: couponFields.courseIds.default([]),
+    maxUses: couponFields.maxUses.default(null),
+    perUserOnce: couponFields.perUserOnce.default(true),
+    startsAt: couponFields.startsAt.default(null),
+    expiresAt: couponFields.expiresAt.default(null),
+    isActive: couponFields.isActive.default(true),
+    label: couponFields.label.default(''),
+  })
+  .superRefine(couponRules);
+// No defaults: zod would apply them to omitted fields and blank out what a partial update didn't send.
+export const couponPatch = z.object(couponFields).partial().superRefine(couponRules);
+
+// A student's contact preferences. The phone is stored as +<country><number>; empty clears it.
+export const contactInput = z
+  .object({
+    phone: z
+      .string()
+      .max(24)
+      .nullable()
+      .transform((raw, ctx) => {
+        if (!raw?.trim()) return null;
+        const phone = normalizePhone(raw);
+        if (!phone) ctx.addIssue({ code: 'custom', message: 'Enter a 10-digit mobile number, or one with its + country code' });
+        return phone;
+      }),
+    marketingOptIn: z.boolean(),
+  })
+  .partial();
+
+export const announcementInput = z
+  .object({
+    courseId: z.string(),
+    couponCode: z
+      .string()
+      .trim()
+      .max(30)
+      .nullable()
+      .default(null)
+      .transform((c) => (c ? c.toUpperCase() : null)),
+    email: z.boolean(),
+    whatsapp: z.boolean(),
+  })
+  .refine((a) => a.email || a.whatsapp, { message: 'Pick email, WhatsApp or both' });
+
 // A student's star rating for a course they're enrolled in (whole stars, like the display).
 export const ratingInput = z.object({ rating: z.number().int().min(1).max(5) });
 
@@ -185,6 +257,13 @@ const mockTestFields = {
     .array(testSection)
     .refine((list) => new Set(list.map((s) => s.id)).size === list.length, 'Section ids must be unique'),
   isPublished: z.boolean(),
+  courseId: z.string().min(1).nullable(),
+  couponCode: z
+    .string()
+    .trim()
+    .max(30)
+    .transform((c) => c.toUpperCase() || null)
+    .nullable(),
 };
 // Publishing also needs questions; the route checks that against the database.
 export const mockTestInput = z.object({
@@ -193,6 +272,8 @@ export const mockTestInput = z.object({
   instructions: mockTestFields.instructions.default(''),
   sections: mockTestFields.sections.default([]),
   isPublished: mockTestFields.isPublished.default(false),
+  courseId: mockTestFields.courseId.default(null),
+  couponCode: mockTestFields.couponCode.default(null),
 });
 export const mockTestPatch = z.object(mockTestFields).partial();
 

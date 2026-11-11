@@ -16,9 +16,9 @@ export const listMyEnrollments = () => http.get<Enrollment[]>('/me/enrollments')
 // Pays for and enrolls the signed-in student: the server prices the course
 // and opens a Razorpay order, the buyer pays in Razorpay's widget, and the
 // server verifies the signed result before enrolling. Rejects if the buyer
-// closes the widget.
-export async function checkout(courseId: string, method: PaymentMethod): Promise<Enrollment> {
-  const order = await http.post<RazorpayOrder>('/me/checkout', { courseId, method });
+// closes the widget. A coupon code is re-checked and priced by the server.
+export async function checkout(courseId: string, method: PaymentMethod, couponCode?: string): Promise<Enrollment> {
+  const order = await http.post<RazorpayOrder>('/me/checkout', { courseId, method, couponCode });
   const result = await payWithRazorpay(order, method);
   return http.post<Enrollment>('/me/checkout/verify', result);
 }

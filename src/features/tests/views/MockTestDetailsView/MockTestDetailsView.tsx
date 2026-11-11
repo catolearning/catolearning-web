@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth, useSignInModal } from '@/features/auth';
+import { useCourse } from '@/features/courses';
 import Leaderboard from '@/features/tests/components/Leaderboard';
 import { formatTimeTaken } from '@/features/tests/lib/examState';
 import { useMyAttempts } from '@/features/tests/queries/attempts';
@@ -12,6 +13,21 @@ import Button from '@/shared/ui/Button';
 import QueryState from '@/shared/ui/QueryState';
 import { formatDateTime, formatDurationShort } from '@/shared/lib/format';
 import styles from './MockTestDetailsView.module.css';
+
+// "Part of <course>" under the description, when an admin linked one.
+function LinkedCourse({ courseId, testSlug }: { courseId: string; testSlug: string }) {
+  const course = useCourse(courseId).data;
+  if (!course || (!course.isPublished && !course.isComingSoon)) return null;
+  const params = new URLSearchParams({ utm_source: 'mock-test', utm_medium: 'details', utm_campaign: testSlug });
+  return (
+    <p className={styles.description}>
+      {'From the course '}
+      <Link href={`/course/${course.slug}?${params}`} className={styles.courseLink}>
+        {course.courseTitle}
+      </Link>
+    </p>
+  );
+}
 
 function StartPanel({ test }: { test: MockTestSummary }) {
   const router = useRouter();
@@ -125,6 +141,7 @@ export default function MockTestDetailsView({ slug }: { slug: string }) {
               <div className={styles.main}>
                 <h1 className={styles.title}>{test.title}</h1>
                 {test.description && <p className={styles.description}>{test.description}</p>}
+                {test.courseId && <LinkedCourse courseId={test.courseId} testSlug={test.slug} />}
 
                 <section>
                   <h2 className={styles.heading}>Exam pattern</h2>

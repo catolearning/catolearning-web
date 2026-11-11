@@ -14,7 +14,7 @@ type EducatorRecord = Omit<Educator, 'courseCount'>;
 type StudentRecord = Omit<Student, 'enrollmentCount'>;
 type EnrollmentRecord = Omit<Enrollment, 'student' | 'course' | 'paymentStatus'>;
 // Demo payments were recorded by hand, so they have no Razorpay payer details.
-type PaymentRecord = Omit<Payment, 'student' | 'course' | 'razorpayPaymentId' | 'payerContact' | 'payerEmail' | 'paymentDetail'>;
+type PaymentRecord = Omit<Payment, 'student' | 'course' | 'razorpayPaymentId' | 'payerContact' | 'payerEmail' | 'paymentDetail' | 'listPrice' | 'couponCode'>;
 interface ProgressRecord {
   _id: string;
   studentId: string;

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { COMPANY, FOOTER_SECTIONS, isFilledIn } from '@/features/legal';
 import Logo from '@/shared/ui/Logo';
+import { CookieSettingsButton } from '@/shared/ui/Analytics';
 import styles from './Footer.module.css';
 
 const Footer = () => {
@@ -37,7 +38,9 @@ const Footer = () => {
           </nav>
         ))}
       </div>
-      <p className={styles.copyright}>Copyright {new Date().getFullYear()} © CatoLearning. All rights reserved.</p>
+      <p className={styles.copyright}>
+        Copyright {new Date().getFullYear()} © CatoLearning. All rights reserved. <CookieSettingsButton className={styles.cookies} />
+      </p>
     </footer>
   );
 };

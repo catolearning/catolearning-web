@@ -1,0 +1,149 @@
+import type { ISODate, Id } from '@/shared/types';
+
+// Marketing types as the frontend receives them from the API —
+// part of the contract the backend must satisfy.
+
+export type CouponKind = 'percent' | 'flat';
+
+/** campaign: made by an admin. referral: a student's code for friends. reward: a referrer's personal thank-you coupon. */
+export type CouponType = 'campaign' | 'referral' | 'reward';
+
+export interface Coupon {
+  _id: Id;
+  /** Uppercase; students can type it in any case. */
+  code: string;
+  kind: CouponKind;
+  /** Percent off, or rupees off, after the course's own discount. */
+  value: number;
+  /** Courses it works for; empty means every course. */
+  courseIds: Id[];
+  /** Paid uses allowed across everyone; null is unlimited. */
+  maxUses: number | null;
+  perUserOnce: boolean;
+  startsAt: ISODate | null;
+  expiresAt: ISODate | null;
+  isActive: boolean;
+  /** Where the admin gives it out, for their own reference. */
+  label: string;
+  createdAt: ISODate;
+  /** Paid payments that used it, and what they brought in. */
+  uses: number;
+  revenue: number;
+  type: CouponType;
+  /** The referrer (referral codes) or the student it belongs to (rewards). */
+  student: { _id: string; name: string; email: string } | null;
+}
+
+export type CouponInput = Pick<Coupon, 'code' | 'kind' | 'value' | 'courseIds' | 'maxUses' | 'perUserOnce' | 'startsAt' | 'expiresAt' | 'isActive' | 'label'>;
+
+/** What a coupon does to one course's price, for the checkout page. */
+export interface CouponPreview {
+  code: string;
+  listPrice: number;
+  amount: number;
+  saved: number;
+}
+
+/** One traffic source (and campaign) in the marketing report. */
+export interface SourceRow {
+  source: string;
+  medium: string | null;
+  campaign: string | null;
+  signups: number;
+  purchases: number;
+  revenue: number;
+}
+
+export interface CouponRow {
+  code: string;
+  purchases: number;
+  revenue: number;
+  /** What students saved with it. */
+  discountGiven: number;
+}
+
+export interface MarketingReport {
+  /** Start of the period, or null for all time. */
+  from: ISODate | null;
+  totals: { signups: number; purchases: number; revenue: number };
+  sources: SourceRow[];
+  coupons: CouponRow[];
+}
+
+/** The signed-in student's referral code and what it has earned. */
+export interface MyReferral {
+  code: string;
+  /** Percent off a friend's first course. */
+  friendDiscount: number;
+  /** Percent off the referrer's next course, per friend who buys. */
+  rewardPercent: number;
+  /** Friends who bought with the code. */
+  referredCount: number;
+  rewards: { code: string; expiresAt: ISODate | null; used: boolean; isActive: boolean }[];
+}
+
+/** The signed-in student's contact preferences. */
+export interface ContactPrefs {
+  /** "+919876543210", or null. */
+  phone: string | null;
+  /** Wants reminders and new-course updates by email and WhatsApp. Receipts are sent regardless. */
+  marketingOptIn: boolean;
+}
+
+/** Which message channels have their keys (and WhatsApp templates) set on the server. */
+export interface MessageChannels {
+  email: boolean;
+  whatsappReminder: boolean;
+  whatsappAnnouncement: boolean;
+}
+
+/** A student who started paying for a course and didn't finish (their latest unpaid try). */
+export interface FollowUp {
+  /** The latest unpaid payment's id. */
+  _id: Id;
+  student: { _id: Id; name: string; email: string; phone: string | null; marketingOptIn: boolean };
+  course: { _id: Id; courseTitle: string; slug: string };
+  amount: number;
+  couponCode: string | null;
+  status: 'pending' | 'failed';
+  /** Unpaid tries at this course in the period. */
+  attempts: number;
+  createdAt: ISODate;
+  reminderSentAt: ISODate | null;
+}
+
+export interface FollowUpList {
+  channels: MessageChannels;
+  followUps: FollowUp[];
+}
+
+export type MessageKind = 'receipt' | 'checkout_reminder' | 'announcement';
+
+export interface OutboundMessage {
+  _id: Id;
+  channel: 'email' | 'whatsapp';
+  kind: MessageKind;
+  /** skipped: the student had no phone number. */
+  status: 'sent' | 'failed' | 'skipped';
+  to: string;
+  error: string | null;
+  student: { _id: Id; name: string } | null;
+  courseTitle: string | null;
+  createdAt: ISODate;
+}
+
+export interface MessagesOverview {
+  channels: MessageChannels;
+  /** Students who asked for updates, and how many of them gave a phone number. */
+  optedIn: number;
+  optedInWithPhone: number;
+  /** The latest 200. */
+  messages: OutboundMessage[];
+}
+
+export interface AnnouncementInput {
+  courseId: Id;
+  couponCode: string | null;
+  email: boolean;
+  whatsapp: boolean;
+}

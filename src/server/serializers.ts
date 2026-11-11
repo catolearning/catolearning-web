@@ -5,6 +5,7 @@ import type { Course, Lesson, Module } from '@/features/courses/types';
 import type { Enrollment, Payment, PaymentStatus } from '@/features/enrollments/types';
 import type { CaptionTrack, ChapterMarker, Library, Video } from '@/features/library/types';
 import type { Testimonial } from '@/features/home/types';
+import type { Coupon } from '@/features/marketing/types';
 import type { BinEntry, BinKind } from '@/features/bin/types';
 import type { FileCollection, LibraryFile } from '@/features/files/types';
 import type { AdminAttempt, AdminQuestion, AttemptDetail, AttemptSummary, ExamQuestion, LeaderboardEntry, MockTestSummary, ReviewQuestion } from '@/features/tests/types';
@@ -180,10 +181,39 @@ export const toPayment = (row: Prisma.PaymentGetPayload<{ include: typeof paymen
   payerContact: row.payerContact,
   payerEmail: row.payerEmail,
   paymentDetail: row.paymentDetail,
+  listPrice: row.listPrice,
+  couponCode: row.couponCode,
   createdAt: row.createdAt.toISOString(),
   student: person(row.student),
   course: courseSummary(row.course),
 });
+
+// uses and revenue come from paid payments (see couponStats in the coupons routes).
+export const couponInclude = {
+  referrer: { select: { id: true, name: true, email: true } },
+  owner: { select: { id: true, name: true, email: true } },
+} satisfies Prisma.CouponInclude;
+
+export const toCoupon = (row: Prisma.CouponGetPayload<{ include: typeof couponInclude }>, stats: { uses: number; revenue: number } = { uses: 0, revenue: 0 }): Coupon => {
+  const student = row.referrer ?? row.owner;
+  return {
+    _id: row.id,
+    code: row.code,
+    kind: row.kind,
+    value: row.value,
+    courseIds: idList(row.courseIds),
+    maxUses: row.maxUses,
+    perUserOnce: row.perUserOnce,
+    startsAt: row.startsAt?.toISOString() ?? null,
+    expiresAt: row.expiresAt?.toISOString() ?? null,
+    isActive: row.isActive,
+    label: row.label,
+    createdAt: row.createdAt.toISOString(),
+    ...stats,
+    type: row.referrerId ? 'referral' : row.ownerId ? 'reward' : 'campaign',
+    student: student ? { _id: student.id, name: student.name ?? '', email: student.email } : null,
+  };
+};
 
 export const toTestimonial = (row: Prisma.TestimonialGetPayload<object>): Testimonial => ({
   _id: row.id,
@@ -262,6 +292,8 @@ export const toMockTestSummary = (row: MockTestRow & { _count?: { attempts: numb
     totalMarks: totalMarks(sections, questions),
     isPublished: row.isPublished,
     createdAt: row.createdAt.toISOString(),
+    courseId: row.courseId,
+    couponCode: row.couponCode,
     ...(withAdminFields && { attemptCount: row._count?.attempts ?? 0 }),
   };
 };

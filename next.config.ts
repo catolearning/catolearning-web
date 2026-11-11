@@ -2,16 +2,26 @@ import type { NextConfig } from 'next';
 
 // Third parties the browser talks to: Razorpay Checkout (script, iframe, its API),
 // Bunny Stream (player iframe, TUS uploads, thumbnails on the library CDN),
-// YouTube lesson and home-page embeds and Google profile photos. Next's own inline
-// bootstrapping scripts need 'unsafe-inline' without a nonce setup.
+// YouTube lesson and home-page embeds and Google profile photos, and, only after
+// a visitor accepts the cookie banner, Google Analytics/Ads and the Meta Pixel
+// (src/shared/lib/analytics.ts; hosts from Google's and Meta's CSP guides).
+// Next's own inline bootstrapping scripts need 'unsafe-inline' without a nonce setup.
+const google = {
+  script: 'https://*.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com',
+  img: 'https://*.google-analytics.com https://*.googletagmanager.com https://googleads.g.doubleclick.net https://www.google.com https://www.google.co.in',
+  connect:
+    'https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://www.google.com',
+  frame: 'https://td.doubleclick.net https://www.googletagmanager.com',
+};
+const meta = { script: 'https://connect.facebook.net', img: 'https://www.facebook.com', connect: 'https://www.facebook.com https://connect.facebook.net' };
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://checkout.razorpay.com",
+  `script-src 'self' 'unsafe-inline' https://checkout.razorpay.com ${google.script} ${meta.script}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://lh3.googleusercontent.com https://*.b-cdn.net https://*.razorpay.com",
+  `img-src 'self' data: blob: https://lh3.googleusercontent.com https://*.b-cdn.net https://*.razorpay.com ${google.img} ${meta.img}`,
   "font-src 'self' data:",
-  "connect-src 'self' https://*.razorpay.com https://video.bunnycdn.com",
-  'frame-src https://*.razorpay.com https://iframe.mediadelivery.net https://player.mediadelivery.net https://www.youtube.com https://www.youtube-nocookie.com',
+  `connect-src 'self' https://*.razorpay.com https://video.bunnycdn.com ${google.connect} ${meta.connect}`,
+  `frame-src https://*.razorpay.com https://iframe.mediadelivery.net https://player.mediadelivery.net https://www.youtube.com https://www.youtube-nocookie.com ${google.frame}`,
   "media-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

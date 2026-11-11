@@ -85,6 +85,10 @@
   gap: 4px 12px;
 }
 
+.coupon {
+  margin-top: 8px;
+}
+
 .price {
   font-size: var(--text-2xl);
   line-height: var(--leading-2xl);

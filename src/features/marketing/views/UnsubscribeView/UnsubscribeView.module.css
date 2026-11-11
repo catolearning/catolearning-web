@@ -1,0 +1,32 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 48px 16px 64px;
+}
+
+.title {
+  font-size: var(--text-2xl);
+  line-height: var(--leading-2xl);
+  font-weight: 600;
+  color: var(--color-gray-800);
+}
+
+.text {
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  color: var(--color-gray-500);
+}
+
+.error {
+  font-size: var(--text-sm);
+  color: var(--color-red-600);
+}
+
+.link {
+  color: var(--color-blue-600);
+  text-decoration: underline;
+}

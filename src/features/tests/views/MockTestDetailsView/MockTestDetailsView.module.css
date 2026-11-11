@@ -178,3 +178,8 @@
   color: var(--color-text-muted);
   text-align: center;
 }
+
+.courseLink {
+  color: var(--color-blue-600);
+  text-decoration: underline;
+}

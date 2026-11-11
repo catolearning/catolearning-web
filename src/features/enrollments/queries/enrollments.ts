@@ -35,4 +35,8 @@ export function useMyEnrollments() {
 }
 
 export const useCheckout = () =>
-  useApiMutation(({ courseId, method }: { courseId: string; method: PaymentMethod }) => enrollmentsService.checkout(courseId, method), ENROLLMENT_AFFECTED);
+  useApiMutation(
+    ({ courseId, method, couponCode }: { courseId: string; method: PaymentMethod; couponCode?: string }) =>
+      enrollmentsService.checkout(courseId, method, couponCode),
+    [...ENROLLMENT_AFFECTED, keys.coupons.all]
+  );

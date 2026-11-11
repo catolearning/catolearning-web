@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useRouter, notFound } from 'next/navigation';
-import { calculateCourseDuration, calculateNoOfLessons, useCourse, type Course } from '@/features/courses';
+import { calculateCourseDuration, calculateNoOfLessons, discountedPrice, useCourse, type Course } from '@/features/courses';
+import { track } from '@/shared/lib/analytics';
 import { RequireRole } from '@/features/auth';
 import { useCheckout, useMyEnrollments } from '@/features/enrollments/queries/enrollments';
 import { useToast } from '@/shared/ui/Toast';
@@ -12,33 +13,37 @@ import OrderSummary from '@/features/enrollments/components/OrderSummary';
 import PaymentMethodPicker from '@/features/enrollments/components/PaymentMethodPicker';
 import CheckoutIncludes from '@/features/enrollments/components/CheckoutIncludes';
 import CheckoutFaq from '@/features/enrollments/components/CheckoutFaq';
+import { CouponField, UpdatesOptIn, useCouponFromLink } from '@/features/marketing';
 import type { PaymentMethod } from '@/features/enrollments/types';
 import styles from './CheckoutView.module.css';
 
-export default function CheckoutView({ courseId }: { courseId: string }) {
+// `coupon` comes from a shared link (/course/<slug>?coupon=CODE → /checkout/<id>?coupon=CODE).
+export default function CheckoutView({ courseId, coupon }: { courseId: string; coupon?: string }) {
   return (
     <RequireRole role="student">
-      <CheckoutLoader courseId={courseId} />
+      <CheckoutLoader courseId={courseId} coupon={coupon} />
     </RequireRole>
   );
 }
 
-function CheckoutLoader({ courseId }: { courseId: string }) {
+function CheckoutLoader({ courseId, coupon }: { courseId: string; coupon?: string }) {
   const courseQuery = useCourse(courseId);
   const enrollmentsQuery = useMyEnrollments();
 
   return (
     <QueryState queries={[courseQuery, enrollmentsQuery]} spinnerSize="lg">
-      {(course) => (course && !course.isComingSoon ? <CheckoutContent course={course} alreadyEnrolled={enrollmentsQuery.isEnrolledIn(course._id)} /> : notFound())}
+      {(course) => (course && !course.isComingSoon ? <CheckoutContent course={course} alreadyEnrolled={enrollmentsQuery.isEnrolledIn(course._id)} initialCoupon={coupon} /> : notFound())}
     </QueryState>
   );
 }
 
-function CheckoutContent({ course, alreadyEnrolled }: { course: Course; alreadyEnrolled: boolean }) {
+function CheckoutContent({ course, alreadyEnrolled, initialCoupon }: { course: Course; alreadyEnrolled: boolean; initialCoupon?: string }) {
   const router = useRouter();
   const toast = useToast();
   const checkout = useCheckout();
   const [method, setMethod] = useState<PaymentMethod>('card');
+  const couponState = useCouponFromLink(course._id, { enabled: !alreadyEnrolled, linkCode: initialCoupon });
+  const { coupon } = couponState;
 
   // Covers a visitor landing here directly (e.g. a stale link) for a
   // course they already own.
@@ -46,18 +51,30 @@ function CheckoutContent({ course, alreadyEnrolled }: { course: Course; alreadyE
     if (alreadyEnrolled) router.replace('/my-enrollments');
   }, [alreadyEnrolled, router]);
 
+  // For ads: checkout opened, once per course (does nothing without cookie consent).
+  useEffect(() => {
+    if (!alreadyEnrolled) track({ name: 'begin_checkout', item: { id: course._id, name: course.courseTitle, price: discountedPrice(course) } });
+  }, [alreadyEnrolled, course._id]); // eslint-disable-line react-hooks/exhaustive-deps -- once per course
+
   if (alreadyEnrolled) return null;
 
   // The price is computed server-side at checkout; the summary only shows it.
   const handlePay = () =>
     checkout.mutate(
-      { courseId: course._id, method },
+      { courseId: course._id, method, couponCode: coupon?.code },
       {
-        onSuccess: () => {
+        onSuccess: (enrollment) => {
+          // The enrollment id is unique per sale, so the ad platforms count it once.
+          const price = coupon ? coupon.amount : discountedPrice(course);
+          track({ name: 'purchase', transactionId: enrollment._id, coupon: coupon?.code, item: { id: course._id, name: course.courseTitle, price } });
           toast.success('Payment successful — you are enrolled!');
           router.replace('/my-enrollments');
         },
-        onError: (error) => toast.error(error.message),
+        onError: (error) => {
+          toast.error(error.message);
+          // The code may have run out meanwhile; the summary goes back to the full price.
+          if (coupon && error.message.includes(coupon.code)) couponState.reject(error.message);
+        },
       }
     );
 
@@ -67,7 +84,22 @@ function CheckoutContent({ course, alreadyEnrolled }: { course: Course; alreadyE
       <div className={styles.layout}>
         {/* Order summary + Pay button go first on mobile — it's the part that
             matters most when everything's stacked in one column. */}
-        <OrderSummary course={course} isPaying={checkout.isPending} onPay={handlePay} className={styles.summary} />
+        <OrderSummary
+          course={course}
+          isPaying={checkout.isPending}
+          onPay={handlePay}
+          coupon={coupon}
+          couponField={
+            <CouponField
+              applied={coupon}
+              error={couponState.error}
+              isChecking={couponState.isChecking}
+              onApply={couponState.apply}
+              onRemove={couponState.remove}
+            />
+          }
+          className={styles.summary}
+        />
 
         <div className={styles.main}>
           <div className={styles.details}>
@@ -83,6 +115,7 @@ function CheckoutContent({ course, alreadyEnrolled }: { course: Course; alreadyE
             </div>
 
             <PaymentMethodPicker value={method} onChange={setMethod} />
+            <UpdatesOptIn className={styles.optIn} />
           </div>
           <CheckoutIncludes course={course} />
           <CheckoutFaq />

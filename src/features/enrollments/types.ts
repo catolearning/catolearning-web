@@ -36,6 +36,9 @@ export interface Payment {
   payerContact: string | null;
   payerEmail: string | null;
   paymentDetail: string | null;
+  /** The course's price before a coupon, and the coupon used; null when none. */
+  listPrice: number | null;
+  couponCode: string | null;
   createdAt: ISODate;
   student: PersonSummary | null;
   course: CourseSummary | null;

@@ -4,6 +4,7 @@ import Google from 'next-auth/providers/google';
 import { PrismaAdapter } from '@auth/prisma-adapter';
 import type { Role } from '@/shared/types';
 import { prisma } from './db';
+import { readAttribution } from './attribution';
 import { avatarOf } from './serializers';
 import { forgetCallers } from './sessionCache';
 
@@ -12,7 +13,7 @@ declare module 'next-auth' {
     role?: Role;
   }
   interface Session {
-    user: { id: string; name: string; email: string; image: string; role: Role };
+    user: { id: string; name: string; email: string; image: string; role: Role; createdAt: string };
   }
 }
 
@@ -35,11 +36,24 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     session({ session, user }) {
       return {
         expires: session.expires,
-        user: { id: user.id, name: user.name ?? '', email: user.email, image: avatarOf(user.image), role: user.role ?? 'student' },
+        user: {
+          id: user.id,
+          name: user.name ?? '',
+          email: user.email,
+          image: avatarOf(user.image),
+          role: user.role ?? 'student',
+          // For the sign-up conversion: the browser reports a new account once.
+          createdAt: ((user as { createdAt?: Date }).createdAt ?? new Date(0)).toISOString(),
+        },
       };
     },
   },
   events: {
+    // Where a new account came from, for the marketing report. Never blocks sign-up.
+    async createUser({ user }) {
+      const source = await readAttribution();
+      if (source && user.id) await prisma.user.update({ where: { id: user.id }, data: { signupSource: source } }).catch(() => undefined);
+    },
     async signIn({ user, profile }) {
       if (!user.email) return;
       const isConfigAdmin = adminEmails().includes(user.email.toLowerCase());

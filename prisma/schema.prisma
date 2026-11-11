@@ -28,6 +28,11 @@ enum PaymentMethod {
   netbanking
 }
 
+enum CouponKind {
+  percent
+  flat
+}
+
 enum VideoStatus {
   uploading
   processing
@@ -43,6 +48,13 @@ model User {
   emailVerified DateTime?
   image         String?
   role          Role      @default(student)
+  /// Where they came from before signing up ({ source, medium, campaign, ... } from the cl_src cookie).
+  signupSource  Json?
+  /// Mobile number for WhatsApp updates, as the student typed it (digits, optional +country code).
+  phone            String?
+  /// Opted in to reminders and new-course updates by email and WhatsApp (receipts are always sent).
+  marketingOptIn   Boolean   @default(false)
+  marketingOptInAt DateTime?
   createdAt     DateTime  @default(now())
 
   accounts    Account[]
@@ -51,6 +63,10 @@ model User {
   payments    Payment[]
   progress    Progress[]
   attempts    TestAttempt[]
+  messages    OutboundMessage[]
+
+  referralCode Coupon?  @relation("ReferralCode")
+  coupons      Coupon[] @relation("OwnedCoupons")
 
   // The Students and Admins pages list one role, newest or oldest first.
   @@index([role, createdAt])
@@ -136,6 +152,7 @@ model Course {
   enrollments Enrollment[]
   payments    Payment[]
   progress    Progress[]
+  mockTests   MockTest[]
 
   @@index([educatorId])
 }
@@ -182,7 +199,18 @@ model Payment {
   payerEmail        String?
   // "UPI · name@okaxis", "Visa •••• 4242" or "Netbanking · HDFC".
   paymentDetail     String?
+  // The course's own price before a coupon, and the code used (a copy, so history survives the coupon).
+  listPrice         Float?
+  couponCode        String?
+  /// Where the buyer last came from before checkout (the cl_src cookie), for the marketing report.
+  source            Json?
+  // Set when the receipt email went out / when the unfinished-checkout reminder went out (each sent once).
+  receiptSentAt     DateTime?
+  reminderSentAt    DateTime?
   createdAt         DateTime      @default(now())
+
+  couponId String?
+  coupon   Coupon? @relation(fields: [couponId], references: [id], onDelete: SetNull)
 
   studentId String?
   student   User?   @relation(fields: [studentId], references: [id], onDelete: SetNull)
@@ -192,6 +220,44 @@ model Payment {
   @@index([studentId, courseId])
   // The admin Payments page lists them by date.
   @@index([createdAt])
+  @@index([couponId, status])
+  @@index([status, createdAt])
+}
+
+// A discount code applied at checkout. Priced on the server only
+// (src/server/coupons.ts); uses are counted from paid payments.
+model Coupon {
+  id          String     @id @default(cuid())
+  /// Stored uppercase; matched case-insensitively by uppercasing the input.
+  code        String     @unique
+  kind        CouponKind
+  /// Percent off (1-100) or rupees off, applied after the course's own discount.
+  value       Float
+  /// Course ids (string[]) it works for; empty means every course.
+  courseIds   Json       @default("[]")
+  /// Paid uses allowed across everyone; null is unlimited.
+  maxUses     Int?
+  /// One paid use per student.
+  perUserOnce Boolean    @default(true)
+  startsAt    DateTime?
+  expiresAt   DateTime?
+  isActive    Boolean    @default(true)
+  /// Admin's own note on where the code is given out ("YouTube – Paper 1 playlist").
+  label       String     @default("")
+  createdAt   DateTime   @default(now())
+
+  /// A student's referral code: friends get a discount, the referrer a reward coupon per sale.
+  referrerId         String?   @unique
+  referrer           User?     @relation("ReferralCode", fields: [referrerId], references: [id], onDelete: Cascade)
+  /// A personal coupon only this student can use (referral rewards).
+  ownerId            String?
+  owner              User?     @relation("OwnedCoupons", fields: [ownerId], references: [id], onDelete: Cascade)
+  /// The referred sale a reward was issued for, so it's issued once.
+  rewardForPaymentId String?   @unique
+
+  payments Payment[]
+
+  @@index([ownerId])
 }
 
 model Progress {
@@ -287,6 +353,10 @@ model MockTest {
   sections        Json     @default("[]")
   isPublished     Boolean  @default(false)
   createdAt       DateTime @default(now())
+  /// The course offered on the result screen, with an optional coupon for it.
+  courseId        String?
+  course          Course?  @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  couponCode      String?
 
   questions MockQuestion[]
   attempts  TestAttempt[]
@@ -387,4 +457,30 @@ model BinItem {
   purgeAt   DateTime
 
   @@index([purgeAt])
+}
+
+enum MessageChannel {
+  email
+  whatsapp
+}
+
+/// Every email and WhatsApp message the app sent (or tried to), for the admin Messages page.
+model OutboundMessage {
+  id        String         @id @default(cuid())
+  channel   MessageChannel
+  /// receipt | checkout_reminder | announcement
+  kind      String
+  /// sent | failed | skipped (the channel isn't configured, or no phone number)
+  status    String
+  to        String         @default("")
+  error     String?
+  paymentId String?
+  courseId  String?
+  createdAt DateTime       @default(now())
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([kind, courseId])
 }

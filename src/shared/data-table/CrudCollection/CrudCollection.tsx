@@ -21,6 +21,8 @@ interface CrudCollectionProps<T extends { _id: string }> {
   onDeleted?: (result: unknown) => void;
   /** Delete button and confirmation wording, fixed or per row (see CollectionTable). */
   deleteText?: ComponentProps<typeof CollectionTable<T>>['deleteText'];
+  /** The form's starting values for a record, or for a new one (null), when they differ from the row (defaults, dates). */
+  formValues?: (record: T | null) => Partial<FormValues>;
   /** Override any of the { created, updated, removed } toasts. */
   messages?: Partial<Record<'created' | 'updated' | 'removed', string>>;
 }
@@ -41,6 +43,7 @@ export default function CrudCollection<T extends { _id: string }>({
   onDelete,
   deleteText,
   onDeleted,
+  formValues,
   messages = {},
 }: CrudCollectionProps<T>) {
   const toast = useToast();
@@ -103,7 +106,7 @@ export default function CrudCollection<T extends { _id: string }>({
           key={editing?._id ?? 'new'}
           title={`${editing ? 'Edit' : 'New'} ${noun}`}
           fields={fields}
-          initialValues={(editing ?? {}) as Partial<FormValues>}
+          initialValues={formValues ? formValues(editing) : ((editing ?? {}) as Partial<FormValues>)}
           onSubmit={handleSubmit}
           onClose={() => setDrawerOpen(false)}
           isSaving={isSaving}

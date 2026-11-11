@@ -1,4 +1,5 @@
-import type { Ref } from 'react';
+import type { ReactNode, Ref } from 'react';
+import type { CouponPreview } from '@/features/marketing';
 import Image from 'next/image';
 import Link from 'next/link';
 import { discountedPrice } from '@/features/courses/lib/courseStats';
@@ -20,12 +21,18 @@ interface PurchaseCardProps {
   ref?: Ref<HTMLDivElement>;
   /** The main button, watched by the phone's buy bar. */
   ctaRef?: Ref<HTMLElement | null>;
+  /** A checked coupon's price (the server prices it again at checkout). */
+  coupon?: CouponPreview | null;
+  /** The coupon field, under the price. */
+  couponField?: ReactNode;
 }
 
 // The buying side of a course's page: the thumbnail (or the free preview
 // playing), the price, one button that fits the student's situation, and
 // what the course honestly includes, all computed from the course itself.
-export default function PurchaseCard({ course, previewUrl, isEnrolled, onEnroll, onPreview, ref, ctaRef }: PurchaseCardProps) {
+export default function PurchaseCard({ course, previewUrl, isEnrolled, onEnroll, onPreview, ref, ctaRef, coupon, couponField }: PurchaseCardProps) {
+  const price = coupon ? coupon.amount : discountedPrice(course);
+  const percentOff = Math.round((1 - price / course.coursePrice) * 100);
   const lessons = course.courseContent.flatMap((m) => m.moduleContent.flatMap((s) => s.submoduleContent));
   const minutes = lessons.reduce((total, lesson) => total + lesson.lessonDuration, 0);
   const previews = lessons.filter((lesson) => lesson.isPreviewFree).length;
@@ -79,18 +86,19 @@ export default function PurchaseCard({ course, previewUrl, isEnrolled, onEnroll,
           </p>
         ) : (
           <div className={styles.pricing}>
-            <p className={styles.price}>{formatPrice(discountedPrice(course))}</p>
-            {course.discount > 0 && (
+            <p className={styles.price}>{formatPrice(price)}</p>
+            {percentOff > 0 && (
               <>
                 <p className={styles.originalPrice}>
                   <span className="sr-only">Original price </span>
                   {formatPrice(course.coursePrice)}
                 </p>
-                <p className={styles.discount}>{course.discount}% off</p>
+                <p className={styles.discount}>{percentOff}% off</p>
               </>
             )}
           </div>
         )}
+        {!isEnrolled && !course.isComingSoon && couponField && <div className={styles.coupon}>{couponField}</div>}
 
         {course.isComingSoon ? (
           <>

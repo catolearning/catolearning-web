@@ -4,7 +4,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import CourseOffer from '@/features/tests/components/CourseOffer';
 import Leaderboard from '@/features/tests/components/Leaderboard';
+import ShareScore from '@/features/tests/components/ShareScore';
 import { formatTimeTaken } from '@/features/tests/lib/examState';
 import { OPTION_LETTERS } from '@/features/tests/lib/sections';
 import { useAttempt } from '@/features/tests/queries/attempts';
@@ -123,6 +125,8 @@ function Result({ attempt }: { attempt: SubmittedAttempt }) {
         {!attempt.isRanked && <p className={styles.rankNote}>This was a retake. Only your first attempt counts for the leaderboard.</p>}
       </section>
 
+      {test.courseId && <CourseOffer test={test} />}
+
       <section>
         <h2 className={styles.heading}>By section</h2>
         <div className={styles.scroll}>
@@ -162,6 +166,7 @@ function Result({ attempt }: { attempt: SubmittedAttempt }) {
         <Button variant="secondary" href="/mock-tests">
           More mock tests
         </Button>
+        <ShareScore attempt={attempt} />
       </div>
 
       <Leaderboard testId={test._id} />

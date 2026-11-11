@@ -111,6 +111,30 @@ export const IconPayments = (props: IconProps) => (
   </Svg>
 );
 
+export const IconTag = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M3 12V4.5A1.5 1.5 0 0 1 4.5 3H12l9 9-9 9-9-9Z" />
+    <circle cx="7.5" cy="7.5" r="1.3" />
+  </Svg>
+);
+
+export const IconMail = (props: IconProps) => (
+  <Svg {...props}>
+    <rect x="3" y="5" width="18" height="14" rx="1.8" />
+    <path d="m4 7 8 6 8-6" />
+  </Svg>
+);
+
+export const IconFollowUp = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M4 6.5h1.5l2 9h10l2-6.5H7" />
+    <circle cx="9" cy="19" r="1.2" />
+    <circle cx="16.5" cy="19" r="1.2" />
+    <path d="M14 3.5 16 5.5l-2 2" />
+    <path d="M16 5.5h-4" />
+  </Svg>
+);
+
 export const IconLogout = (props: IconProps) => (
   <Svg {...props}>
     <path d="M9 20H5.5A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4H9" />

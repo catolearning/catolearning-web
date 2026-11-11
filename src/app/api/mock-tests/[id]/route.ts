@@ -30,6 +30,8 @@ export const PATCH = route<Params>(
   async (req, { params }) => {
     const input = await parseBody(req, mockTestPatch);
     const current = await prisma.mockTest.findUniqueOrThrow({ where: { id: params.id } });
+    if (input.courseId && !(await prisma.course.findUnique({ where: { id: input.courseId }, select: { id: true } })))
+      throw new ApiError(400, 'That course no longer exists');
     const sections = input.sections ?? sectionList(current.sections);
     // A section can only go once it's empty, so no question is left without one.
     if (input.sections) {

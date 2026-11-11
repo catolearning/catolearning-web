@@ -42,7 +42,16 @@ const COLUMNS: Column<Payment>[] = [
       ),
   },
   { key: 'course', label: 'Course', render: (row) => row.course?.courseTitle ?? 'Unknown course' },
-  { key: 'amount', label: 'Amount', render: (row) => <span className={styles.nowrap}>{formatCurrency(row.amount)}</span> },
+  {
+    key: 'amount',
+    label: 'Amount',
+    render: (row) => (
+      <span className={styles.stack}>
+        <span className={styles.nowrap}>{formatCurrency(row.amount)}</span>
+        {row.couponCode && <span className={styles.secondary}>{`${row.couponCode} (was ${formatCurrency(row.listPrice ?? row.amount)})`}</span>}
+      </span>
+    ),
+  },
   { key: 'status', label: 'Status', render: (row) => <PaymentStatusBadge status={row.status} /> },
   {
     key: 'method',

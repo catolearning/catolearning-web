@@ -17,7 +17,7 @@ import type { Caller } from './guard';
 export const BIN_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export type BinKind = 'course' | 'mockTest' | 'mockSection' | 'mockQuestion' | 'video' | 'videoCollection' | 'file' | 'fileCollection' | 'educator' | 'testimonial';
+export type BinKind = 'course' | 'mockTest' | 'mockSection' | 'mockQuestion' | 'video' | 'videoCollection' | 'file' | 'fileCollection' | 'educator' | 'testimonial' | 'coupon';
 
 type Tx = Prisma.TransactionClient;
 type Row = Record<string, unknown>;
@@ -51,20 +51,21 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 export async function binCourse(id: string, caller: Caller | null) {
   const course = await prisma.course.findUniqueOrThrow({ where: { id } });
-  const [ratings, progress, payments] = await Promise.all([
+  const [ratings, progress, payments, mockTests] = await Promise.all([
     prisma.courseRating.findMany({ where: { courseId: id } }),
     prisma.progress.findMany({ where: { courseId: id } }),
     prisma.payment.findMany({ where: { courseId: id }, select: { id: true } }),
+    prisma.mockTest.findMany({ where: { courseId: id }, select: { id: true } }),
   ]);
   const lessons = (course.courseContent as unknown as { moduleContent: { submoduleContent: unknown[] }[] }[]).flatMap((m) => m.moduleContent.flatMap((s) => s.submoduleContent)).length;
   return prisma.$transaction(async (tx) => {
-    // Ratings and progress cascade; payments only lose their link (restored below).
+    // Ratings and progress cascade; payments and mock tests only lose their link (restored below).
     await tx.course.delete({ where: { id } });
     return putInBin(tx, caller, {
       kind: 'course',
       label: course.courseTitle,
       detail: plural(lessons, 'lesson'),
-      snapshot: { course, ratings, progress, paymentIds: payments.map((p) => p.id) },
+      snapshot: { course, ratings, progress, paymentIds: payments.map((p) => p.id), mockTestIds: mockTests.map((t) => t.id) },
     });
   });
 }
@@ -181,6 +182,16 @@ export async function binTestimonial(id: string, caller: Caller | null) {
   });
 }
 
+// The coupon's paid payments keep their code; their link to it is restored with it.
+export async function binCoupon(id: string, caller: Caller | null) {
+  const coupon = await prisma.coupon.findUniqueOrThrow({ where: { id } });
+  const payments = await prisma.payment.findMany({ where: { couponId: id }, select: { id: true } });
+  return prisma.$transaction(async (tx) => {
+    await tx.coupon.delete({ where: { id } });
+    return putInBin(tx, caller, { kind: 'coupon', label: coupon.code, detail: coupon.label || 'Coupon', snapshot: { coupon, paymentIds: payments.map((p) => p.id) } });
+  });
+}
+
 // ---- Restoring ------------------------------------------------------------
 
 const existingUserIds = async (ids: string[]) =>
@@ -203,11 +214,15 @@ const restorers: Record<BinKind, (s: Snapshot, tx: Tx) => Promise<void>> = {
     const kept = progress.filter((p) => students.has(p.studentId));
     if (kept.length) await tx.progress.createMany({ data: kept as unknown as Prisma.ProgressCreateManyInput[] });
     await tx.payment.updateMany({ where: { id: { in: s.paymentIds as string[] }, courseId: null }, data: { courseId: course.id as string } });
+    const mockTestIds = (s.mockTestIds as string[] | undefined) ?? [];
+    if (mockTestIds.length) await tx.mockTest.updateMany({ where: { id: { in: mockTestIds }, courseId: null }, data: { courseId: course.id as string } });
   },
   async mockTest(s, tx) {
-    const test = s.test as Row & { slug: string };
+    const test = s.test as Row & { slug: string; courseId?: string | null };
     if (await tx.mockTest.findUnique({ where: { slug: test.slug }, select: { id: true } }))
       throw new ApiError(409, `Another mock test now uses the URL /mock-tests/${test.slug}`);
+    // The course it offered may have gone since; the test comes back without the link.
+    if (test.courseId && !(await tx.course.findUnique({ where: { id: test.courseId }, select: { id: true } }))) test.courseId = null;
     await tx.mockTest.create({ data: fromSnapshot(test) as Prisma.MockTestUncheckedCreateInput });
     const questions = s.questions as Row[];
     if (questions.length) await tx.mockQuestion.createMany({ data: questions as unknown as Prisma.MockQuestionCreateManyInput[] });
@@ -281,6 +296,15 @@ const restorers: Record<BinKind, (s: Snapshot, tx: Tx) => Promise<void>> = {
   },
   async testimonial(s, tx) {
     await tx.testimonial.create({ data: s.testimonial as unknown as Prisma.TestimonialCreateInput });
+  },
+  async coupon(s, tx) {
+    const coupon = s.coupon as Row & { id: string; code: string; referrerId?: string | null; ownerId?: string | null };
+    const studentId = coupon.referrerId ?? coupon.ownerId;
+    if (studentId && !(await tx.user.findUnique({ where: { id: studentId }, select: { id: true } })))
+      throw new ApiError(409, 'The student this coupon belonged to was deleted');
+    if (await tx.coupon.findUnique({ where: { code: coupon.code }, select: { id: true } })) throw new ApiError(409, `Another coupon now uses the code ${coupon.code}`);
+    await tx.coupon.create({ data: coupon as unknown as Prisma.CouponUncheckedCreateInput });
+    await tx.payment.updateMany({ where: { id: { in: s.paymentIds as string[] }, couponId: null }, data: { couponId: coupon.id } });
   },
 };
 

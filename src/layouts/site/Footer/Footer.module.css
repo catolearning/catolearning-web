@@ -102,3 +102,9 @@
     padding-right: 32px;
   }
 }
+
+.cookies {
+  margin-left: 4px;
+  color: inherit;
+  text-decoration: underline;
+}

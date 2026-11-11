@@ -1,7 +1,7 @@
 // API contract for the admin Bin. src/server/serializers.ts and
 // src/server/bin.ts build these shapes; change both together.
 
-export type BinKind = 'course' | 'mockTest' | 'mockSection' | 'mockQuestion' | 'video' | 'videoCollection' | 'file' | 'fileCollection' | 'educator' | 'testimonial';
+export type BinKind = 'course' | 'mockTest' | 'mockSection' | 'mockQuestion' | 'video' | 'videoCollection' | 'file' | 'fileCollection' | 'educator' | 'testimonial' | 'coupon';
 
 /** What a delete that went to the Bin returns, for its Undo button. */
 export interface BinReceipt {

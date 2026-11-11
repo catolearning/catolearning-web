@@ -14,6 +14,7 @@ import { useMyProgress } from '@/features/enrollments/queries/progress';
 import { lastLesson } from '@/features/enrollments/lib/playerMemory';
 import type { CourseProgress } from '@/features/enrollments/types';
 import styles from './MyEnrollmentsView.module.css';
+import { ReferralCard, UpdatesOptIn } from '@/features/marketing';
 
 /** "Explore more courses" shows at most this many. */
 const SUGGESTIONS = 4;
@@ -134,6 +135,9 @@ function MyEnrollments() {
                 </section>
               </>
             )}
+
+            <ReferralCard className={styles.section} />
+            <UpdatesOptIn variant="card" className={styles.section} />
 
             {suggestions.length > 0 && (
               <section className={styles.section} aria-labelledby="explore">

@@ -41,7 +41,7 @@ export default function BinView() {
         <div>
           <h2 className={styles.title}>Bin</h2>
           <p className={styles.intro}>
-            Deleted courses, mock tests, videos, PDFs, educators and testimonials stay here for 7 days, then they&apos;re deleted for good (videos and PDFs
+            Deleted courses, mock tests, videos, PDFs, educators, testimonials and coupons stay here for 7 days, then they&apos;re deleted for good (videos and PDFs
             from Bunny too). Restore puts an item back exactly as it was. Students, admins, enrollments and payments aren&apos;t kept here.
           </p>
         </div>

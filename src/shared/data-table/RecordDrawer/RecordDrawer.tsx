@@ -17,7 +17,7 @@ export type FormValues = Record<string, FieldValue>;
 export interface FieldSchema {
   key: string;
   label: string;
-  type?: 'text' | 'email' | 'number' | 'textarea' | 'select' | 'toggle' | 'image';
+  type?: 'text' | 'email' | 'number' | 'date' | 'textarea' | 'select' | 'toggle' | 'image';
   required?: boolean;
   /** For type 'select'. */
   options?: { value: string; label: string }[];

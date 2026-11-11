@@ -1,0 +1,41 @@
+/* Fixed, so showing it never moves the page (CLS stays 0). Above the phone tab bar. */
+.banner {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 72px;
+  z-index: var(--z-dialog);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 560px;
+  padding: 16px;
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+}
+
+@media (min-width: 768px) {
+  .banner {
+    right: auto;
+    bottom: 16px;
+  }
+}
+
+.text {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-800);
+}
+
+.link {
+  color: var(--color-blue-600);
+  text-decoration: underline;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

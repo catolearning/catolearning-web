@@ -25,7 +25,9 @@ import FormField from '@/shared/ui/FormField';
 import { IconPlus, IconUpload } from '@/shared/ui/icons';
 import Input from '@/shared/ui/Input';
 import QueryState from '@/shared/ui/QueryState';
+import Select from '@/shared/ui/Select';
 import Textarea from '@/shared/ui/Textarea';
+import { useCourses } from '@/features/courses';
 import { useToast } from '@/shared/ui/Toast';
 import styles from './MockTestEditorView.module.css';
 import { useUndoDelete } from '@/features/bin';
@@ -73,6 +75,45 @@ function DetailsForm({ test, onSave, isSaving }: { test: AdminMockTest; onSave: 
         <div className={styles.formActions}>
           <Button type="submit" size="sm" disabled={isSaving}>
             {isSaving ? 'Saving…' : 'Save details'}
+          </Button>
+        </div>
+      )}
+    </form>
+  );
+}
+
+// The course a student is offered on the result screen. A coupon is checked at checkout, like any other.
+function CourseOfferForm({ test, onSave, isSaving }: { test: AdminMockTest; onSave: (input: Partial<MockTestInput>) => Promise<unknown>; isSaving: boolean }) {
+  const coursesQuery = useCourses();
+  const [courseId, setCourseId] = useState(test.courseId ?? '');
+  const [couponCode, setCouponCode] = useState(test.couponCode ?? '');
+  const dirty = courseId !== (test.courseId ?? '') || couponCode.trim().toUpperCase() !== (test.couponCode ?? '');
+  const courses = (coursesQuery.data ?? []).filter((c) => c.isPublished || c._id === test.courseId);
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    onSave({ courseId: courseId || null, couponCode: courseId ? couponCode.trim() || null : null });
+  };
+  return (
+    <form onSubmit={submit} className={styles.details}>
+      <div className={styles.row}>
+        <FormField label="Course to recommend" htmlFor="t-course" className={styles.grow} hint="Shown with the student's score when they submit.">
+          <Select id="t-course" value={courseId} onChange={(e) => setCourseId(e.target.value)}>
+            <option value="">None</option>
+            {courses.map((c) => (
+              <option key={c._id} value={c._id}>
+                {c.courseTitle}
+              </option>
+            ))}
+          </Select>
+        </FormField>
+        <FormField label="Coupon code (optional)" htmlFor="t-coupon" hint="Filled in at checkout. Create it under Coupons.">
+          <Input id="t-coupon" value={couponCode} onChange={(e) => setCouponCode(e.target.value)} disabled={!courseId} maxLength={30} />
+        </FormField>
+      </div>
+      {dirty && (
+        <div className={styles.formActions}>
+          <Button type="submit" size="sm" disabled={isSaving}>
+            {isSaving ? 'Saving…' : 'Save'}
           </Button>
         </div>
       )}
@@ -177,6 +218,11 @@ function Editor({ test }: { test: AdminMockTest }) {
       <Card padding="md">
         <h2 className={styles.cardTitle}>Details</h2>
         <DetailsForm key={`${test.title}|${test.durationMinutes}|${test.description}|${test.instructions}`} test={test} onSave={saveTest} isSaving={updateTest.isPending} />
+      </Card>
+
+      <Card padding="md">
+        <h2 className={styles.cardTitle}>After the test</h2>
+        <CourseOfferForm key={`${test.courseId}|${test.couponCode}`} test={test} onSave={saveTest} isSaving={updateTest.isPending} />
       </Card>
 
       <Card padding="md">

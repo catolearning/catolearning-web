@@ -23,6 +23,9 @@ export interface MockTestSummary {
   totalMarks: number;
   isPublished: boolean;
   createdAt: string;
+  /** The course offered on the result screen, and a coupon to link with it. */
+  courseId: string | null;
+  couponCode: string | null;
   /** Admins only: how many attempts students have made (in progress or submitted). */
   attemptCount?: number;
 }
@@ -50,6 +53,8 @@ export interface MockTestInput {
   durationMinutes: number;
   sections?: TestSection[];
   isPublished?: boolean;
+  courseId?: string | null;
+  couponCode?: string | null;
 }
 
 export interface QuestionInput {

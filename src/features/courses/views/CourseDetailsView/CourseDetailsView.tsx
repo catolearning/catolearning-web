@@ -6,6 +6,7 @@ import { useToast } from '@/shared/ui/Toast';
 import { useAuth, useSignInModal } from '@/features/auth';
 import { LINK_REFRESH_MS, useCourse } from '@/features/courses/queries/courses';
 import { useMyEnrollments } from '@/features/enrollments';
+import { CouponField, useCouponFromLink } from '@/features/marketing';
 import QueryState from '@/shared/ui/QueryState';
 import CourseHeader from '@/features/courses/components/CourseHeader';
 import CourseSyllabus from '@/features/courses/components/CourseSyllabus';
@@ -14,6 +15,8 @@ import CourseEducator from '@/features/courses/components/CourseEducator';
 import BuyBar from '@/features/courses/components/BuyBar';
 import { plainText } from '@/features/courses/lib/courseText';
 import cx from '@/shared/lib/cx';
+import { track } from '@/shared/lib/analytics';
+import { discountedPrice } from '@/features/courses/lib/courseStats';
 import type { Course, Lesson } from '@/features/courses/types';
 import styles from './CourseDetailsView.module.css';
 
@@ -52,9 +55,17 @@ function CourseDetails({ course }: { course: Course }) {
   // Enrollment only means anything for a signed-in student; a signed-out
   // visitor (or an admin previewing this page) was never enrolled.
   const isEnrolled = isEnrolledIn(course._id);
+  // A code from the link (?coupon=, or a friend's referral link) is checked on arrival; a typed one on Apply.
+  const couponState = useCouponFromLink(course._id, { enabled: course.isPublished && !isEnrolled });
+  const { coupon } = couponState;
   const canPreview = (lesson: Lesson) => lesson.isPreviewFree && !course.isComingSoon && Boolean(lesson.lessonUrl);
   const firstPreview = course.courseContent.flatMap((m) => m.moduleContent.flatMap((s) => s.submoduleContent)).find(canPreview);
   const description = plainText(course.courseDescription);
+
+  // For ads: a course page seen (does nothing without cookie consent).
+  useEffect(() => {
+    track({ name: 'view_item', item: { id: course._id, name: course.courseTitle, price: discountedPrice(course) } });
+  }, [course]);
 
   // The buy bar appears once the card's button is above the screen (scrolled past), not before it's been seen.
   useEffect(() => {
@@ -84,7 +95,8 @@ function CourseDetails({ course }: { course: Course }) {
       toast.info('Switch to a student account to enroll');
       return;
     }
-    router.push(`/checkout/${course._id}`);
+    // The applied coupon goes on to checkout, which prices it again for this student.
+    router.push(`/checkout/${course._id}${coupon ? `?coupon=${encodeURIComponent(coupon.code)}` : ''}`);
   };
 
   return (
@@ -103,6 +115,16 @@ function CourseDetails({ course }: { course: Course }) {
             isEnrolled={isEnrolled}
             onEnroll={handleEnroll}
             onPreview={firstPreview ? () => playPreview(firstPreview.lessonUrl) : undefined}
+            coupon={coupon}
+            couponField={
+              <CouponField
+                applied={coupon}
+                error={couponState.error}
+                isChecking={couponState.isChecking}
+                onApply={couponState.apply}
+                onRemove={couponState.remove}
+              />
+            }
           />
         </aside>
 
@@ -140,7 +162,7 @@ function CourseDetails({ course }: { course: Course }) {
         </div>
       </div>
 
-      {!course.isComingSoon && <BuyBar course={course} isEnrolled={isEnrolled} visible={showBuyBar} onEnroll={handleEnroll} />}
+      {!course.isComingSoon && <BuyBar course={course} isEnrolled={isEnrolled} visible={showBuyBar} onEnroll={handleEnroll} couponPrice={coupon?.amount} />}
     </div>
   );
 }

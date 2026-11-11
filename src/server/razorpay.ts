@@ -5,6 +5,8 @@ import { validatePaymentVerification, validateWebhookSignature } from 'razorpay/
 import { ApiError } from '@/api/errors';
 import type { PaymentMethod } from '@/features/enrollments/types';
 import { prisma } from './db';
+import { syncReferralReward } from './coupons';
+import { sendReceipt } from './messaging';
 
 function config() {
   const keyId = process.env.RAZORPAY_KEY_ID;
@@ -90,7 +92,10 @@ export async function completeOrder(orderId: string, paymentId: string) {
   if (!existing?.studentId || !existing.courseId) throw new ApiError(404, 'Order not found');
   if (existing.status === 'refunded') throw new ApiError(409, 'This payment was refunded');
   const payer = existing.status === 'paid' ? undefined : payerDetails(await ensureCaptured(orderId, paymentId));
-  return fulfilOrder(orderId, paymentId, payer);
+  const enrollment = await fulfilOrder(orderId, paymentId, payer);
+  // Sent once per payment (it claims receiptSentAt), so the callback and the webhook can both call this.
+  void sendReceipt(existing.id);
+  return enrollment;
 }
 
 async function fulfilOrder(orderId: string, paymentId: string, payer?: ReturnType<typeof payerDetails>) {
@@ -98,6 +103,7 @@ async function fulfilOrder(orderId: string, paymentId: string, payer?: ReturnTyp
     const payment = await tx.payment.findUnique({ where: { razorpayOrderId: orderId } });
     if (!payment?.studentId || !payment.courseId) throw new ApiError(404, 'Order not found');
     if (payment.status !== 'paid') {
+      await syncReferralReward(tx, { ...payment, status: 'paid' });
       await tx.payment.update({
         where: { id: payment.id },
         data: {

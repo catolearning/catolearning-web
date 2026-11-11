@@ -32,6 +32,10 @@
   margin-bottom: 12px;
 }
 
+.coupon {
+  margin-bottom: 12px;
+}
+
 .total {
   display: flex;
   justify-content: space-between;

@@ -7,6 +7,7 @@ import type { Role } from '@/shared/types';
 import { auth } from './auth';
 import { purgeBinSoon } from './bin';
 import { recordRequest } from './logs';
+import { sendRemindersSoon } from './messaging';
 import { forgetMockTestCaches } from './mockTestCache';
 import { forgetPublicCaches } from './publicCache';
 import { cachedCaller, forgetCallers, rememberCaller } from './sessionCache';
@@ -76,6 +77,8 @@ export function route<P = Record<string, never>>(
     recordRequest(req, response.status, startedAt, caller?.id ?? null, failure);
     // Bin entries older than BIN_DAYS are purged, at most hourly.
     purgeBinSoon();
+    // Opted-in students with a checkout left unpaid get one reminder, checked at most every 10 minutes.
+    sendRemindersSoon();
     return response;
   };
 }

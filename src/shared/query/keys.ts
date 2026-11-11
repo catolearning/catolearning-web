@@ -76,6 +76,27 @@ export const keys = {
     detail: (id: string) => ['attempts', 'detail', id] as const,
   },
   testimonials: ['testimonials'] as const,
+  coupons: {
+    all: ['coupons'] as const,
+    list: (type: string) => ['coupons', 'list', type] as const,
+    mine: (userId: string | undefined) => ['coupons', 'mine', userId] as const,
+  },
+  marketing: {
+    all: ['marketing'] as const,
+    report: (days: string) => ['marketing', 'report', days] as const,
+  },
+  contact: {
+    all: ['contact'] as const,
+    mine: (userId: string | undefined) => ['contact', 'mine', userId] as const,
+  },
+  followUps: {
+    all: ['followUps'] as const,
+    list: (days: string) => ['followUps', 'list', days] as const,
+  },
+  messages: {
+    all: ['messages'] as const,
+    overview: ['messages', 'overview'] as const,
+  },
   bin: {
     all: ['bin'] as const,
     list: ['bin', 'list'] as const,

@@ -9,6 +9,7 @@ import { SessionProvider, useSession } from 'next-auth/react';
 import * as authService from '@/features/auth/services/auth';
 import type { Role, User } from '@/shared/types';
 import { useToast } from '@/shared/ui/Toast';
+import { track } from '@/shared/lib/analytics';
 
 interface AuthContextValue {
   /** False until the session has been fetched. */
@@ -23,6 +24,9 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 const SIGNED_IN_KEY = 'auth:signed-in';
+const SIGNUP_KEY = 'auth:signup-tracked';
+/** An account this new, seen for the first time in this browser, counts as a sign-up. */
+const NEW_ACCOUNT_MS = 30 * 60 * 1000;
 
 // Best effort: storage can be unavailable (private mode), and then the notice is just skipped.
 const readSignedIn = () => {
@@ -70,6 +74,20 @@ function AuthStateProvider({ children }: { children: ReactNode }) {
     isSigningOut.current = false;
     writeSignedIn(false);
   }, [status, queryClient, toast]);
+
+  // The sign-up conversion for ads (does nothing without cookie consent).
+  const createdAt = session?.user?.createdAt;
+  const userId = session?.user?.id;
+  useEffect(() => {
+    if (!createdAt || !userId || Date.now() - new Date(createdAt).getTime() > NEW_ACCOUNT_MS) return;
+    try {
+      if (localStorage.getItem(SIGNUP_KEY) === userId) return;
+      localStorage.setItem(SIGNUP_KEY, userId);
+    } catch {
+      return;
+    }
+    track({ name: 'sign_up' });
+  }, [createdAt, userId]);
 
   const value = useMemo<AuthContextValue>(() => {
     const user: User | null = session?.user

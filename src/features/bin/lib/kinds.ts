@@ -11,4 +11,5 @@ export const KIND_LABELS: Record<BinKind, string> = {
   fileCollection: 'PDF collection',
   educator: 'Educator',
   testimonial: 'Testimonial',
+  coupon: 'Coupon',
 };
