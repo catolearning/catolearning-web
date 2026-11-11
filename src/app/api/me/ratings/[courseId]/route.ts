@@ -1,6 +1,7 @@
 import { ApiError } from '@/api/errors';
 import { prisma } from '@/server/db';
 import { parseBody, route } from '@/server/guard';
+import { forgetPublicCaches } from '@/server/publicCache';
 import { ratingInput } from '@/server/schemas';
 
 type Params = { courseId: string };
@@ -20,6 +21,8 @@ export const POST = route<Params>(
       create: { courseId, userId: studentId, rating },
       update: { rating },
     });
+    // The course's cached rows carry its ratings; the student should see theirs at once.
+    forgetPublicCaches();
     return { courseId, rating };
   },
   { roles: ['student'] }

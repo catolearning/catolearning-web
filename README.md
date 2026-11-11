@@ -69,9 +69,12 @@ On the server:
 - Firewall: ufw allows only SSH, 80 and 443.
 - Backups: `deploy/backup.sh` is `/usr/local/bin/catolearning-backup`, run
   nightly by `/etc/cron.d/catolearning-backup`, into
-  `/var/lib/catolearning/backups` (14 days). Those copies are on the same
-  machine, so keep DigitalOcean droplet backups on, or sync the folder
-  off-site. Restore: stop the app, `gunzip` a copy over the database file,
+  `/var/lib/catolearning/backups` (14 days). It also encrypts each copy with
+  `/root/catolearning-backup.key` and uploads it to the Bunny Storage zone's
+  `backups/` folder, so they survive losing the VPS. Keep a copy of that key
+  off the server (a password manager): without it the off-site copies can't be
+  opened. Restore: stop the app, `gunzip` a copy over the database file (an
+  off-site one first goes through the `openssl enc -d` line in the script),
   start it again.
 - In the Bunny library's security settings: turn on embed view token
   authentication, add your domain to Allowed domains and block direct URL

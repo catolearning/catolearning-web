@@ -2,6 +2,7 @@ import { ApiError } from '@/api/errors';
 import type { Prisma } from '@/generated/prisma/client';
 import { prisma } from '@/server/db';
 import { parseBody, route, searchParams } from '@/server/guard';
+import { cachedPublic } from '@/server/publicCache';
 import { assertPublishable, mockTestSlug, mockTestWhere, orderQuestions, sectionList } from '@/server/mockTests';
 import { mockTestPatch } from '@/server/schemas';
 import { mockTestInclude, toAdminQuestion, toMockTestSummary } from '@/server/serializers';
@@ -14,7 +15,8 @@ type Params = { id: string };
 export const GET = route<Params>(
   async (req, { params, caller }) => {
     const isAdmin = caller?.role === 'admin';
-    const row = await prisma.mockTest.findFirst({ where: await mockTestWhere(params.id), include: mockTestInclude });
+    const load = async () => prisma.mockTest.findFirst({ where: await mockTestWhere(params.id), include: mockTestInclude });
+    const row = isAdmin ? await load() : await cachedPublic(`mockTest:${params.id}`, load);
     if (!row || (!row.isPublished && !isAdmin)) throw new ApiError(404, 'Mock test not found');
     const summary = toMockTestSummary(row, isAdmin);
     if (!isAdmin || searchParams(req).get('full') !== '1') return summary;

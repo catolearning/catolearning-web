@@ -8,6 +8,7 @@ import { auth } from './auth';
 import { purgeBinSoon } from './bin';
 import { recordRequest } from './logs';
 import { forgetMockTestCaches } from './mockTestCache';
+import { forgetPublicCaches } from './publicCache';
 import { cachedCaller, forgetCallers, rememberCaller } from './sessionCache';
 
 export interface Caller {
@@ -68,6 +69,7 @@ export function route<P = Record<string, never>>(
     // drop what's cached in memory so everyone sees it at once. Admin writes are rare, so this costs little.
     if (caller?.role === 'admin' && req.method !== 'GET' && response.ok) {
       forgetMockTestCaches();
+      forgetPublicCaches();
       forgetCallers();
     }
     // Every API request ends up in the admin Logs page.

@@ -109,9 +109,26 @@ rollback() {
 echo "Restarting Next.js..."
 switch_to "$APP" || rollback "Failed to start Next.js"
 
+# A fresh process loads each route's code on its first request and runs slowly
+# until it's warm (a load test measured exam starts ~2x slower right after a
+# deploy), so the pages and APIs students hit first are requested a few times
+# before visitors get there. Signed-out calls to the exam routes (401) still load their code.
+warm_up() {
+  local base="http://127.0.0.1:$PORT" path
+  for _ in 1 2 3; do
+    for path in / /course-list /mock-tests /my-enrollments /api/courses?published=true /api/testimonials /api/stats/platform \
+      /api/mock-tests /api/youtube /api/auth/session /api/me/enrollments /api/me/attempts; do
+      curl --silent --output /dev/null --max-time 20 "$base$path" || true
+    done
+    curl --silent --output /dev/null --max-time 20 -X POST -H 'Content-Type: application/json' -d '{}' "$base/api/me/attempts" || true
+  done
+}
+
 echo "Waiting for the health check..."
 for _ in $(seq 1 20); do
   if curl --fail --silent "http://127.0.0.1:$PORT/api/health" >/dev/null; then
+    echo "Warming up..."
+    warm_up
     pm2 save
     rm -f "$ARCHIVE"
     # Keep the newest releases (the current one among them) for quick rollbacks.

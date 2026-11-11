@@ -1,6 +1,7 @@
 import type { Prisma } from '@/generated/prisma/client';
 import { prisma } from '@/server/db';
 import { parseBody, route } from '@/server/guard';
+import { cachedPublic } from '@/server/publicCache';
 import { mockTestSlug } from '@/server/mockTests';
 import { mockTestInput } from '@/server/schemas';
 import { mockTestInclude, toMockTestSummary } from '@/server/serializers';
@@ -9,11 +10,13 @@ import { mockTestInclude, toMockTestSummary } from '@/server/serializers';
 export const GET = route(
   async (_req, { caller }) => {
     const isAdmin = caller?.role === 'admin';
-    const rows = await prisma.mockTest.findMany({
-      where: isAdmin ? {} : { isPublished: true },
-      include: mockTestInclude,
-      orderBy: { createdAt: 'desc' },
-    });
+    const load = () =>
+      prisma.mockTest.findMany({
+        where: isAdmin ? {} : { isPublished: true },
+        include: mockTestInclude,
+        orderBy: { createdAt: 'desc' },
+      });
+    const rows = isAdmin ? await load() : await cachedPublic('mockTests', load);
     return rows.map((row) => toMockTestSummary(row, isAdmin));
   },
   { public: true }

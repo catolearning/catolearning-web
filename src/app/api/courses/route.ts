@@ -4,6 +4,7 @@ import { prisma } from '@/server/db';
 import { withCurrentFileSettings } from '@/server/fileLibrary';
 import { withCurrentVideoSettings } from '@/server/library';
 import { parseBody, route, searchParams } from '@/server/guard';
+import { cachedPublic } from '@/server/publicCache';
 import { courseInput } from '@/server/schemas';
 import { courseInclude, toCourse, toCourses } from '@/server/serializers';
 
@@ -15,7 +16,7 @@ export const GET = route(
     const educatorId = params.get('educatorId') || undefined;
     const search = params.get('search')?.trim();
     const listedOnly = params.get('published') === 'true' || caller?.role !== 'admin';
-    const rows = await prisma.course.findMany({
+    const load = () => prisma.course.findMany({
       where: {
         AND: [
           listedOnly ? { OR: [{ isPublished: true }, { isComingSoon: true }] } : {},
@@ -27,6 +28,8 @@ export const GET = route(
       include: courseInclude,
       orderBy: listedOnly ? [{ isComingSoon: 'asc' }, { createdAt: 'asc' }] : { createdAt: 'asc' },
     });
+    // The listed courses are the same rows for everyone; searches and the admin's list are read fresh.
+    const rows = listedOnly && !search ? await cachedPublic(`courses:${educatorId ?? ''}`, load) : await load();
     return toCourses(rows, caller);
   },
   { public: true },

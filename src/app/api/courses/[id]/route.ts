@@ -5,6 +5,7 @@ import { prisma } from '@/server/db';
 import { withCurrentFileSettings } from '@/server/fileLibrary';
 import { withCurrentVideoSettings } from '@/server/library';
 import { parseBody, route } from '@/server/guard';
+import { cachedPublic } from '@/server/publicCache';
 import { courseInput } from '@/server/schemas';
 import { courseInclude, toCourse, toCourses } from '@/server/serializers';
 import { binCourse } from '@/server/bin';
@@ -15,7 +16,9 @@ type Params = { id: string };
 // course". `id` may also be the course's slug: course pages are /course/<slug>.
 export const GET = route<Params>(
   async (_req, { params, caller }) => {
-    const row = await prisma.course.findUnique({ where: await courseWhere(params.id), include: courseInclude });
+    const load = async () => prisma.course.findUnique({ where: await courseWhere(params.id), include: courseInclude });
+    // Admins edit drafts, so they read fresh; everyone else shares the row (links are still signed per caller below).
+    const row = caller?.role === 'admin' ? await load() : await cachedPublic(`course:${params.id}`, load);
     if (!row || (!row.isPublished && !row.isComingSoon && caller?.role !== 'admin')) return null;
     return (await toCourses([row], caller))[0];
   },
