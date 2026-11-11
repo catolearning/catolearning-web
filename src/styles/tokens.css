@@ -44,6 +44,8 @@
 
   --color-cyan-200: #a5f3fc;
   --color-cyan-900: #164e63;
+  /* WhatsApp's brand green, for its chat button only. */
+  --color-whatsapp: #25d366;
 
   --color-green-50: #f0fdf4;
   --color-green-200: #bbf7d0;

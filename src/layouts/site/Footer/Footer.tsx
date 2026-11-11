@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { COMPANY, FOOTER_SECTIONS, isFilledIn } from '@/features/legal';
+import { COMPANY, FOOTER_SECTIONS, SocialLinks, isFilledIn } from '@/features/legal';
 import Logo from '@/shared/ui/Logo';
 import { CookieSettingsButton } from '@/shared/ui/Analytics';
 import styles from './Footer.module.css';
@@ -23,6 +23,7 @@ const Footer = () => {
               {showPhone && <a href={`tel:${COMPANY.phone.replace(/\s/g, '')}`}>{COMPANY.phone}</a>}
             </p>
           )}
+          <SocialLinks className={styles.social} />
         </div>
 
         {FOOTER_SECTIONS.map((section) => (

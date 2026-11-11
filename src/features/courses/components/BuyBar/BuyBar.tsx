@@ -1,3 +1,6 @@
+'use client';
+
+import { useEffect } from 'react';
 import Link from 'next/link';
 import { formatPrice } from '@/shared/lib/format';
 import cx from '@/shared/lib/cx';
@@ -19,6 +22,15 @@ interface BuyBarProps {
 // enrolling is always one tap. Wide screens keep the card itself in view.
 // Used by course and bundle pages.
 export default function BuyBar({ price, originalPrice, visible, action }: BuyBarProps) {
+  // Tells the site's WhatsApp button to move up out of the bar's way.
+  useEffect(() => {
+    if (!visible) return;
+    document.documentElement.dataset.buyBar = '';
+    return () => {
+      delete document.documentElement.dataset.buyBar;
+    };
+  }, [visible]);
+
   return (
     <div className={cx(styles.bar, visible && styles.visible)} aria-hidden={!visible} inert={!visible}>
       <div className={styles.price}>

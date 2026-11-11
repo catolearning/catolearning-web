@@ -1,0 +1,45 @@
+/* Doubled class: beats the legal pages' own list styles (bullets, indent). */
+.list.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0;
+  list-style: none;
+}
+
+/* Plain logos, no ring; the 40px box keeps them easy to tap. */
+.link {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  color: var(--color-gray-600);
+  transition: color 150ms var(--ease), transform 150ms var(--ease);
+}
+
+.link:hover {
+  color: var(--color-primary);
+  transform: translateY(-2px);
+}
+
+.link:focus-visible {
+  box-shadow: 0 0 0 3px var(--color-primary-ring);
+  outline: none;
+}
+
+.icon {
+  width: 22px;
+  height: 22px;
+}
+
+/* The first logo lines up with the text above it. */
+.list.list li:first-child .link {
+  margin-left: -9px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link:hover {
+    transform: none;
+  }
+}

@@ -1,0 +1,134 @@
+/* Bottom right, above the phone tab bar (57px) below 768px; moved up further
+   while a course or bundle page's buy bar shows (64px on phones, 68px up to 1280px). */
+.button {
+  position: fixed;
+  right: 16px;
+  bottom: calc(57px + 16px);
+  z-index: 44;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-full);
+  background: var(--color-whatsapp);
+  color: var(--color-white);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.2);
+  transition: transform 200ms var(--ease), bottom 200ms var(--ease);
+  animation: pop-in 500ms var(--ease) 800ms backwards;
+}
+
+/* A soft ring that grows and fades every few seconds, drawing the eye without moving the button. */
+.button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--color-whatsapp);
+  animation: ring 3s ease-out 1.6s infinite;
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.6);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ring {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+
+  60%,
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+@keyframes wave {
+  0%,
+  86%,
+  100% {
+    transform: rotate(0);
+  }
+
+  89% {
+    transform: rotate(-14deg);
+  }
+
+  92% {
+    transform: rotate(12deg);
+  }
+
+  95% {
+    transform: rotate(-6deg);
+  }
+}
+
+.button:hover {
+  transform: scale(1.06);
+}
+
+.button:focus-visible {
+  box-shadow: 0 0 0 3px var(--color-primary-ring);
+  outline: none;
+}
+
+/* The logo gives a small wave now and then. */
+.icon {
+  width: 28px;
+  height: 28px;
+  animation: wave 6s ease-in-out 2.4s infinite;
+}
+
+:global(html[data-buy-bar]) .button {
+  bottom: calc(57px + 64px + 12px);
+}
+
+@media (min-width: 768px) {
+  .button {
+    right: 24px;
+    bottom: 24px;
+    width: 56px;
+    height: 56px;
+  }
+
+  :global(html[data-buy-bar]) .button {
+    bottom: calc(68px + 16px);
+  }
+
+  .icon {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :global(html[data-buy-bar]) .button {
+    bottom: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .button::before,
+  .icon {
+    animation: none;
+  }
+
+  .button {
+    transition: none;
+  }
+
+  .button:hover {
+    transform: none;
+  }
+}

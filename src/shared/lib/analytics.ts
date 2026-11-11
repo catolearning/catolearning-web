@@ -125,9 +125,11 @@ type TrackEvent =
   | { name: 'view_item'; item: Item }
   | { name: 'begin_checkout'; item: Item; coupon?: string }
   | { name: 'purchase'; item: Item; transactionId: string; coupon?: string }
-  | { name: 'sign_up' };
+  | { name: 'sign_up' }
+  /** A student reached out (the WhatsApp button, a phone or email link). */
+  | { name: 'contact'; method: 'whatsapp' | 'phone' | 'email' };
 
-const META_EVENT = { view_item: 'ViewContent', begin_checkout: 'InitiateCheckout', purchase: 'Purchase', sign_up: 'CompleteRegistration' } as const;
+const META_EVENT = { view_item: 'ViewContent', begin_checkout: 'InitiateCheckout', purchase: 'Purchase', sign_up: 'CompleteRegistration', contact: 'Contact' } as const;
 
 // GA4's recommended e-commerce events, the matching Meta standard events, and
 // Google Ads conversions for purchases and sign-ups when their labels are set.
@@ -144,6 +146,7 @@ export function track(event: TrackEvent) {
     ...(coupon && { coupon }),
     ...(item && { items: [{ item_id: item.id, item_name: item.name, price: item.price, quantity: 1 }] }),
     ...(event.name === 'sign_up' && { method: 'Google' }),
+    ...(event.name === 'contact' && { method: event.method }),
   });
   const label = event.name === 'purchase' ? TRACKING.adsPurchaseLabel : event.name === 'sign_up' ? TRACKING.adsSignupLabel : '';
   if (TRACKING.adsId && label) {
