@@ -34,7 +34,18 @@ const COLUMNS: Column<MockTestSummary>[] = [
   { key: 'questions', label: 'Questions', render: (row) => `${row.questionCount} in ${row.sections.length} section(s)` },
   { key: 'marks', label: 'Marks', render: (row) => row.totalMarks },
   { key: 'duration', label: 'Duration', render: (row) => formatDurationShort(row.durationMinutes) },
-  { key: 'attempts', label: 'Attempts', render: (row) => row.attemptCount ?? 0 },
+  {
+    key: 'attempts',
+    label: 'Attempts',
+    render: (row) =>
+      row.attemptCount ? (
+        <Link href={`/admin/mock-tests/${row._id}/attempts`} className={styles.title}>
+          {row.attemptCount} · view
+        </Link>
+      ) : (
+        0
+      ),
+  },
   { key: 'status', label: 'Status', render: (row) => <Badge tone={row.isPublished ? 'success' : 'neutral'}>{row.isPublished ? 'Published' : 'Draft'}</Badge> },
 ];
 
@@ -68,7 +79,18 @@ export default function MockTestsAdminView() {
             router.push(`/admin/mock-tests/${test._id}`);
           }}
           onUpdate={(id, values) => updateTest.mutateAsync({ id, input: toInput(values) })}
-          onDelete={(id) => deleteTest.mutateAsync(id)}
+          // A test with attempts goes only after a warning naming how many results go with it.
+          onDelete={(id) => deleteTest.mutateAsync({ id, force: Boolean(tests.find((t) => t._id === id)?.attemptCount) })}
+          deleteText={(row) =>
+            row.attemptCount
+              ? {
+                  label: 'Delete',
+                  title: 'Delete this test and its results?',
+                  message: `${row.attemptCount} attempt${row.attemptCount === 1 ? ' has' : 's have'} been made on "${row.title}". Deleting it permanently removes those students' scores, answer reviews and the leaderboard. To keep them, unpublish the test instead.`,
+                  confirm: 'Delete anyway',
+                }
+              : { label: 'Delete', title: 'Delete this test?', message: "Its questions are deleted too. This can't be undone.", confirm: 'Delete' }
+          }
         />
       )}
     </QueryState>

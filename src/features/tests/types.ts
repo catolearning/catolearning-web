@@ -23,7 +23,7 @@ export interface MockTestSummary {
   totalMarks: number;
   isPublished: boolean;
   createdAt: string;
-  /** Admins only: how many attempts were submitted. */
+  /** Admins only: how many attempts students have made (in progress or submitted). */
   attemptCount?: number;
 }
 
@@ -149,4 +149,28 @@ export interface Leaderboard {
   me: (LeaderboardEntry & { percentile: number }) | null;
   rankedCount: number;
   totalMarks: number;
+}
+
+/** One attempt as admins see it on a test's Attempts page. */
+export interface AdminAttempt {
+  _id: string;
+  student: { _id: string; name: string; email: string; imageUrl: string };
+  /** 1 for the student's first try at this test, 2 for the next... */
+  attemptNumber: number;
+  /** `time_up`: submitted by the clock running out, not by the student. */
+  status: 'in_progress' | 'submitted' | 'time_up';
+  startedAt: string;
+  submittedAt: string | null;
+  deadline: string;
+  score: number | null;
+  totalMarks: number;
+  correct: number | null;
+  wrong: number | null;
+  unattempted: number | null;
+  /** Saved answers so far (in progress) or in total. */
+  answeredCount: number;
+  questionCount: number;
+  timeTakenSeconds: number | null;
+  /** Leaderboard rank; only first attempts are ranked. */
+  rank: number | null;
 }

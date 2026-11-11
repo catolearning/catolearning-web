@@ -27,7 +27,14 @@ export const useCreateMockTest = () => useApiMutation((input: MockTestInput) => 
 export const useUpdateMockTest = () =>
   useApiMutation(({ id, input }: { id: string; input: Partial<MockTestInput> }) => service.updateMockTest(id, input), AFFECTED);
 
-export const useDeleteMockTest = () => useApiMutation(service.deleteMockTest, AFFECTED);
+// A forced delete also removes students' attempts, so their history and the leaderboard change too.
+export const useDeleteMockTest = () =>
+  useApiMutation(({ id, force }: { id: string; force?: boolean }) => service.deleteMockTest(id, force), [...AFFECTED, keys.attempts.all]);
+
+/** Admin: who took the test and how each attempt stands. */
+// Refreshed every 30s, so students taking the test right now show their progress.
+export const useTestAttempts = (id: string) =>
+  useQuery({ queryKey: keys.mockTests.attempts(id), queryFn: () => service.listTestAttempts(id), refetchInterval: 30_000 });
 
 export const useSaveQuestion = () =>
   useApiMutation(

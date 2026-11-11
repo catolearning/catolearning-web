@@ -51,12 +51,15 @@ export const PATCH = route<Params>(
   { roles: ['admin'] }
 );
 
-// Students' results would vanish with it, so a test someone has taken can only be unpublished.
+// A test students have taken takes their scores and answer reviews with it,
+// so that needs ?force=1 (the admin confirmed it); otherwise unpublish it.
 export const DELETE = route<Params>(
-  async (_req, { params }) => {
+  async (req, { params }) => {
     const attempts = await prisma.testAttempt.count({ where: { testId: params.id } });
-    if (attempts) throw new ApiError(409, `${attempts} attempt(s) were made on this test. Unpublish it instead of deleting it`);
-    await prisma.mockTest.delete({ where: { id: params.id } });
+    if (attempts && searchParams(req).get('force') !== '1') {
+      throw new ApiError(409, `${attempts} attempt(s) were made on this test. Unpublish it, or delete it anyway to remove them too`);
+    }
+    await prisma.$transaction([prisma.testAttempt.deleteMany({ where: { testId: params.id } }), prisma.mockTest.delete({ where: { id: params.id } })]);
   },
   { roles: ['admin'] }
 );

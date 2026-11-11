@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useToast } from '@/shared/ui/Toast';
 import CollectionTable, { type Column } from '@/shared/data-table/CollectionTable';
+import type { ComponentProps } from 'react';
 import RecordDrawer, { type FieldSchema, type FormValues } from '../RecordDrawer';
 
 interface CrudCollectionProps<T extends { _id: string }> {
@@ -16,6 +17,8 @@ interface CrudCollectionProps<T extends { _id: string }> {
   onCreate: (values: FormValues) => Promise<unknown>;
   onUpdate: (id: string, values: FormValues) => Promise<unknown>;
   onDelete: (id: string) => Promise<unknown>;
+  /** Delete button and confirmation wording, fixed or per row (see CollectionTable). */
+  deleteText?: ComponentProps<typeof CollectionTable<T>>['deleteText'];
   /** Override any of the { created, updated, removed } toasts. */
   messages?: Partial<Record<'created' | 'updated' | 'removed', string>>;
 }
@@ -34,6 +37,7 @@ export default function CrudCollection<T extends { _id: string }>({
   onCreate,
   onUpdate,
   onDelete,
+  deleteText,
   messages = {},
 }: CrudCollectionProps<T>) {
   const toast = useToast();
@@ -86,6 +90,7 @@ export default function CrudCollection<T extends { _id: string }>({
         newLabel={`New ${noun}`}
         onEdit={openDrawer}
         onDelete={handleDelete}
+        deleteText={deleteText}
         emptyLabel={emptyLabel}
       />
 

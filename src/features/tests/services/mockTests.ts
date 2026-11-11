@@ -1,4 +1,4 @@
-import type { AdminMockTest, AdminQuestion, ImportResult, Leaderboard, MockTestInput, MockTestSummary, QuestionInput } from '@/features/tests/types';
+import type { AdminAttempt, AdminMockTest, AdminQuestion, ImportResult, Leaderboard, MockTestInput, MockTestSummary, QuestionInput } from '@/features/tests/types';
 import { http } from '@/api/http';
 
 export const listMockTests = () => http.get<MockTestSummary[]>('/mock-tests');
@@ -14,8 +14,11 @@ export const createMockTest = (input: MockTestInput) => http.post<MockTestSummar
 /** 400 when publishing a test with an empty section. */
 export const updateMockTest = (id: string, input: Partial<MockTestInput>) => http.patch<MockTestSummary>(`/mock-tests/${id}`, input);
 
-/** 409 once anyone has attempted it (unpublish instead). */
-export const deleteMockTest = (id: string) => http.delete(`/mock-tests/${id}`);
+/** 409 once anyone has attempted it, unless `force` (which also deletes their attempts). */
+export const deleteMockTest = (id: string, force = false) => http.delete(`/mock-tests/${id}${force ? '?force=1' : ''}`);
+
+/** Admin: everyone's attempts at the test, newest first. */
+export const listTestAttempts = (id: string) => http.get<AdminAttempt[]>(`/mock-tests/${id}/attempts`);
 
 export const createQuestion = (testId: string, input: QuestionInput) => http.post<AdminQuestion>(`/mock-tests/${testId}/questions`, input);
 

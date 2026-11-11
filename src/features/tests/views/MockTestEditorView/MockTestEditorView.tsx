@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import ImportModal from '@/features/tests/components/ImportModal';
 import QuestionDrawer from '@/features/tests/components/QuestionDrawer';
@@ -8,6 +9,7 @@ import QuestionList from '@/features/tests/components/QuestionList';
 import SectionsEditor from '@/features/tests/components/SectionsEditor';
 import {
   useAdminMockTest,
+  useDeleteMockTest,
   useDeleteQuestion,
   useImportQuestions,
   useReorderQuestions,
@@ -87,6 +89,9 @@ function Editor({ test }: { test: AdminMockTest }) {
   const [drawer, setDrawer] = useState<{ question: AdminQuestion | null; sectionId: string } | null>(null);
   const [deleting, setDeleting] = useState<AdminQuestion | null>(null);
   const [importing, setImporting] = useState(false);
+  const [deletingTest, setDeletingTest] = useState(false);
+  const deleteTest = useDeleteMockTest();
+  const router = useRouter();
 
   const run = async (action: () => Promise<unknown>, success: string, failure: string) => {
     try {
@@ -139,6 +144,9 @@ function Editor({ test }: { test: AdminMockTest }) {
           </p>
         </div>
         <div className={styles.headerActions}>
+          <Button variant="secondary" size="sm" href={`/admin/mock-tests/${test._id}/attempts`}>
+            Attempts ({test.attemptCount ?? 0})
+          </Button>
           {test.isPublished && (
             <Button variant="secondary" size="sm" href={`/mock-tests/${test.slug}`}>
               View as student
@@ -152,12 +160,15 @@ function Editor({ test }: { test: AdminMockTest }) {
           >
             {test.isPublished ? 'Unpublish' : 'Publish'}
           </Button>
+          <Button size="sm" variant="danger" onClick={() => setDeletingTest(true)} disabled={deleteTest.isPending}>
+            Delete test
+          </Button>
         </div>
       </header>
 
       {!!test.attemptCount && (
         <p className={styles.warning}>
-          {`${test.attemptCount} ${test.attemptCount === 1 ? 'attempt has' : 'attempts have'} been submitted. Scores are kept as they were graded, so editing questions or marks now won't change past results.`}
+          {`${test.attemptCount} ${test.attemptCount === 1 ? 'attempt has' : 'attempts have'} been made. Scores are kept as they were graded, so editing questions or marks now won't change past results.`}
         </p>
       )}
 
@@ -235,6 +246,24 @@ function Editor({ test }: { test: AdminMockTest }) {
             const question = deleting;
             setDeleting(null);
             await run(() => deleteQuestion.mutateAsync({ testId: test._id, questionId: question._id }), 'Question deleted', "Couldn't delete the question");
+          }}
+        />
+      )}
+
+      {deletingTest && (
+        <ConfirmDialog
+          title={test.attemptCount ? 'Delete this test and its results?' : 'Delete this test?'}
+          message={
+            test.attemptCount
+              ? `${test.attemptCount} attempt${test.attemptCount === 1 ? ' has' : 's have'} been made on this test. Deleting it permanently removes those students' scores, answer reviews and the leaderboard. To keep them, unpublish the test instead.`
+              : "Its questions are deleted too. This can't be undone."
+          }
+          confirmLabel={test.attemptCount ? 'Delete anyway' : 'Delete'}
+          onCancel={() => setDeletingTest(false)}
+          onConfirm={async () => {
+            setDeletingTest(false);
+            const ok = await run(() => deleteTest.mutateAsync({ id: test._id, force: Boolean(test.attemptCount) }), 'Test deleted', "Couldn't delete the test");
+            if (ok) router.push('/admin/mock-tests');
           }}
         />
       )}

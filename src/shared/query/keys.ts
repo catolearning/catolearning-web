@@ -66,6 +66,8 @@ export const keys = {
     detail: (idOrSlug: string) => ['mockTests', 'detail', idOrSlug] as const,
     admin: (id: string) => ['mockTests', 'admin', id] as const,
     leaderboard: (id: string, userId: string | undefined) => ['mockTests', 'leaderboard', id, userId] as const,
+    /** Admin: everyone's attempts at one test. */
+    attempts: (id: string) => ['mockTests', 'attempts', id] as const,
   },
   attempts: {
     all: ['attempts'] as const,

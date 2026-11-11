@@ -5,7 +5,7 @@ import type { Enrollment, Payment, PaymentStatus } from '@/features/enrollments/
 import type { CaptionTrack, ChapterMarker, Library, Video } from '@/features/library/types';
 import type { Testimonial } from '@/features/home/types';
 import type { FileCollection, LibraryFile } from '@/features/files/types';
-import type { AdminQuestion, AttemptDetail, AttemptSummary, ExamQuestion, LeaderboardEntry, MockTestSummary, ReviewQuestion } from '@/features/tests/types';
+import type { AdminAttempt, AdminQuestion, AttemptDetail, AttemptSummary, ExamQuestion, LeaderboardEntry, MockTestSummary, ReviewQuestion } from '@/features/tests/types';
 import type { LogEntry } from '@/features/logs/types';
 import type { Admin, Educator, Student } from '@/features/people/types';
 import type { PersonSummary } from '@/shared/types';
@@ -237,7 +237,8 @@ export const toLibrary = (row: Prisma.LibraryGetPayload<object>): Library => ({
 
 export const mockTestInclude = {
   questions: { select: { sectionId: true } },
-  _count: { select: { attempts: { where: { submittedAt: { not: null } } } } },
+  // Every attempt, in progress or submitted: either way a student's work goes with the test.
+  _count: { select: { attempts: true } },
 } satisfies Prisma.MockTestInclude;
 
 type MockTestRow = Prisma.MockTestGetPayload<object> & { questions: { sectionId: string }[] };
@@ -379,4 +380,29 @@ export const toLibraryFile = (row: Prisma.LibraryFileGetPayload<{ include: typeo
   collectionName: row.collection.name,
   createdAt: row.createdAt.toISOString(),
   usedIn: usage.get(row.id) ?? 0,
+});
+
+type AdminAttemptRow = AttemptRow & { user: { id: string; name: string | null; email: string; image: string | null } };
+
+export const toAdminAttempt = (
+  row: AdminAttemptRow,
+  extra: { attemptNumber: number; rank: number | null; totalMarks: number; questionCount: number },
+): AdminAttempt => ({
+  _id: row.id,
+  student: { _id: row.user.id, name: row.user.name ?? '', email: row.user.email, imageUrl: avatarOf(row.user.image) },
+  attemptNumber: extra.attemptNumber,
+  // submitAttempt stamps a clock-ended attempt with its deadline.
+  status: !row.submittedAt ? 'in_progress' : row.submittedAt.getTime() >= row.deadline.getTime() ? 'time_up' : 'submitted',
+  startedAt: row.startedAt.toISOString(),
+  submittedAt: row.submittedAt?.toISOString() ?? null,
+  deadline: row.deadline.toISOString(),
+  score: row.score,
+  totalMarks: extra.totalMarks,
+  correct: row.correct,
+  wrong: row.wrong,
+  unattempted: row.unattempted,
+  answeredCount: Object.keys(answerMap(row.answers)).length,
+  questionCount: extra.questionCount,
+  timeTakenSeconds: timeTaken(row),
+  rank: extra.rank,
 });

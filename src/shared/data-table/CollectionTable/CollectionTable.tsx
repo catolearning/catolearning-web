@@ -47,6 +47,13 @@ const cellValue = <T extends Row>(col: Column<T>, row: T): ReactNode =>
 // Generic PocketBase-style collection table: search + create + row actions.
 // Pages supply columns/rows/handlers; this owns the search filter and the
 // delete confirmation step.
+interface DeleteText {
+  label: string;
+  title: string;
+  message: string;
+  confirm: string;
+}
+
 interface CollectionTableProps<T extends Row> {
   columns: Column<T>[];
   rows: T[];
@@ -58,8 +65,8 @@ interface CollectionTableProps<T extends Row> {
   onDelete?: (row: T) => void;
   /** Hides the delete button on rows it returns false for. */
   canDelete?: (row: T) => boolean;
-  /** Wording for the delete button and its confirmation, when it isn't a plain delete. */
-  deleteText?: { label: string; title: string; message: string; confirm: string };
+  /** Wording for the delete button and its confirmation, when it isn't a plain delete; a function words it per row. */
+  deleteText?: DeleteText | ((row: T) => DeleteText);
   emptyLabel?: string;
 }
 
@@ -87,6 +94,8 @@ export default function CollectionTable<T extends Row>({
   const hasActions = Boolean(onEdit || onDelete);
   const requestDelete = onDelete ? setPendingDelete : undefined;
   const deleteFor = (row: T) => (canDelete && !canDelete(row) ? undefined : requestDelete);
+  const textFor = (row: T) => (typeof deleteText === 'function' ? deleteText(row) : deleteText);
+  const pendingText = pendingDelete ? textFor(pendingDelete) : undefined;
   const [primary, ...rest] = columns;
 
   return (
@@ -137,7 +146,7 @@ export default function CollectionTable<T extends Row>({
                 ))}
                 {hasActions && (
                   <td className={styles.actionsCell}>
-                    <RowActions row={row} onEdit={onEdit} onDelete={deleteFor(row)} deleteLabel={deleteText?.label} />
+                    <RowActions row={row} onEdit={onEdit} onDelete={deleteFor(row)} deleteLabel={textFor(row)?.label} />
                   </td>
                 )}
               </tr>
@@ -157,7 +166,7 @@ export default function CollectionTable<T extends Row>({
               <div className={styles.cardPrimary}>{cellValue(primary, row)}</div>
               {hasActions && (
                 <div className={styles.cardActions}>
-                  <RowActions row={row} onEdit={onEdit} onDelete={deleteFor(row)} deleteLabel={deleteText?.label} />
+                  <RowActions row={row} onEdit={onEdit} onDelete={deleteFor(row)} deleteLabel={textFor(row)?.label} />
                 </div>
               )}
             </div>
@@ -177,9 +186,9 @@ export default function CollectionTable<T extends Row>({
 
       {pendingDelete && onDelete && (
         <ConfirmDialog
-          title={deleteText?.title ?? 'Delete this record?'}
-          message={deleteText?.message ?? "This can't be undone."}
-          confirmLabel={deleteText?.confirm}
+          title={pendingText?.title ?? 'Delete this record?'}
+          message={pendingText?.message ?? "This can't be undone."}
+          confirmLabel={pendingText?.confirm}
           onCancel={() => setPendingDelete(null)}
           onConfirm={() => {
             onDelete(pendingDelete);
