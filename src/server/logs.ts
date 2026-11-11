@@ -4,7 +4,9 @@ import type { Prisma } from '@/generated/prisma/client';
 import { prisma } from './db';
 
 // Request logs for the admin Logs page. Written after the response is ready
-// and never awaited, so logging can't slow down or break a request.
+// and never awaited, so logging can't slow down or break a request. They're
+// written in batches (at most one insert per FLUSH_MS): during a mock test
+// every save is a request, and one write per request doubled the database work.
 
 export const LOG_RETENTION_DAYS = 7;
 const PRUNE_EVERY_MS = 60 * 60 * 1000;
@@ -12,6 +14,18 @@ const PRUNE_EVERY_MS = 60 * 60 * 1000;
 const SKIPPED = [/^\/api\/health$/, /^\/api\/logs(\/|$)/];
 
 let lastPrune = 0;
+
+const FLUSH_MS = 1000;
+const MAX_PENDING = 5000;
+let pending: Prisma.LogCreateManyInput[] = [];
+let flushTimer: ReturnType<typeof setTimeout> | null = null;
+
+function flushLogs() {
+  flushTimer = null;
+  const batch = pending;
+  pending = [];
+  if (batch.length) prisma.log.createMany({ data: batch }).catch((err) => console.error('Could not write request logs', err));
+}
 
 // Behind nginx the client is X-Real-IP; X-Forwarded-For's first entry is the fallback.
 const clientIp = (req: Request) => req.headers.get('x-real-ip') || req.headers.get('x-forwarded-for')?.split(',')[0].trim() || null;
@@ -27,7 +41,8 @@ const errorText = (error: unknown) => {
 export function recordRequest(req: Request, status: number, startedAt: number, userId: string | null, error?: unknown) {
   const url = new URL(req.url);
   if (SKIPPED.some((pattern) => pattern.test(url.pathname))) return;
-  const data: Prisma.LogCreateInput = {
+  const data: Prisma.LogCreateManyInput = {
+    createdAt: new Date(),
     level: status >= 500 ? 'error' : status >= 400 ? 'warn' : 'info',
     method: req.method,
     url: (url.pathname + url.search).slice(0, 2000),
@@ -38,7 +53,10 @@ export function recordRequest(req: Request, status: number, startedAt: number, u
     userId,
     error: errorText(error),
   };
-  prisma.log.create({ data }).catch((err) => console.error('Could not write request log', err));
+  // Under a flood the oldest unwritten entries give way rather than memory growing without bound.
+  if (pending.length >= MAX_PENDING) pending.shift();
+  pending.push(data);
+  flushTimer ??= setTimeout(flushLogs, FLUSH_MS);
 
   if (Date.now() - lastPrune > PRUNE_EVERY_MS) {
     lastPrune = Date.now();

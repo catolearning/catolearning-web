@@ -1,6 +1,7 @@
 import { ApiError } from '@/api/errors';
 import { prisma } from '@/server/db';
 import { route } from '@/server/guard';
+import { cachedMockTest } from '@/server/mockTestCache';
 import { percentileOf, rankings, sectionList, totalMarks } from '@/server/mockTests';
 import { toLeaderboardEntries } from '@/server/serializers';
 
@@ -10,7 +11,7 @@ const TOP = 10;
 
 // Top students by their first attempt, plus where the caller stands.
 export const GET = route<Params>(async (_req, { params, caller }) => {
-  const test = await prisma.mockTest.findUnique({ where: { id: params.id }, include: { questions: { select: { sectionId: true } } } });
+  const test = await cachedMockTest(params.id);
   if (!test || (!test.isPublished && caller!.role !== 'admin')) throw new ApiError(404, 'Mock test not found');
   const ranked = await rankings(test.id);
   const mine = ranked.find((r) => r.userId === caller!.id);

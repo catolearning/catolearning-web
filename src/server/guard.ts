@@ -1,4 +1,5 @@
 import 'server-only';
+import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { ApiError } from '@/api/errors';
 import { Prisma } from '@/generated/prisma/client';
@@ -6,6 +7,8 @@ import type { Role } from '@/shared/types';
 import { auth } from './auth';
 import { purgeBinSoon } from './bin';
 import { recordRequest } from './logs';
+import { forgetMockTestCaches } from './mockTestCache';
+import { cachedCaller, forgetCallers, rememberCaller } from './sessionCache';
 
 export interface Caller {
   id: string;
@@ -24,9 +27,18 @@ interface RouteOptions {
   public?: boolean;
 }
 
+// Auth.js's session cookie: __Secure- prefixed over HTTPS, plain on localhost.
+const SESSION_COOKIES = ['__Secure-authjs.session-token', 'authjs.session-token'];
+
 export async function getCaller(): Promise<Caller | null> {
+  const jar = await cookies();
+  const token = SESSION_COOKIES.map((name) => jar.get(name)?.value).find(Boolean);
+  const known = token ? cachedCaller(token) : undefined;
+  if (known) return known;
   const session = await auth();
-  return session?.user ? { id: session.user.id, role: session.user.role } : null;
+  const caller = session?.user ? { id: session.user.id, role: session.user.role } : null;
+  if (token && caller) rememberCaller(token, caller);
+  return caller;
 }
 
 // Every route handler goes through this: resolve the caller (401/403),
@@ -51,6 +63,12 @@ export function route<P = Record<string, never>>(
     } catch (error) {
       failure = error;
       response = errorResponse(error);
+    }
+    // An admin changed something (a test, its questions, attempts, a user's role, a restore from the Bin):
+    // drop what's cached in memory so everyone sees it at once. Admin writes are rare, so this costs little.
+    if (caller?.role === 'admin' && req.method !== 'GET' && response.ok) {
+      forgetMockTestCaches();
+      forgetCallers();
     }
     // Every API request ends up in the admin Logs page.
     recordRequest(req, response.status, startedAt, caller?.id ?? null, failure);

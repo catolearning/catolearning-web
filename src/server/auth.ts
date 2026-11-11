@@ -5,6 +5,7 @@ import { PrismaAdapter } from '@auth/prisma-adapter';
 import type { Role } from '@/shared/types';
 import { prisma } from './db';
 import { avatarOf } from './serializers';
+import { forgetCallers } from './sessionCache';
 
 declare module 'next-auth' {
   interface User {
@@ -52,6 +53,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const sessions = await prisma.session.findMany({ where: { userId: user.id }, orderBy: { expires: 'desc' }, select: { sessionToken: true } });
         if (sessions.length > 1) {
           await prisma.session.deleteMany({ where: { sessionToken: { in: sessions.slice(1).map((session) => session.sessionToken) } } });
+          // The other device must not keep working off the in-memory session cache.
+          forgetCallers(user.id);
         }
       }
       // The Google account is the source of truth for name and photo: this fills in accounts an admin
@@ -61,6 +64,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if ((name && name !== user.name) || (image && image !== user.image)) {
         await prisma.user.update({ where: { email: user.email }, data: { ...(name && { name }), ...(image && { image }) } });
       }
+    },
+    // A signed-out session must stop working at once, not when the in-memory session cache expires.
+    signOut(message) {
+      if ('session' in message && message.session) forgetCallers(message.session.userId);
     },
   },
 });

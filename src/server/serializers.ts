@@ -1,4 +1,5 @@
 import 'server-only';
+import { ApiError } from '@/api/errors';
 import { assets } from '@/assets/assets';
 import type { Course, Lesson, Module } from '@/features/courses/types';
 import type { Enrollment, Payment, PaymentStatus } from '@/features/enrollments/types';
@@ -14,6 +15,7 @@ import type { Prisma } from '@/generated/prisma/client';
 import { embedUrl } from './bunny';
 import type { Caller } from './guard';
 import { idList, prisma } from './db';
+import { cachedMockTest } from './mockTestCache';
 import { answerMap, optionList, orderQuestions, percentileOf, rankings, sectionList, sectionScoreList, timeTaken, totalMarks, type RankedAttempt } from './mockTests';
 
 // Database rows -> the response shapes in each feature's types.ts. Each
@@ -311,9 +313,12 @@ export const toAttemptSummary = (row: AttemptRow, marks: number): AttemptSummary
 
 /** What a student sees of an attempt: the exam while it's open, the result and review once submitted. */
 export async function toAttemptDetail(attemptId: string): Promise<AttemptDetail> {
-  const row = await prisma.testAttempt.findUniqueOrThrow({ where: { id: attemptId }, include: { test: { include: { questions: true } } } });
-  const summary = toMockTestSummary(row.test);
-  const questions = orderQuestions(row.test.questions, sectionList(row.test.sections));
+  const row = await prisma.testAttempt.findUniqueOrThrow({ where: { id: attemptId } });
+  // Every student in a test shares one in-memory copy of it (mockTestCache).
+  const test = await cachedMockTest(row.testId);
+  if (!test) throw new ApiError(404, 'Mock test not found');
+  const summary = toMockTestSummary(test);
+  const questions = orderQuestions(test.questions, sectionList(test.sections));
   const answers = answerMap(row.answers);
   const base = toAttemptSummary(row, summary.totalMarks);
   if (!row.submittedAt) {

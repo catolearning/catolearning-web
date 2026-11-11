@@ -4,6 +4,7 @@ import type { Answers, SectionScore, TestSection } from '@/features/tests/types'
 import type { Prisma } from '@/generated/prisma/client';
 import { slugify } from '@/shared/lib/slug';
 import { prisma } from './db';
+import { cachedMockTest, firstAttempts, noteSubmitted } from './mockTestCache';
 
 // Mock tests: the server owns the clock and the answers. A student's
 // questions come without answers until the attempt is submitted, saves
@@ -64,28 +65,27 @@ export function gradeAttempt(answers: Answers, questions: GradableQuestion[], se
 
 /** Grades and closes an attempt. A second call on a submitted attempt changes nothing. */
 export async function submitAttempt(attemptId: string) {
-  const attempt = await prisma.testAttempt.findUniqueOrThrow({
-    where: { id: attemptId },
-    include: { test: { include: { questions: { select: { id: true, sectionId: true, correctIndex: true } } } } },
-  });
-  if (attempt.submittedAt) return attempt;
-  const sections = sectionList(attempt.test.sections);
-  const result = gradeAttempt(answerMap(attempt.answers), attempt.test.questions, sections);
+  const attempt = await prisma.testAttempt.findUniqueOrThrow({ where: { id: attemptId } });
+  if (attempt.submittedAt) return;
+  // The questions (with answers) come from the in-memory copy every student in the test shares.
+  const test = await cachedMockTest(attempt.testId);
+  if (!test) throw new ApiError(404, 'Mock test not found');
+  const result = gradeAttempt(answerMap(attempt.answers), test.questions, sectionList(test.sections));
   // A late submit (tab reopened after time ran out) counts as finished at the deadline.
   const submittedAt = new Date(Math.min(Date.now(), attempt.deadline.getTime()));
   // updateMany with submittedAt: null keeps two racing submits from grading twice.
-  await prisma.testAttempt.updateMany({
+  const { count } = await prisma.testAttempt.updateMany({
     where: { id: attemptId, submittedAt: null },
     data: { ...result, sectionScores: result.sectionScores as unknown as Prisma.InputJsonValue, submittedAt },
   });
-  return prisma.testAttempt.findUniqueOrThrow({ where: { id: attemptId }, include: { test: true } });
+  if (count) noteSubmitted(attempt.testId, { ...attempt, score: result.score, submittedAt });
 }
 
 export const isExpired = (attempt: { deadline: Date }) => Date.now() > attempt.deadline.getTime() + GRACE_MS;
 
 /** The caller's attempt, auto-submitted if its time ran out while nobody was watching. 404 for other people's. */
 export async function ownAttempt(attemptId: string, userId: string) {
-  const attempt = await prisma.testAttempt.findUnique({ where: { id: attemptId }, select: { id: true, userId: true, submittedAt: true, deadline: true } });
+  const attempt = await prisma.testAttempt.findUnique({ where: { id: attemptId }, select: { id: true, userId: true, testId: true, submittedAt: true, deadline: true } });
   if (!attempt || attempt.userId !== userId) throw new ApiError(404, 'Attempt not found');
   if (!attempt.submittedAt && isExpired(attempt)) await submitAttempt(attempt.id);
   return attempt;
@@ -98,6 +98,15 @@ export async function closeExpiredAttempts(where: Prisma.TestAttemptWhereInput) 
     select: { id: true },
   });
   for (const { id } of expired) await submitAttempt(id);
+}
+
+// Ranks close a test's expired attempts first, at most every 10s per test:
+// otherwise every submit and leaderboard view would run that query again.
+const lastClosed = new Map<string, number>();
+async function closeExpiredSoon(testId: string) {
+  if (Date.now() - (lastClosed.get(testId) ?? 0) < 10_000) return;
+  lastClosed.set(testId, Date.now());
+  await closeExpiredAttempts({ testId });
 }
 
 export const timeTaken = (attempt: { startedAt: Date; submittedAt: Date | null }) =>
@@ -115,16 +124,18 @@ export interface RankedAttempt {
 // have seen the answers. Higher score first, then less time; equal on both
 // share a rank.
 export async function rankings(testId: string): Promise<RankedAttempt[]> {
-  await closeExpiredAttempts({ testId });
-  const attempts = await prisma.testAttempt.findMany({
-    where: { testId, submittedAt: { not: null } },
-    orderBy: { startedAt: 'asc' },
-    select: { id: true, userId: true, score: true, startedAt: true, submittedAt: true },
-  });
-  const firsts = new Map<string, (typeof attempts)[number]>();
-  for (const a of attempts) if (!firsts.has(a.userId)) firsts.set(a.userId, a);
+  await closeExpiredSoon(testId);
+  // Kept in memory and updated as attempts are graded (mockTestCache), so a
+  // room of students submitting together doesn't re-read every attempt each time.
+  const firsts = await firstAttempts(testId);
   const sorted = [...firsts.values()]
-    .map((a) => ({ attemptId: a.id, userId: a.userId, score: a.score ?? 0, timeTakenSeconds: timeTaken(a) ?? 0, rank: 0 }))
+    .map((a) => ({
+      attemptId: a.attemptId,
+      userId: a.userId,
+      score: a.score,
+      timeTakenSeconds: Math.max(0, Math.round((a.submittedAt - a.startedAt) / 1000)),
+      rank: 0,
+    }))
     .sort((a, b) => b.score - a.score || a.timeTakenSeconds - b.timeTakenSeconds);
   sorted.forEach((entry, i) => {
     const prev = sorted[i - 1];

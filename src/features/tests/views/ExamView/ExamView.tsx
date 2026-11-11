@@ -20,6 +20,12 @@ import styles from './ExamView.module.css';
 
 /** Saved answers reach the server this long after the last change (and at once when the tab is hidden or closed). */
 const SAVE_DELAY_MS = 800;
+// When the clock runs out for a whole room at once, the submits are spread over
+// this long so they don't all reach the server in the same second. The answers
+// are saved first, at once, and the server dates the attempt to its deadline.
+const TIME_UP_SPREAD_MS = 20_000;
+// A save that failed (signal dropped, server restarting) is retried this often until it goes through.
+const SAVE_RETRY_MS = 5000;
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -95,6 +101,14 @@ function Exam({ attempt }: { attempt: OpenAttempt }) {
     return () => clearTimeout(id);
   }, [save, flush]);
 
+  // Retries a failed save on its own, instead of waiting for the student's next answer.
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (dirty.current && !closed.current) flush();
+    }, SAVE_RETRY_MS);
+    return () => clearInterval(id);
+  }, [flush]);
+
   // Leaving the tab or closing it sends the saved answers at once; keepalive lets that request outlive the page.
   useEffect(() => {
     const onHide = () => {
@@ -117,6 +131,7 @@ function Exam({ attempt }: { attempt: OpenAttempt }) {
       await flush();
       if (closed.current) return;
       closed.current = true;
+      if (reason === 'timeUp') await new Promise((resolve) => setTimeout(resolve, Math.random() * TIME_UP_SPREAD_MS));
       try {
         await submitAttempt.mutateAsync(attempt._id);
         goToResult();
