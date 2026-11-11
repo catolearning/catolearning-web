@@ -7,7 +7,9 @@ import type { Role } from '@/shared/types';
 // out, the one-device rule and any admin write drop entries at once; anything
 // else (a session expiring) shows within SESSION_TTL_MS.
 
-const SESSION_TTL_MS = 15_000;
+// Longer than the gap between a student's saves (about a minute), or the cache would always miss.
+// Sign-out, the one-device rule and admin writes still drop entries at once.
+const SESSION_TTL_MS = 120_000;
 const MAX_ENTRIES = 20_000;
 
 interface CachedCaller {

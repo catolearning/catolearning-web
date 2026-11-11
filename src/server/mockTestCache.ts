@@ -82,8 +82,30 @@ export function noteSubmitted(testId: string, attempt: { id: string; userId: str
   });
 }
 
+// ---- Attempts -----------------------------------------------------------------
+
+/** What never changes about an attempt once it exists: whose it is, which test, its deadline. */
+export interface AttemptMeta {
+  userId: string;
+  testId: string;
+  deadline: Date;
+}
+
+// Lets a save (the request a student makes most, every answer) skip reading
+// the attempt first: it becomes a single conditional UPDATE.
+const MAX_ATTEMPTS = 50_000;
+const attempts = new Map<string, AttemptMeta>();
+
+export const knownAttempt = (id: string) => attempts.get(id);
+
+export function rememberAttempt(id: string, meta: AttemptMeta) {
+  if (attempts.size >= MAX_ATTEMPTS) attempts.clear();
+  attempts.set(id, { userId: meta.userId, testId: meta.testId, deadline: meta.deadline });
+}
+
 /** Drops everything cached (admins changed tests, questions or attempts). */
 export function forgetMockTestCaches() {
   tests.clear();
   firsts.clear();
+  attempts.clear();
 }

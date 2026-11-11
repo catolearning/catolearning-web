@@ -4,7 +4,7 @@ import type { Answers, SectionScore, TestSection } from '@/features/tests/types'
 import type { Prisma } from '@/generated/prisma/client';
 import { slugify } from '@/shared/lib/slug';
 import { prisma } from './db';
-import { cachedMockTest, firstAttempts, noteSubmitted } from './mockTestCache';
+import { cachedMockTest, firstAttempts, noteSubmitted, rememberAttempt } from './mockTestCache';
 
 // Mock tests: the server owns the clock and the answers. A student's
 // questions come without answers until the attempt is submitted, saves
@@ -87,6 +87,7 @@ export const isExpired = (attempt: { deadline: Date }) => Date.now() > attempt.d
 export async function ownAttempt(attemptId: string, userId: string) {
   const attempt = await prisma.testAttempt.findUnique({ where: { id: attemptId }, select: { id: true, userId: true, testId: true, submittedAt: true, deadline: true } });
   if (!attempt || attempt.userId !== userId) throw new ApiError(404, 'Attempt not found');
+  rememberAttempt(attempt.id, attempt);
   if (!attempt.submittedAt && isExpired(attempt)) await submitAttempt(attempt.id);
   return attempt;
 }

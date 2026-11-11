@@ -12,6 +12,9 @@ export const LOG_RETENTION_DAYS = 7;
 const PRUNE_EVERY_MS = 60 * 60 * 1000;
 // Uptime pings and the log viewer itself would only drown out real traffic.
 const SKIPPED = [/^\/api\/health$/, /^\/api\/logs(\/|$)/];
+// Mock test answer saves: every student sends one per answer, ~180 in a 3-hour test.
+// Only failed ones are worth a row; a room of students would otherwise fill the table.
+const QUIET_WHEN_OK = /^PATCH \/api\/me\/attempts\/[^/]+$/;
 
 let lastPrune = 0;
 
@@ -41,6 +44,7 @@ const errorText = (error: unknown) => {
 export function recordRequest(req: Request, status: number, startedAt: number, userId: string | null, error?: unknown) {
   const url = new URL(req.url);
   if (SKIPPED.some((pattern) => pattern.test(url.pathname))) return;
+  if (status < 400 && QUIET_WHEN_OK.test(`${req.method} ${url.pathname}`)) return;
   const data: Prisma.LogCreateManyInput = {
     createdAt: new Date(),
     level: status >= 500 ? 'error' : status >= 400 ? 'warn' : 'info',

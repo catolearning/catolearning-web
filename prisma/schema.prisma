@@ -51,6 +51,9 @@ model User {
   payments    Payment[]
   progress    Progress[]
   attempts    TestAttempt[]
+
+  // The Students and Admins pages list one role, newest or oldest first.
+  @@index([role, createdAt])
 }
 
 // ---- Auth.js ------------------------------------------------------------
@@ -71,6 +74,8 @@ model Account {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([provider, providerAccountId])
+  // Counting a user's sign-in methods (Students page) and deleting a user's accounts.
+  @@index([userId])
 }
 
 model Session {
@@ -79,6 +84,9 @@ model Session {
   expires      DateTime
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // The one-device rule finds a student's other sessions.
+  @@index([userId])
 }
 
 model VerificationToken {
@@ -156,6 +164,8 @@ model Enrollment {
 
   @@unique([studentId, courseId])
   @@index([courseId])
+  // The admin Enrollments page lists them by date.
+  @@index([enrolledAt])
 }
 
 // Kept when the student or course is deleted, so revenue history survives.
@@ -180,6 +190,8 @@ model Payment {
   course    Course? @relation(fields: [courseId], references: [id], onDelete: SetNull)
 
   @@index([studentId, courseId])
+  // The admin Payments page lists them by date.
+  @@index([createdAt])
 }
 
 model Progress {

@@ -1,7 +1,7 @@
 import { ApiError } from '@/api/errors';
 import { prisma } from '@/server/db';
 import { parseBody, route } from '@/server/guard';
-import { cachedMockTest } from '@/server/mockTestCache';
+import { cachedMockTest, rememberAttempt } from '@/server/mockTestCache';
 import { closeExpiredAttempts, orderQuestions, sectionList, totalMarks } from '@/server/mockTests';
 import { attemptStart } from '@/server/schemas';
 import { toAttemptSummary } from '@/server/serializers';
@@ -32,5 +32,6 @@ export const POST = route(async (req, { caller }) => {
   const row = await prisma.testAttempt.create({
     data: { userId, testId, startedAt, deadline: new Date(startedAt.getTime() + test.durationMinutes * 60_000) },
   });
+  rememberAttempt(row.id, row);
   return { _id: row.id };
 });
