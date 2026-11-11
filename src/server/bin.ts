@@ -17,7 +17,7 @@ import type { Caller } from './guard';
 export const BIN_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export type BinKind = 'course' | 'mockTest' | 'mockQuestion' | 'video' | 'videoCollection' | 'file' | 'fileCollection' | 'educator' | 'testimonial';
+export type BinKind = 'course' | 'mockTest' | 'mockSection' | 'mockQuestion' | 'video' | 'videoCollection' | 'file' | 'fileCollection' | 'educator' | 'testimonial';
 
 type Tx = Prisma.TransactionClient;
 type Row = Record<string, unknown>;
@@ -80,6 +80,25 @@ export async function binMockTest(id: string, caller: Caller | null) {
       label: test.title,
       detail: `${plural(questions.length, 'question')}${attempts.length ? `, ${plural(attempts.length, 'attempt')}` : ''}`,
       snapshot: { test, questions, attempts },
+    });
+  });
+}
+
+/** A test section with all its questions, as one Bin entry. */
+export async function binMockSection(testId: string, sectionId: string, caller: Caller | null) {
+  const test = await prisma.mockTest.findUniqueOrThrow({ where: { id: testId } });
+  const sections = (test.sections as { id: string; title: string }[] | null) ?? [];
+  const index = sections.findIndex((sec) => sec.id === sectionId);
+  if (index < 0) throw new ApiError(404, 'Section not found');
+  const questions = await prisma.mockQuestion.findMany({ where: { testId, sectionId } });
+  return prisma.$transaction(async (tx) => {
+    await tx.mockQuestion.deleteMany({ where: { testId, sectionId } });
+    await tx.mockTest.update({ where: { id: testId }, data: { sections: sections.filter((sec) => sec.id !== sectionId) as unknown as Prisma.InputJsonValue } });
+    return putInBin(tx, caller, {
+      kind: 'mockSection',
+      label: sections[index].title,
+      detail: `${plural(questions.length, 'question')} from "${test.title}"`,
+      snapshot: { testId, section: sections[index], index, questions },
     });
   });
 }
@@ -188,6 +207,19 @@ const restorers: Record<BinKind, (s: Snapshot, tx: Tx) => Promise<void>> = {
     const users = await existingUserIds(attempts.map((a) => a.userId));
     const kept = attempts.filter((a) => users.has(a.userId)).map((a) => fromSnapshot(a, ['sectionScores']));
     if (kept.length) await tx.testAttempt.createMany({ data: kept as unknown as Prisma.TestAttemptCreateManyInput[] });
+  },
+  async mockSection(s, tx) {
+    const testId = s.testId as string;
+    const section = s.section as { id: string };
+    const test = await tx.mockTest.findUnique({ where: { id: testId }, select: { sections: true } });
+    if (!test) throw new ApiError(409, 'Its mock test was deleted. Restore the test from the Bin first');
+    const sections = (test.sections as { id: string }[] | null) ?? [];
+    if (sections.some((sec) => sec.id === section.id)) throw new ApiError(409, 'This section is already back in the test');
+    // Back where it was, as far as the test's current sections allow.
+    sections.splice(Math.min(s.index as number, sections.length), 0, section);
+    await tx.mockTest.update({ where: { id: testId }, data: { sections: sections as unknown as Prisma.InputJsonValue } });
+    const questions = s.questions as Row[];
+    if (questions.length) await tx.mockQuestion.createMany({ data: questions as unknown as Prisma.MockQuestionCreateManyInput[] });
   },
   async mockQuestion(s, tx) {
     const question = s.question as Row & { testId: string; sectionId: string };

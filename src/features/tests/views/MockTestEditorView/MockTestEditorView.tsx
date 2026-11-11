@@ -183,6 +183,7 @@ function Editor({ test }: { test: AdminMockTest }) {
         <h2 className={styles.cardTitle}>Sections and marking</h2>
         <SectionsEditor
           key={JSON.stringify(test.sections)}
+          testId={test._id}
           sections={test.sections}
           isSaving={updateTest.isPending}
           onSave={(sections) => saveTest({ sections }, 'Sections saved')}

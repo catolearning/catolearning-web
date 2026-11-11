@@ -3,6 +3,7 @@ import type { BinKind } from '@/features/bin/types';
 export const KIND_LABELS: Record<BinKind, string> = {
   course: 'Course',
   mockTest: 'Mock test',
+  mockSection: 'Test section',
   mockQuestion: 'Test question',
   video: 'Video',
   videoCollection: 'Video collection',

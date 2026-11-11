@@ -31,6 +31,12 @@ export const useUpdateMockTest = () =>
 export const useDeleteMockTest = () =>
   useApiMutation(({ id, force }: { id: string; force?: boolean }) => service.deleteMockTest(id, force), [...AFFECTED, keys.attempts.all]);
 
+export const useDeleteSection = () =>
+  useApiMutation(
+    ({ testId, sectionId, moveTo }: { testId: string; sectionId: string; moveTo?: string }) => service.deleteSection(testId, sectionId, moveTo),
+    [...AFFECTED, keys.bin.all],
+  );
+
 /** Admin: who took the test and how each attempt stands. */
 // Refreshed every 30s, so students taking the test right now show their progress.
 export const useTestAttempts = (id: string) =>

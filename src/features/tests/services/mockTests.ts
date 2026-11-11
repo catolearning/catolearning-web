@@ -17,6 +17,12 @@ export const updateMockTest = (id: string, input: Partial<MockTestInput>) => htt
 /** 409 once anyone has attempted it, unless `force` (which also deletes their attempts). */
 export const deleteMockTest = (id: string, force = false) => http.delete(`/mock-tests/${id}${force ? '?force=1' : ''}`);
 
+/** Removes a section with its questions: `moveTo` moves them to another section first; otherwise all go to the Bin together. */
+export const deleteSection = (testId: string, sectionId: string, moveTo?: string) =>
+  http.delete<{ moved: number; to: string } | { binItemId: string; label: string }>(
+    `/mock-tests/${testId}/sections/${sectionId}${moveTo ? `?moveTo=${encodeURIComponent(moveTo)}` : ''}`,
+  );
+
 /** Admin: everyone's attempts at the test, newest first. */
 export const listTestAttempts = (id: string) => http.get<AdminAttempt[]>(`/mock-tests/${id}/attempts`);
 
