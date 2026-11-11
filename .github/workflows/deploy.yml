@@ -5,6 +5,8 @@ on:
   push:
     branches:
       - main
+  # "Run workflow" on the Actions tab: redeploys main without a new commit.
+  workflow_dispatch:
 
 permissions:
   contents: read
