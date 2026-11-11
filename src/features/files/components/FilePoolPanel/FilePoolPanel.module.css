@@ -1,5 +1,8 @@
-/* Matches the video pool panel (VideoPoolPanel.module.css). */
+/* Sticky at every breakpoint — see the component comment. */
 .panel {
+  position: sticky;
+  top: 16px;
+  z-index: 10;
   background: var(--color-gray-50);
   border: 1px solid var(--color-gray-200);
   border-radius: var(--radius-lg);
@@ -16,8 +19,6 @@
 }
 
 .toggleText {
-  display: flex;
-  flex-direction: column;
   min-width: 0;
 }
 
@@ -34,7 +35,7 @@
   margin-top: 2px;
   font-size: var(--text-caption);
   line-height: var(--leading-caption);
-  color: var(--color-gray-500);
+  color: var(--color-gray-400);
 }
 
 .chevron {
@@ -55,29 +56,30 @@
 .muted {
   font-size: var(--text-caption);
   line-height: var(--leading-caption);
-  color: var(--color-gray-500);
+  color: var(--color-gray-400);
 }
 
-.link {
-  color: var(--color-primary-text);
-  text-decoration: underline;
+.hint {
+  margin-top: -6px;
 }
 
+/* Library picker: native select with custom leading/trailing icons */
 .selectWrap {
   position: relative;
 }
 
 .select {
   width: 100%;
-  padding: 8px 32px 8px 34px;
-  border: 1px solid var(--color-gray-200);
+  appearance: none;
+  padding: 6px 32px;
+  border: 1px solid var(--color-gray-300);
   border-radius: var(--radius-md);
   background: var(--color-white);
   font-size: var(--text-caption);
   line-height: var(--leading-caption);
   color: var(--color-gray-700);
-  appearance: none;
   outline: none;
+  cursor: pointer;
 }
 
 .select:focus {
@@ -87,10 +89,10 @@
 .selectIcon {
   position: absolute;
   top: 50%;
-  width: 16px;
-  height: 16px;
-  color: var(--color-gray-400);
   transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  color: var(--color-gray-400);
   pointer-events: none;
 }
 
@@ -102,14 +104,19 @@
   right: 10px;
 }
 
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: 16rem;
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 26rem;
   overflow-y: auto;
 }
 
+.fullRow {
+  grid-column: span 2 / span 2;
+}
+
+/* Draggable pool card */
 .draggable {
   cursor: grab;
   touch-action: none;
@@ -124,51 +131,27 @@
 }
 
 .card {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
+  padding: 8px;
+  background: var(--color-white);
   border: 1px solid var(--color-gray-200);
   border-radius: var(--radius-md);
-  background: var(--color-white);
-  transition: var(--transition);
-}
-
-.draggable:hover .card {
-  border-color: var(--color-blue-200);
 }
 
 .dragging {
-  width: 20rem;
+  border-color: var(--color-blue-400);
   box-shadow: var(--shadow-lg);
-  cursor: grabbing;
-}
-
-.badge {
-  flex-shrink: 0;
-  padding: 1px 5px;
-  border-radius: var(--radius-sm);
-  background: var(--color-red-50);
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--color-red-700);
-}
-
-.cardText {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
 }
 
 .cardName {
+  margin-top: 6px;
+  overflow-wrap: break-word;
   font-size: var(--text-caption);
   line-height: var(--leading-caption);
   font-weight: 500;
-  color: var(--color-gray-800);
-  overflow-wrap: break-word;
+  color: var(--color-gray-700);
 }
 
-.cardMeta {
-  font-size: var(--text-xs);
-  color: var(--color-gray-500);
+.link {
+  color: var(--color-primary-text);
+  text-decoration: underline;
 }

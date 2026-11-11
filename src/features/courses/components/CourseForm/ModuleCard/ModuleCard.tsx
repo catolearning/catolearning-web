@@ -20,7 +20,7 @@ interface ModuleCardProps {
   index: number;
   actions: CurriculumActions;
   isDraggingPoolVideo: boolean;
-  /** A file-pool PDF is being dragged: lessons (not submodules) are its drop targets. */
+  /** A file-pool PDF is being dragged (submodules and lessons are its drop targets). */
   isDraggingPoolFile: boolean;
 }
 

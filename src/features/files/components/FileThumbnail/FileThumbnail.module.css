@@ -1,0 +1,88 @@
+.thumb {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--color-gray-200), var(--color-gray-300));
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.position,
+.size {
+  position: absolute;
+  padding: 2px 4px;
+  border-radius: var(--radius-sm);
+  color: var(--color-white);
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 600;
+}
+
+.position {
+  top: 4px;
+  left: 4px;
+  padding: 2px 6px;
+  background: rgb(0 0 0 / 0.7);
+}
+
+.size {
+  bottom: 4px;
+  right: 4px;
+  background: rgb(0 0 0 / 0.8);
+}
+
+/* A sheet of paper with a folded corner, "PDF" and a few text lines. */
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6%;
+  height: 72%;
+  aspect-ratio: 3 / 4;
+  padding: 18% 14% 0;
+  border-radius: 3px;
+  background: var(--color-white);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.18);
+  clip-path: polygon(0 0, 72% 0, 100% 21%, 100% 100%, 0 100%);
+}
+
+.page::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 28%;
+  aspect-ratio: 1;
+  background: var(--color-gray-300);
+  border-bottom-left-radius: 3px;
+}
+
+.label {
+  align-self: flex-start;
+  margin-bottom: 4%;
+  padding: 1px 4px;
+  border-radius: 2px;
+  background: var(--color-red-600);
+  color: var(--color-white);
+  font-size: 9px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.line {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-gray-200);
+}
+
+.line:nth-child(3) {
+  width: 80%;
+}
+
+.line:nth-child(5) {
+  width: 60%;
+}

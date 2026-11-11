@@ -15,8 +15,7 @@ import styles from './CurriculumStep.module.css';
 
 // Step 2 of the course wizard: the draggable video and file pools beside the
 // module > submodule > lesson tree. One DndContext covers both so a pool
-// video can be dropped straight onto a submodule or lesson, and a pool PDF
-// onto a lesson. The submit
+// video or PDF can be dropped straight onto a submodule (a new lesson) or a lesson. The submit
 // buttons carry which one was clicked (draft, coming soon or publish) as their value.
 // Coming soon needs no lessons yet: the course is listed but can't be bought.
 interface CurriculumStepProps {
@@ -51,14 +50,12 @@ export default function CurriculumStep({ curriculum, poolLibraries, videos, isSa
     return new Set(videos.filter((v) => usedBunnyVideoIds.has(v.videoId)).map((v) => v._id));
   }, [modules, videos]);
 
-  // How many lessons in this course already show each library PDF (the file pool marks them).
-  const fileUsage = useMemo(() => {
-    const counts = new Map<string, number>();
-    modules.forEach((mod) =>
-      mod.submodules.forEach((sub) => sub.lessons.forEach((l) => l.attachments?.forEach((a) => counts.set(a.documentId, (counts.get(a.documentId) ?? 0) + 1)))),
-    );
-    return counts;
-  }, [modules]);
+  // Library PDFs already attached to a lesson: they empty out of the file
+  // pool the same way, and come back when no lesson here uses them.
+  const usedPoolFileIds = useMemo(
+    () => new Set(modules.flatMap((mod) => mod.submodules.flatMap((sub) => sub.lessons.flatMap((l) => l.attachments?.map((a) => a.documentId) ?? [])))),
+    [modules],
+  );
 
   return (
     <Card as="section" padding="md" className={styles.card}>
@@ -97,7 +94,7 @@ export default function CurriculumStep({ curriculum, poolLibraries, videos, isSa
           {/* Both pools share one sticky column, so either is a drag away on a long course. */}
           <div className={styles.pools}>
             <VideoPoolPanel libraries={poolLibraries} videos={videos} excludeVideoIds={usedPoolVideoIds} className={styles.pool} />
-            <FilePoolPanel usage={fileUsage} />
+            <FilePoolPanel excludeFileIds={usedPoolFileIds} className={styles.pool} />
           </div>
 
           <div className={styles.modules}>

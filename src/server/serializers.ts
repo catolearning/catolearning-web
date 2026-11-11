@@ -377,6 +377,7 @@ export const toLibraryFile = (row: Prisma.LibraryFileGetPayload<{ include: typeo
   title: row.title,
   fileName: row.fileName,
   sizeBytes: row.sizeBytes,
+  position: row.position,
   collectionId: row.collectionId,
   collectionName: row.collection.name,
   createdAt: row.createdAt.toISOString(),

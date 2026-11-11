@@ -1,4 +1,5 @@
 import type { FileCollection, LibraryFile, LibraryFilePatch } from '@/features/files/types';
+import type { BinReceipt } from '@/features/bin';
 import { http } from '@/api/http';
 import { LESSON_DOCUMENT_HEADER } from '@/shared/lib/constants';
 
@@ -10,23 +11,28 @@ export const createFileCollection = (name: string) => http.post<FileCollection>(
 
 export const renameFileCollection = (id: string, name: string) => http.patch<FileCollection>(`/file-collections/${id}`, { name });
 
-/** 409 while it still holds files. */
-export const deleteFileCollection = (id: string) => http.delete(`/file-collections/${id}`);
+/** Its files go with it, to the Bin. 409 while a lesson uses one of them. */
+export const deleteFileCollection = (id: string) => http.delete<BinReceipt>(`/file-collections/${id}`);
+
+export const reorderFiles = (collectionId: string, fileIds: string[]) => http.put(`/file-collections/${collectionId}/order`, { fileIds });
+
+/** The Bunny Storage zone's name, shown as the library. */
+export const getFileLibrary = () => http.get<{ name: string }>('/file-library');
 
 /** One collection's files, or all of them. */
 export const listFiles = (collectionId?: string) => http.get<LibraryFile[]>('/files', { collectionId });
 
-/** One PDF into a collection; it goes on to Bunny Storage. */
-export function uploadFile(collectionId: string, file: File) {
+/** One PDF into a collection; it goes on to Bunny Storage. `onProgress` gets 0-100 while it's sent. */
+export function uploadFile(collectionId: string, file: File, onProgress: (percent: number) => void = () => {}) {
   const form = new FormData();
   form.append('file', file);
-  return http.post<LibraryFile>(`/file-collections/${collectionId}/files`, form);
+  return http.upload<LibraryFile>(`/file-collections/${collectionId}/files`, form, onProgress);
 }
 
 export const updateFile = (id: string, patch: LibraryFilePatch) => http.patch<LibraryFile>(`/files/${id}`, patch);
 
 /** 409 while a lesson uses it. */
-export const deleteFile = (id: string) => http.delete(`/files/${id}`);
+export const deleteFile = (id: string) => http.delete<BinReceipt>(`/files/${id}`);
 
 /** The PDF's bytes for the admin preview in the protected viewer. */
 export const fetchFileContent = (id: string) => http.getBytes(`/files/${id}/content`, { [LESSON_DOCUMENT_HEADER]: 'view' });

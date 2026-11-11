@@ -45,10 +45,32 @@ async function getBytes(path: string, headers?: Record<string, string>): Promise
   return res.arrayBuffer();
 }
 
+// A form upload that reports progress (0-100), which fetch can't. Errors read like request()'s.
+function upload<T>(path: string, form: FormData, onProgress: (percent: number) => void): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', buildUrl(path));
+    xhr.withCredentials = true;
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(Math.round((e.loaded / e.total) * 100));
+    xhr.onload = () => {
+      let payload: { message?: string } | null = null;
+      try {
+        payload = JSON.parse(xhr.responseText);
+      } catch {}
+      if (xhr.status >= 200 && xhr.status < 300) resolve(payload as T);
+      else reject(new ApiError(xhr.status, payload?.message ?? (xhr.status === 413 ? 'The file is too large' : xhr.statusText || 'Upload failed')));
+    };
+    xhr.onerror = () => reject(new ApiError(0, 'Upload failed. Check your connection'));
+    xhr.send(form);
+  });
+}
+
 export const http = {
   get: <T>(path: string, query?: Query) => request<T>('GET', path, { query }),
   post: <T>(path: string, body?: unknown) => request<T>('POST', path, { body }),
+  put: <T = void>(path: string, body?: unknown) => request<T>('PUT', path, { body }),
   patch: <T>(path: string, body?: unknown, options?: { keepalive?: boolean }) => request<T>('PATCH', path, { body, ...options }),
   delete: <T = void>(path: string) => request<T>('DELETE', path),
   getBytes,
+  upload,
 };

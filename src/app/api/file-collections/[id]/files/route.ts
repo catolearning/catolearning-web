@@ -14,8 +14,10 @@ export const POST = route<Params>(
     const file = (await req.formData().catch(() => null))?.get('file');
     if (!(file instanceof File)) throw new ApiError(400, 'Send the PDF as form data under "file"');
     const { documentId, sizeBytes } = await saveDocument(Buffer.from(await file.arrayBuffer()));
+    // New uploads go to the end of the collection, like videos.
+    const last = await prisma.libraryFile.aggregate({ where: { collectionId: collection.id }, _max: { position: true } });
     const row = await prisma.libraryFile.create({
-      data: { id: documentId, title: file.name.replace(/\.pdf$/i, '').trim() || 'Document', fileName: file.name, sizeBytes, collectionId: collection.id },
+      data: { id: documentId, title: file.name.replace(/\.pdf$/i, '').trim() || 'Document', fileName: file.name, sizeBytes, position: (last._max.position ?? -1) + 1, collectionId: collection.id },
       include: libraryFileInclude,
     });
     return toLibraryFile(row, new Map());

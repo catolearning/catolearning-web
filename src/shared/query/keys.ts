@@ -52,6 +52,7 @@ export const keys = {
   },
   fileCollections: {
     all: ['fileCollections'] as const,
+    library: ['fileCollections', 'library'] as const,
     list: ['fileCollections', 'list'] as const,
     detail: (id: string) => ['fileCollections', 'detail', id] as const,
   },

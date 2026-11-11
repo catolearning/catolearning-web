@@ -149,11 +149,19 @@ export async function binFile(id: string, caller: Caller | null) {
   });
 }
 
+/** A PDF collection with its files (still on Bunny Storage until purged). */
 export async function binFileCollection(id: string, caller: Caller | null) {
   const collection = await prisma.fileCollection.findUniqueOrThrow({ where: { id } });
+  const files = await prisma.libraryFile.findMany({ where: { collectionId: id } });
   return prisma.$transaction(async (tx) => {
+    await tx.libraryFile.deleteMany({ where: { collectionId: id } });
     await tx.fileCollection.delete({ where: { id } });
-    return putInBin(tx, caller, { kind: 'fileCollection', label: collection.name, detail: 'PDF collection', snapshot: { collection } });
+    return putInBin(tx, caller, {
+      kind: 'fileCollection',
+      label: collection.name,
+      detail: files.length ? `PDF collection, ${plural(files.length, 'file')}` : 'PDF collection',
+      snapshot: { collection, files },
+    });
   });
 }
 
@@ -264,6 +272,9 @@ const restorers: Record<BinKind, (s: Snapshot, tx: Tx) => Promise<void>> = {
   },
   async fileCollection(s, tx) {
     await tx.fileCollection.create({ data: s.collection as unknown as Prisma.FileCollectionCreateInput });
+    // Entries binned before collections took their files along have none.
+    const files = (s.files as Row[] | undefined) ?? [];
+    if (files.length) await tx.libraryFile.createMany({ data: files as unknown as Prisma.LibraryFileCreateManyInput[] });
   },
   async educator(s, tx) {
     await tx.educator.create({ data: s.educator as unknown as Prisma.EducatorCreateInput });
@@ -297,6 +308,7 @@ async function deleteFilesOf(kind: BinKind, s: Snapshot) {
     if (collectionId && collectionId !== 'uncategorized') jobs.push(deleteBunnyCollection(collectionId));
   }
   if (kind === 'file') jobs.push(deleteDocument((s.file as { id: string }).id));
+  if (kind === 'fileCollection') for (const f of (s.files as { id: string }[] | undefined) ?? []) jobs.push(deleteDocument(f.id));
   for (const result of await Promise.allSettled(jobs)) if (result.status === 'rejected') console.error('Bin purge: Bunny delete failed', result.reason);
 }
 

@@ -146,6 +146,21 @@ export function useCurriculum(initialCourse: Course | undefined, initialModules?
     updateSubmoduleLessons(moduleId, submoduleId, (lessons) => [...lessons, newLesson]);
   };
 
+  // A PDF dropped on a submodule: a new lesson named after it, with it attached
+  // (its video is picked next, as publishing needs one).
+  const addLessonFromFile = (moduleId: string, submoduleId: string, file: LibraryFile) => {
+    const newLesson: EditorLesson = {
+      lessonKey: genLessonKey(),
+      lessonTitle: file.title,
+      lessonDuration: 10,
+      isPreviewFree: false,
+      bunnyVideo: null,
+      lessonUrl: null,
+      attachments: [{ documentId: file._id, title: file.title, sizeBytes: file.sizeBytes }],
+    };
+    updateSubmoduleLessons(moduleId, submoduleId, (lessons) => [...lessons, newLesson]);
+  };
+
   // Adds a library PDF to a lesson; a file already on it isn't added twice.
   const attachFile = (moduleId: string, submoduleId: string, lessonKey: string, file: LibraryFile) => {
     updateSubmoduleLessons(moduleId, submoduleId, (lessons) =>
@@ -221,6 +236,7 @@ export function useCurriculum(initialCourse: Course | undefined, initialModules?
 
     if (activeType === 'pool-file') {
       if (overType === 'lesson') attachFile(overData.moduleId, overData.submoduleId, String(over.id), activeData.file);
+      else if (overType === 'submodule') addLessonFromFile(overData.moduleId, String(over.id), activeData.file);
       return;
     }
 

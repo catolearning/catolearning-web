@@ -1,0 +1,38 @@
+.title {
+  max-width: 20rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  color: var(--color-gray-500);
+}
+
+.body {
+  gap: 20px;
+}
+
+.preview {
+  width: 100%;
+  max-width: 20rem;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  font-size: var(--text-sm);
+}
+
+.facts dt {
+  color: var(--color-gray-500);
+}
+
+.facts dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-gray-800);
+}

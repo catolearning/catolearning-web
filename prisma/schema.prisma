@@ -345,6 +345,8 @@ model LibraryFile {
   title     String
   fileName  String
   sizeBytes Int
+  // Order within its collection (admins drag to reorder, like videos).
+  position  Int      @default(0)
   createdAt DateTime @default(now())
 
   collectionId String

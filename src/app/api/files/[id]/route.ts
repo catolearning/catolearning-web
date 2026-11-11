@@ -11,8 +11,14 @@ type Params = { id: string };
 export const PATCH = route<Params>(
   async (req, { params }) => {
     const input = await parseBody(req, libraryFilePatch);
-    if (input.collectionId) await prisma.fileCollection.findUniqueOrThrow({ where: { id: input.collectionId }, select: { id: true } });
-    const row = await prisma.libraryFile.update({ where: { id: params.id }, data: input, include: libraryFileInclude });
+    let position: number | undefined;
+    if (input.collectionId) {
+      await prisma.fileCollection.findUniqueOrThrow({ where: { id: input.collectionId }, select: { id: true } });
+      // Moved files go to the end of their new collection.
+      const last = await prisma.libraryFile.aggregate({ where: { collectionId: input.collectionId, id: { not: params.id } }, _max: { position: true } });
+      position = (last._max.position ?? -1) + 1;
+    }
+    const row = await prisma.libraryFile.update({ where: { id: params.id }, data: { ...input, position }, include: libraryFileInclude });
     if (input.title) await refreshLessonsUsingFile(row);
     return toLibraryFile(row, await fileUsage());
   },

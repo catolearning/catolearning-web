@@ -233,6 +233,7 @@ export const attemptStart = z.object({ testId: z.string().min(1) });
 // ---- File library -----------------------------------------------------------
 
 export const fileCollectionInput = z.object({ name: z.string().trim().min(1, 'Name the collection').max(120) });
+export const fileOrderInput = z.object({ fileIds: z.array(z.string().min(1)).max(5000) });
 export const libraryFilePatch = z.object({
   title: z.string().trim().min(1, 'Give the file a title').max(200),
   collectionId: z.string().min(1),

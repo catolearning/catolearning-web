@@ -1,12 +1,14 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as service from '@/features/files/services/files';
-import type { LibraryFilePatch } from '@/features/files/types';
+import type { LibraryFile, LibraryFilePatch } from '@/features/files/types';
 import { keys } from '@/shared/query/keys';
 import { useApiMutation } from '@/shared/query/useApiMutation';
 
 // A file change also changes collection counts, and renames reach the
 // courses whose lessons show the file.
 const AFFECTED = [keys.files.all, keys.fileCollections.all, keys.courses.all];
+
+export const useFileLibrary = () => useQuery({ queryKey: keys.fileCollections.library, queryFn: service.getFileLibrary, staleTime: Infinity });
 
 export const useFileCollections = () => useQuery({ queryKey: keys.fileCollections.list, queryFn: service.listFileCollections });
 
@@ -19,9 +21,34 @@ export const useCreateFileCollection = () => useApiMutation(service.createFileCo
 export const useRenameFileCollection = () =>
   useApiMutation(({ id, name }: { id: string; name: string }) => service.renameFileCollection(id, name), [keys.fileCollections.all, keys.files.all]);
 
-export const useDeleteFileCollection = () => useApiMutation(service.deleteFileCollection, [keys.fileCollections.all]);
+export const useDeleteFileCollection = () => useApiMutation(service.deleteFileCollection, [keys.fileCollections.all, keys.files.all]);
 
-export const useUploadFile = () => useApiMutation(({ collectionId, file }: { collectionId: string; file: File }) => service.uploadFile(collectionId, file), AFFECTED);
+export const useUploadFile = () =>
+  useApiMutation(
+    ({ collectionId, file, onProgress }: { collectionId: string; file: File; onProgress?: (percent: number) => void }) =>
+      service.uploadFile(collectionId, file, onProgress),
+    AFFECTED,
+  );
+
+// Optimistic, like reordering a video collection: the grid shows the new order at once.
+export function useReorderFiles() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ collectionId, fileIds }: { collectionId: string; fileIds: string[] }) => service.reorderFiles(collectionId, fileIds),
+    onMutate: async ({ collectionId, fileIds }) => {
+      const queryKey = keys.files.list(collectionId);
+      await queryClient.cancelQueries({ queryKey });
+      const previous = queryClient.getQueryData<LibraryFile[]>(queryKey);
+      if (previous) {
+        const byId = new Map(previous.map((f) => [f._id, f]));
+        queryClient.setQueryData(queryKey, fileIds.flatMap((id, position) => (byId.has(id) ? [{ ...byId.get(id)!, position }] : [])));
+      }
+      return { previous };
+    },
+    onError: (_error, { collectionId }, context) => queryClient.setQueryData(keys.files.list(collectionId), context?.previous),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: keys.files.all }),
+  });
+}
 
 export const useUpdateFile = () => useApiMutation(({ id, patch }: { id: string; patch: LibraryFilePatch }) => service.updateFile(id, patch), AFFECTED);
 

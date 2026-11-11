@@ -55,7 +55,15 @@ export async function fileUsage() {
 // Deleting removes the file from Bunny, which would leave lessons showing a
 // broken document, so files still attached to a lesson can't be deleted.
 export async function assertFileUnused(id: string) {
+  await assertFilesUnused([id]);
+}
+
+export async function assertFilesUnused(ids: string[]) {
+  if (!ids.length) return;
+  const wanted = new Set(ids);
   const courses = await prisma.course.findMany({ select: { courseTitle: true, courseContent: true } });
-  const using = courses.filter((c) => lessonsOf(c.courseContent as unknown as Module[]).some((l) => l.attachments?.some((a) => a.documentId === id)));
-  if (using.length) throw new ApiError(409, `Used by lessons in ${using.map((c) => `"${c.courseTitle}"`).join(', ')}. Remove it from those lessons first`);
+  const using = courses.filter((c) => lessonsOf(c.courseContent as unknown as Module[]).some((l) => l.attachments?.some((a) => wanted.has(a.documentId))));
+  if (!using.length) return;
+  const what = ids.length === 1 ? 'it' : 'its files';
+  throw new ApiError(409, `Lessons in ${using.map((c) => `"${c.courseTitle}"`).join(', ')} use ${ids.length === 1 ? 'it' : 'some of its files'}. Remove ${what} from those lessons first`);
 }

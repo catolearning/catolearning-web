@@ -16,6 +16,8 @@ export interface LibraryFile {
   /** The name it was uploaded with. */
   fileName: string;
   sizeBytes: number;
+  /** Order within its collection. */
+  position: number;
   collectionId: string;
   collectionName: string;
   createdAt: string;

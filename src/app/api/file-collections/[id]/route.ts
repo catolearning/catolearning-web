@@ -1,5 +1,5 @@
-import { ApiError } from '@/api/errors';
 import { prisma } from '@/server/db';
+import { assertFilesUnused } from '@/server/fileLibrary';
 import { parseBody, route } from '@/server/guard';
 import { fileCollectionInput } from '@/server/schemas';
 import { toFileCollection } from '@/server/serializers';
@@ -24,11 +24,12 @@ export const PATCH = route<Params>(
   { roles: ['admin'] }
 );
 
-// Only empty collections go: move or delete the files first, so nothing a lesson shows disappears with it.
+// Like a video collection, its files go with it (to the Bin, together). Refused
+// while a lesson shows one of them, so nothing a student sees disappears.
 export const DELETE = route<Params>(
   async (_req, { params, caller }) => {
-    const files = await prisma.libraryFile.count({ where: { collectionId: params.id } });
-    if (files) throw new ApiError(409, `Move or delete its ${files} file${files === 1 ? '' : 's'} first`);
+    const files = await prisma.libraryFile.findMany({ where: { collectionId: params.id }, select: { id: true } });
+    await assertFilesUnused(files.map((f) => f.id));
     return binFileCollection(params.id, caller);
   },
   { roles: ['admin'] }

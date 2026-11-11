@@ -3,122 +3,124 @@
 import { useState } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import { useFileCollections, useFiles } from '@/features/files/queries/files';
+import { fileLibraryPath } from '@/features/files/lib/library';
 import type { LibraryFile } from '@/features/files/types';
 import SearchInput from '@/shared/ui/SearchInput';
 import { IconChevronDown, IconChevronUp, IconFile } from '@/shared/ui/icons';
 import cx from '@/shared/lib/cx';
-import { formatFileSize } from '@/shared/lib/format';
+import FileThumbnail from '../FileThumbnail';
 import styles from './FilePoolPanel.module.css';
 
-/** The row shown in the pool and as the DragOverlay preview under the cursor. */
-export function PoolFileCard({ file, usedIn = 0, dragging = false }: { file: LibraryFile; usedIn?: number; dragging?: boolean }) {
+// The pool card, and the DragOverlay preview that follows the cursor: the
+// same YouTube-style card as a pool video (page thumbnail with its size in
+// the corner, the full title wrapped below).
+export function PoolFileCard({ file, dragging = false }: { file: LibraryFile; dragging?: boolean }) {
   return (
     <div className={cx(styles.card, dragging && styles.dragging)}>
-      <span className={styles.badge} aria-hidden>
-        PDF
-      </span>
-      <span className={styles.cardText}>
-        <span className={styles.cardName}>{file.title}</span>
-        <span className={styles.cardMeta}>
-          {formatFileSize(file.sizeBytes)}
-          {usedIn > 0 && ` · in ${usedIn} lesson${usedIn === 1 ? '' : 's'} here`}
-        </span>
-      </span>
+      <FileThumbnail sizeBytes={file.sizeBytes} />
+      <p className={styles.cardName}>{file.title}</p>
     </div>
   );
 }
 
-function DraggablePoolFile({ file, usedIn }: { file: LibraryFile; usedIn: number }) {
+function DraggablePoolFile({ file }: { file: LibraryFile }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: `pool-file-${file._id}`, data: { type: 'pool-file', file } });
+  // Hidden (layout kept) while dragging: the DragOverlay shows the card under the cursor.
   return (
     <div ref={setNodeRef} {...listeners} {...attributes} className={cx(styles.draggable, isDragging && styles.hidden)}>
-      <PoolFileCard file={file} usedIn={usedIn} />
+      <PoolFileCard file={file} />
     </div>
   );
 }
 
 interface FilePoolPanelProps {
-  /** How many lessons of this course already show each file, by file id. */
-  usage: Map<string, number>;
+  /** Library PDFs already attached to a lesson in this course. */
+  excludeFileIds: Set<string>;
   className?: string;
 }
 
-// The File Library beside the course tree, like the video pool: pick a
-// collection and drag a PDF onto a lesson to attach it (useCurriculum's
-// handleDragEnd applies the drop). A PDF can serve several lessons, so it
-// stays in the pool after use, marked with how often it's used here.
-export default function FilePoolPanel({ usage, className }: FilePoolPanelProps) {
+// The video pool's twin, beside the course tree: pick a collection, then drag
+// its PDFs onto a submodule (adds a lesson with that PDF) or onto a lesson
+// (attaches it). useCurriculum's handleDragEnd applies the drop. A PDF used
+// in this course empties out of the pool, like a video, and comes back when
+// its lesson lets go of it; the lesson's own "Add notes or slides" picker can
+// still reuse it elsewhere. Sticky and collapsible, like the video pool.
+export default function FilePoolPanel({ excludeFileIds, className }: FilePoolPanelProps) {
   const collectionsQuery = useFileCollections();
   const filesQuery = useFiles();
   const collections = collectionsQuery.data ?? [];
   const [chosen, setChosen] = useState('');
   const [collapsed, setCollapsed] = useState(false);
   const [query, setQuery] = useState('');
-  const collectionId = chosen || collections[0]?._id || '';
-  const inCollection = (filesQuery.data ?? []).filter((f) => f.collectionId === collectionId);
+  const collection = collections.find((c) => c._id === chosen) ?? collections[0];
+  const collectionFiles = (filesQuery.data ?? []).filter((f) => f.collectionId === collection?._id).sort((a, b) => a.position - b.position);
+  const poolFiles = collectionFiles.filter((f) => !excludeFileIds.has(f._id));
   const q = query.trim().toLowerCase();
-  const visible = q ? inCollection.filter((f) => f.title.toLowerCase().includes(q)) : inCollection;
-  const total = filesQuery.data?.length ?? 0;
+  const visibleFiles = q ? poolFiles.filter((f) => f.title.toLowerCase().includes(q)) : poolFiles;
+
+  const selectCollection = (id: string) => {
+    setChosen(id);
+    setQuery('');
+  };
 
   return (
     <div className={cx(styles.panel, className)}>
       <button type="button" onClick={() => setCollapsed((v) => !v)} className={styles.toggle} aria-expanded={!collapsed}>
-        <span className={styles.toggleText}>
-          <span className={styles.heading}>File pool</span>
+        <div className={styles.toggleText}>
+          <p className={styles.heading}>File pool</p>
           {collapsed && (
-            <span className={styles.count}>
-              {total} PDF{total === 1 ? '' : 's'} in the File Library
-            </span>
+            <p className={styles.count}>
+              {poolFiles.length} PDF{poolFiles.length === 1 ? '' : 's'} ready
+            </p>
           )}
-        </span>
+        </div>
         {collapsed ? <IconChevronDown className={styles.chevron} /> : <IconChevronUp className={styles.chevron} />}
       </button>
 
       {!collapsed && (
         <div className={styles.body}>
-          <p className={styles.hint}>Drag a PDF (notes or slides) onto a lesson to attach it.</p>
+          <p className={styles.hint}>Drag a PDF onto a submodule to add it as a lesson, or onto a lesson to attach it.</p>
+
           {collectionsQuery.isPending || filesQuery.isPending ? (
             <p className={styles.muted}>Loading files…</p>
           ) : collectionsQuery.error || filesQuery.error ? (
             <p className={styles.muted}>Couldn&apos;t load the File Library.</p>
           ) : collections.length === 0 ? (
             <p className={styles.muted}>
-              No collections yet. Create one and upload PDFs in the{' '}
-              <a href="/admin/files" target="_blank" rel="noreferrer" className={styles.link}>
+              No collections yet — create one on the{' '}
+              <a href={fileLibraryPath} target="_blank" rel="noreferrer" className={styles.link}>
                 File Library
-              </a>
-              .
+              </a>{' '}
+              page.
             </p>
           ) : (
             <>
               <div className={styles.selectWrap}>
                 <IconFile className={cx(styles.selectIcon, styles.selectIconLeft)} />
-                <select
-                  value={collectionId}
-                  onChange={(e) => {
-                    setChosen(e.target.value);
-                    setQuery('');
-                  }}
-                  className={styles.select}
-                  aria-label="File collection"
-                >
+                <select value={collection?._id ?? ''} onChange={(e) => selectCollection(e.target.value)} className={styles.select} aria-label="File collection">
                   {collections.map((c) => (
                     <option key={c._id} value={c._id}>
-                      {c.name} ({c.fileCount})
+                      {c.name}
                     </option>
                   ))}
                 </select>
                 <IconChevronDown className={cx(styles.selectIcon, styles.selectIconRight)} />
               </div>
-              {inCollection.length > 0 && <SearchInput value={query} onChange={setQuery} size="sm" clearable placeholder="Search files…" />}
-              <div className={styles.list}>
-                {visible.length === 0 && (
-                  <p className={styles.muted}>
-                    {inCollection.length === 0 ? 'No files in this collection.' : 'No files match your search.'}
+
+              {poolFiles.length > 0 && <SearchInput value={query} onChange={setQuery} size="sm" clearable placeholder="Search files…" />}
+
+              <div className={styles.grid}>
+                {visibleFiles.length === 0 && (
+                  <p className={cx(styles.muted, styles.fullRow)}>
+                    {collectionFiles.length === 0
+                      ? 'No PDFs in this collection.'
+                      : poolFiles.length === 0
+                        ? 'All PDFs in this collection are already used in this course.'
+                        : 'No files match your search.'}
                   </p>
                 )}
-                {visible.map((file) => (
-                  <DraggablePoolFile key={file._id} file={file} usedIn={usage.get(file._id) ?? 0} />
+                {visibleFiles.map((file) => (
+                  <DraggablePoolFile key={file._id} file={file} />
                 ))}
               </div>
             </>

@@ -12,15 +12,15 @@ import styles from './SubmoduleCard.module.css';
 
 // Submodules are a step down from modules: an outlined (not filled) numbered
 // badge, medium-weight title field — visually between a module's bold
-// header and a lesson's light row. Also a drop target: a pool video dropped
-// here (not on a specific lesson) appends a new lesson.
+// header and a lesson's light row. Also a drop target: a pool video or PDF
+// dropped here (not on a specific lesson) appends a new lesson.
 interface SubmoduleCardProps {
   submodule: EditorSubmodule;
   index: number;
   moduleId: string;
   actions: CurriculumActions;
   isDraggingPoolVideo: boolean;
-  /** A file-pool PDF is being dragged: lessons (not submodules) are its drop targets. */
+  /** A file-pool PDF is being dragged: like a video, dropping it here adds a lesson. */
   isDraggingPoolFile: boolean;
 }
 
@@ -30,7 +30,7 @@ export default function SubmoduleCard({ submodule, index, moduleId, actions, isD
     data: { type: 'submodule', moduleId },
   });
   const style = { transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1 };
-  const dropTarget = isDraggingPoolVideo && isOver;
+  const dropTarget = (isDraggingPoolVideo || isDraggingPoolFile) && isOver;
   // Closed until clicked; only a still-empty (just added) submodule opens, ready to fill in.
   const [expanded, setExpanded] = useState(() => submodule.lessons.length === 0);
   const stats = submoduleStats(submodule);
