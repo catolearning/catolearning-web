@@ -1,5 +1,6 @@
 import 'server-only';
 import type { PaymentStatus, Prisma } from '@/generated/prisma/client';
+import { coursesGrantedBy } from './bundles';
 import { syncReferralReward } from './coupons';
 
 // Course access follows the admin's payment records: a payment marked paid
@@ -7,17 +8,27 @@ import { syncReferralReward } from './coupons';
 // (unless another paid payment covers it). Pending/failed change nothing.
 export async function syncAccessForPayment(
   tx: Prisma.TransactionClient,
-  payment: { id: string; studentId: string | null; courseId: string | null; couponId: string | null; status: PaymentStatus }
+  payment: {
+    id: string;
+    studentId: string | null;
+    courseId: string | null;
+    bundleCourseIds?: Prisma.JsonValue | null;
+    couponId: string | null;
+    status: PaymentStatus;
+  }
 ) {
   // A referred sale marked paid (or refunded) by an admin rewards the referrer the same way checkout does.
   await syncReferralReward(tx, payment);
-  const { studentId, courseId, status } = payment;
-  if (!studentId || !courseId) return;
-  const pair = { studentId_courseId: { studentId, courseId } };
+  const { studentId, status } = payment;
+  const courseIds = coursesGrantedBy(payment);
+  if (!studentId || !courseIds.length) return;
   if (status === 'paid') {
-    await tx.enrollment.upsert({ where: pair, create: { studentId, courseId }, update: {} });
+    for (const courseId of courseIds) await tx.enrollment.upsert({ where: { studentId_courseId: { studentId, courseId } }, create: { studentId, courseId }, update: {} });
   } else if (status === 'refunded') {
-    const stillPaid = await tx.payment.count({ where: { studentId, courseId, status: 'paid' } });
-    if (!stillPaid) await tx.enrollment.deleteMany({ where: { studentId, courseId } });
+    // A course stays if another paid payment covers it: its own, or another bundle that includes it.
+    const otherPaid = await tx.payment.findMany({ where: { studentId, status: 'paid', id: { not: payment.id } }, select: { courseId: true, bundleCourseIds: true } });
+    const covered = new Set(otherPaid.flatMap(coursesGrantedBy));
+    const lost = courseIds.filter((id) => !covered.has(id));
+    if (lost.length) await tx.enrollment.deleteMany({ where: { studentId, courseId: { in: lost } } });
   }
 }

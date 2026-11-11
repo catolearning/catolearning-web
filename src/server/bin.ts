@@ -17,7 +17,7 @@ import type { Caller } from './guard';
 export const BIN_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export type BinKind = 'course' | 'mockTest' | 'mockSection' | 'mockQuestion' | 'video' | 'videoCollection' | 'file' | 'fileCollection' | 'educator' | 'testimonial' | 'coupon' | 'campaign';
+export type BinKind = 'course' | 'mockTest' | 'mockSection' | 'mockQuestion' | 'video' | 'videoCollection' | 'file' | 'fileCollection' | 'educator' | 'testimonial' | 'coupon' | 'campaign' | 'bundle';
 
 type Tx = Prisma.TransactionClient;
 type Row = Record<string, unknown>;
@@ -200,6 +200,16 @@ export async function binCoupon(id: string, caller: Caller | null) {
   });
 }
 
+/** A bundle. Its payments keep the courses they gave; their link to it is restored with it. */
+export async function binBundle(id: string, caller: Caller | null) {
+  const bundle = await prisma.bundle.findUniqueOrThrow({ where: { id } });
+  const payments = await prisma.payment.findMany({ where: { bundleId: id }, select: { id: true } });
+  return prisma.$transaction(async (tx) => {
+    await tx.bundle.delete({ where: { id } });
+    return putInBin(tx, caller, { kind: 'bundle', label: bundle.title, detail: 'Bundle', snapshot: { bundle, paymentIds: payments.map((p) => p.id) } });
+  });
+}
+
 /** A campaign with its spend entries and visit counts. */
 export async function binCampaign(id: string, caller: Caller | null) {
   const campaign = await prisma.campaign.findUniqueOrThrow({ where: { id } });
@@ -324,6 +334,12 @@ const restorers: Record<BinKind, (s: Snapshot, tx: Tx) => Promise<void>> = {
     await tx.coupon.create({ data: coupon as unknown as Prisma.CouponUncheckedCreateInput });
     await tx.payment.updateMany({ where: { id: { in: s.paymentIds as string[] }, couponId: null }, data: { couponId: coupon.id } });
     await tx.campaign.updateMany({ where: { id: { in: (s.campaignIds as string[] | undefined) ?? [] }, couponId: null }, data: { couponId: coupon.id } });
+  },
+  async bundle(s, tx) {
+    const bundle = s.bundle as Row & { id: string; slug: string };
+    if (await tx.bundle.findUnique({ where: { slug: bundle.slug }, select: { id: true } })) throw new ApiError(409, `Another bundle now uses the URL ${bundle.slug}`);
+    await tx.bundle.create({ data: bundle as unknown as Prisma.BundleCreateInput });
+    await tx.payment.updateMany({ where: { id: { in: s.paymentIds as string[] }, bundleId: null }, data: { bundleId: bundle.id } });
   },
   async campaign(s, tx) {
     const campaign = s.campaign as Row & { id: string; slug: string; couponId: string | null };

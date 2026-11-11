@@ -2,8 +2,8 @@ import 'server-only';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { ApiError } from '@/api/errors';
 import { formatCurrency } from '@/shared/lib/format';
-import type { MessageChannel } from '@/generated/prisma/client';
-import { prisma } from './db';
+import type { MessageChannel, Prisma } from '@/generated/prisma/client';
+import { idList, prisma } from './db';
 import { emailReady, sendEmail, sendEmails, type Email } from './email';
 import { sendWhatsApp, whatsappReady } from './whatsapp';
 
@@ -25,11 +25,28 @@ const firstName = (name: string | null) => name?.trim().split(/\s+/)[0] || 'ther
 const esc = (text: string) => text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 // Tagged so the Marketing report shows what each channel and message sold.
-function courseLink(slug: string, channel: MessageChannel, medium: string, extra: Record<string, string> = {}) {
-  const url = new URL(`/course/${slug}`, siteUrl());
+function pageLink(path: string, channel: MessageChannel, medium: string, extra: Record<string, string> = {}) {
+  const url = new URL(path, siteUrl());
   url.search = new URLSearchParams({ utm_source: channel, utm_medium: medium, ...extra }).toString();
   return url.toString();
 }
+const courseLink = (slug: string, channel: MessageChannel, medium: string, extra: Record<string, string> = {}) =>
+  pageLink(`/course/${slug}`, channel, medium, extra);
+
+// What a payment was for: a course, or a bundle (with the courses it gives).
+async function productOf(payment: { courseId: string | null; bundleId: string | null; bundleCourseIds?: Prisma.JsonValue | null }) {
+  if (payment.courseId) {
+    const course = await prisma.course.findUnique({ where: { id: payment.courseId }, select: { id: true, courseTitle: true, slug: true } });
+    return course && { title: course.courseTitle, path: `/course/${course.slug}`, courseId: course.id, bundleId: null, courseIds: [course.id] };
+  }
+  if (!payment.bundleId) return null;
+  const bundle = await prisma.bundle.findUnique({ where: { id: payment.bundleId }, select: { id: true, title: true, slug: true, courseIds: true } });
+  return bundle && { title: bundle.title, path: `/bundles/${bundle.slug}`, courseId: null, bundleId: bundle.id, courseIds: idList(bundle.courseIds) };
+}
+
+/** Whether the student already has every course a product gives. */
+const hasAll = async (studentId: string, courseIds: string[]) =>
+  (await prisma.enrollment.count({ where: { studentId, courseId: { in: courseIds } } })) === courseIds.length;
 
 // ---- Unsubscribe ------------------------------------------------------------
 
@@ -83,6 +100,7 @@ type LogRow = {
   userId?: string | null;
   paymentId?: string | null;
   courseId?: string | null;
+  bundleId?: string | null;
 };
 const log = (rows: LogRow[]) => (rows.length ? prisma.outboundMessage.createMany({ data: rows }).catch((e) => console.error('message log failed', e)) : undefined);
 const outcome = (result: { ok: true } | { ok: false; error: string }) => (result.ok ? { status: 'sent' as const } : { status: 'failed' as const, error: result.error });
@@ -96,12 +114,15 @@ export async function sendReceipt(paymentId: string) {
     // Claimed first, so the checkout callback and the webhook can't both send it.
     const claimed = await prisma.payment.updateMany({ where: { id: paymentId, status: 'paid', receiptSentAt: null }, data: { receiptSentAt: new Date() } });
     if (!claimed.count) return;
-    const payment = await prisma.payment.findUnique({ where: { id: paymentId }, include: { student: true, course: true } });
-    if (!payment?.student || !payment.course) return;
-    const { student, course } = payment;
+    const payment = await prisma.payment.findUnique({ where: { id: paymentId }, include: { student: true } });
+    const product = payment && (await productOf(payment));
+    if (!payment?.student || !product) return;
+    const { student } = payment;
     const lines = [
       `Hi ${firstName(student.name)},`,
-      `Thank you for enrolling in ${course.courseTitle}. Your payment went through and the course is ready in My Enrollments.`,
+      product.bundleId
+        ? `Thank you for enrolling in ${product.title}. Your payment went through and its ${product.courseIds.length} courses are ready in My Enrollments.`
+        : `Thank you for enrolling in ${product.title}. Your payment went through and the course is ready in My Enrollments.`,
       `Amount paid: ${formatCurrency(payment.amount)}${payment.couponCode ? ` (coupon ${payment.couponCode})` : ''}`,
       `Payment ID: ${payment.razorpayPaymentId ?? payment.id}`,
       `Date: ${payment.createdAt.toLocaleDateString('en-IN')}`,
@@ -109,11 +130,11 @@ export async function sendReceipt(paymentId: string) {
     const href = `${siteUrl()}/my-enrollments`;
     const result = await sendEmail({
       to: student.email,
-      subject: `Your receipt for ${course.courseTitle}`,
+      subject: `Your receipt for ${product.title}`,
       html: emailHtml(lines.map(esc), { label: 'Start learning', href }),
       text: `${lines.join('\n')}\n\nStart learning: ${href}`,
     });
-    await log([{ channel: 'email', kind: 'receipt', to: student.email, userId: student.id, paymentId, courseId: course.id, ...outcome(result) }]);
+    await log([{ channel: 'email', kind: 'receipt', to: student.email, userId: student.id, paymentId, courseId: product.courseId, bundleId: product.bundleId, ...outcome(result) }]);
   } catch (error) {
     console.error('receipt failed', error);
   }
@@ -121,25 +142,24 @@ export async function sendReceipt(paymentId: string) {
 
 // ---- Unfinished checkouts ---------------------------------------------------
 
-async function remind(payment: { id: string; studentId: string; courseId: string }) {
-  const [student, course] = await Promise.all([
-    prisma.user.findUnique({ where: { id: payment.studentId } }),
-    prisma.course.findUnique({ where: { id: payment.courseId } }),
-  ]);
-  if (!student || !course) return;
-  const link = (channel: MessageChannel) => courseLink(course.slug, channel, 'reminder', { utm_campaign: 'checkout-reminder' });
+type Unpaid = { id: string; studentId: string; courseId: string | null; bundleId: string | null };
+
+async function remind(payment: Unpaid) {
+  const [student, product] = await Promise.all([prisma.user.findUnique({ where: { id: payment.studentId } }), productOf(payment)]);
+  if (!student || !product) return;
+  const link = (channel: MessageChannel) => pageLink(product.path, channel, 'reminder', { utm_campaign: 'checkout-reminder' });
   const rows: LogRow[] = [];
-  const base = { kind: 'checkout_reminder', userId: student.id, paymentId: payment.id, courseId: course.id };
+  const base = { kind: 'checkout_reminder', userId: student.id, paymentId: payment.id, courseId: product.courseId, bundleId: product.bundleId };
 
   if (emailReady()) {
     const email = marketingEmail(
       student.id,
       student.email,
-      `Still thinking about ${course.courseTitle}?`,
+      `Still thinking about ${product.title}?`,
       [
         `Hi ${firstName(student.name)},`,
-        `You started enrolling in ${course.courseTitle} but the payment wasn't completed. If something went wrong at checkout, you can pick up where you left off.`,
-        'If you have a question about the course, just reply to this email.',
+        `You started enrolling in ${product.title} but the payment wasn't completed. If something went wrong at checkout, you can pick up where you left off.`,
+        `If you have a question about the ${product.bundleId ? 'courses' : 'course'}, just reply to this email.`,
       ],
       { label: 'Finish enrolling', href: link('email') }
     );
@@ -148,32 +168,39 @@ async function remind(payment: { id: string; studentId: string; courseId: string
   if (whatsappReady('reminder')) {
     rows.push(
       student.phone
-        ? { channel: 'whatsapp', to: student.phone, ...base, ...outcome(await sendWhatsApp('reminder', student.phone, [firstName(student.name), course.courseTitle, link('whatsapp')])) }
+        ? { channel: 'whatsapp', to: student.phone, ...base, ...outcome(await sendWhatsApp('reminder', student.phone, [firstName(student.name), product.title, link('whatsapp')])) }
         : { channel: 'whatsapp', ...base, status: 'skipped', error: 'No phone number' }
     );
   }
   await log(rows);
 }
 
+/** Every unpaid try at the same course or bundle by this student. */
+const sameProduct = (p: Unpaid) => ({
+  studentId: p.studentId,
+  status: { in: ['pending' as const, 'failed' as const] },
+  ...(p.bundleId ? { bundleId: p.bundleId } : { courseId: p.courseId }),
+});
+
 /** For the admin's "Send reminder" button: one unpaid checkout, now. */
 export async function sendCheckoutReminder(paymentId: string) {
   const payment = await prisma.payment.findUnique({ where: { id: paymentId }, include: { student: true } });
-  if (!payment?.studentId || !payment.courseId || !payment.student) throw new ApiError(404, 'Checkout not found');
+  const product = payment && (await productOf(payment));
+  if (!payment?.studentId || !payment.student || !product) throw new ApiError(404, 'Checkout not found');
   if (payment.status !== 'pending' && payment.status !== 'failed') throw new ApiError(409, 'This checkout is no longer unpaid');
   if (!payment.student.marketingOptIn) throw new ApiError(400, "This student hasn't asked for updates. Contact them yourself instead.");
   if (!emailReady() && !whatsappReady('reminder')) throw new ApiError(503, 'Email and WhatsApp are not set up');
-  if (await prisma.enrollment.findUnique({ where: { studentId_courseId: { studentId: payment.studentId, courseId: payment.courseId } } })) {
-    throw new ApiError(409, 'The student has enrolled since');
-  }
-  await prisma.payment.updateMany({ where: { studentId: payment.studentId, courseId: payment.courseId, status: { in: ['pending', 'failed'] } }, data: { reminderSentAt: new Date() } });
-  await remind({ id: payment.id, studentId: payment.studentId, courseId: payment.courseId });
+  if (await hasAll(payment.studentId, product.courseIds)) throw new ApiError(409, 'The student has enrolled since');
+  const unpaid = { id: payment.id, studentId: payment.studentId, courseId: payment.courseId, bundleId: payment.bundleId };
+  await prisma.payment.updateMany({ where: sameProduct(unpaid), data: { reminderSentAt: new Date() } });
+  await remind(unpaid);
 }
 
 let lastReminderCheck = 0;
 
 // Runs after requests (like the Bin purge), at most every 10 minutes, so there's
 // no cron job: opted-in students with a checkout left unpaid for an hour get one
-// reminder per course, unless they've enrolled meanwhile.
+// reminder per course or bundle, unless they've enrolled meanwhile.
 export function sendRemindersSoon() {
   const now = Date.now();
   if (now - lastReminderCheck < REMINDER_CHECK_MS || (!emailReady() && !whatsappReady('reminder'))) return;
@@ -185,20 +212,21 @@ export function sendRemindersSoon() {
         reminderSentAt: null,
         createdAt: { gte: new Date(now - REMIND_WITHIN), lte: new Date(now - REMIND_AFTER) },
         student: { marketingOptIn: true },
-        courseId: { not: null },
+        OR: [{ courseId: { not: null } }, { bundleId: { not: null } }],
       },
       orderBy: { createdAt: 'desc' },
       take: 25,
-      select: { id: true, studentId: true, courseId: true },
+      select: { id: true, studentId: true, courseId: true, bundleId: true, bundleCourseIds: true },
     });
     for (const payment of due) {
-      if (!payment.studentId || !payment.courseId) continue;
-      const pair = { studentId: payment.studentId, courseId: payment.courseId };
-      // Claims every unpaid row for this student and course, so one reminder covers repeated tries.
-      const claimed = await prisma.payment.updateMany({ where: { ...pair, status: { in: ['pending', 'failed'] }, reminderSentAt: null }, data: { reminderSentAt: new Date() } });
+      if (!payment.studentId) continue;
+      const unpaid = { id: payment.id, studentId: payment.studentId, courseId: payment.courseId, bundleId: payment.bundleId };
+      // Claims every unpaid row for this student and course (or bundle), so one reminder covers repeated tries.
+      const claimed = await prisma.payment.updateMany({ where: { ...sameProduct(unpaid), reminderSentAt: null }, data: { reminderSentAt: new Date() } });
       if (!claimed.count) continue;
-      if (await prisma.enrollment.findUnique({ where: { studentId_courseId: pair } })) continue;
-      await remind({ id: payment.id, ...pair });
+      const product = await productOf(payment);
+      if (!product || (await hasAll(payment.studentId, product.courseIds))) continue;
+      await remind(unpaid);
     }
   })().catch((error) => console.error('checkout reminders failed', error));
 }

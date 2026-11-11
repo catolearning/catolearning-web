@@ -102,11 +102,12 @@ export interface FollowUp {
   /** The latest unpaid payment's id. */
   _id: Id;
   student: { _id: Id; name: string; email: string; phone: string | null; marketingOptIn: boolean };
-  course: { _id: Id; courseTitle: string; slug: string };
+  /** The course or bundle they were buying; `path` is its public page. */
+  product: { kind: 'course' | 'bundle'; _id: Id; title: string; path: string };
   amount: number;
   couponCode: string | null;
   status: 'pending' | 'failed';
-  /** Unpaid tries at this course in the period. */
+  /** Unpaid tries at this course (or bundle) in the period. */
   attempts: number;
   createdAt: ISODate;
   reminderSentAt: ISODate | null;
@@ -128,6 +129,7 @@ export interface OutboundMessage {
   to: string;
   error: string | null;
   student: { _id: Id; name: string } | null;
+  /** The course or bundle it was about. */
   courseTitle: string | null;
   createdAt: ISODate;
 }

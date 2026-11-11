@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useCourses, type Course } from '@/features/courses';
+import { useBundles, useCourses, type Bundle, type Course } from '@/features/courses';
 import { useUndoDelete } from '@/features/bin';
 import { useCoupons, useCreateCoupon, useDeleteCoupon, useUpdateCoupon } from '@/features/marketing/queries/coupons';
 import type { Coupon, CouponInput, CouponType } from '@/features/marketing/types';
@@ -32,8 +32,9 @@ function statusOf(c: Coupon) {
   return { label: 'Active', tone: 'success' } as const;
 }
 
-const columnsFor = (courses: Course[]): Column<Coupon>[] => {
-  const titles = new Map(courses.map((c) => [c._id, c.courseTitle]));
+// A coupon's list can name courses and bundles (a bundle's id), shown by title.
+const columnsFor = (courses: Course[], bundles: Bundle[]): Column<Coupon>[] => {
+  const titles = new Map([...courses.map((c) => [c._id, c.courseTitle] as const), ...bundles.map((b) => [b._id, `${b.title} (bundle)`] as const)]);
   return [
     {
       key: 'code',
@@ -65,7 +66,7 @@ const columnsFor = (courses: Course[]): Column<Coupon>[] => {
   ];
 };
 
-const fieldsFor = (courses: Course[]): FieldSchema[] => [
+const fieldsFor = (courses: Course[], bundles: Bundle[]): FieldSchema[] => [
   { key: 'code', label: 'Code (letters, numbers, - and _; students can type it in any case)', type: 'text', required: true },
   { key: 'label', label: 'Note for yourself (e.g. "YouTube – Paper 1 playlist")', type: 'text' },
   {
@@ -83,7 +84,11 @@ const fieldsFor = (courses: Course[]): FieldSchema[] => [
     key: 'courseId',
     label: 'Course',
     type: 'select',
-    options: [{ value: ALL_COURSES, label: 'All courses' }, ...courses.map((c) => ({ value: c._id, label: c.courseTitle }))],
+    options: [
+      { value: ALL_COURSES, label: 'All courses and bundles' },
+      ...courses.map((c) => ({ value: c._id, label: c.courseTitle })),
+      ...bundles.map((b) => ({ value: b._id, label: `${b.title} (bundle)` })),
+    ],
   },
   // A text field so blank can mean unlimited (number fields start at 0).
   { key: 'maxUses', label: 'Total uses allowed (blank for unlimited)', type: 'text' },
@@ -227,14 +232,15 @@ export default function CouponsAdminView() {
 function CampaignCoupons() {
   const couponsQuery = useCoupons('campaign');
   const coursesQuery = useCourses();
+  const bundlesQuery = useBundles();
   const createCoupon = useCreateCoupon();
   const updateCoupon = useUpdateCoupon();
   const deleteCoupon = useDeleteCoupon();
   const undoDelete = useUndoDelete();
 
   return (
-    <QueryState queries={[couponsQuery, coursesQuery]}>
-      {(coupons, courses) => (
+    <QueryState queries={[couponsQuery, coursesQuery, bundlesQuery]}>
+      {(coupons, courses, bundles) => (
         <>
           <p className={styles.intro}>
             Share a code as a link and it&apos;s filled in at checkout: <code className={styles.code}>/course/&lt;course&gt;?coupon=CODE</code>. Uses and
@@ -243,8 +249,8 @@ function CampaignCoupons() {
           <CrudCollection
             noun="Coupon"
             rows={coupons}
-            columns={columnsFor(courses)}
-            fields={fieldsFor(courses)}
+            columns={columnsFor(courses, bundles)}
+            fields={fieldsFor(courses, bundles)}
             formValues={formValues}
             searchKeys={['code', 'label']}
             emptyLabel="No coupons yet. Add one to give students a discount code."

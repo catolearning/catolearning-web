@@ -3,7 +3,7 @@
 // Built on the server before the page's client code loads, so the course comes
 // from our own public API, the same way the sitemap reads it.
 import type { Metadata } from 'next';
-import type { Course } from '@/features/courses/types';
+import type { Bundle, Course } from '@/features/courses/types';
 import { calculateRating, discountedPrice } from './courseStats';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
@@ -101,3 +101,30 @@ export function courseJsonLd(course: Course) {
 
 /** JSON-LD for a <script type="application/ld+json">; "<" is escaped so text can't close the tag. */
 export const jsonLdHtml = (data: object) => JSON.stringify(data).replace(/</g, '\\u003c');
+
+/** A published bundle by slug or id, or null. */
+export async function fetchPublicBundle(idOrSlug: string): Promise<Bundle | null> {
+  const port = process.env.PORT || 3000;
+  try {
+    const res = await fetch(`http://127.0.0.1:${port}/api/bundles/${encodeURIComponent(idOrSlug)}`, { next: { revalidate: 300 } });
+    if (!res.ok) return null;
+    return (await res.json()) as Bundle | null;
+  } catch {
+    return null;
+  }
+}
+
+export function bundleMetadata(bundle: Bundle | null): Metadata {
+  if (!bundle) return { title: 'Bundle not found', robots: { index: false } };
+  const description =
+    plainText(bundle.description) || `${bundle.courses.map((c) => c.courseTitle).join(', ')}: ${bundle.courses.length} economics courses together on CatoLearning.`;
+  const url = `/bundles/${bundle.slug}`;
+  const image = bundle.courses[0] && { url: bundle.courses[0].courseThumbnail, alt: bundle.title };
+  return {
+    title: bundle.title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { type: 'website', siteName: 'CatoLearning', locale: 'en_IN', url, title: bundle.title, description, ...(image && { images: [image] }) },
+    twitter: { card: image ? 'summary_large_image' : 'summary', title: bundle.title, description, ...(image && { images: [image.url] }) },
+  };
+}

@@ -85,6 +85,13 @@ export const keys = {
     all: ['marketing'] as const,
     report: (days: string) => ['marketing', 'report', days] as const,
   },
+  bundles: {
+    all: ['bundles'] as const,
+    list: ['bundles', 'list'] as const,
+    /** Bundles that include a course, for its page. */
+    withCourse: (courseId: string) => ['bundles', 'withCourse', courseId] as const,
+    detail: (idOrSlug: string) => ['bundles', 'detail', idOrSlug] as const,
+  },
   campaigns: {
     all: ['campaigns'] as const,
     list: ['campaigns', 'list'] as const,

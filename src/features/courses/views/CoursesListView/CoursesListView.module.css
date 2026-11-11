@@ -344,3 +344,27 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+.bundles {
+  margin-top: 40px;
+}
+
+.bundlesTitle {
+  margin-bottom: 16px;
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  font-weight: 600;
+  color: var(--color-gray-900);
+}
+
+.bundleGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 1024px) {
+  .bundleGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

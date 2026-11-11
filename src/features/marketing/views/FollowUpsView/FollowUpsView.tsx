@@ -22,9 +22,9 @@ const PERIODS = [
 type Row = FollowUp & { studentName: string; studentEmail: string; courseTitle: string };
 
 const firstName = (name: string) => name.trim().split(/\s+/)[0] || 'there';
-const courseUrl = (row: FollowUp) => `${window.location.origin}/course/${row.course.slug}`;
+const productUrl = (row: FollowUp) => `${window.location.origin}${row.product.path}`;
 const personalNote = (row: FollowUp) =>
-  `Hi ${firstName(row.student.name)}, this is the CatoLearning team. You started enrolling in ${row.course.courseTitle} but the payment didn't go through. Did something go wrong, or can I answer any questions? ${courseUrl(row)}`;
+  `Hi ${firstName(row.student.name)}, this is the CatoLearning team. You started enrolling in ${row.product.title} but the payment didn't go through. Did something go wrong, or can I answer any questions? ${productUrl(row)}`;
 
 function Contact({ row, channels }: { row: Row; channels: MessageChannels }) {
   const toast = useToast();
@@ -42,7 +42,7 @@ function Contact({ row, channels }: { row: Row; channels: MessageChannels }) {
       )}
       <a
         className={styles.action}
-        href={`mailto:${row.student.email}?subject=${encodeURIComponent(`Your ${row.course.courseTitle} enrollment`)}&body=${encodeURIComponent(personalNote(row))}`}
+        href={`mailto:${row.student.email}?subject=${encodeURIComponent(`Your ${row.product.title} enrollment`)}&body=${encodeURIComponent(personalNote(row))}`}
       >
         Email
       </a>
@@ -77,7 +77,7 @@ const columnsFor = (channels: MessageChannels): Column<Row>[] => [
     label: 'Course',
     render: (row) => (
       <span className={styles.stack}>
-        <span>{row.course.courseTitle}</span>
+        <span>{row.product.kind === 'bundle' ? `${row.product.title} (bundle)` : row.product.title}</span>
         <span className={styles.secondary}>{`${formatCurrency(row.amount)}${row.couponCode ? ` with ${row.couponCode}` : ''}`}</span>
       </span>
     ),
@@ -116,7 +116,7 @@ export default function FollowUpsView() {
     <div className={styles.page}>
       <div className={styles.toolbar}>
         <p className={styles.intro}>
-          Students who started paying for a course and didn&apos;t finish. Students who opted in to updates also get one reminder automatically, an hour after leaving.
+          Students who started paying for a course or bundle and didn&apos;t finish. Students who opted in to updates also get one reminder automatically, an hour after leaving.
         </p>
         <label htmlFor="follow-up-period" className="sr-only">
           Period
@@ -137,7 +137,7 @@ export default function FollowUpsView() {
             )}
             <CollectionTable
               columns={columnsFor(channels)}
-              rows={followUps.map((f) => ({ ...f, studentName: f.student.name, studentEmail: f.student.email, courseTitle: f.course.courseTitle }))}
+              rows={followUps.map((f) => ({ ...f, studentName: f.student.name, studentEmail: f.student.email, courseTitle: f.product.title }))}
               searchKeys={['studentName', 'studentEmail', 'courseTitle']}
               emptyLabel="No unfinished checkouts in this period."
             />

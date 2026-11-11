@@ -268,13 +268,42 @@ export const ratingInput = z.object({ rating: z.number().int().min(1).max(5) });
 
 export const enrollmentInput = z.object({ studentId: z.string(), courseId: z.string() });
 
-export const paymentInput = z.object({
+// A payment is for a course or a bundle (one of the two).
+const paymentFields = {
   studentId: z.string(),
-  courseId: z.string(),
+  courseId: z.string().min(1).optional(),
+  bundleId: z.string().min(1).optional(),
   amount: z.number().nonnegative(),
   status: z.enum(['paid', 'pending', 'refunded', 'failed']),
   method: z.enum(['card', 'upi', 'netbanking']),
+};
+const oneProduct = (p: { courseId?: string; bundleId?: string }) => !(p.courseId && p.bundleId);
+export const paymentInput = z
+  .object(paymentFields)
+  .refine((p) => oneProduct(p) && Boolean(p.courseId || p.bundleId), { message: 'Pick a course or a bundle' });
+export const paymentPatch = z.object(paymentFields).partial().refine(oneProduct, { message: 'Pick a course or a bundle' });
+
+// Several courses sold together. Publishing needs at least two published courses (checked in the route).
+const bundleFields = {
+  title: z.string().trim().min(1, 'Give the bundle a title').max(120),
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .max(80)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and single dashes in the URL'),
+  description: z.string().trim().max(2000),
+  price: z.number().positive('The bundle needs a price').max(1e7),
+  courseIds: z.array(z.string()).max(30),
+  isPublished: z.boolean(),
+};
+export const bundleInput = z.object({
+  ...bundleFields,
+  slug: bundleFields.slug.optional(),
+  description: bundleFields.description.default(''),
+  isPublished: bundleFields.isPublished.default(false),
 });
+export const bundlePatch = z.object(bundleFields).partial();
 
 export const libraryInput = z.object({ name: z.string().trim().min(1) });
 export const libraryPatch = z.object({ name: z.string().trim().min(1), videoIds: z.array(z.string()) }).partial();

@@ -26,17 +26,21 @@ export const normalizeCode = (code: string | null | undefined) => (code ?? '').t
 
 type Priced = { listPrice: number; amount: number; coupon: Coupon | null };
 
+/** What's being bought: a course at its own price, or a bundle (at its price for this student). */
+export type PricedItem = { kind: 'course' | 'bundle'; id: string; listPrice: number };
+export const courseItem = (course: { id: string; coursePrice: number; discount: number }): PricedItem => ({ kind: 'course', id: course.id, listPrice: discountedPrice(course) });
+
 export async function priceWithCoupon(
-  course: { id: string; coursePrice: number; discount: number },
+  item: PricedItem,
   rawCode: string | null | undefined,
   // Null for a signed-out visitor checking a code on the course page: the
   // per-student rules then wait for checkout, which always passes the student.
   studentId: string | null
 ): Promise<Priced> {
-  const listPrice = round2(discountedPrice(course));
+  const listPrice = round2(item.listPrice);
   const code = normalizeCode(rawCode);
   if (!code) return { listPrice, amount: listPrice, coupon: null };
-  if (listPrice <= MIN_AMOUNT) throw new ApiError(400, "This course's price can't be lowered further");
+  if (listPrice <= MIN_AMOUNT) throw new ApiError(400, "This price can't be lowered further");
 
   const coupon = await prisma.coupon.findUnique({ where: { code } });
   const now = new Date();
@@ -45,8 +49,9 @@ export async function priceWithCoupon(
   if (studentId && coupon.referrerId === studentId) throw new ApiError(400, 'Share your referral code with friends; it can’t be used on your own purchases');
   if (coupon.startsAt && coupon.startsAt > now) throw new ApiError(400, `${code} isn't active yet`);
   if (coupon.expiresAt && coupon.expiresAt < now) throw new ApiError(400, `${code} has expired`);
+  // A coupon's list can name courses and bundles; empty means everything.
   const courseIds = idList(coupon.courseIds);
-  if (courseIds.length && !courseIds.includes(course.id)) throw new ApiError(400, `${code} doesn't apply to this course`);
+  if (courseIds.length && !courseIds.includes(item.id)) throw new ApiError(400, `${code} doesn't apply to this ${item.kind}`);
 
   const [used, usedByStudent, boughtBefore] = await Promise.all([
     coupon.maxUses == null ? 0 : prisma.payment.count({ where: { couponId: coupon.id, status: 'paid' } }),

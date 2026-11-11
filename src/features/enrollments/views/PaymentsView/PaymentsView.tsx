@@ -1,6 +1,6 @@
 'use client';
 
-import { useCourses, type Course } from '@/features/courses';
+import { useBundles, useCourses, type Bundle, type Course } from '@/features/courses';
 import { useCreatePayment, useDeletePayment, usePayments, useUpdatePayment } from '@/features/enrollments/queries/payments';
 import { useStudents, type Student } from '@/features/people';
 import { formatCurrency, formatDate } from '@/shared/lib/format';
@@ -41,7 +41,11 @@ const COLUMNS: Column<Payment>[] = [
         <span className={styles.secondary}>—</span>
       ),
   },
-  { key: 'course', label: 'Course', render: (row) => row.course?.courseTitle ?? 'Unknown course' },
+  {
+    key: 'course',
+    label: 'Course',
+    render: (row) => (row.bundleId ? `${row.bundle?.title ?? 'Deleted bundle'} (bundle)` : (row.course?.courseTitle ?? 'Unknown course')),
+  },
   {
     key: 'amount',
     label: 'Amount',
@@ -67,9 +71,18 @@ const COLUMNS: Column<Payment>[] = [
   { key: 'createdAt', label: 'Date', render: (row) => formatDate(row.createdAt) },
 ];
 
-const fieldsFor = (students: Student[], courses: Course[]): FieldSchema[] => [
+// A bundle is picked in the same list; its value is "bundle:<id>".
+const BUNDLE = 'bundle:';
+
+const fieldsFor = (students: Student[], courses: Course[], bundles: Bundle[]): FieldSchema[] => [
   { key: 'studentId', label: 'Student', type: 'select', required: true, options: students.map((s) => ({ value: s._id, label: s.name })) },
-  { key: 'courseId', label: 'Course', type: 'select', required: true, options: courses.map((c) => ({ value: c._id, label: c.courseTitle })) },
+  {
+    key: 'courseId',
+    label: 'Course or bundle (a paid bundle enrolls the student in each of its courses)',
+    type: 'select',
+    required: true,
+    options: [...courses.map((c) => ({ value: c._id, label: c.courseTitle })), ...bundles.map((b) => ({ value: `${BUNDLE}${b._id}`, label: `${b.title} (bundle)` }))],
+  },
   { key: 'amount', label: 'Amount', type: 'number', required: true },
   { key: 'status', label: 'Status', type: 'select', required: true, options: STATUS_OPTIONS },
   { key: 'method', label: 'Method', type: 'select', required: true, options: METHOD_OPTIONS },
@@ -77,7 +90,7 @@ const fieldsFor = (students: Student[], courses: Course[]): FieldSchema[] => [
 
 const toInput = (values: FormValues): PaymentInput => ({
   studentId: String(values.studentId),
-  courseId: String(values.courseId),
+  ...(String(values.courseId).startsWith(BUNDLE) ? { bundleId: String(values.courseId).slice(BUNDLE.length) } : { courseId: String(values.courseId) }),
   amount: Number(values.amount),
   status: values.status as PaymentStatus,
   method: values.method as PaymentMethod,
@@ -87,18 +100,20 @@ export default function PaymentsView() {
   const paymentsQuery = usePayments();
   const studentsQuery = useStudents();
   const coursesQuery = useCourses();
+  const bundlesQuery = useBundles();
   const createPayment = useCreatePayment();
   const updatePayment = useUpdatePayment();
   const deletePayment = useDeletePayment();
 
   return (
-    <QueryState queries={[paymentsQuery, studentsQuery, coursesQuery]}>
-      {(payments, students, courses) => (
+    <QueryState queries={[paymentsQuery, studentsQuery, coursesQuery, bundlesQuery]}>
+      {(payments, students, courses, bundles) => (
         <CrudCollection
           noun="Payment"
           rows={payments}
           columns={COLUMNS}
-          fields={fieldsFor(students, courses)}
+          fields={fieldsFor(students, courses, bundles)}
+          formValues={(p) => (p ? { courseId: p.bundleId ? `${BUNDLE}${p.bundleId}` : p.courseId } : {})}
           emptyLabel="No payments yet."
           onCreate={(values) => createPayment.mutateAsync(toInput(values))}
           onUpdate={(id, values) => updatePayment.mutateAsync({ id, input: toInput(values) })}

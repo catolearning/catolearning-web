@@ -1,0 +1,108 @@
+.card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  background: var(--color-white);
+  border: 1px solid rgb(107 114 128 / 0.3);
+  border-radius: var(--radius-lg);
+  transition: var(--transition);
+}
+
+.card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.thumbs {
+  position: relative;
+  flex-shrink: 0;
+  width: 128px;
+  height: 84px;
+}
+
+/* Fanned like a stack of covers; the first course on top. */
+.thumb {
+  position: absolute;
+  width: 104px;
+  height: auto;
+  border: 2px solid var(--color-white);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+}
+
+.thumb:nth-child(1) {
+  top: 0;
+  left: 0;
+  z-index: 3;
+}
+
+.thumb:nth-child(2) {
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+}
+
+.thumb:nth-child(3) {
+  top: 24px;
+  left: 24px;
+  z-index: 1;
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+}
+
+.body > * + * {
+  margin-top: 4px;
+}
+
+.kicker {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--color-blue-600);
+}
+
+.title {
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: 600;
+  color: var(--color-gray-800);
+}
+
+.courses {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-gray-500);
+}
+
+.price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: 600;
+  color: var(--color-gray-800);
+}
+
+.original {
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--color-gray-500);
+  text-decoration: line-through;
+}
+
+.saving {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-green-700);
+}

@@ -5,19 +5,22 @@ import { usePreviewCoupon } from '@/features/marketing/queries/coupons';
 import type { CouponPreview } from '@/features/marketing/types';
 import { storedCoupon } from '@/shared/lib/attribution';
 
-// A coupon for one course, as the course and checkout pages hold it: what's
+// A coupon for one course (or bundle: { bundle: true }), as the course, bundle and checkout pages hold it: what's
 // applied, the last error, and apply/remove. On arrival it tries the code from
 // this page's link (?coupon=), else one remembered from the link the visitor
 // first came by (a friend's referral link). Only a code typed in or in this
 // page's link shows an error; a remembered one fails quietly. The server
 // prices it again at checkout.
-export function useCouponFromLink(courseId: string, { enabled = true, linkCode }: { enabled?: boolean; linkCode?: string } = {}) {
+export function useCouponFromLink(
+  id: string,
+  { enabled = true, linkCode, bundle = false }: { enabled?: boolean; linkCode?: string; bundle?: boolean } = {}
+) {
   const preview = usePreviewCoupon();
   const [coupon, setCoupon] = useState<CouponPreview | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const check = (code: string, quiet: boolean) =>
-    preview.mutate({ courseId, code }, { onSuccess: setCoupon, onError: (e) => !quiet && setError(e.message) });
+    preview.mutate({ item: bundle ? { bundleId: id } : { courseId: id }, code }, { onSuccess: setCoupon, onError: (e) => !quiet && setError(e.message) });
 
   const tried = useRef(false);
   useEffect(() => {

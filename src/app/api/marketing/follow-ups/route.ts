@@ -1,22 +1,28 @@
 import { z } from 'zod';
 import type { FollowUp, FollowUpList } from '@/features/marketing/types';
-import { prisma } from '@/server/db';
+import { idList, prisma } from '@/server/db';
 import { route, searchParams } from '@/server/guard';
 import { channelStatus } from '@/server/messaging';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// Students who started paying for a course in the last ?days= (default 14) and
+// Students who started paying for a course or bundle in the last ?days= (default 14) and
 // haven't got it: one row per student and course, the latest try first.
 export const GET = route(
   async (req): Promise<FollowUpList> => {
     const days = z.coerce.number().int().min(1).max(365).catch(14).parse(searchParams(req).get('days') ?? 14);
     const unpaid = await prisma.payment.findMany({
-      where: { status: { in: ['pending', 'failed'] }, createdAt: { gte: new Date(Date.now() - days * DAY_MS) }, studentId: { not: null }, courseId: { not: null } },
+      where: {
+        status: { in: ['pending', 'failed'] },
+        createdAt: { gte: new Date(Date.now() - days * DAY_MS) },
+        studentId: { not: null },
+        OR: [{ courseId: { not: null } }, { bundleId: { not: null } }],
+      },
       orderBy: { createdAt: 'desc' },
       include: {
         student: { select: { id: true, name: true, email: true, phone: true, marketingOptIn: true, enrollments: { select: { courseId: true } } } },
         course: { select: { id: true, courseTitle: true, slug: true } },
+        bundle: { select: { id: true, title: true, slug: true, courseIds: true } },
       },
     });
     // A phone number from an earlier Razorpay payment helps when the student never gave one.
@@ -31,8 +37,17 @@ export const GET = route(
 
     const rows = new Map<string, FollowUp>();
     for (const p of unpaid) {
-      if (!p.student || !p.course || p.student.enrollments.some((e) => e.courseId === p.courseId)) continue;
-      const key = `${p.studentId}:${p.courseId}`;
+      const product: FollowUp['product'] | null = p.course
+        ? { kind: 'course', _id: p.course.id, title: p.course.courseTitle, path: `/course/${p.course.slug}` }
+        : p.bundle
+          ? { kind: 'bundle', _id: p.bundle.id, title: p.bundle.title, path: `/bundles/${p.bundle.slug}` }
+          : null;
+      if (!p.student || !product) continue;
+      // Gone from the list once they have it: the course, or every course in the bundle.
+      const owned = new Set(p.student.enrollments.map((e) => e.courseId));
+      const needs = p.course ? [p.course.id] : idList(p.bundle!.courseIds);
+      if (needs.every((id) => owned.has(id))) continue;
+      const key = `${p.studentId}:${product._id}`;
       const row = rows.get(key);
       if (row) {
         row.attempts += 1;
@@ -48,7 +63,7 @@ export const GET = route(
           phone: p.student.phone ?? payerPhone.get(p.student.id) ?? null,
           marketingOptIn: p.student.marketingOptIn,
         },
-        course: { _id: p.course.id, courseTitle: p.course.courseTitle, slug: p.course.slug },
+        product,
         amount: p.amount,
         couponCode: p.couponCode,
         status: p.status as FollowUp['status'],

@@ -8,7 +8,7 @@ import { useApiMutation } from '@/shared/query/useApiMutation';
 // Enrollment and payment writes (payments reuse this list) change
 // student/course counts, each other's rows (enrollment.paymentStatus) and
 // both dashboards.
-export const ENROLLMENT_AFFECTED = [keys.enrollments.all, keys.payments.all, keys.students.all, keys.courses.all, keys.dashboard.all];
+export const ENROLLMENT_AFFECTED = [keys.enrollments.all, keys.payments.all, keys.students.all, keys.courses.all, keys.dashboard.all, keys.bundles.all];
 
 export const useEnrollments = () => useQuery({ queryKey: keys.enrollments.list, queryFn: enrollmentsService.listEnrollments });
 
@@ -34,9 +34,10 @@ export function useMyEnrollments() {
   return { ...query, isEnrolledIn: (courseId: string) => courseIds.has(courseId) };
 }
 
+// Buying changes bundle prices too (owned courses come off) and coupon uses.
 export const useCheckout = () =>
   useApiMutation(
-    ({ courseId, method, couponCode }: { courseId: string; method: PaymentMethod; couponCode?: string }) =>
-      enrollmentsService.checkout(courseId, method, couponCode),
-    [...ENROLLMENT_AFFECTED, keys.coupons.all]
+    ({ item, method, couponCode }: { item: { courseId: string } | { bundleId: string }; method: PaymentMethod; couponCode?: string }) =>
+      enrollmentsService.checkout(item, method, couponCode),
+    [...ENROLLMENT_AFFECTED, keys.coupons.all, keys.bundles.all]
   );

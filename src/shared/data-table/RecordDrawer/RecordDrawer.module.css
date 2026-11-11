@@ -1,3 +1,50 @@
 .body {
   gap: 16px;
 }
+
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-sm);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-800);
+  cursor: pointer;
+}
+
+.check:hover {
+  background: var(--color-gray-50);
+}
+
+.check input {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-primary);
+}
+
+/* Where the course comes in the bundle (the order they were ticked). */
+.order {
+  margin-left: auto;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--color-gray-100);
+  font-size: var(--text-xs);
+  line-height: 20px;
+  text-align: center;
+  color: var(--color-gray-800);
+}

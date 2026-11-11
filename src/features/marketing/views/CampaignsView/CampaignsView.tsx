@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCourses, type Course } from '@/features/courses';
+import { useBundles, useCourses, type Bundle, type Course } from '@/features/courses';
 import { useUndoDelete } from '@/features/bin';
 import { useCampaigns, useCreateCampaign, useDeleteCampaign, useUpdateCampaign } from '@/features/marketing/queries/campaigns';
 import { useCoupons } from '@/features/marketing/queries/coupons';
@@ -47,7 +47,7 @@ const COLUMNS: Column<Campaign>[] = [
   { key: 'return', label: 'Return', render: (row) => <span className={styles.nowrap}>{formatReturn(returnOnSpend(row.stats))}</span> },
 ];
 
-const fieldsFor = (courses: Course[], coupons: Coupon[]): FieldSchema[] => [
+const fieldsFor = (courses: Course[], bundles: Bundle[], coupons: Coupon[]): FieldSchema[] => [
   { key: 'name', label: 'Name (e.g. "Paper 1 – Instagram – December")', type: 'text', required: true },
   { key: 'slug', label: 'Link name, shown in the link as utm_campaign (blank: made from the name)', type: 'text' },
   { key: 'source', label: 'Where it runs', type: 'select', required: true, options: SOURCES },
@@ -62,6 +62,7 @@ const fieldsFor = (courses: Course[], coupons: Coupon[]): FieldSchema[] => [
       { value: '/course-list', label: 'All courses' },
       { value: '/mock-tests', label: 'Free mock tests' },
       ...courses.filter((c) => c.isPublished || c.isComingSoon).map((c) => ({ value: `/course/${c.slug}`, label: c.courseTitle })),
+      ...bundles.filter((b) => b.isPublished).map((b) => ({ value: `/bundles/${b.slug}`, label: `${b.title} (bundle)` })),
     ],
   },
   {
@@ -117,14 +118,15 @@ export default function CampaignsView() {
   const campaignsQuery = useCampaigns();
   const coursesQuery = useCourses();
   const couponsQuery = useCoupons('campaign');
+  const bundlesQuery = useBundles();
   const createCampaign = useCreateCampaign();
   const updateCampaign = useUpdateCampaign();
   const deleteCampaign = useDeleteCampaign();
   const undoDelete = useUndoDelete();
 
   return (
-    <QueryState queries={[campaignsQuery, coursesQuery, couponsQuery]}>
-      {(campaigns, courses, coupons) => {
+    <QueryState queries={[campaignsQuery, coursesQuery, couponsQuery, bundlesQuery]}>
+      {(campaigns, courses, coupons, bundles) => {
         const spend = campaigns.reduce((sum, c) => sum + c.stats.spend, 0);
         const revenue = campaigns.reduce((sum, c) => sum + c.stats.revenue, 0);
         const sales = campaigns.reduce((sum, c) => sum + c.stats.sales, 0);
@@ -156,7 +158,7 @@ export default function CampaignsView() {
               noun="Campaign"
               rows={campaigns}
               columns={COLUMNS}
-              fields={fieldsFor(courses, coupons)}
+              fields={fieldsFor(courses, bundles, coupons)}
               formValues={formValues}
               searchKeys={['name', 'slug', 'source']}
               emptyLabel="No campaigns yet. Add one for your next ad, post or poster."

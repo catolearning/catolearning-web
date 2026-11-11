@@ -99,3 +99,29 @@ export interface PlatformStats {
   ratingCount: number;
   averageRating: string;
 }
+
+/** Several courses sold together at one price (/bundles/<slug>). */
+export interface Bundle {
+  _id: Id;
+  title: string;
+  slug: string;
+  /** Plain text. */
+  description: string;
+  price: number;
+  /** Its courses in order (admins: whatever was picked, published or not). */
+  courseIds: Id[];
+  isPublished: boolean;
+  createdAt: ISODate;
+  /** Its courses, in order. The public sees only listed ones. */
+  courses: Course[];
+  /** What the courses cost bought one by one (after their own discounts). */
+  separatePrice: number;
+  /** For a signed-in student: the courses they already have, and the price with those taken off. */
+  ownedCourseIds: Id[];
+  myPrice: number;
+}
+
+export type BundleInput = Pick<Bundle, 'title' | 'description' | 'price' | 'courseIds' | 'isPublished'> & {
+  /** Empty or missing: made from the title. */
+  slug?: string;
+};

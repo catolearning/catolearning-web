@@ -31,11 +31,24 @@ async function mockTestSlugs(): Promise<string[]> {
   }
 }
 
+async function bundleSlugs(): Promise<string[]> {
+  const port = process.env.PORT || 3000;
+  try {
+    const res = await fetch(`http://127.0.0.1:${port}/api/bundles`, { next: { revalidate: 3600 } });
+    if (!res.ok) return [];
+    const bundles: { slug: string }[] = await res.json();
+    return bundles.map((bundle) => bundle.slug).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [courseSlugs, testSlugs] = await Promise.all([listedCourseSlugs(), mockTestSlugs()]);
+  const [courseSlugs, testSlugs, bundles] = await Promise.all([listedCourseSlugs(), mockTestSlugs(), bundleSlugs()]);
   return [
     ...STATIC_PAGES.map((path) => ({ url: `${SITE_URL}${path}`, changeFrequency: 'weekly' as const, priority: path ? 0.5 : 1 })),
     ...courseSlugs.map((slug) => ({ url: `${SITE_URL}/course/${slug}`, changeFrequency: 'weekly' as const, priority: 0.8 })),
+    ...bundles.map((slug) => ({ url: `${SITE_URL}/bundles/${slug}`, changeFrequency: 'weekly' as const, priority: 0.8 })),
     ...testSlugs.map((slug) => ({ url: `${SITE_URL}/mock-tests/${slug}`, changeFrequency: 'weekly' as const, priority: 0.6 })),
   ];
 }

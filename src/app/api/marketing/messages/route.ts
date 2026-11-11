@@ -12,8 +12,12 @@ export const GET = route(
       prisma.user.count({ where: { ...optedIn, phone: { not: null } } }),
       prisma.outboundMessage.findMany({ orderBy: { createdAt: 'desc' }, take: 200, include: { user: { select: { id: true, name: true } } } }),
     ]);
-    const courseIds = [...new Set(rows.map((r) => r.courseId).filter((id): id is string => Boolean(id)))];
-    const courses = new Map((await prisma.course.findMany({ where: { id: { in: courseIds } }, select: { id: true, courseTitle: true } })).map((c) => [c.id, c.courseTitle]));
+    const idsOf = (key: 'courseId' | 'bundleId') => [...new Set(rows.map((r) => r[key]).filter((id): id is string => Boolean(id)))];
+    const [courseRows, bundleRows] = await Promise.all([
+      prisma.course.findMany({ where: { id: { in: idsOf('courseId') } }, select: { id: true, courseTitle: true } }),
+      prisma.bundle.findMany({ where: { id: { in: idsOf('bundleId') } }, select: { id: true, title: true } }),
+    ]);
+    const titles = new Map([...courseRows.map((c) => [c.id, c.courseTitle] as const), ...bundleRows.map((b) => [b.id, b.title] as const)]);
     const messages: OutboundMessage[] = rows.map((r) => ({
       _id: r.id,
       channel: r.channel,
@@ -22,7 +26,7 @@ export const GET = route(
       to: r.to,
       error: r.error,
       student: r.user ? { _id: r.user.id, name: r.user.name ?? '' } : null,
-      courseTitle: r.courseId ? (courses.get(r.courseId) ?? null) : null,
+      courseTitle: titles.get(r.courseId ?? r.bundleId ?? '') ?? null,
       createdAt: r.createdAt.toISOString(),
     }));
     return { channels: channelStatus(), optedIn: optedInCount, optedInWithPhone, messages };

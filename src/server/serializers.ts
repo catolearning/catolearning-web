@@ -1,7 +1,8 @@
 import 'server-only';
+import { coursesGrantedBy } from './bundles';
 import { ApiError } from '@/api/errors';
 import { assets } from '@/assets/assets';
-import type { Course, Lesson, Module } from '@/features/courses/types';
+import type { Bundle, Course, Lesson, Module } from '@/features/courses/types';
 import type { Enrollment, Payment, PaymentStatus } from '@/features/enrollments/types';
 import type { CaptionTrack, ChapterMarker, Library, Video } from '@/features/library/types';
 import type { Testimonial } from '@/features/home/types';
@@ -144,16 +145,21 @@ export const toStudent = (row: Prisma.UserGetPayload<{ include: typeof studentIn
 export const enrollmentInclude = { student: true, course: { select: { id: true, courseTitle: true } } } satisfies Prisma.EnrollmentInclude;
 type EnrollmentRow = Prisma.EnrollmentGetPayload<{ include: typeof enrollmentInclude }>;
 
-// Joins each enrollment to the latest payment for the same student + course.
+// Joins each enrollment to the latest payment that covers the same student +
+// course: one for the course itself, or for a bundle that included it.
 export async function toEnrollments(rows: EnrollmentRow[]): Promise<Enrollment[]> {
+  const studentIds = [...new Set(rows.map((e) => e.studentId))];
   const payments = rows.length
     ? await prisma.payment.findMany({
-        where: { OR: rows.map((e) => ({ studentId: e.studentId, courseId: e.courseId })) },
+        where: {
+          OR: [...rows.map((e) => ({ studentId: e.studentId, courseId: e.courseId })), { studentId: { in: studentIds }, bundleId: { not: null } }],
+        },
         orderBy: { createdAt: 'asc' },
-        select: { studentId: true, courseId: true, status: true },
+        select: { studentId: true, courseId: true, bundleCourseIds: true, status: true },
       })
     : [];
-  const statusOf = new Map(payments.map((p) => [`${p.studentId}:${p.courseId}`, p.status as PaymentStatus]));
+  const statusOf = new Map<string, PaymentStatus>();
+  for (const p of payments) for (const courseId of coursesGrantedBy(p)) statusOf.set(`${p.studentId}:${courseId}`, p.status as PaymentStatus);
   return rows.map((row) => ({
     _id: row.id,
     studentId: row.studentId,
@@ -167,7 +173,7 @@ export async function toEnrollments(rows: EnrollmentRow[]): Promise<Enrollment[]
 
 export const toEnrollment = async (row: EnrollmentRow) => (await toEnrollments([row]))[0];
 
-export const paymentInclude = enrollmentInclude satisfies Prisma.PaymentInclude;
+export const paymentInclude = { ...enrollmentInclude, bundle: { select: { id: true, title: true } } } satisfies Prisma.PaymentInclude;
 
 export const toPayment = (row: Prisma.PaymentGetPayload<{ include: typeof paymentInclude }>): Payment => ({
   _id: row.id,
@@ -186,6 +192,8 @@ export const toPayment = (row: Prisma.PaymentGetPayload<{ include: typeof paymen
   createdAt: row.createdAt.toISOString(),
   student: person(row.student),
   course: courseSummary(row.course),
+  bundleId: row.bundleId,
+  bundle: row.bundle ? { _id: row.bundle.id, title: row.bundle.title } : null,
 });
 
 // uses and revenue come from paid payments (see couponStats in the coupons routes).
@@ -479,4 +487,29 @@ export const toCampaign = (
   couponCode: row.coupon?.code ?? null,
   createdAt: row.createdAt.toISOString(),
   stats,
+});
+
+// ---- Bundles ----------------------------------------------------------------
+
+type BundleRow = Prisma.BundleGetPayload<object>;
+
+/** `courses` are already serialized and in order; `pricing` is for a signed-in student. */
+export const toBundle = (
+  row: BundleRow,
+  courses: Course[],
+  separatePrice: number,
+  pricing: { ownedCourseIds: string[]; price: number } = { ownedCourseIds: [], price: row.price }
+): Bundle => ({
+  _id: row.id,
+  title: row.title,
+  slug: row.slug,
+  description: row.description,
+  price: row.price,
+  courseIds: idList(row.courseIds),
+  isPublished: row.isPublished,
+  createdAt: row.createdAt.toISOString(),
+  courses,
+  separatePrice,
+  ownedCourseIds: pricing.ownedCourseIds,
+  myPrice: pricing.price,
 });

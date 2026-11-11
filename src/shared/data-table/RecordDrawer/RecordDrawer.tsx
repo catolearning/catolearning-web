@@ -17,9 +17,10 @@ export type FormValues = Record<string, FieldValue>;
 export interface FieldSchema {
   key: string;
   label: string;
-  type?: 'text' | 'email' | 'number' | 'date' | 'textarea' | 'select' | 'toggle' | 'image';
+  /** 'checklist': several options, kept as ids joined by commas in the order they were ticked. */
+  type?: 'text' | 'email' | 'number' | 'date' | 'textarea' | 'select' | 'toggle' | 'image' | 'checklist';
   required?: boolean;
-  /** For type 'select'. */
+  /** For type 'select' and 'checklist'. */
   options?: { value: string; label: string }[];
   /** For type 'image': uploads the file and resolves to its URL. */
   upload?: (file: File) => Promise<string>;
@@ -46,6 +47,21 @@ function FieldControl({ field, value, onChange }: FieldControlProps) {
           ))}
         </Select>
       );
+    case 'checklist': {
+      const picked = String(value).split(',').filter(Boolean);
+      const toggle = (id: string, on: boolean) => onChange((on ? [...picked, id] : picked.filter((p) => p !== id)).join(','));
+      return (
+        <div role="group" aria-label={field.label} className={styles.checklist}>
+          {field.options?.map((opt) => (
+            <label key={opt.value} className={styles.check}>
+              <input type="checkbox" checked={picked.includes(opt.value)} onChange={(e) => toggle(opt.value, e.target.checked)} />
+              <span>{opt.label}</span>
+              {picked.includes(opt.value) && <span className={styles.order}>{picked.indexOf(opt.value) + 1}</span>}
+            </label>
+          ))}
+        </div>
+      );
+    }
     case 'textarea':
       return <Textarea value={String(value)} required={field.required} onChange={(e) => onChange(e.target.value)} rows={4} />;
     case 'toggle':

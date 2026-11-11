@@ -4,6 +4,9 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useCourses } from '@/features/courses/queries/courses';
 import CourseCard from '@/features/courses/components/CourseCard';
+import BundleCard from '@/features/courses/components/BundleCard';
+import { useBundles } from '@/features/courses/queries/bundles';
+import { ownsWholeBundle } from '@/features/courses/lib/bundles';
 import { findCourses, hasFreePreview, SORT_LABELS, type SortKey } from '@/features/courses/lib/courseFinder';
 import ErrorState from '@/shared/ui/ErrorState';
 import cx from '@/shared/lib/cx';
@@ -156,8 +159,29 @@ const CoursesListView = ({ input }: { input?: string }) => {
           </button>
         </div>
       )}
+
+      {/* After the courses, so arriving late never moves them. */}
+      {!filtered && <Bundles />}
     </div>
   );
 };
 
 export default CoursesListView;
+
+// "Save with a bundle": published bundles the student doesn't already have in full.
+function Bundles() {
+  const bundles = (useBundles().data ?? []).filter((b) => !ownsWholeBundle(b));
+  if (!bundles.length) return null;
+  return (
+    <section className={styles.bundles} aria-labelledby="bundles-heading">
+      <h2 id="bundles-heading" className={styles.bundlesTitle}>
+        Save with a bundle
+      </h2>
+      <div className={styles.bundleGrid}>
+        {bundles.map((b) => (
+          <BundleCard key={b._id} bundle={b} />
+        ))}
+      </div>
+    </section>
+  );
+}

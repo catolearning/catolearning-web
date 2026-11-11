@@ -10,6 +10,7 @@ import {
   IconFile,
   IconFollowUp,
   IconMail,
+  IconBundle,
   IconCampaign,
   IconChart,
   IconLogs,
@@ -27,6 +28,7 @@ import type { NavItem } from '../PanelSidebar';
 const NAV_ITEMS: NavItem[] = [
   { name: 'Dashboard', path: '/admin', icon: IconDashboard, exact: true },
   { name: 'Courses', path: '/admin/courses', icon: IconCourses },
+  { name: 'Bundles', path: '/admin/bundles', icon: IconBundle },
   { name: 'Video Library', path: '/admin/library', icon: IconVideo },
   { name: 'File Library', path: '/admin/files', icon: IconFile },
   { name: 'Mock Tests', path: '/admin/mock-tests', icon: IconTests },
@@ -48,6 +50,7 @@ const NAV_ITEMS: NavItem[] = [
 const PAGE_TITLES: Record<string, string> = {
   '/admin': 'Dashboard',
   '/admin/courses': 'Courses',
+  '/admin/bundles': 'Bundles',
   '/admin/library': 'Video Library',
   '/admin/files': 'File Library',
   '/admin/mock-tests': 'Mock Tests',

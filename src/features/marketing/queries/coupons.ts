@@ -18,7 +18,8 @@ export const useUpdateCoupon = () =>
 export const useDeleteCoupon = () => useApiMutation(couponsService.deleteCoupon, [...AFFECTED, keys.payments.all]);
 
 // Not cached: a code's validity depends on the moment and on other students' payments.
-export const usePreviewCoupon = () => useApiMutation(({ courseId, code }: { courseId: string; code: string }) => couponsService.previewCoupon(courseId, code), []);
+export const usePreviewCoupon = () =>
+  useApiMutation(({ item, code }: { item: { courseId: string } | { bundleId: string }; code: string }) => couponsService.previewCoupon(item, code), []);
 
 export function useMyReferral() {
   const { user, role } = useAuth();

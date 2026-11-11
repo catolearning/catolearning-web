@@ -10,7 +10,7 @@ export const updateCoupon = (id: string, input: Partial<CouponInput>) => http.pa
 export const deleteCoupon = (id: string) => http.delete(`/coupons/${id}`);
 
 // What a code does to a course's price, before paying (the server prices it).
-export const previewCoupon = (courseId: string, code: string) => http.post<CouponPreview>('/me/coupons/preview', { courseId, code });
+export const previewCoupon = (item: { courseId: string } | { bundleId: string }, code: string) => http.post<CouponPreview>('/me/coupons/preview', { ...item, code });
 
 // The signed-in student's referral code and rewards (the code is made on first request).
 export const getMyReferral = () => http.get<MyReferral>('/me/referral');

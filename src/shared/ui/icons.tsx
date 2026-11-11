@@ -118,6 +118,16 @@ export const IconTag = (props: IconProps) => (
   </Svg>
 );
 
+export const IconBundle = (props: IconProps) => (
+  <Svg {...props}>
+    <rect x="3" y="7" width="18" height="13" rx="1.8" />
+    <path d="M3 11h18" />
+    <path d="M12 7v13" />
+    <path d="M12 7c-1.5-3-5-3.5-5-1.2C7 7 9.5 7 12 7Z" />
+    <path d="M12 7c1.5-3 5-3.5 5-1.2C17 7 14.5 7 12 7Z" />
+  </Svg>
+);
+
 export const IconCampaign = (props: IconProps) => (
   <Svg {...props}>
     <path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1Z" />

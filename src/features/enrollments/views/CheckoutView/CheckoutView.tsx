@@ -61,7 +61,7 @@ function CheckoutContent({ course, alreadyEnrolled, initialCoupon }: { course: C
   // The price is computed server-side at checkout; the summary only shows it.
   const handlePay = () =>
     checkout.mutate(
-      { courseId: course._id, method, couponCode: coupon?.code },
+      { item: { courseId: course._id }, method, couponCode: coupon?.code },
       {
         onSuccess: (enrollment) => {
           // The enrollment id is unique per sale, so the ad platforms count it once.
@@ -85,7 +85,9 @@ function CheckoutContent({ course, alreadyEnrolled, initialCoupon }: { course: C
         {/* Order summary + Pay button go first on mobile — it's the part that
             matters most when everything's stacked in one column. */}
         <OrderSummary
-          course={course}
+          price={course.coursePrice}
+          discount={{ label: `Discount (${course.discount}%)`, amount: (course.discount * course.coursePrice) / 100 }}
+          back={{ href: `/course/${course.slug}`, label: 'Back to course' }}
           isPaying={checkout.isPending}
           onPay={handlePay}
           coupon={coupon}

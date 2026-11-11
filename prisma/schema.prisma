@@ -212,6 +212,12 @@ model Payment {
   couponId String?
   coupon   Coupon? @relation(fields: [couponId], references: [id], onDelete: SetNull)
 
+  // A bundle purchase has bundleId instead of courseId, and keeps the courses it
+  // gave access to at the time (a later edit of the bundle doesn't change them).
+  bundleId        String?
+  bundle          Bundle? @relation(fields: [bundleId], references: [id], onDelete: SetNull)
+  bundleCourseIds Json?
+
   studentId String?
   student   User?   @relation(fields: [studentId], references: [id], onDelete: SetNull)
   courseId  String?
@@ -477,6 +483,7 @@ model OutboundMessage {
   error     String?
   paymentId String?
   courseId  String?
+  bundleId  String?
   createdAt DateTime       @default(now())
 
   userId String?
@@ -537,4 +544,22 @@ model CampaignVisit {
   campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
 
   @@id([campaignId, day])
+}
+
+/// Several courses sold together at one price (/bundles/<slug>).
+model Bundle {
+  id          String   @id @default(cuid())
+  title       String
+  /// The readable part of its URL, like Course.slug.
+  slug        String   @unique
+  /// Plain text, shown on its page.
+  description String   @default("")
+  /// What the bundle costs; the page compares it with the courses' own prices.
+  price       Float
+  /// The courses in it, in the order shown.
+  courseIds   Json     @default("[]")
+  isPublished Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  payments Payment[]
 }

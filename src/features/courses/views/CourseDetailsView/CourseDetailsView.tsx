@@ -13,6 +13,7 @@ import CourseSyllabus from '@/features/courses/components/CourseSyllabus';
 import PurchaseCard from '@/features/courses/components/PurchaseCard';
 import CourseEducator from '@/features/courses/components/CourseEducator';
 import BuyBar from '@/features/courses/components/BuyBar';
+import BundleOffers from '@/features/courses/components/BundleOffers';
 import { plainText } from '@/features/courses/lib/courseText';
 import cx from '@/shared/lib/cx';
 import { track } from '@/shared/lib/analytics';
@@ -159,10 +160,19 @@ function CourseDetails({ course }: { course: Course }) {
           )}
 
           {course.educator && <CourseEducator educator={course.educator} className={styles.section} />}
+
+          {course.isPublished && <BundleOffers courseId={course._id} className={styles.section} />}
         </div>
       </div>
 
-      {!course.isComingSoon && <BuyBar course={course} isEnrolled={isEnrolled} visible={showBuyBar} onEnroll={handleEnroll} couponPrice={coupon?.amount} />}
+      {!course.isComingSoon && (
+        <BuyBar
+          price={isEnrolled ? undefined : (coupon?.amount ?? discountedPrice(course))}
+          originalPrice={course.coursePrice}
+          visible={showBuyBar}
+          action={isEnrolled ? { label: 'Go to course', href: `/player/${course._id}` } : { label: 'Enroll now', onClick: handleEnroll }}
+        />
+      )}
     </div>
   );
 }
