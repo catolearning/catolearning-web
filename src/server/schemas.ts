@@ -211,6 +211,58 @@ export const announcementInput = z
   })
   .refine((a) => a.email || a.whatsapp, { message: 'Pick email, WhatsApp or both' });
 
+// Marketing campaigns. The slug becomes utm_campaign; source and medium are utm tags too.
+const tag = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(1)
+  .max(40)
+  .regex(/^[a-z0-9_-]+$/, 'Use lowercase letters, numbers, - and _');
+const campaignFields = {
+  name: z.string().trim().min(1, 'Give the campaign a name').max(100),
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(2, 'The link name needs at least 2 characters')
+    .max(60)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and single dashes in the link name'),
+  source: tag,
+  medium: tag,
+  landingPath: z
+    .string()
+    .trim()
+    .max(200)
+    .regex(/^\/(?!\/)[A-Za-z0-9\-._~/]*$/, 'The landing page must be a path on this site, like /course-list'),
+  startsAt: z.iso.datetime({ offset: true }).nullable(),
+  endsAt: z.iso.datetime({ offset: true }).nullable(),
+  budget: z.number().nonnegative().max(1e9).nullable(),
+  notes: z.string().trim().max(1000),
+  couponId: z.string().nullable(),
+};
+const campaignRules = <T extends { startsAt?: string | null; endsAt?: string | null }>(c: T, ctx: z.RefinementCtx) => {
+  if (c.startsAt && c.endsAt && new Date(c.endsAt) <= new Date(c.startsAt)) ctx.addIssue({ code: 'custom', path: ['endsAt'], message: 'The campaign must end after it starts' });
+};
+export const campaignInput = z
+  .object({
+    ...campaignFields,
+    slug: campaignFields.slug.optional(),
+    landingPath: campaignFields.landingPath.default('/'),
+    startsAt: campaignFields.startsAt.default(null),
+    endsAt: campaignFields.endsAt.default(null),
+    budget: campaignFields.budget.default(null),
+    notes: campaignFields.notes.default(''),
+    couponId: campaignFields.couponId.default(null),
+  })
+  .superRefine(campaignRules);
+export const campaignPatch = z.object(campaignFields).partial().superRefine(campaignRules);
+export const campaignSpendInput = z.object({
+  day: z.iso.date(),
+  amount: z.number().positive('Enter the amount spent').max(1e9),
+  note: z.string().trim().max(200).default(''),
+});
+
 // A student's star rating for a course they're enrolled in (whole stars, like the display).
 export const ratingInput = z.object({ rating: z.number().int().min(1).max(5) });
 

@@ -16,6 +16,7 @@ const RESTORE_AFFECTED = [
   keys.educators.all,
   keys.testimonials,
   keys.coupons.all,
+  keys.campaigns.all,
   keys.payments.all,
   keys.dashboard.all,
 ];

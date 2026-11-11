@@ -17,7 +17,7 @@ import type { Caller } from './guard';
 export const BIN_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export type BinKind = 'course' | 'mockTest' | 'mockSection' | 'mockQuestion' | 'video' | 'videoCollection' | 'file' | 'fileCollection' | 'educator' | 'testimonial' | 'coupon';
+export type BinKind = 'course' | 'mockTest' | 'mockSection' | 'mockQuestion' | 'video' | 'videoCollection' | 'file' | 'fileCollection' | 'educator' | 'testimonial' | 'coupon' | 'campaign';
 
 type Tx = Prisma.TransactionClient;
 type Row = Record<string, unknown>;
@@ -182,13 +182,31 @@ export async function binTestimonial(id: string, caller: Caller | null) {
   });
 }
 
-// The coupon's paid payments keep their code; their link to it is restored with it.
+// The coupon's paid payments keep their code; their link to it (and campaigns' links) is restored with it.
 export async function binCoupon(id: string, caller: Caller | null) {
   const coupon = await prisma.coupon.findUniqueOrThrow({ where: { id } });
-  const payments = await prisma.payment.findMany({ where: { couponId: id }, select: { id: true } });
+  const [payments, campaigns] = await Promise.all([
+    prisma.payment.findMany({ where: { couponId: id }, select: { id: true } }),
+    prisma.campaign.findMany({ where: { couponId: id }, select: { id: true } }),
+  ]);
   return prisma.$transaction(async (tx) => {
     await tx.coupon.delete({ where: { id } });
-    return putInBin(tx, caller, { kind: 'coupon', label: coupon.code, detail: coupon.label || 'Coupon', snapshot: { coupon, paymentIds: payments.map((p) => p.id) } });
+    return putInBin(tx, caller, {
+      kind: 'coupon',
+      label: coupon.code,
+      detail: coupon.label || 'Coupon',
+      snapshot: { coupon, paymentIds: payments.map((p) => p.id), campaignIds: campaigns.map((c) => c.id) },
+    });
+  });
+}
+
+/** A campaign with its spend entries and visit counts. */
+export async function binCampaign(id: string, caller: Caller | null) {
+  const campaign = await prisma.campaign.findUniqueOrThrow({ where: { id } });
+  const [spends, visits] = await Promise.all([prisma.campaignSpend.findMany({ where: { campaignId: id } }), prisma.campaignVisit.findMany({ where: { campaignId: id } })]);
+  return prisma.$transaction(async (tx) => {
+    await tx.campaign.delete({ where: { id } });
+    return putInBin(tx, caller, { kind: 'campaign', label: campaign.name, detail: 'Campaign', snapshot: { campaign, spends, visits } });
   });
 }
 
@@ -305,6 +323,16 @@ const restorers: Record<BinKind, (s: Snapshot, tx: Tx) => Promise<void>> = {
     if (await tx.coupon.findUnique({ where: { code: coupon.code }, select: { id: true } })) throw new ApiError(409, `Another coupon now uses the code ${coupon.code}`);
     await tx.coupon.create({ data: coupon as unknown as Prisma.CouponUncheckedCreateInput });
     await tx.payment.updateMany({ where: { id: { in: s.paymentIds as string[] }, couponId: null }, data: { couponId: coupon.id } });
+    await tx.campaign.updateMany({ where: { id: { in: (s.campaignIds as string[] | undefined) ?? [] }, couponId: null }, data: { couponId: coupon.id } });
+  },
+  async campaign(s, tx) {
+    const campaign = s.campaign as Row & { id: string; slug: string; couponId: string | null };
+    if (await tx.campaign.findUnique({ where: { slug: campaign.slug }, select: { id: true } })) throw new ApiError(409, `Another campaign now uses the link name ${campaign.slug}`);
+    // A coupon deleted meanwhile just leaves the campaign without one.
+    const couponId = campaign.couponId && (await tx.coupon.findUnique({ where: { id: campaign.couponId }, select: { id: true } })) ? campaign.couponId : null;
+    await tx.campaign.create({ data: { ...(campaign as unknown as Prisma.CampaignUncheckedCreateInput), couponId } });
+    await tx.campaignSpend.createMany({ data: s.spends as unknown as Prisma.CampaignSpendCreateManyInput[] });
+    await tx.campaignVisit.createMany({ data: s.visits as unknown as Prisma.CampaignVisitCreateManyInput[] });
   },
 };
 

@@ -18,7 +18,8 @@ export default function PrivacyView() {
         <li>Basic technical data (IP address, browser) in our server logs, used to keep the service secure.</li>
         <li>
           How you found us: the campaign tags in the link you arrived from (for example &quot;youtube&quot;), the name of the website that sent you, and any coupon
-          code in that link. It&apos;s saved with your account when you sign up and with each payment.
+          code in that link. It&apos;s saved with your account when you sign up and with each payment. Arrivals by one of our campaign links are also counted
+          per day, without anything that identifies you.
         </li>
         <li>
           Your mobile number, if you give it for WhatsApp updates, and whether you asked for reminders and course news (and when). Each email and WhatsApp message we

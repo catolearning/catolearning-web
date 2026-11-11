@@ -255,6 +255,7 @@ model Coupon {
   /// The referred sale a reward was issued for, so it's issued once.
   rewardForPaymentId String?   @unique
 
+  campaigns Campaign[]
   payments Payment[]
 
   @@index([ownerId])
@@ -483,4 +484,57 @@ model OutboundMessage {
 
   @@index([createdAt])
   @@index([kind, courseId])
+}
+
+/// A marketing campaign: its tracking link (utm_campaign = slug), an optional
+/// coupon, and the ad spend typed in for it, so the admin sees what it earned.
+model Campaign {
+  id          String    @id @default(cuid())
+  name        String
+  /// utm_campaign in its links: lowercase letters, digits and dashes.
+  slug        String    @unique
+  /// utm_source and utm_medium of its links (instagram + paid, whatsapp + message, poster + print…).
+  source      String
+  medium      String
+  /// Where its link opens: /, /course-list, /mock-tests or /course/<slug>.
+  landingPath String    @default("/")
+  startsAt    DateTime?
+  endsAt      DateTime?
+  /// The planned budget in rupees, for reference.
+  budget      Float?
+  notes       String    @default("")
+  createdAt   DateTime  @default(now())
+
+  couponId String?
+  coupon   Coupon? @relation(fields: [couponId], references: [id], onDelete: SetNull)
+
+  spends CampaignSpend[]
+  visits CampaignVisit[]
+
+  @@index([createdAt])
+}
+
+/// Money spent on a campaign, typed in by an admin (one row per bill or day).
+model CampaignSpend {
+  id         String   @id @default(cuid())
+  /// The day it was spent (midnight in India).
+  day        DateTime
+  amount     Float
+  note       String   @default("")
+  createdAt  DateTime @default(now())
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId, day])
+}
+
+/// Visits that arrived by a campaign's link, counted once per browser tab session, per day.
+model CampaignVisit {
+  /// YYYY-MM-DD in India's time.
+  day        String
+  count      Int      @default(0)
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@id([campaignId, day])
 }

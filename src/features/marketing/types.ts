@@ -147,3 +147,63 @@ export interface AnnouncementInput {
   email: boolean;
   whatsapp: boolean;
 }
+
+/** What a campaign brought in, over its whole life. */
+export interface CampaignStats {
+  /** Visits that arrived by its link (once per browser tab session). */
+  visits: number;
+  /** Accounts made after arriving by its link. */
+  signups: number;
+  /** Paid courses bought after arriving by its link, or with its coupon while it ran. */
+  sales: number;
+  revenue: number;
+  /** Ad spend typed in for it. */
+  spend: number;
+}
+
+export interface Campaign {
+  _id: Id;
+  name: string;
+  /** utm_campaign in its links. */
+  slug: string;
+  /** utm_source / utm_medium of its links. */
+  source: string;
+  medium: string;
+  /** Where its link opens: "/", "/course/<slug>"… */
+  landingPath: string;
+  startsAt: ISODate | null;
+  endsAt: ISODate | null;
+  /** Planned budget in rupees, for reference. */
+  budget: number | null;
+  notes: string;
+  couponId: Id | null;
+  /** The linked coupon's code, for its links. */
+  couponCode: string | null;
+  createdAt: ISODate;
+  stats: CampaignStats;
+}
+
+export type CampaignInput = Pick<Campaign, 'name' | 'source' | 'medium' | 'landingPath' | 'startsAt' | 'endsAt' | 'budget' | 'notes' | 'couponId'> & {
+  /** Made from the name when left out. */
+  slug?: string;
+};
+
+export interface CampaignSpend {
+  _id: Id;
+  /** The day it was spent, YYYY-MM-DD. */
+  day: string;
+  amount: number;
+  note: string;
+}
+
+export interface CampaignSpendInput {
+  day: string;
+  amount: number;
+  note: string;
+}
+
+/** One campaign with its spend entries, and visits, sign-ups and sales per day. */
+export interface CampaignDetail extends Campaign {
+  spends: CampaignSpend[];
+  days: { day: string; visits: number; signups: number; sales: number; revenue: number; spend: number }[];
+}

@@ -12,4 +12,5 @@ export const KIND_LABELS: Record<BinKind, string> = {
   educator: 'Educator',
   testimonial: 'Testimonial',
   coupon: 'Coupon',
+  campaign: 'Campaign',
 };

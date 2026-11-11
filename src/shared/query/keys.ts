@@ -85,6 +85,11 @@ export const keys = {
     all: ['marketing'] as const,
     report: (days: string) => ['marketing', 'report', days] as const,
   },
+  campaigns: {
+    all: ['campaigns'] as const,
+    list: ['campaigns', 'list'] as const,
+    detail: (id: string) => ['campaigns', 'detail', id] as const,
+  },
   contact: {
     all: ['contact'] as const,
     mine: (userId: string | undefined) => ['contact', 'mine', userId] as const,

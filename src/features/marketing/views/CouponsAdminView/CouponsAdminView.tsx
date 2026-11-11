@@ -14,16 +14,12 @@ import Badge from '@/shared/ui/Badge';
 import QueryState from '@/shared/ui/QueryState';
 import type { Column } from '@/shared/data-table/CollectionTable';
 import CrudCollection from '@/shared/data-table/CrudCollection';
-import type { FieldSchema, FieldValue, FormValues } from '@/shared/data-table/RecordDrawer';
+import type { FieldSchema, FormValues } from '@/shared/data-table/RecordDrawer';
+import { fromDay, toDay } from '@/features/marketing/lib/days';
 import styles from './CouponsAdminView.module.css';
 
 const ALL_COURSES = '';
 
-// Dates are picked as whole days in India's time: a coupon starts at the
-// start of its first day and ends at the end of its last.
-const IST = '+05:30';
-const toDay = (iso: string | null) => (iso ? new Date(new Date(iso).getTime() + 330 * 60_000).toISOString().slice(0, 10) : '');
-const fromDay = (day: FieldValue | undefined, endOfDay: boolean) => (day ? `${day}T${endOfDay ? '23:59:59' : '00:00:00'}${IST}` : null);
 
 const discountLabel = (c: Pick<Coupon, 'kind' | 'value'>) => (c.kind === 'percent' ? `${c.value}% off` : `${formatCurrency(c.value)} off`);
 

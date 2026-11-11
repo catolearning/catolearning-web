@@ -5,7 +5,7 @@ import type { Course, Lesson, Module } from '@/features/courses/types';
 import type { Enrollment, Payment, PaymentStatus } from '@/features/enrollments/types';
 import type { CaptionTrack, ChapterMarker, Library, Video } from '@/features/library/types';
 import type { Testimonial } from '@/features/home/types';
-import type { Coupon } from '@/features/marketing/types';
+import type { Campaign, CampaignStats, Coupon } from '@/features/marketing/types';
 import type { BinEntry, BinKind } from '@/features/bin/types';
 import type { FileCollection, LibraryFile } from '@/features/files/types';
 import type { AdminAttempt, AdminQuestion, AttemptDetail, AttemptSummary, ExamQuestion, LeaderboardEntry, MockTestSummary, ReviewQuestion } from '@/features/tests/types';
@@ -457,4 +457,26 @@ export const toBinEntry = (row: Prisma.BinItemGetPayload<object>, names: Map<str
   deletedAt: row.deletedAt.toISOString(),
   deletedByName: (row.deletedBy && names.get(row.deletedBy)) || null,
   purgeAt: row.purgeAt.toISOString(),
+});
+
+export const campaignInclude = { coupon: { select: { code: true } } } satisfies Prisma.CampaignInclude;
+
+export const toCampaign = (
+  row: Prisma.CampaignGetPayload<{ include: typeof campaignInclude }>,
+  stats: CampaignStats = { visits: 0, signups: 0, sales: 0, revenue: 0, spend: 0 }
+): Campaign => ({
+  _id: row.id,
+  name: row.name,
+  slug: row.slug,
+  source: row.source,
+  medium: row.medium,
+  landingPath: row.landingPath,
+  startsAt: row.startsAt?.toISOString() ?? null,
+  endsAt: row.endsAt?.toISOString() ?? null,
+  budget: row.budget,
+  notes: row.notes,
+  couponId: row.couponId,
+  couponCode: row.coupon?.code ?? null,
+  createdAt: row.createdAt.toISOString(),
+  stats,
 });
