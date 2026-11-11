@@ -4,7 +4,7 @@ import { parseBody, route } from '@/server/guard';
 import { cachedMockTest, rememberAttempt } from '@/server/mockTestCache';
 import { closeExpiredAttempts, orderQuestions, sectionList, totalMarks } from '@/server/mockTests';
 import { attemptStart } from '@/server/schemas';
-import { toAttemptSummary } from '@/server/serializers';
+import { toAttemptDetail, toAttemptSummary } from '@/server/serializers';
 
 // The caller's mock test attempts, newest first (history and best scores).
 export const GET = route(async (_req, { caller }) => {
@@ -18,13 +18,15 @@ export const GET = route(async (_req, { caller }) => {
 });
 
 // Start a test, or pick up the attempt already running (one at a time per test,
-// so reopening the page never restarts the clock).
+// so reopening the page never restarts the clock). It answers with the whole
+// exam, as GET /api/me/attempts/[id] would: a room starting together then makes
+// one request each instead of two, and the exam screen opens without fetching.
 export const POST = route(async (req, { caller }) => {
   const { testId } = await parseBody(req, attemptStart);
   const userId = caller!.id;
   await closeExpiredAttempts({ userId, testId });
   const open = await prisma.testAttempt.findFirst({ where: { userId, testId, submittedAt: null }, select: { id: true } });
-  if (open) return { _id: open.id };
+  if (open) return toAttemptDetail(open.id);
   const test = await cachedMockTest(testId);
   if (!test?.isPublished) throw new ApiError(404, 'Mock test not found');
   if (!orderQuestions(test.questions, sectionList(test.sections)).length) throw new ApiError(409, 'This test has no questions yet');
@@ -33,5 +35,5 @@ export const POST = route(async (req, { caller }) => {
     data: { userId, testId, startedAt, deadline: new Date(startedAt.getTime() + test.durationMinutes * 60_000) },
   });
   rememberAttempt(row.id, row);
-  return { _id: row.id };
+  return toAttemptDetail(row.id, row);
 });

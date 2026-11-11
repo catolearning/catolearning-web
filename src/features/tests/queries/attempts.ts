@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth';
 import * as service from '@/features/tests/services/attempts';
 import type { AttemptSave } from '@/features/tests/types';
@@ -14,9 +14,23 @@ export function useMyAttempts() {
   return useQuery({ queryKey: keys.attempts.mine(user?._id), queryFn: service.listMyAttempts, enabled: Boolean(user) });
 }
 
-export const useAttempt = (id: string) => useQuery({ queryKey: keys.attempts.detail(id), queryFn: () => service.getAttempt(id), refetchOnWindowFocus: false });
+// Fresh for a while, so the exam a start just returned isn't fetched again when its screen opens.
+// Safe to reuse: the screen merges in the answers the browser remembers and times the clock from dataUpdatedAt.
+export const useAttempt = (id: string) =>
+  useQuery({ queryKey: keys.attempts.detail(id), queryFn: () => service.getAttempt(id), refetchOnWindowFocus: false, staleTime: 30_000 });
 
-export const useStartAttempt = () => useApiMutation(service.startAttempt, [keys.attempts.all]);
+/** Starts (or resumes) a test; the exam it answers with goes straight into the cache for the exam screen. */
+export function useStartAttempt() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: service.startAttempt,
+    onSuccess: async (attempt) => {
+      await queryClient.invalidateQueries({ queryKey: keys.attempts.all });
+      // After the invalidation, which would otherwise mark it stale.
+      queryClient.setQueryData(keys.attempts.detail(attempt._id), attempt);
+    },
+  });
+}
 
 export const useSubmitAttempt = () => useApiMutation(service.submitAttempt, AFFECTED);
 

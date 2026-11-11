@@ -3,8 +3,8 @@ import { http } from '@/api/http';
 
 export const listMyAttempts = () => http.get<AttemptSummary[]>('/me/attempts');
 
-/** Starts the test, or returns the attempt already running. */
-export const startAttempt = (testId: string) => http.post<{ _id: string }>('/me/attempts', { testId });
+/** Starts the test, or returns the attempt already running: the whole exam, like getAttempt. */
+export const startAttempt = (testId: string) => http.post<AttemptDetail>('/me/attempts', { testId });
 
 export const getAttempt = (id: string) => http.get<AttemptDetail>(`/me/attempts/${id}`);
 

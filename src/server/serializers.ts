@@ -312,8 +312,9 @@ export const toAttemptSummary = (row: AttemptRow, marks: number): AttemptSummary
 });
 
 /** What a student sees of an attempt: the exam while it's open, the result and review once submitted. */
-export async function toAttemptDetail(attemptId: string): Promise<AttemptDetail> {
-  const row = await prisma.testAttempt.findUniqueOrThrow({ where: { id: attemptId } });
+/** Pass the row when it's already at hand (a just-started attempt) to skip reading it again. */
+export async function toAttemptDetail(attemptId: string, attempt?: Prisma.TestAttemptGetPayload<object>): Promise<AttemptDetail> {
+  const row = attempt ?? (await prisma.testAttempt.findUniqueOrThrow({ where: { id: attemptId } }));
   // Every student in a test shares one in-memory copy of it (mockTestCache).
   const test = await cachedMockTest(row.testId);
   if (!test) throw new ApiError(404, 'Mock test not found');

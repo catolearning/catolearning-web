@@ -29,7 +29,7 @@ const SAVE_RETRY_MS = 5000;
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-function Exam({ attempt }: { attempt: OpenAttempt }) {
+function Exam({ attempt, receivedAt }: { attempt: OpenAttempt; receivedAt: number }) {
   const router = useRouter();
   const toast = useToast();
   const { user } = useAuth();
@@ -53,7 +53,8 @@ function Exam({ attempt }: { attempt: OpenAttempt }) {
   const [submitting, setSubmitting] = useState<'manual' | 'timeUp' | null>(null);
 
   // The countdown follows the server's clock, so a wrong device clock can't stretch the test.
-  const [clockOffset] = useState(() => Date.parse(attempt.serverNow) - Date.now());
+  // Measured from when the exam arrived (receivedAt), not when this screen opened: after a start the two can be seconds apart.
+  const [clockOffset] = useState(() => Date.parse(attempt.serverNow) - receivedAt);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
@@ -512,7 +513,7 @@ export default function ExamView({ attemptId }: { attemptId: string }) {
     <QueryState queries={[attemptQuery]}>
       {(attempt) =>
         attempt.status === 'open' ? (
-          <Exam attempt={attempt} />
+          <Exam attempt={attempt} receivedAt={attemptQuery.dataUpdatedAt} />
         ) : (
           <div className={styles.loading}>
             <Spinner />
