@@ -25,8 +25,12 @@
 .content {
   position: relative;
   order: 0;
+  /* Phones and tablets: takes the screen's spare height, with the text at its foot, so the text sits
+     right above the laptop and any extra room is open wall under the navbar. */
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
   align-items: center;
   width: 100%;
   max-width: 40rem;
@@ -173,6 +177,7 @@
 
   /* On the wall right of the TV (which the wide photo keeps left of centre). */
   .content {
+    flex: none;
     align-items: flex-start;
     width: 40%;
     max-width: 34rem;
