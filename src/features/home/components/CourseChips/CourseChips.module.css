@@ -1,0 +1,72 @@
+/* Under the hero's subheading: a small label, then a chip per open course. Always one line, which
+   scrolls sideways when there are more than fit, so however many courses are open (or still loading)
+   the hero's height never changes. */
+.chips {
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 30px;
+  margin-top: 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+/* Phones: dropped so the chips fit on one line (the group keeps its label for screen readers). */
+.label {
+  display: none;
+  flex-shrink: 0;
+  font-family: var(--font-hero-body), var(--font-sans);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-white);
+}
+
+/* Long titles end in "…" (the full one is the chip's title). */
+.chip {
+  flex-shrink: 0;
+  max-width: 15em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 4px 12px;
+  border: 1px solid rgb(255 255 255 / 0.55);
+  border-radius: var(--radius-full);
+  font-family: var(--font-hero-body), var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 500;
+  color: var(--color-white);
+  white-space: nowrap;
+  transition: var(--transition);
+}
+
+.chip:hover {
+  border-color: var(--color-white);
+  background: rgb(255 255 255 / 0.14);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: -2px;
+}
+
+@media (min-width: 640px) {
+  .label {
+    display: inline;
+  }
+}
+
+/* Wide screens: the hero's text is left-aligned beside the laptop. */
+@media (min-width: 1024px) and (min-aspect-ratio: 5/4) {
+  .chips {
+    justify-content: flex-start;
+  }
+}

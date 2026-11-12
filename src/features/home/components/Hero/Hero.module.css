@@ -57,50 +57,6 @@
   text-wrap: balance;
 }
 
-/* Exam chips: one per exam with courses, each opening the course list searched for it. */
-.exams {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 18px;
-}
-
-/* Phones: dropped so the chips fit on one line (the group keeps its label for screen readers). */
-.examsLabel {
-  display: none;
-  font-family: var(--font-hero-body), var(--font-sans);
-  font-size: var(--text-xs);
-  line-height: var(--leading-xs);
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-white);
-}
-
-.exam {
-  padding: 4px 12px;
-  border: 1px solid rgb(255 255 255 / 0.55);
-  border-radius: var(--radius-full);
-  font-family: var(--font-hero-body), var(--font-sans);
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  font-weight: 500;
-  color: var(--color-white);
-  transition: var(--transition);
-}
-
-.exam:hover {
-  border-color: var(--color-white);
-  background: rgb(255 255 255 / 0.14);
-}
-
-.exam:focus-visible {
-  outline: 2px solid var(--color-white);
-  outline-offset: 2px;
-}
-
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -175,12 +131,6 @@
   background: var(--color-hero-wall-deep);
 }
 
-@media (min-width: 640px) {
-  .examsLabel {
-    display: inline;
-  }
-}
-
 @media (min-width: 768px) {
   .hero {
     min-height: 100svh;
@@ -231,8 +181,7 @@
     text-align: left;
   }
 
-  .actions,
-  .exams {
+  .actions {
     justify-content: flex-start;
   }
 }
