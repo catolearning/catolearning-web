@@ -5,7 +5,7 @@
   order: 1;
   flex-shrink: 0;
   width: 100%;
-  height: min(125vw, 60svh);
+  height: min(110vw, 60svh);
   overflow: hidden;
   container-type: size;
   /* Melts the top of the photo into the hero's blue, under the text. */
@@ -14,16 +14,19 @@
 
 /* The photo at its own shape, scaled to cover the box (like object-fit: cover) and positioned so the TV
    stays in view (--fx/--fy, like object-position). Everything on the TV is placed in percentages of it. */
+/* Phones and tablets: zoomed in on the TV, so it fills the box instead of the whole photo fitting
+   across it. The TV's body is 49.3% of the photo's width and 32.8% of its height, centred at 50.4%
+   across and 58.4% down: sized so it's about 80% of the box's height but never wider than 90% of
+   the box, then centred on it, never leaving a gap at an edge. */
 .stage {
   --ratio: calc(1106 / 1422);
-  --fx: 0.43;
-  --fy: 0.62;
-  --w: max(100cqw, 100cqh * var(--ratio));
+  --w: min(max(100cqw, 190cqh), 183cqw);
+  --h: calc(var(--w) / var(--ratio));
   position: absolute;
   width: var(--w);
   aspect-ratio: 1106 / 1422;
-  left: calc((100cqw - var(--w)) * var(--fx));
-  top: calc((100cqh - var(--w) / var(--ratio)) * var(--fy));
+  left: clamp(100cqw - var(--w), 50cqw - var(--w) * 0.504, 0px);
+  top: clamp(100cqh - var(--h), 50cqh - var(--h) * 0.584, 0px);
 }
 
 .photo {
@@ -195,8 +198,8 @@
 /* A visible way to do the same, on the table under the TV. */
 .hint {
   position: absolute;
-  left: 43.1%;
-  top: 76.5%;
+  left: 50.4%;
+  top: 75.6%;
   transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
@@ -231,11 +234,13 @@
     mask-image: none;
   }
 
+  /* The widened photo covers the hero (like object-fit: cover), the TV kept left of the text. */
   .stage {
     --ratio: calc(16 / 9);
-    --fx: 0.3;
-    --fy: 0.5;
+    --w: max(100cqw, 100cqh * var(--ratio));
     aspect-ratio: 16 / 9;
+    left: calc((100cqw - var(--w)) * 0.3);
+    top: calc((100cqh - var(--w) / var(--ratio)) * 0.5);
   }
 
   .screen {
@@ -253,7 +258,7 @@
   }
 
   .hint {
-    left: 33%;
+    left: 37.2%;
     top: 79.5%;
     font-size: var(--text-sm);
     line-height: var(--leading-sm);

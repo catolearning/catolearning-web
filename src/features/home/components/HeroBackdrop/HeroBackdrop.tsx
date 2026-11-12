@@ -15,8 +15,8 @@ import styles from './HeroBackdrop.module.css';
 const WIDE = '(min-width: 1024px) and (min-aspect-ratio: 5/4)';
 const CLIP = '/assets/hero-shony.mp4';
 const CLIP_POSTER = '/assets/hero-shony-poster.webp';
-// The clip only loads where it plays; phones and reduced-motion visitors see its first frame on the screen.
-const PLAYS = '(min-width: 768px) and (prefers-reduced-motion: no-preference)';
+// The clip plays everywhere (it's 0.7 MB); visitors who ask for less motion see its first frame instead.
+const PLAYS = '(prefers-reduced-motion: no-preference)';
 const STILL = '(prefers-reduced-motion: reduce)';
 // The other channels are real published courses: the screen shows the course and opens its page.
 const COURSE_CHANNELS = 4;
