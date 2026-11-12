@@ -24,8 +24,24 @@
   box-shadow: 0 0 0 2px var(--color-white);
 }
 
-.face + .face {
+.face + .face,
+.more {
   margin-left: -9px;
+}
+
+/* The row's last circle: a dashed outline with a plus, an empty seat rather than a face. */
+.more {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px dashed var(--color-white);
+  border-radius: var(--radius-full);
+  background: var(--color-hero-wall-deep);
+  color: var(--color-white);
+  font-size: 16px;
+  line-height: 1;
+  font-weight: 600;
 }
 
 .text {
@@ -45,7 +61,14 @@
     height: 34px;
   }
 
-  .face + .face {
+
+  .more {
+    width: 34px;
+    height: 34px;
+  }
+
+  .face + .face,
+  .more {
     margin-left: -10px;
   }
 }

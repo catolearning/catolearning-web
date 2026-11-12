@@ -13,6 +13,8 @@ export default function StudentsPill() {
         {FACES.map((src) => (
           <Image key={src} src={src} alt="" width={36} height={36} className={styles.face} />
         ))}
+        {/* "And more": an open seat at the end of the row, the visitor's. */}
+        <span className={styles.more}>+</span>
       </span>
       <span className={styles.text}>
         Join them, <strong>you&apos;re next</strong>
