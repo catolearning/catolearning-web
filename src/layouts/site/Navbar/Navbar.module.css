@@ -20,6 +20,7 @@
   z-index: 20;
   background: transparent;
   border-bottom-color: transparent;
+  --avatar-pulse: var(--color-white);
 }
 
 /* Small and quiet, like the hero's own text. */
@@ -114,15 +115,15 @@
   }
 }
 
-/* Holds the avatar's space (avatar + chevron) while the session loads, so nothing jumps. */
+/* Holds the avatar's space while the session loads, so nothing jumps. */
 .accountPending {
   display: block;
-  width: 54px;
+  width: 36px;
   height: 36px;
 }
 
 .accountPendingMobile {
-  width: 46px;
+  width: 32px;
   height: 32px;
 }
 
