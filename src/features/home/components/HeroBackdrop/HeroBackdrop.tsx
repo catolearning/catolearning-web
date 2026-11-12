@@ -11,19 +11,19 @@ import styles from './HeroBackdrop.module.css';
 // plain wall and table extended sideways for wide screens, so the laptop isn't blown up and cropped.
 // New footage or photos get new file names: browsers and the image optimiser cache these by URL.
 const WIDE = '(min-width: 1024px) and (min-aspect-ratio: 5/4)';
-// Visitors who ask for less motion see each channel's first frame instead of its video.
+// Visitors who ask for less motion see each screen's first frame instead of its video.
 const PLAYS = '(prefers-reduced-motion: no-preference)';
 const STILL = '(prefers-reduced-motion: reduce)';
 // What the laptop shows: Shony teaching, then the site itself, step by step. The site clips are the
 // same screen recordings "How it works" plays (public/assets/how-it-works, 1280x720 like the display);
 // re-record them when those pages change.
-const CHANNELS = [
+const SCREENS = [
   { title: 'Live session', video: '/assets/hero-shony-hd.mp4', poster: '/assets/hero-shony-hd-poster.webp', alt: 'Shony Dominic teaching a hall of students' },
   { title: 'Find your course', video: '/assets/how-it-works/find.mp4', poster: '/assets/how-it-works/find.webp', alt: 'Browsing the course list on CatoLearning' },
   { title: 'Try it, then enroll', video: '/assets/how-it-works/enroll.mp4', poster: '/assets/how-it-works/enroll.webp', alt: 'Opening a course page and enrolling' },
   { title: 'Learn at your pace', video: '/assets/how-it-works/learn.mp4', poster: '/assets/how-it-works/learn.webp', alt: 'Watching a lesson in the course player' },
 ];
-// The screen dips to black for a moment while the channel changes.
+// The display dips to black for a moment between screens.
 const SWITCH_MS = 360;
 
 const useMedia = (query: string) =>
@@ -40,26 +40,22 @@ const useMedia = (query: string) =>
 export default function HeroBackdrop() {
   const plays = useMedia(PLAYS);
   const still = useMedia(STILL);
-  const channelCount = CHANNELS.length;
-
-  // The photo shows as soon as it loads; what sits on the laptop waits until then (tvReady): the screen
-  // switches on, and only then does the first clip start downloading, so the photo gets the bandwidth first.
-  const [tvReady, setTvReady] = useState(false);
-  const [channel, setChannel] = useState(0);
+  // The photo shows as soon as it loads; what sits on the laptop waits until then (ready): the display
+  // wakes, and only then does the first clip start downloading, so the photo gets the bandwidth first.
+  const [ready, setReady] = useState(false);
+  const [screen, setScreen] = useState(0);
   const [switching, setSwitching] = useState(false);
-  const [switched, setSwitched] = useState(false);
   const timers = useRef<number[]>([]);
-  const current = CHANNELS[channel];
+  const current = SCREENS[screen];
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  const nextChannel = () => {
-    const to = (channel + 1) % channelCount;
-    setSwitched(true);
-    if (still) return setChannel(to);
+  const show = (to: number) => {
+    if (to === screen) return;
+    if (still) return setScreen(to);
     setSwitching(true);
     timers.current.push(
-      window.setTimeout(() => setChannel(to), SWITCH_MS / 2),
+      window.setTimeout(() => setScreen(to), SWITCH_MS / 2),
       window.setTimeout(() => setSwitching(false), SWITCH_MS),
     );
   };
@@ -75,7 +71,7 @@ export default function HeroBackdrop() {
 
   return (
     <div className={styles.backdrop}>
-      <div className={cx(styles.stage, tvReady && styles.ready)}>
+      <div className={cx(styles.stage, ready && styles.ready)}>
         <picture>
           <source media={WIDE} srcSet={wideSrcSet} />
           {/* A cached photo can finish loading before this code runs, so the ref checks too. */}
@@ -85,38 +81,48 @@ export default function HeroBackdrop() {
             alt=""
             className={styles.photo}
             ref={(img) => {
-              if (img?.complete && img.naturalWidth) setTvReady(true);
+              if (img?.complete && img.naturalWidth) setReady(true);
             }}
-            onLoad={() => setTvReady(true)}
-            onError={() => setTvReady(true)}
+            onLoad={() => setReady(true)}
+            onError={() => setReady(true)}
           />
         </picture>
 
         <div className={styles.screen}>
-          {/* Switches on once the laptop is in place. Only the channel on screen is mounted, so each
-              clip downloads only when it's chosen; keyed, so a new channel starts from its beginning. */}
+          {/* Wakes once the laptop is in place. Only the screen showing is mounted, so each clip
+              downloads only when it's chosen; keyed, so a new one starts from its beginning. */}
           <div className={styles.picture}>
-            <div key={channel} className={styles.channel}>
+            <div key={screen} className={styles.slide}>
               <Image src={current.poster} alt={current.alt} fill sizes="(min-width: 1024px) 32vw, 55vw" className={styles.media} />
-              {plays && tvReady && (
+              {plays && ready && (
                 <video className={styles.media} src={current.video} poster={current.poster} autoPlay loop muted playsInline preload="auto" aria-hidden="true" />
               )}
             </div>
           </div>
           <span className={cx(styles.blank, switching && styles.blankOn)} aria-hidden="true" />
-          {/* The set's on-screen display: the channel and what's on, fading after a moment. */}
-          {/* The first one waits for the power-on to finish. */}
-          {tvReady && (
-            <span key={channel} className={cx(styles.osd, !switched && styles.osdIntro)} aria-live="polite">
-              <span className={styles.osdNumber}>CH {channel + 1}</span>
-              <span className={styles.osdTitle}>{current.title}</span>
-            </span>
-          )}
         </div>
 
-        <button type="button" className={styles.hint} onClick={nextChannel}>
-          Change channel <span aria-hidden="true">↻</span>
-        </button>
+        {/* A dot per screen, what's showing, and Next. */}
+        <div className={styles.controls}>
+          <div className={styles.dots}>
+            {SCREENS.map((item, i) => (
+              <button
+                key={item.title}
+                type="button"
+                className={styles.dot}
+                onClick={() => show(i)}
+                aria-label={`Show: ${item.title}`}
+                aria-current={i === screen}
+              />
+            ))}
+          </div>
+          <span className={styles.title} aria-live="polite">
+            {current.title}
+          </span>
+          <button type="button" className={styles.next} onClick={() => show((screen + 1) % SCREENS.length)}>
+            Next <span aria-hidden="true">→</span>
+          </button>
+        </div>
       </div>
     </div>
   );

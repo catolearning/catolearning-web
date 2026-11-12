@@ -30,26 +30,26 @@
 }
 
 /* The laptop comes first: its photo paints as soon as it arrives (no script needed), fading in, and
-   shows its own wallpaper until the screen switches on. Everything that sits on the laptop (the screen,
-   the channel button) waits for .ready, which means the photo has loaded, so it never shows on the
+   shows its own wallpaper until the screen wakes. Everything that sits on the laptop (the screen,
+   the controls under it) waits for .ready, which means the photo has loaded, so it never shows on the
    bare wall. */
 .photo {
-  animation: tv-in 0.6s ease-out both;
+  animation: laptop-in 0.6s ease-out both;
 }
 
-@keyframes tv-in {
+@keyframes laptop-in {
   from {
     opacity: 0;
   }
 }
 
 .screen,
-.hint {
+.controls {
   visibility: hidden;
 }
 
 .ready .screen,
-.ready .hint {
+.ready .controls {
   visibility: visible;
 }
 
@@ -68,19 +68,15 @@
   height: 24.54%;
   overflow: hidden;
   border-radius: 2px;
-  /* A switched-off display, until the power-on. */
+  /* A dark display, until it wakes. */
   background: var(--color-gray-900);
   container-type: size;
 }
 
 .picture,
-.channel {
+.slide {
   position: absolute;
   inset: 0;
-}
-
-.channel[hidden] {
-  display: none;
 }
 
 .media {
@@ -91,31 +87,27 @@
   object-fit: cover;
 }
 
-/* Power-on: once the laptop is in place, a bright line that opens into the picture. */
+/* Wake: once the laptop is in place, the display fades up from black, like a laptop opening. */
 .picture {
   opacity: 0;
 }
 
 .ready .picture {
-  animation: power-on 0.7s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: wake 0.9s 0.25s ease-out both;
 }
 
-@keyframes power-on {
-  0% {
-    transform: scale(0.5, 0.006);
+@keyframes wake {
+  from {
     opacity: 0;
+    transform: scale(1.03);
   }
-  30% {
-    transform: scale(1, 0.006);
+  to {
     opacity: 1;
-  }
-  100% {
     transform: none;
-    opacity: 1;
   }
 }
 
-/* Between channels the display dips to black for a moment. */
+/* Between screens the display dips to black for a moment. */
 .blank {
   position: absolute;
   inset: 0;
@@ -130,94 +122,88 @@
   opacity: 1;
 }
 
-/* The set's on-screen display, sized to the screen (cqh: the screen's own height). */
-.osd {
-  position: absolute;
-  left: 6%;
-  top: 7%;
-  right: 6%;
-  z-index: 4;
-  display: flex;
-  align-items: baseline;
-  gap: 0.6em;
-  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
-  font-size: max(9px, 8cqh);
-  line-height: 1.1;
-  font-weight: 700;
-  color: var(--color-tv-osd);
-  text-shadow: 0 0 6px var(--color-tv-osd), 0 1px 2px var(--color-black);
-  pointer-events: none;
-  animation: osd-fade 3.5s ease-in both;
-}
-
-/* The first channel label stays hidden until the screen has switched on (about 1s), then shows and fades. */
-.osdIntro {
-  animation: osd-intro 4.5s ease-in both;
-}
-
-@keyframes osd-intro {
-  0%,
-  20% {
-    opacity: 0;
-  }
-  26%,
-  80% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-.osdNumber {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
-.osdTitle {
-  overflow: hidden;
-  font-weight: 600;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-@keyframes osd-fade {
-  0%,
-  75% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-.hint:focus-visible {
-  outline: 2px solid var(--color-white);
-  outline-offset: 2px;
-}
-
-/* Changes the channel, on the table under the laptop. */
-.hint {
+/* What's on the screen and how to move on, on the table under the laptop: a dot per screen,
+   the current title, and Next. Styled like the site's own dark glass pills. */
+.controls {
   position: absolute;
   left: 50%;
-  top: 78.6%;
+  top: 77.8%;
   transform: translateX(-50%);
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
+  gap: 10px;
+  padding: 5px 5px 5px 12px;
   border-radius: var(--radius-full);
-  background: rgb(0 0 0 / 0.55);
+  background: rgb(15 23 42 / 0.62);
   color: var(--color-white);
-  font-size: var(--text-xs);
-  line-height: var(--leading-xs);
-  font-weight: 500;
   white-space: nowrap;
+  backdrop-filter: blur(6px);
+}
+
+.dots {
+  display: flex;
+  gap: 2px;
+}
+
+/* Each dot is a 20px target with an 8px dot drawn inside it. */
+.dot {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-full);
   cursor: pointer;
 }
 
-.hint:hover {
-  background: rgb(0 0 0 / 0.7);
+.dot::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: rgb(255 255 255 / 0.45);
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.dot:hover::before {
+  background: rgb(255 255 255 / 0.8);
+}
+
+.dot[aria-current='true']::before {
+  background: var(--color-white);
+  transform: scale(1.25);
+}
+
+.title {
+  min-width: 9.5em;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 600;
+}
+
+.next {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  background: var(--color-white);
+  color: var(--color-slate-900);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.next:hover {
+  background: var(--color-blue-50);
+}
+
+.dot:focus-visible,
+.next:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -230,8 +216,9 @@
     opacity: 1;
   }
 
-  .osd {
-    animation: none;
+  .blank,
+  .dot::before {
+    transition: none;
   }
 }
 
@@ -259,11 +246,8 @@
     height: 32.62%;
   }
 
-
-  .hint {
+  .controls {
     left: 30.02%;
-    top: 82.5%;
-    font-size: var(--text-sm);
-    line-height: var(--leading-sm);
+    top: 81.5%;
   }
 }

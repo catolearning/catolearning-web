@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { heroFont } from '@/features/home/lib/heroFont';
+import { heroBodyFont, heroFont } from '@/features/home/lib/heroFont';
 import cx from '@/shared/lib/cx';
 import HeroBackdrop from '../HeroBackdrop';
 import styles from './Hero.module.css';
@@ -8,7 +8,7 @@ import styles from './Hero.module.css';
 // headline above it on narrow screens and beside it on wide ones. The navbar floats over it on the home page.
 const Hero = () => {
   return (
-    <section id="hero" className={cx(styles.hero, heroFont.variable)}>
+    <section id="hero" className={cx(styles.hero, heroFont.variable, heroBodyFont.variable)}>
       <HeroBackdrop />
       <div className={styles.shade} />
       <div className={styles.content}>

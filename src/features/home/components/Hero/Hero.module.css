@@ -44,8 +44,9 @@
   text-wrap: balance;
 }
 
-/* A subtitle, not a footnote: sized to sit comfortably under the heading. */
+/* A subtitle, not a footnote: sized to sit comfortably under the heading, in Figtree (heroBodyFont). */
 .intro {
+  font-family: var(--font-hero-body), var(--font-sans);
   max-width: 32rem;
   margin-top: 14px;
   font-size: 16px;
