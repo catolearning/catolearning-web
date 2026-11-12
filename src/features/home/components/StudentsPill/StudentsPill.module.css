@@ -1,14 +1,23 @@
-/* A glass pill under the hero's buttons: overlapping faces, then the count. */
+/* A pill standing on the hero's wooden table (HeroBackdrop places it): it leans back in perspective
+   onto the table's surface, with an edge for thickness, a shadow where it meets the wood and a faint
+   reflection in it, like the laptop's. Overlapping faces, then the invitation. */
 .pill {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  margin-top: 22px;
   padding: 5px 14px 5px 6px;
   border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--color-hero-wall-deep) 55%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-hero-wall-deep) 88%, var(--color-white)) 0%, var(--color-hero-wall-deep) 100%);
   color: var(--color-white);
-  backdrop-filter: blur(6px);
+  box-shadow:
+    /* its thickness */
+    0 3px 0 var(--color-slate-900),
+    /* where it meets the table */
+    0 12px 14px -6px rgb(0 0 0 / 0.6);
+  transform: perspective(700px) rotateX(16deg);
+  transform-origin: 50% 100%;
+  /* Its reflection in the glossy wood (WebKit and Blink; elsewhere it simply has none). */
+  -webkit-box-reflect: below 5px linear-gradient(transparent 55%, rgb(255 255 255 / 0.2));
 }
 
 .faces {

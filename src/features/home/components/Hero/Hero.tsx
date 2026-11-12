@@ -3,7 +3,6 @@ import { heroBodyFont, heroFont } from '@/features/home/lib/heroFont';
 import cx from '@/shared/lib/cx';
 import HeroBackdrop from '../HeroBackdrop';
 import ScrollHint from '../ScrollHint';
-import StudentsPill from '../StudentsPill';
 import styles from './Hero.module.css';
 
 // The laptop hero: the photo with our own faculty and the site itself on its screen (HeroBackdrop), the
@@ -26,7 +25,6 @@ const Hero = () => {
             <span aria-hidden="true">→</span>
           </Link>
         </div>
-        <StudentsPill />
       </div>
       <ScrollHint />
     </section>

@@ -3,6 +3,7 @@
 import Image, { getImageProps } from 'next/image';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import cx from '@/shared/lib/cx';
+import StudentsPill from '../StudentsPill';
 import styles from './HeroBackdrop.module.css';
 
 // The background is a photo of a silver laptop; Shony Dominic's clip plays on its screen as a
@@ -174,6 +175,11 @@ export default function HeroBackdrop() {
           <button type="button" className={styles.next} onClick={() => choose((screen + 1) % SCREENS.length)}>
             Next <span aria-hidden="true">→</span>
           </button>
+        </div>
+
+        {/* Real students, standing on the table beside (wide screens) or in front of (phones) the laptop. */}
+        <div className={styles.table}>
+          <StudentsPill />
         </div>
       </div>
     </div>

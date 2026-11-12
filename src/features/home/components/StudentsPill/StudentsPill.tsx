@@ -5,7 +5,7 @@ import styles from './StudentsPill.module.css';
 // who agreed to appear; never stock faces, which would pass strangers off as students.
 const FACES = [1, 2, 3, 4, 5, 6].map((n) => `/assets/students/student-${n}.webp`);
 
-// Under the hero's buttons: real students' faces and an invitation to join them. No count.
+// Standing on the hero's table (HeroBackdrop places it): real students' faces and an invitation to join them. No count.
 export default function StudentsPill() {
   return (
     <div className={styles.pill}>
