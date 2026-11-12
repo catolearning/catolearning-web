@@ -1,0 +1,36 @@
+'use client';
+
+import Image from 'next/image';
+import { useSyncExternalStore } from 'react';
+import styles from './HeroBackdrop.module.css';
+
+const CLIP = '/assets/hero-cinematic.mp4';
+// The clip's first frame: it paints at once (the page's largest image) and is all
+// phones and reduced-motion visitors get.
+const POSTER = '/assets/hero-cinematic-poster.webp';
+const PLAYS = '(min-width: 768px) and (prefers-reduced-motion: no-preference)';
+
+const subscribe = (onChange: () => void) => {
+  const query = window.matchMedia(PLAYS);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+};
+
+// The hero's full-screen background: a silent 12-second loop of Shony Dominic
+// teaching, cut from his intro video and graded one shade of blue
+// (public/assets/hero-cinematic.mp4, 1920x1080, no audio track). The video is
+// only created where it plays, so phones on mobile data never download it.
+export default function HeroBackdrop() {
+  const plays = useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(PLAYS).matches,
+    () => false,
+  );
+
+  return (
+    <div className={styles.backdrop}>
+      <Image src={POSTER} alt="" fill preload fetchPriority="high" sizes="100vw" className={styles.media} />
+      {plays && <video className={styles.media} src={CLIP} poster={POSTER} autoPlay loop muted playsInline preload="auto" aria-hidden="true" />}
+    </div>
+  );
+}

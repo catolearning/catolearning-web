@@ -1,0 +1,15 @@
+.backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Phones crop the wide shot: keep the teacher, who stands a little left of centre. */
+  object-position: 45% 50%;
+}

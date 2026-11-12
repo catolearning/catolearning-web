@@ -11,6 +11,26 @@
   background: var(--color-white);
 }
 
+/* Home page: out of the flow, over the hero (which darkens its top for these white links). */
+.overHero {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background: transparent;
+  border-bottom-color: transparent;
+}
+
+.overHero .links,
+.overHero .account {
+  color: rgb(255 255 255 / 0.85);
+}
+
+.overHero .link:hover {
+  color: var(--color-white);
+}
+
 @media (min-width: 640px) {
   .navbar {
     padding-left: 40px;

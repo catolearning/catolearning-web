@@ -33,8 +33,9 @@ const Navbar = () => {
   const router = useRouter();
   const { user, role, isReady, signOut } = useAuth();
   const { open: openSignIn } = useSignInModal();
-  // The home hero is light and calm, so its bar is plain too.
-  const isPlainNavbarPage = pathname === '/' || PLAIN_NAVBAR_PATHS.some((path) => pathname.includes(path));
+  // On the home page the bar floats, transparent, over the hero's video.
+  const overHero = pathname === '/';
+  const isPlainNavbarPage = PLAIN_NAVBAR_PATHS.some((path) => pathname.includes(path));
   const roleLink = role ? ROLE_LINKS[role] : null;
 
   const handleSignOut = async () => {
@@ -43,8 +44,8 @@ const Navbar = () => {
   };
 
   return (
-    <div className={cx(styles.navbar, isPlainNavbarPage && styles.plain)}>
-      <Logo />
+    <div className={cx(styles.navbar, isPlainNavbarPage && styles.plain, overHero && styles.overHero)}>
+      <Logo variant={overHero ? 'inverse' : 'light'} />
       {/* flex: 1 splits the remaining space evenly on either side of the
           links, so they center within the Logo/account gap rather than
           needing (fragile) absolute positioning against the whole bar. */}

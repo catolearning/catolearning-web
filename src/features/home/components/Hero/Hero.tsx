@@ -1,44 +1,36 @@
-import Image from 'next/image';
 import Link from 'next/link';
-import { assets } from '@/assets/assets';
-import HeroMedia from '../HeroMedia';
+import HeroBackdrop from '../HeroBackdrop';
 import SocialProof from '../SocialProof';
 import styles from './Hero.module.css';
 
-const EXAMS = ['UGC NET & SET', 'UPSC', 'IES', 'HSST'];
-
-// Text on the left, a real teaching clip on the right (stacked on phones). Everything
-// shown is real: the footage is our own faculty, and the numbers come from the platform.
+// A full-screen, blue-graded loop of our own faculty teaching, with the headline
+// low on a dark fade (the navbar floats over it on the home page). The real
+// numbers sit in a slim strip just below, so the hero itself stays quiet.
 const Hero = () => {
   return (
-    <section id="hero" className={styles.hero}>
-      <div className={styles.inner}>
-        <div className={styles.copy}>
-          <p className={styles.eyebrow}>Economics for competitive exams</p>
+    <>
+      <section id="hero" className={styles.hero}>
+        <HeroBackdrop />
+        <div className={styles.shade} />
+        <div className={styles.content}>
           <h1 className={styles.title}>Economics, taught for the exams that matter</h1>
-          <ul className={styles.exams} aria-label="Exams we prepare you for">
-            {EXAMS.map((exam) => (
-              <li key={exam}>{exam}</li>
-            ))}
-          </ul>
-          <p className={styles.intro}>
-            Syllabus-mapped video lessons from experienced economics faculty. Try lessons free, practise with full-length mock tests, and study at your own
-            pace.
-          </p>
+          <p className={styles.intro}>Syllabus-mapped video lessons and free mock tests for UGC NET &amp; SET, UPSC, IES and HSST.</p>
           <div className={styles.actions}>
             <Link href="/course-list" className={styles.primary}>
               Explore Courses
+              <span aria-hidden="true">→</span>
             </Link>
-            <Link href="/#how-it-works" className={styles.secondary}>
-              How it works
-              <Image src={assets.arrow_icon} alt="" width={15} height={11} />
+            <Link href="/mock-tests" className={styles.secondary}>
+              Free mock tests
             </Link>
           </div>
-          <SocialProof />
         </div>
-        <HeroMedia />
+        <p className={styles.caption}>Shony Dominic in a live session</p>
+      </section>
+      <div className={styles.proof}>
+        <SocialProof />
       </div>
-    </section>
+    </>
   );
 };
 
