@@ -5,10 +5,10 @@ import { useSyncExternalStore } from 'react';
 import styles from './HeroBackdrop.module.css';
 
 // New footage or a new grade gets a new file name: browsers and the image optimiser cache these by URL.
-const CLIP = '/assets/hero-warm.mp4';
+const CLIP = '/assets/hero-cyan.mp4';
 // The clip's first frame: it paints at once (the page's largest image) and is all
 // phones and reduced-motion visitors get.
-const POSTER = '/assets/hero-warm-poster.webp';
+const POSTER = '/assets/hero-cyan-poster.webp';
 const PLAYS = '(min-width: 768px) and (prefers-reduced-motion: no-preference)';
 
 const subscribe = (onChange: () => void) => {
@@ -18,8 +18,8 @@ const subscribe = (onChange: () => void) => {
 };
 
 // The hero's full-screen background: a silent 12-second loop of Shony Dominic
-// teaching, cut from his intro video and graded warm, like lecture-hall light
-// (public/assets/hero-warm.mp4, 1920x1080, no audio track). The video is
+// teaching, cut from his intro video and graded in the site's cyan (mostly cyan,
+// with some natural skin tone kept; public/assets/hero-cyan.mp4, 1920x1080, no audio track). The video is
 // only created where it plays, so phones on mobile data never download it.
 export default function HeroBackdrop() {
   const plays = useSyncExternalStore(

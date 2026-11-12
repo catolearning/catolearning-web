@@ -1,4 +1,4 @@
-/* Warm ink behind everything, so the white text has contrast before the image paints. */
+/* Deep cyan behind everything, so the white text has contrast before the image paints. */
 .hero {
   position: relative;
   display: flex;
@@ -8,21 +8,21 @@
   /* The phone tab bar covers the bottom 80px; on wider screens the hero fills the screen. */
   min-height: calc(100svh - 80px);
   overflow: hidden;
-  background: var(--color-ink-950);
+  background: var(--color-cyan-950);
   isolation: isolate;
 }
 
-/* Darkens the top a little (for the navbar) and fades the bottom to warm ink (for the text). */
+/* Darkens the top a little (for the navbar) and fades the bottom to deep cyan (for the text). */
 .shade {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--color-ink-950) 55%, transparent) 0%, transparent 22%),
+    linear-gradient(180deg, color-mix(in srgb, var(--color-cyan-950) 55%, transparent) 0%, transparent 22%),
     linear-gradient(
       180deg,
       transparent 35%,
-      color-mix(in srgb, var(--color-ink-950) 75%, transparent) 68%,
-      color-mix(in srgb, var(--color-ink-950) 97%, transparent) 100%
+      color-mix(in srgb, var(--color-cyan-950) 75%, transparent) 68%,
+      color-mix(in srgb, var(--color-cyan-950) 97%, transparent) 100%
     );
 }
 
