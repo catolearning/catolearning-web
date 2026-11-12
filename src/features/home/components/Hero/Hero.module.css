@@ -66,7 +66,7 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
-  margin-top: 24px;
+  margin-top: 32px;
 }
 
 /* The text rises in a line at a time as the page opens (transform and opacity only). */
@@ -124,6 +124,23 @@
 
 .primary:hover {
   background: var(--color-blue-50);
+}
+
+/* A drawn arrow (the text "→" sits low and thin beside the label); it nudges forward on hover. */
+.arrow {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.2s var(--ease);
+}
+
+.primary:hover .arrow {
+  transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrow {
+    transition: none;
+  }
 }
 
 .secondary {

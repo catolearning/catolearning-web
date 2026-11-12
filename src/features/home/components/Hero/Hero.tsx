@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { heroBodyFont, heroFont } from '@/features/home/lib/heroFont';
 import cx from '@/shared/lib/cx';
+import { IconArrowRight } from '@/shared/ui/icons';
 import HeroBackdrop from '../HeroBackdrop';
 import ScrollHint from '../ScrollHint';
 import styles from './Hero.module.css';
@@ -22,7 +23,7 @@ const Hero = () => {
           </Link>
           <Link href="/course-list" className={styles.primary}>
             Explore Courses
-            <span aria-hidden="true">→</span>
+            <IconArrowRight className={styles.arrow} />
           </Link>
         </div>
       </div>
