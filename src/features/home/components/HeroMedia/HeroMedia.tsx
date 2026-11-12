@@ -17,8 +17,9 @@ const subscribe = (onChange: () => void) => {
 };
 
 // A silent 8-second loop cut from a real session (public/assets/hero-teaching.mp4,
-// 960x540, no audio track). The video is only created where it plays, so phones
-// on mobile data never download it.
+// 1280x720 from the 1080p original, lightly denoised and sharpened, no audio
+// track). The frame shows at about 550px wide, so more pixels would only add
+// weight. The video is only created where it plays, so phones on mobile data never download it.
 export default function HeroMedia() {
   const plays = useSyncExternalStore(
     subscribe,
