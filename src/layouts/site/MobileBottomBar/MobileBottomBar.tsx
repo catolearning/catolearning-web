@@ -43,11 +43,11 @@ const MobileBottomBar = () => {
   const barRef = useRef<HTMLElement>(null);
   const tabs = [...BASE_TABS, (role && ROLE_TABS[role]) || DEFAULT_TAB];
 
-  // Hide the bar entirely while the hero's video is actually behind the
-  // bar's own strip of the viewport — not just whenever the hero is
-  // visible somewhere on screen — then reveal it (opaque white + border)
-  // once the hero scrolls past it. Stays in the layout (visibility, not
-  // display) so its own bounding rect keeps working for this check.
+  // The home hero fills the whole screen, so the bar stays out of the way
+  // (slid off the bottom) while the hero is behind the bar's strip of the
+  // screen, and slides up once the visitor scrolls the hero past it.
+  // Measured against the screen's bottom edge, not the bar's own rect,
+  // which moves while it slides.
   useEffect(() => {
     const hero = document.getElementById('hero');
     const bar = barRef.current;
@@ -58,8 +58,7 @@ const MobileBottomBar = () => {
 
     const checkOverlap = () => {
       const heroRect = hero.getBoundingClientRect();
-      const barRect = bar.getBoundingClientRect();
-      setTouchingHero(heroRect.bottom > barRect.top);
+      setTouchingHero(heroRect.bottom > window.innerHeight - bar.offsetHeight);
     };
 
     checkOverlap();
