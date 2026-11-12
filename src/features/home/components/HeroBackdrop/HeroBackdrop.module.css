@@ -5,11 +5,13 @@
   order: 1;
   flex-shrink: 0;
   width: 100%;
-  height: min(110vw, 60svh);
+  /* Just tall enough for the laptop, its controls and the caption under them, so it sits close
+     under the buttons. The laptop is centred a little above the middle, leaving the table below. */
+  height: calc(min(88vw, 52svh) + 36px);
   overflow: hidden;
   container-type: size;
   /* Melts the top of the photo into the hero's blue, under the text. */
-  mask-image: linear-gradient(180deg, transparent 0%, #000 18%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 10%);
 }
 
 /* The photo at its own shape, scaled to cover the box (like object-fit: cover) and positioned so the laptop
@@ -26,7 +28,7 @@
   width: var(--w);
   aspect-ratio: 1106 / 1422;
   left: clamp(100cqw - var(--w), 50cqw - var(--w) * 0.5, 0px);
-  top: clamp(100cqh - var(--h), 50cqh - var(--h) * 0.597, 0px);
+  top: clamp(100cqh - var(--h), calc(50cqh - 18px) - var(--h) * 0.597, 0px);
 }
 
 /* The laptop comes first: its photo paints as soon as it arrives (no script needed), fading in, and
