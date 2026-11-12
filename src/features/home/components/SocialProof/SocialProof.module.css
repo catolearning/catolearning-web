@@ -27,7 +27,6 @@
 
 .value {
   margin: 0;
-  /* Not the hero's display face: its "1" reads like an "l". */
   font-family: var(--font-serif);
   font-size: var(--text-2xl);
   line-height: 32px;

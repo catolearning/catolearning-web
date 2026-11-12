@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { Instrument_Serif, Outfit, Lora } from 'next/font/google';
+import { Outfit, Lora } from 'next/font/google';
 import '@/styles/tokens.css';
 import '@/styles/globals.css';
 import AppProviders from './providers';
@@ -20,13 +20,6 @@ const lora = Lora({
   variable: '--font-lora',
 });
 
-// The home hero's headline: a narrow, elegant display serif (one weight, so it's small).
-const instrumentSerif = Instrument_Serif({
-  subsets: ['latin'],
-  weight: '400',
-  variable: '--font-instrument-serif',
-});
-
 const TITLE = 'CatoLearning — Economics courses for IES, UPSC, NET, SET & HSST';
 const DESCRIPTION = 'CatoLearning helps aspirants prepare for India’s toughest economics competitive exams with structured, syllabus-focused courses.';
 
@@ -43,7 +36,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${outfit.variable} ${lora.variable} ${instrumentSerif.variable}`}>
+    <html lang="en" className={`${outfit.variable} ${lora.variable}`}>
       <body>
         <AppProviders>{children}</AppProviders>
       </body>

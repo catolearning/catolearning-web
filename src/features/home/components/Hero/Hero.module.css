@@ -1,4 +1,4 @@
-/* Dark navy behind everything, so the white text has contrast before the image paints. */
+/* Warm ink behind everything, so the white text has contrast before the image paints. */
 .hero {
   position: relative;
   display: flex;
@@ -8,26 +8,26 @@
   /* The phone tab bar covers the bottom 80px; on wider screens the hero fills the screen. */
   min-height: calc(100svh - 80px);
   overflow: hidden;
-  background: var(--color-navy-950);
+  background: var(--color-ink-950);
   isolation: isolate;
 }
 
-/* Darkens the top a little (for the navbar) and fades the bottom to navy (for the text). */
+/* Darkens the top a little (for the navbar) and fades the bottom to warm ink (for the text). */
 .shade {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--color-navy-950) 55%, transparent) 0%, transparent 22%),
+    linear-gradient(180deg, color-mix(in srgb, var(--color-ink-950) 55%, transparent) 0%, transparent 22%),
     linear-gradient(
       180deg,
       transparent 35%,
-      color-mix(in srgb, var(--color-navy-950) 75%, transparent) 68%,
-      color-mix(in srgb, var(--color-navy-950) 97%, transparent) 100%
+      color-mix(in srgb, var(--color-ink-950) 75%, transparent) 68%,
+      color-mix(in srgb, var(--color-ink-950) 97%, transparent) 100%
     );
 }
 
-/* Proportions follow offloop.org's hero, measured: a one-line 48px headline (38px on
-   phones) at normal spacing, a small 70% white line straight under it, 36px pills. */
+/* Layout follows offloop.org's hero (a small 70% white line under the headline,
+   36px pills); the headline is the site's own Lora bold, for an academic feel. */
 .content {
   position: relative;
   display: flex;
@@ -41,20 +41,18 @@
 }
 
 .title {
-  font-family: var(--font-display);
-  font-size: 38px;
-  line-height: 1.08;
-  font-weight: 400;
+  font-family: var(--font-serif);
+  font-size: 34px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.025em;
   color: var(--color-white);
-  /* Instrument Serif has one light weight; a hairline stroke gives it the medium
-     weight of offloop's headline face (Denton), which it otherwise matches closely. */
-  -webkit-text-stroke: 0.5px var(--color-white);
   text-wrap: balance;
 }
 
 .intro {
   max-width: 30rem;
-  margin-top: 4px;
+  margin-top: 12px;
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
   color: rgb(255 255 255 / 0.7);
@@ -129,7 +127,7 @@
 
   .title {
     font-size: 48px;
-    line-height: 52px;
+    line-height: 56px;
   }
 
   .caption {
