@@ -13,7 +13,8 @@ export default function StudentsPill() {
       <span className="sr-only">Join our students, you&apos;re next</span>
       {FACES.map((src, i) => (
         <span key={src} className={styles.domino} style={{ animationDelay: `${1.2 + i * 0.09}s` }} aria-hidden="true">
-          <Image src={src} alt="" width={40} height={56} className={styles.face} />
+          {/* Served as they are: they're tiny (about 5 KB) and only 128px, which resizing would shrink and blur. */}
+          <Image src={src} alt="" width={128} height={128} unoptimized className={styles.face} />
         </span>
       ))}
       <span className={styles.you} style={{ animationDelay: `${1.2 + FACES.length * 0.09}s` }} aria-hidden="true">

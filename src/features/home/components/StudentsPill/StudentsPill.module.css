@@ -1,13 +1,12 @@
 /* A row of dominoes standing on the hero's wooden table (HeroBackdrop places it): one per student,
-   and the last one the visitor's. The row leans back a little onto the table's surface. */
+   and the last one the visitor's. Upright, not leaned back: a 3D lean blurs the small photos, and the
+   edges, shadows and reflections already give the depth. */
 .row {
   display: flex;
   align-items: flex-end;
   gap: 6px;
   /* Room under the tiles for their shadows and reflections. */
   padding-bottom: 14px;
-  transform: perspective(700px) rotateX(10deg);
-  transform-origin: 50% 100%;
 }
 
 /* A tile: the photo framed in white, a darker side and base edge for thickness, a shadow where it
