@@ -9,6 +9,8 @@
   /* The top of the photo's wall, so the text has contrast before the photo paints. */
   background: var(--color-hero-wall-top);
   isolation: isolate;
+  /* Exactly one screen: phones lose the bottom 80px to the tab bar (MobileBottomBar). */
+  min-height: calc(100svh - 80px);
 }
 
 /* Wide screens only: deepens the wall behind the navbar and behind the text. It's only a tint,
@@ -107,6 +109,10 @@
 }
 
 @media (min-width: 768px) {
+  .hero {
+    min-height: 100svh;
+  }
+
   .content {
     padding-top: 112px;
   }
@@ -129,7 +135,7 @@
 @media (min-width: 1024px) and (min-aspect-ratio: 5/4) {
   .hero {
     justify-content: center;
-    min-height: min(100svh, 1000px);
+    min-height: 100svh;
   }
 
   .shade {
