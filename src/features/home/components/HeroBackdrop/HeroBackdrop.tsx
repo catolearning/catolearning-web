@@ -5,10 +5,10 @@ import { useSyncExternalStore } from 'react';
 import styles from './HeroBackdrop.module.css';
 
 // New footage or a new grade gets a new file name: browsers and the image optimiser cache these by URL.
-const CLIP = '/assets/hero-tv.mp4';
+const CLIP = '/assets/hero-tv-still.mp4';
 // The clip's first frame: it paints at once (the page's largest image) and is all
 // phones and reduced-motion visitors get.
-const POSTER = '/assets/hero-tv-poster.webp';
+const POSTER = '/assets/hero-tv-still-poster.webp';
 const PLAYS = '(min-width: 768px) and (prefers-reduced-motion: no-preference)';
 
 const subscribe = (onChange: () => void) => {
@@ -18,10 +18,9 @@ const subscribe = (onChange: () => void) => {
 };
 
 // The hero's full-screen background: Shony Dominic teaching, playing on a vintage TV
-// (public/assets/hero-tv.mp4, 1920x1080, 12s, no audio track). It's a composite: a
-// stock shot of the TV with his intro video tracked onto its screen frame by frame,
-// given a CRT look and the shot's focus pull. The stock shot plays forward then back,
-// so the loop has no jump. The video is
+// (public/assets/hero-tv-still.mp4, 1920x1080, 12s, no audio track). It's a composite:
+// the sharpest frame of a stock shot of the TV, held still, with his intro video warped
+// onto its screen and given a CRT look (faded colour, scanlines, glow, glass reflection). The video is
 // only created where it plays, so phones on mobile data never download it.
 export default function HeroBackdrop() {
   const plays = useSyncExternalStore(
