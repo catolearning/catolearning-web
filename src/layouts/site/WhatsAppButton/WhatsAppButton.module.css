@@ -93,7 +93,19 @@
   bottom: calc(57px + 64px + 12px);
 }
 
+/* On phones it leaves with the tab bar while the home hero fills the screen (MobileBottomBar sets the
+   attribute), and comes back with it on scroll; the hero has its own buttons meanwhile. */
+:global(html[data-tab-bar-hidden]) .button {
+  transform: translateY(calc(100% + 100px));
+  pointer-events: none;
+}
+
 @media (min-width: 768px) {
+  :global(html[data-tab-bar-hidden]) .button {
+    transform: none;
+    pointer-events: auto;
+  }
+
   .button {
     right: 24px;
     bottom: 24px;

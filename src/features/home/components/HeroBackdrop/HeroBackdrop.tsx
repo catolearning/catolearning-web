@@ -18,13 +18,15 @@ const STILL = '(prefers-reduced-motion: reduce)';
 // same screen recordings "How it works" plays (public/assets/how-it-works, 1280x720 like the display);
 // re-record them when those pages change.
 const SCREENS = [
-  { title: 'Live session', video: '/assets/hero-shony-hd.mp4', poster: '/assets/hero-shony-hd-poster.webp', alt: 'Shony Dominic teaching a hall of students' },
+  { title: 'Shony Dominic, live', video: '/assets/hero-shony-hd.mp4', poster: '/assets/hero-shony-hd-poster.webp', alt: 'Shony Dominic teaching a hall of students' },
   { title: 'Find your course', video: '/assets/how-it-works/find.mp4', poster: '/assets/how-it-works/find.webp', alt: 'Browsing the course list on CatoLearning' },
   { title: 'Try it, then enroll', video: '/assets/how-it-works/enroll.mp4', poster: '/assets/how-it-works/enroll.webp', alt: 'Opening a course page and enrolling' },
   { title: 'Learn at your pace', video: '/assets/how-it-works/learn.mp4', poster: '/assets/how-it-works/learn.webp', alt: 'Watching a lesson in the course player' },
 ];
 // The display dips to black for a moment between screens.
 const SWITCH_MS = 360;
+// Wide screens with a mouse: the laptop leans a little toward the pointer (a few degrees at most).
+const TILTS = '(pointer: fine) and (min-width: 1024px) and (min-aspect-ratio: 5/4) and (prefers-reduced-motion: no-preference)';
 
 const useMedia = (query: string) =>
   useSyncExternalStore(
@@ -45,10 +47,48 @@ export default function HeroBackdrop() {
   const [ready, setReady] = useState(false);
   const [screen, setScreen] = useState(0);
   const [switching, setSwitching] = useState(false);
+  // The laptop plays through its screens by itself, each moving on when its clip ends, until the
+  // visitor picks one: from then on it stays on their choice (looping) and announces changes.
+  const [manual, setManual] = useState(false);
   const timers = useRef<number[]>([]);
+  const stage = useRef<HTMLDivElement>(null);
   const current = SCREENS[screen];
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  // The tilt: the pointer's position over the hero, from -1 to 1 each way, set as CSS variables
+  // once a frame (no re-render); the CSS turns them into a small rotation.
+  useEffect(() => {
+    const el = stage.current;
+    const area = el?.parentElement;
+    if (!el || !area || !window.matchMedia(TILTS).matches) return;
+    let frame = 0;
+    const move = (e: PointerEvent) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const r = area.getBoundingClientRect();
+        const inside = e.clientY >= r.top && e.clientY <= r.bottom;
+        el.style.setProperty('--tx', inside ? String(((e.clientX - r.left) / r.width) * 2 - 1) : '0');
+        el.style.setProperty('--ty', inside ? String(((e.clientY - r.top) / r.height) * 2 - 1) : '0');
+      });
+    };
+    const reset = () => {
+      el.style.setProperty('--tx', '0');
+      el.style.setProperty('--ty', '0');
+    };
+    window.addEventListener('pointermove', move, { passive: true });
+    document.documentElement.addEventListener('pointerleave', reset);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('pointermove', move);
+      document.documentElement.removeEventListener('pointerleave', reset);
+    };
+  }, []);
+
+  const choose = (to: number) => {
+    setManual(true);
+    show(to);
+  };
 
   const show = (to: number) => {
     if (to === screen) return;
@@ -71,7 +111,7 @@ export default function HeroBackdrop() {
 
   return (
     <div className={styles.backdrop}>
-      <div className={cx(styles.stage, ready && styles.ready)}>
+      <div ref={stage} className={cx(styles.stage, ready && styles.ready)}>
         <picture>
           <source media={WIDE} srcSet={wideSrcSet} />
           {/* A cached photo can finish loading before this code runs, so the ref checks too. */}
@@ -95,7 +135,18 @@ export default function HeroBackdrop() {
             <div key={screen} className={styles.slide}>
               <Image src={current.poster} alt={current.alt} fill sizes="(min-width: 1024px) 32vw, 55vw" className={styles.media} />
               {plays && ready && (
-                <video className={styles.media} src={current.video} poster={current.poster} autoPlay loop muted playsInline preload="auto" aria-hidden="true" />
+                <video
+                  className={styles.media}
+                  src={current.video}
+                  poster={current.poster}
+                  autoPlay
+                  loop={manual}
+                  onEnded={() => show((screen + 1) % SCREENS.length)}
+                  muted
+                  playsInline
+                  preload="auto"
+                  aria-hidden="true"
+                />
               )}
             </div>
           </div>
@@ -110,16 +161,17 @@ export default function HeroBackdrop() {
                 key={item.title}
                 type="button"
                 className={styles.dot}
-                onClick={() => show(i)}
+                onClick={() => choose(i)}
                 aria-label={`Show: ${item.title}`}
                 aria-current={i === screen}
               />
             ))}
           </div>
-          <span className={styles.title} aria-live="polite">
+          {/* Announced only when the visitor changes it, not every time it moves on by itself. */}
+          <span className={styles.title} aria-live={manual ? 'polite' : 'off'}>
             {current.title}
           </span>
-          <button type="button" className={styles.next} onClick={() => show((screen + 1) % SCREENS.length)}>
+          <button type="button" className={styles.next} onClick={() => choose((screen + 1) % SCREENS.length)}>
             Next <span aria-hidden="true">→</span>
           </button>
         </div>

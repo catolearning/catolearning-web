@@ -240,6 +240,14 @@
     top: calc((100cqh - var(--w) / var(--ratio)) * 0.5);
   }
 
+  /* Leans a little toward the pointer (--tx/--ty, -1 to 1, set by HeroBackdrop on wide screens with a
+     mouse), slightly enlarged so the turn never shows the photo's edges. */
+  .stage {
+    transform: perspective(1600px) rotateY(calc(var(--tx, 0) * 1.6deg)) rotateX(calc(var(--ty, 0) * -1.2deg))
+      translate3d(calc(var(--tx, 0) * -10px), calc(var(--ty, 0) * -6px), 0) scale(1.04);
+    transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
   .screen {
     left: 14.14%;
     top: 36.92%;

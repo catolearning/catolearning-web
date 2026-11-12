@@ -52,13 +52,17 @@ const MobileBottomBar = () => {
     const hero = document.getElementById('hero');
     const bar = barRef.current;
     if (!hero || !bar) {
+      document.documentElement.removeAttribute('data-tab-bar-hidden');
       const id = requestAnimationFrame(() => setTouchingHero(false));
       return () => cancelAnimationFrame(id);
     }
 
     const checkOverlap = () => {
       const heroRect = hero.getBoundingClientRect();
-      setTouchingHero(heroRect.bottom > window.innerHeight - bar.offsetHeight);
+      const hidden = heroRect.bottom > window.innerHeight - bar.offsetHeight;
+      setTouchingHero(hidden);
+      // The WhatsApp button follows the bar out of the way (html[data-tab-bar-hidden]).
+      document.documentElement.toggleAttribute('data-tab-bar-hidden', hidden);
     };
 
     checkOverlap();
@@ -67,6 +71,7 @@ const MobileBottomBar = () => {
     return () => {
       window.removeEventListener('scroll', checkOverlap);
       window.removeEventListener('resize', checkOverlap);
+      document.documentElement.removeAttribute('data-tab-bar-hidden');
     };
   }, [pathname]);
 

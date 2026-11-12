@@ -57,12 +57,90 @@
   text-wrap: balance;
 }
 
+/* Exam chips: one per exam with courses, each opening the course list searched for it. */
+.exams {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+/* Phones: dropped so the chips fit on one line (the group keeps its label for screen readers). */
+.examsLabel {
+  display: none;
+  font-family: var(--font-hero-body), var(--font-sans);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-white);
+}
+
+.exam {
+  padding: 4px 12px;
+  border: 1px solid rgb(255 255 255 / 0.55);
+  border-radius: var(--radius-full);
+  font-family: var(--font-hero-body), var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 500;
+  color: var(--color-white);
+  transition: var(--transition);
+}
+
+.exam:hover {
+  border-color: var(--color-white);
+  background: rgb(255 255 255 / 0.14);
+}
+
+.exam:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 2px;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
-  margin-top: 28px;
+  margin-top: 24px;
+}
+
+/* The text rises in a line at a time as the page opens (transform and opacity only). */
+.content > * {
+  animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.content > :nth-child(2) {
+  animation-delay: 0.1s;
+}
+
+.content > :nth-child(3) {
+  animation-delay: 0.2s;
+}
+
+.content > :nth-child(4) {
+  animation-delay: 0.3s;
+}
+
+.content > :nth-child(5) {
+  animation-delay: 0.4s;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content > * {
+    animation: none;
+  }
 }
 
 .primary,
@@ -97,15 +175,10 @@
   background: var(--color-hero-wall-deep);
 }
 
-/* Says who's on the screen, quietly (bottom left, over the table: the WhatsApp button owns the right). */
-.caption {
-  position: absolute;
-  left: 16px;
-  bottom: 12px;
-  z-index: 1;
-  font-size: var(--text-xs);
-  line-height: var(--leading-xs);
-  color: var(--color-white);
+@media (min-width: 640px) {
+  .examsLabel {
+    display: inline;
+  }
 }
 
 @media (min-width: 768px) {
@@ -126,10 +199,6 @@
     font-size: 18px;
   }
 
-  .caption {
-    left: 24px;
-    bottom: 16px;
-  }
 }
 
 @media (min-width: 1024px) and (min-aspect-ratio: 5/4) {
@@ -162,7 +231,8 @@
     text-align: left;
   }
 
-  .actions {
+  .actions,
+  .exams {
     justify-content: flex-start;
   }
 }

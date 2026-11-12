@@ -1,0 +1,60 @@
+/* Bottom centre of the hero, over the table. */
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-left: -18px;
+  border-radius: var(--radius-full);
+  background: rgb(15 23 42 / 0.45);
+  color: var(--color-white);
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+  animation: bob 1.8s ease-in-out 2s infinite;
+}
+
+.hint svg {
+  width: 20px;
+  height: 20px;
+}
+
+.hint:hover {
+  background: rgb(15 23 42 / 0.65);
+}
+
+.hint:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 2px;
+}
+
+.gone {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint {
+    animation: none;
+    transition: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .hint {
+    bottom: 22px;
+  }
+}
