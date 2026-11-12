@@ -11,7 +11,7 @@
   background: var(--color-white);
 }
 
-/* Home page: out of the flow, over the hero (which darkens its top for these white links). */
+/* Home page: out of the flow, over the hero's light video (which lightens its top for these links). */
 .overHero {
   position: absolute;
   top: 0;
@@ -22,20 +22,6 @@
   border-bottom-color: transparent;
 }
 
-/* Small and quiet, like the hero's own text. */
-.overHero .links {
-  font-size: 13px;
-  line-height: 18px;
-}
-
-.overHero .links,
-.overHero .account {
-  color: rgb(255 255 255 / 0.7);
-}
-
-.overHero .link:hover {
-  color: var(--color-white);
-}
 
 @media (min-width: 640px) {
   .navbar {
