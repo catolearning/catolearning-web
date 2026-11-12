@@ -33,21 +33,22 @@
   text-align: center;
 }
 
+/* Lora at its semi-bold weight and natural spacing: tighter tracking made the bold cuts crowd together. */
 .title {
   font-family: var(--font-serif);
-  font-size: 34px;
-  line-height: 1.15;
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  font-size: 32px;
+  line-height: 1.2;
+  font-weight: 600;
   color: var(--color-white);
   text-wrap: balance;
 }
 
+/* A subtitle, not a footnote: sized to sit comfortably under the heading. */
 .intro {
-  max-width: 30rem;
-  margin-top: 12px;
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
+  max-width: 32rem;
+  margin-top: 14px;
+  font-size: 16px;
+  line-height: 1.55;
   color: var(--color-white);
   text-wrap: balance;
 }
@@ -109,8 +110,12 @@
   }
 
   .title {
-    font-size: 44px;
-    line-height: 52px;
+    font-size: 42px;
+    line-height: 1.18;
+  }
+
+  .intro {
+    font-size: 18px;
   }
 
   .caption {
@@ -157,6 +162,6 @@
 @media (min-width: 1280px) and (min-aspect-ratio: 5/4) {
   .title {
     font-size: 48px;
-    line-height: 56px;
+    line-height: 1.15;
   }
 }
