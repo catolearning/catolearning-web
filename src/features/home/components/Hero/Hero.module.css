@@ -33,9 +33,10 @@
   text-align: center;
 }
 
-/* Lora at its semi-bold weight and natural spacing: tighter tracking made the bold cuts crowd together. */
+/* Fraunces semi-bold (heroFont, loaded only here) at natural spacing; Lora if it hasn't loaded. */
 .title {
-  font-family: var(--font-serif);
+  font-family: var(--font-hero), var(--font-serif);
+  font-optical-sizing: auto;
   font-size: 32px;
   line-height: 1.2;
   font-weight: 600;
