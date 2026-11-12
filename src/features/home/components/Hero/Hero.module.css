@@ -1,43 +1,33 @@
-/* Warm ink behind everything: what the video fades into, and the text's background before it paints. */
+/* The retro TV hero. Phones and tablets: the text on the wall's blue, the photo below it.
+   Wide screens: the photo fills the hero and the text sits on the wall beside the TV. */
 .hero {
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
   width: 100%;
-  /* The phone tab bar covers the bottom 80px; on wider screens the hero fills the screen. */
-  min-height: calc(100svh - 80px);
   overflow: hidden;
-  background: var(--color-ink-950);
+  /* The top of the photo's wall, so the text has contrast before the photo paints. */
+  background: var(--color-hero-wall-top);
   isolation: isolate;
 }
 
-/* Darkens the top a little (for the navbar) and fades the table under the TV into warm ink,
-   where the white text sits. The TV itself stays clear. */
+/* Wide screens only: deepens the wall behind the navbar and behind the text. */
 .shade {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--color-ink-950) 50%, transparent) 0%, transparent 18%),
-    linear-gradient(
-      180deg,
-      transparent 50%,
-      color-mix(in srgb, var(--color-ink-950) 75%, transparent) 72%,
-      color-mix(in srgb, var(--color-ink-950) 96%, transparent) 100%
-    );
+  display: none;
 }
 
 /* Layout follows offloop.org's hero (a small line under the headline, 36px pills),
    with the site's own Lora bold headline. */
 .content {
   position: relative;
+  order: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   width: 100%;
-  max-width: 64rem;
+  max-width: 40rem;
   margin: 0 auto;
-  padding: 0 20px 100px;
+  padding: 96px 20px 8px;
   text-align: center;
 }
 
@@ -56,7 +46,7 @@
   margin-top: 12px;
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
-  color: rgb(255 255 255 / 0.75);
+  color: var(--color-white);
   text-wrap: balance;
 }
 
@@ -65,7 +55,7 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
-  margin-top: 40px;
+  margin-top: 28px;
 }
 
 .primary,
@@ -92,23 +82,23 @@
 }
 
 .secondary {
-  background: rgb(255 255 255 / 0.12);
+  background: color-mix(in srgb, var(--color-hero-wall-deep) 60%, transparent);
   color: var(--color-white);
-  backdrop-filter: blur(6px);
 }
 
 .secondary:hover {
-  background: rgb(255 255 255 / 0.2);
+  background: var(--color-hero-wall-deep);
 }
 
-/* Says what the footage is, quietly (bottom left: the WhatsApp button owns the right). */
+/* Says who's on the screen, quietly (bottom left, over the table: the WhatsApp button owns the right). */
 .caption {
   position: absolute;
   left: 16px;
   bottom: 12px;
+  z-index: 1;
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
-  color: rgb(255 255 255 / 0.6);
+  color: var(--color-white);
 }
 
 .proof {
@@ -118,17 +108,13 @@
 }
 
 @media (min-width: 768px) {
-  .hero {
-    min-height: min(100svh, 1000px);
-  }
-
   .content {
-    padding-bottom: 108px;
+    padding-top: 112px;
   }
 
   .title {
-    font-size: 48px;
-    line-height: 56px;
+    font-size: 44px;
+    line-height: 52px;
   }
 
   .caption {
@@ -137,3 +123,44 @@
   }
 }
 
+@media (min-width: 1024px) and (min-aspect-ratio: 5/4) {
+  .hero {
+    justify-content: center;
+    min-height: min(100svh, 1000px);
+  }
+
+  .shade {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--color-hero-wall-deep) 45%, transparent) 0%, transparent 16%),
+      linear-gradient(
+        90deg,
+        transparent 46%,
+        color-mix(in srgb, var(--color-hero-wall-deep) 50%, transparent) 62%,
+        color-mix(in srgb, var(--color-hero-wall-deep) 60%, transparent) 100%
+      );
+  }
+
+  /* On the wall right of the TV (which the wide photo keeps left of centre). */
+  .content {
+    align-items: flex-start;
+    width: 40%;
+    max-width: 34rem;
+    margin: 0 6% 0 auto;
+    padding: 0 0 6%;
+    text-align: left;
+  }
+
+  .actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (min-width: 1280px) and (min-aspect-ratio: 5/4) {
+  .title {
+    font-size: 48px;
+    line-height: 56px;
+  }
+}

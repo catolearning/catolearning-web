@@ -1,14 +1,47 @@
-/* Phones: a tall screen would crop the wide shot down to the TV's glass, so the
-   video gets a near-square box at the top instead (the whole TV fits), fading
-   into the hero's dark below. Wider screens: it fills the hero. */
+/* Phones and tablets: a box under the hero's text, showing the original (portrait) photo.
+   Wide screens: the widened photo fills the hero, with the text on the wall beside the TV. */
 .backdrop {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 110vw;
+  position: relative;
+  order: 1;
+  flex-shrink: 0;
+  width: 100%;
+  height: min(125vw, 60svh);
   overflow: hidden;
-  mask-image: linear-gradient(180deg, #000 60%, transparent 100%);
+  container-type: size;
+  /* Melts the top of the photo into the hero's blue, under the text. */
+  mask-image: linear-gradient(180deg, transparent 0%, #000 18%);
+}
+
+/* The photo at its own shape, scaled to cover the box (like object-fit: cover) and positioned so the TV
+   stays in view (--fx/--fy, like object-position). The screen inside is placed in percentages of it. */
+.stage {
+  --ratio: calc(1106 / 1422);
+  --fx: 0.43;
+  --fy: 0.62;
+  --w: max(100cqw, 100cqh * var(--ratio));
+  position: absolute;
+  width: var(--w);
+  aspect-ratio: 1106 / 1422;
+  left: calc((100cqw - var(--w)) * var(--fx));
+  top: calc((100cqh - var(--w) / var(--ratio)) * var(--fy));
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The TV's glass, measured on the photo. */
+.screen {
+  position: absolute;
+  left: 31.28%;
+  top: 46.69%;
+  width: 31.01%;
+  height: 18%;
+  overflow: hidden;
+  border-radius: 4% / 5.5%;
+  background: var(--color-black);
 }
 
 .media {
@@ -19,10 +52,35 @@
   object-fit: cover;
 }
 
-@media (min-width: 768px) {
+/* A CRT's scanlines and darker edges, drawn once over the video (nothing animates). */
+.screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(180deg, rgb(0 0 0 / 0.1) 0 1px, transparent 1px 3px);
+  box-shadow: inset 0 0 18px 4px rgb(0 0 0 / 0.45);
+  border-radius: inherit;
+}
+
+@media (min-width: 1024px) and (min-aspect-ratio: 5/4) {
   .backdrop {
-    bottom: 0;
+    position: absolute;
+    inset: 0;
     height: auto;
     mask-image: none;
+  }
+
+  .stage {
+    --ratio: calc(16 / 9);
+    --fx: 0.3;
+    --fy: 0.5;
+    aspect-ratio: 16 / 9;
+  }
+
+  .screen {
+    left: 26.13%;
+    top: 40.56%;
+    width: 18.03%;
+    height: 23.93%;
   }
 }
