@@ -41,8 +41,12 @@ export default function HeroBackdrop() {
   const courseChannels = (courses ?? []).filter((course) => course.isPublished).slice(0, COURSE_CHANNELS);
   const channelCount = 1 + courseChannels.length;
 
+  // The TV photo shows as soon as it loads; what sits on the TV waits until then (tvReady): the screen
+  // switches on, and only then does Shony's clip start downloading, so the photo gets the bandwidth first.
+  const [tvReady, setTvReady] = useState(false);
   const [channel, setChannel] = useState(0);
   const [switching, setSwitching] = useState(false);
+  const [switched, setSwitched] = useState(false);
   const timers = useRef<number[]>([]);
   const video = useRef<HTMLVideoElement>(null);
   const course = channel > 0 ? courseChannels[channel - 1] : undefined;
@@ -56,6 +60,7 @@ export default function HeroBackdrop() {
 
   const nextChannel = () => {
     const to = (channel + 1) % channelCount;
+    setSwitched(true);
     if (still) return setChannel(to);
     setSwitching(true);
     timers.current.push(
@@ -75,18 +80,29 @@ export default function HeroBackdrop() {
 
   return (
     <div className={styles.backdrop}>
-      <div className={styles.stage}>
+      <div className={cx(styles.stage, tvReady && styles.ready)}>
         <picture>
           <source media={WIDE} srcSet={wideSrcSet} />
-          <img {...tall} srcSet={tallSrcSet} alt="" className={styles.photo} />
+          {/* A cached photo can finish loading before this code runs, so the ref checks too. */}
+          <img
+            {...tall}
+            srcSet={tallSrcSet}
+            alt=""
+            className={styles.photo}
+            ref={(img) => {
+              if (img?.complete && img.naturalWidth) setTvReady(true);
+            }}
+            onLoad={() => setTvReady(true)}
+            onError={() => setTvReady(true)}
+          />
         </picture>
 
         <div className={styles.screen}>
-          {/* Switches on like an old set when the page opens. */}
+          {/* Switches on like an old set once the TV is in place. */}
           <div className={styles.picture}>
             <div className={styles.channel} hidden={channel !== 0}>
               <Image src={CLIP_POSTER} alt="Shony Dominic teaching, on the TV's screen" fill sizes="(min-width: 1024px) 20vw, 35vw" className={styles.media} />
-              {plays && <video ref={video} className={styles.media} src={CLIP} poster={CLIP_POSTER} autoPlay loop muted playsInline preload="auto" aria-hidden="true" />}
+              {plays && tvReady && <video ref={video} className={styles.media} src={CLIP} poster={CLIP_POSTER} autoPlay loop muted playsInline preload="auto" aria-hidden="true" />}
             </div>
             {course && (
               <Link href={`/course/${course.slug}`} className={styles.channel} aria-label={`Open the course ${course.courseTitle}`}>
@@ -96,10 +112,13 @@ export default function HeroBackdrop() {
           </div>
           <span className={cx(styles.static, switching && styles.staticOn)} aria-hidden="true" />
           {/* The set's on-screen display: the channel and what's on, fading after a moment. */}
-          <span key={channel} className={styles.osd} aria-live="polite">
-            <span className={styles.osdNumber}>CH {channel + 1}</span>
-            <span className={styles.osdTitle}>{course ? course.courseTitle : 'Live session'}</span>
-          </span>
+          {/* The first one waits for the power-on to finish. */}
+          {tvReady && (
+            <span key={channel} className={cx(styles.osd, !switched && styles.osdIntro)} aria-live="polite">
+              <span className={styles.osdNumber}>CH {channel + 1}</span>
+              <span className={styles.osdTitle}>{course ? course.courseTitle : 'Live session'}</span>
+            </span>
+          )}
         </div>
 
         {channelCount > 1 && (

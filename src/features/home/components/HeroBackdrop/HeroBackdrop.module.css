@@ -29,6 +29,32 @@
   top: clamp(100cqh - var(--h), 50cqh - var(--h) * 0.584, 0px);
 }
 
+/* The TV comes first: its photo paints as soon as it arrives (no script needed), fading in, and
+   shows its own static until the screen switches on. Everything that sits on the TV (the screen,
+   the channel button) waits for .ready, which means the photo has loaded, so it never shows on the
+   bare wall. */
+.photo {
+  animation: tv-in 0.6s ease-out both;
+}
+
+@keyframes tv-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.screen,
+.dial,
+.hint {
+  visibility: hidden;
+}
+
+.ready .screen,
+.ready .dial,
+.ready .hint {
+  visibility: visible;
+}
+
 .photo {
   display: block;
   width: 100%;
@@ -44,7 +70,8 @@
   height: 18%;
   overflow: hidden;
   border-radius: 4% / 5.5%;
-  background: var(--color-black);
+  /* A switched-off set's glass, until the power-on. */
+  background: var(--color-gray-900);
   container-type: size;
 }
 
@@ -83,9 +110,13 @@
   pointer-events: none;
 }
 
-/* Power-on: a bright line that opens into the picture, once, as the page opens. */
+/* Power-on: once the TV is in place, a bright line that opens into the picture. */
 .picture {
-  animation: power-on 0.7s 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  opacity: 0;
+}
+
+.ready .picture {
+  animation: power-on 0.7s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 @keyframes power-on {
@@ -156,6 +187,25 @@
   animation: osd-fade 3.5s ease-in both;
 }
 
+/* The first channel label stays hidden until the screen has switched on (about 1s), then shows and fades. */
+.osdIntro {
+  animation: osd-intro 4.5s ease-in both;
+}
+
+@keyframes osd-intro {
+  0%,
+  20% {
+    opacity: 0;
+  }
+  26%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 .osdNumber {
   flex-shrink: 0;
   white-space: nowrap;
@@ -220,7 +270,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .picture,
+  .photo {
+    animation: none;
+  }
+
+  .ready .picture {
+    animation: none;
+    opacity: 1;
+  }
+
   .osd {
     animation: none;
   }
