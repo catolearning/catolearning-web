@@ -33,7 +33,8 @@ const Navbar = () => {
   const router = useRouter();
   const { user, role, isReady, signOut } = useAuth();
   const { open: openSignIn } = useSignInModal();
-  const isPlainNavbarPage = PLAIN_NAVBAR_PATHS.some((path) => pathname.includes(path));
+  // The home hero is light and calm, so its bar is plain too.
+  const isPlainNavbarPage = pathname === '/' || PLAIN_NAVBAR_PATHS.some((path) => pathname.includes(path));
   const roleLink = role ? ROLE_LINKS[role] : null;
 
   const handleSignOut = async () => {

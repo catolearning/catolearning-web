@@ -1,108 +1,93 @@
 .hero {
-  position: relative;
   width: 100%;
-  overflow: hidden;
+  background: linear-gradient(180deg, var(--color-white) 0%, var(--color-slate-50) 100%);
+  border-bottom: 1px solid var(--color-border);
 }
 
-/* Background video (already greyscale in the file — a CSS filter would
-   repaint every frame), tinted cyan by the layer above it. */
-.poster,
-.video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.inner {
+  display: grid;
+  gap: 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 20px 48px;
 }
 
-.poster {
-  z-index: -30;
-}
-
-.video {
-  z-index: -20;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .video {
-    display: none;
-  }
-}
-
-.tint {
-  position: absolute;
-  inset: 0;
-  z-index: -10;
-  background: rgb(165 243 252 / 0.7);
-}
-
-.content {
-  position: relative;
-  width: 100%;
+/* The home page centres its sections' text; the hero reads left to right beside its picture. */
+.copy {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  padding: 64px 28px 0;
-  text-align: center;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.eyebrow {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-primary-text);
 }
 
 .title {
-  max-width: 48rem;
-  margin: 0 auto;
+  margin-top: 12px;
+  max-width: 34rem;
   font-family: var(--font-serif);
   font-size: var(--text-display-sm);
   line-height: var(--leading-display-sm);
   font-weight: 700;
-  letter-spacing: -0.025em;
-  color: var(--color-slate-800);
+  letter-spacing: -0.02em;
+  color: var(--color-slate-900);
 }
 
-.wordWrap {
-  position: relative;
-  display: inline-block;
+.exams {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 0;
+  list-style: none;
 }
 
-.sketch {
-  display: none;
-  position: absolute;
-  bottom: -24px;
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-.introDesktop,
-.introMobile {
-  margin: 32px auto 0;
-  font-size: var(--text-body-lg);
-  line-height: var(--leading-body-lg);
+.exams li {
+  padding: 4px 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-white);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
   font-weight: 500;
   color: var(--color-slate-700);
 }
 
-.introDesktop {
-  display: none;
-  max-width: 42rem;
-}
-
-.introMobile {
-  max-width: 24rem;
+.intro {
+  margin-top: 20px;
+  max-width: 34rem;
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-body-lg);
+  color: var(--color-slate-700);
 }
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 24px;
-  margin-top: 32px;
+  margin-top: 28px;
 }
 
 .primary {
-  padding: 12px 40px;
+  padding: 12px 32px;
   border-radius: var(--radius-full);
   background: var(--color-primary);
   color: var(--color-white);
   font-size: var(--text-base);
   line-height: var(--leading-base);
   font-weight: 600;
+}
+
+.primary:hover {
+  background: var(--color-primary-hover);
 }
 
 .secondary {
@@ -115,23 +100,22 @@
   color: var(--color-slate-800);
 }
 
-.socialProof {
-  width: 100%;
-  margin-top: 64px;
-}
-
 @media (min-width: 768px) {
+  .inner {
+    padding: 56px 40px 64px;
+  }
+
   .title {
     font-size: var(--text-display);
     line-height: var(--leading-display);
   }
+}
 
-  .sketch,
-  .introDesktop {
-    display: block;
-  }
-
-  .introMobile {
-    display: none;
+@media (min-width: 1024px) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: center;
+    gap: 56px;
+    padding: 72px 40px 80px;
   }
 }
