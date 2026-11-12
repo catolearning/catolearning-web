@@ -1,13 +1,13 @@
 /* Phones and tablets: a box under the hero's text, showing the original (portrait) photo.
    Wide screens: the widened photo fills the hero, with the text on the wall beside the laptop. */
 .backdrop {
-  /* At least tall enough for the laptop and its controls (--base), placed close under the buttons;
-     any spare height on taller screens becomes more table below (the phone photo has extra table
-     at the bottom for this), not empty wall above the heading. */
+  /* At least tall enough for the laptop and its controls (--base), placed close under the buttons. On
+     taller screens it takes three quarters of the spare height, as more table below the laptop (the
+     phone photo has extra table at the bottom for this); the text above takes the other quarter. */
   --base: calc(min(88vw, 52svh) + 36px);
   position: relative;
   order: 1;
-  flex: 1 0 var(--base);
+  flex: 3 0 var(--base);
   width: 100%;
   overflow: hidden;
   container-type: size;

@@ -25,6 +25,11 @@
 .content {
   position: relative;
   order: 0;
+  /* Phones and tablets: takes a quarter of the screen's spare height (the laptop's box takes the rest,
+     as table below the laptop), with the text at its foot, so there's a little room above the heading
+     and the laptop stays close under the buttons. */
+  flex: 1 0 auto;
+  justify-content: flex-end;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -195,6 +200,7 @@
 
   /* On the wall right of the TV (which the wide photo keeps left of centre). */
   .content {
+    flex: none;
     align-items: flex-start;
     width: 40%;
     max-width: 34rem;
