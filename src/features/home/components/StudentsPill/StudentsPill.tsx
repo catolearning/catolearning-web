@@ -5,19 +5,20 @@ import styles from './StudentsPill.module.css';
 // who agreed to appear; never stock faces, which would pass strangers off as students.
 const FACES = [1, 2, 3, 4, 5, 6].map((n) => `/assets/students/student-${n}.webp`);
 
-// Standing on the hero's table (HeroBackdrop places it): real students' faces and an invitation to join them. No count.
+// Standing on the hero's table (HeroBackdrop places it): a row of dominoes, one per real student, and a
+// last one for the visitor, "You're next". They stand up one after another as the page opens. No count.
 export default function StudentsPill() {
   return (
-    <div className={styles.pill}>
-      <span className={styles.faces} aria-hidden="true">
-        {FACES.map((src) => (
-          <Image key={src} src={src} alt="" width={36} height={36} className={styles.face} />
-        ))}
-        {/* "And more": an open seat at the end of the row, the visitor's. */}
-        <span className={styles.more}>+</span>
-      </span>
-      <span className={styles.text}>
-        Join them, <strong>you&apos;re next</strong>
+    <div className={styles.row}>
+      <span className="sr-only">Join our students, you&apos;re next</span>
+      {FACES.map((src, i) => (
+        <span key={src} className={styles.domino} style={{ animationDelay: `${1.2 + i * 0.09}s` }} aria-hidden="true">
+          <Image src={src} alt="" width={40} height={56} className={styles.face} />
+        </span>
+      ))}
+      <span className={styles.you} style={{ animationDelay: `${1.2 + FACES.length * 0.09}s` }} aria-hidden="true">
+        <span className={styles.plus}>+</span>
+        You&apos;re next
       </span>
     </div>
   );

@@ -1,83 +1,104 @@
-/* A pill standing on the hero's wooden table (HeroBackdrop places it): it leans back in perspective
-   onto the table's surface, with an edge for thickness, a shadow where it meets the wood and a faint
-   reflection in it, like the laptop's. Overlapping faces, then the invitation. */
-.pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 5px 14px 5px 6px;
-  border-radius: var(--radius-full);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--color-hero-wall-deep) 88%, var(--color-white)) 0%, var(--color-hero-wall-deep) 100%);
-  color: var(--color-white);
-  box-shadow:
-    /* its thickness */
-    0 3px 0 var(--color-slate-900),
-    /* where it meets the table */
-    0 12px 14px -6px rgb(0 0 0 / 0.6);
-  transform: perspective(700px) rotateX(16deg);
-  transform-origin: 50% 100%;
-  /* Its reflection in the glossy wood (WebKit and Blink; elsewhere it simply has none). */
-  -webkit-box-reflect: below 5px linear-gradient(transparent 55%, rgb(255 255 255 / 0.2));
-}
-
-.faces {
+/* A row of dominoes standing on the hero's wooden table (HeroBackdrop places it): one per student,
+   and the last one the visitor's. The row leans back a little onto the table's surface. */
+.row {
   display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  /* Room under the tiles for their shadows and reflections. */
+  padding-bottom: 14px;
+  transform: perspective(700px) rotateX(10deg);
+  transform-origin: 50% 100%;
 }
 
-/* Each face overlaps the one before it, ringed in white like the signed-in avatar. */
+/* A tile: the photo framed in white, a darker side and base edge for thickness, a shadow where it
+   meets the wood and a faint reflection in it (WebKit and Blink; elsewhere no reflection). */
+.domino,
+.you {
+  position: relative;
+  flex-shrink: 0;
+  height: 52px;
+  border-radius: 6px;
+  box-shadow:
+    2px 0 0 var(--color-gray-300),
+    0 3px 0 var(--color-gray-400),
+    0 12px 12px -6px rgb(0 0 0 / 0.6);
+  -webkit-box-reflect: below 5px linear-gradient(transparent 60%, rgb(255 255 255 / 0.2));
+  transform-origin: 50% 100%;
+  animation: stand-up 0.45s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+
+.domino {
+  width: 34px;
+  padding: 3px;
+  background: var(--color-white);
+}
+
 .face {
-  width: 30px;
-  height: 30px;
-  border-radius: var(--radius-full);
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
   object-fit: cover;
-  box-shadow: 0 0 0 2px var(--color-white);
 }
 
-.face + .face,
-.more {
-  margin-left: -9px;
-}
-
-/* The row's last circle: a dashed outline with a plus, an empty seat rather than a face. */
-.more {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border: 2px dashed var(--color-white);
-  border-radius: var(--radius-full);
-  background: var(--color-hero-wall-deep);
+/* The visitor's domino: blue, with the invitation on it. */
+.you {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 58px;
+  padding: 0 4px;
+  background: linear-gradient(180deg, var(--color-primary) 0%, var(--color-hero-wall-deep) 100%);
+  box-shadow:
+    2px 0 0 var(--color-slate-900),
+    0 3px 0 var(--color-slate-900),
+    0 12px 12px -6px rgb(0 0 0 / 0.6);
+  font-family: var(--font-hero-body), var(--font-sans);
+  font-size: 10px;
+  line-height: 1.15;
+  font-weight: 700;
+  text-align: center;
   color: var(--color-white);
+}
+
+.plus {
   font-size: 16px;
   line-height: 1;
-  font-weight: 600;
 }
 
-.text {
-  font-family: var(--font-hero-body), var(--font-sans);
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  white-space: nowrap;
+/* Each tile is set up standing, one after another (inline delays), tipping up from lying on the table. */
+@keyframes stand-up {
+  from {
+    opacity: 0;
+    transform: perspective(300px) rotateX(-80deg);
+  }
 }
 
-.text strong {
-  font-weight: 600;
+@media (prefers-reduced-motion: reduce) {
+  .domino,
+  .you {
+    animation: none;
+  }
 }
 
 @media (min-width: 768px) {
-  .face {
-    width: 34px;
-    height: 34px;
+  .row {
+    gap: 7px;
   }
 
-
-  .more {
-    width: 34px;
-    height: 34px;
+  .domino,
+  .you {
+    height: 60px;
   }
 
-  .face + .face,
-  .more {
-    margin-left: -10px;
+  .domino {
+    width: 40px;
+  }
+
+  .you {
+    width: 66px;
+    font-size: 11px;
   }
 }
