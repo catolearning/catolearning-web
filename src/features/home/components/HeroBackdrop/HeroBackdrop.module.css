@@ -30,7 +30,7 @@
 }
 
 /* The laptop comes first: its photo paints as soon as it arrives (no script needed), fading in, and
-   shows its own static until the screen switches on. Everything that sits on the laptop (the screen,
+   shows its own wallpaper until the screen switches on. Everything that sits on the laptop (the screen,
    the channel button) waits for .ready, which means the photo has loaded, so it never shows on the
    bare wall. */
 .photo {
@@ -91,23 +91,6 @@
   object-fit: cover;
 }
 
-/* Course images are designed with text on them, so they're shown whole, letterboxed like a broadcast. */
-.letterbox {
-  object-fit: contain;
-}
-
-/* A CRT's scanlines and darker edges, drawn once over the picture (nothing animates). */
-.screen::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  background: repeating-linear-gradient(180deg, rgb(0 0 0 / 0.1) 0 1px, transparent 1px 3px);
-  box-shadow: inset 0 0 18px 4px rgb(0 0 0 / 0.45);
-  border-radius: inherit;
-  pointer-events: none;
-}
-
 /* Power-on: once the laptop is in place, a bright line that opens into the picture. */
 .picture {
   opacity: 0;
@@ -132,37 +115,19 @@
   }
 }
 
-/* Static between channels: the noise tile jumps about (transform only) while it's on. */
-.static {
+/* Between channels the display dips to black for a moment. */
+.blank {
   position: absolute;
-  inset: -20%;
+  inset: 0;
   z-index: 2;
-  background: url('/assets/tv-static.webp') center / 50% auto;
+  background: var(--color-black);
   opacity: 0;
   pointer-events: none;
+  transition: opacity 0.18s ease;
 }
 
-.staticOn {
+.blankOn {
   opacity: 1;
-  animation: static-jitter 0.18s steps(4) infinite;
-}
-
-@keyframes static-jitter {
-  0% {
-    transform: translate(0, 0);
-  }
-  25% {
-    transform: translate(-8%, 5%);
-  }
-  50% {
-    transform: translate(6%, -7%);
-  }
-  75% {
-    transform: translate(-4%, -3%);
-  }
-  100% {
-    transform: translate(3%, 6%);
-  }
 }
 
 /* The set's on-screen display, sized to the screen (cqh: the screen's own height). */

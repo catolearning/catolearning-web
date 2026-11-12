@@ -1,9 +1,7 @@
 'use client';
 
 import Image, { getImageProps } from 'next/image';
-import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { useCourses } from '@/features/courses';
 import cx from '@/shared/lib/cx';
 import styles from './HeroBackdrop.module.css';
 
@@ -13,15 +11,20 @@ import styles from './HeroBackdrop.module.css';
 // plain wall and table extended sideways for wide screens, so the laptop isn't blown up and cropped.
 // New footage or photos get new file names: browsers and the image optimiser cache these by URL.
 const WIDE = '(min-width: 1024px) and (min-aspect-ratio: 5/4)';
-const CLIP = '/assets/hero-shony-wide.mp4';
-const CLIP_POSTER = '/assets/hero-shony-wide-poster.webp';
-// The clip plays everywhere (it's 0.7 MB); visitors who ask for less motion see its first frame instead.
+// Visitors who ask for less motion see each channel's first frame instead of its video.
 const PLAYS = '(prefers-reduced-motion: no-preference)';
 const STILL = '(prefers-reduced-motion: reduce)';
-// The other channels are real published courses: the screen shows the course and opens its page.
-const COURSE_CHANNELS = 4;
-// Static fills the screen for a moment while the channel changes.
-const SWITCH_MS = 420;
+// What the laptop shows: Shony teaching, then the site itself, step by step. The site clips are the
+// same screen recordings "How it works" plays (public/assets/how-it-works, 1280x720 like the display);
+// re-record them when those pages change.
+const CHANNELS = [
+  { title: 'Live session', video: '/assets/hero-shony-hd.mp4', poster: '/assets/hero-shony-hd-poster.webp', alt: 'Shony Dominic teaching a hall of students' },
+  { title: 'Find your course', video: '/assets/how-it-works/find.mp4', poster: '/assets/how-it-works/find.webp', alt: 'Browsing the course list on CatoLearning' },
+  { title: 'Try it, then enroll', video: '/assets/how-it-works/enroll.mp4', poster: '/assets/how-it-works/enroll.webp', alt: 'Opening a course page and enrolling' },
+  { title: 'Learn at your pace', video: '/assets/how-it-works/learn.mp4', poster: '/assets/how-it-works/learn.webp', alt: 'Watching a lesson in the course player' },
+];
+// The screen dips to black for a moment while the channel changes.
+const SWITCH_MS = 360;
 
 const useMedia = (query: string) =>
   useSyncExternalStore(
@@ -37,26 +40,18 @@ const useMedia = (query: string) =>
 export default function HeroBackdrop() {
   const plays = useMedia(PLAYS);
   const still = useMedia(STILL);
-  const { data: courses } = useCourses({ publishedOnly: true });
-  const courseChannels = (courses ?? []).filter((course) => course.isPublished).slice(0, COURSE_CHANNELS);
-  const channelCount = 1 + courseChannels.length;
+  const channelCount = CHANNELS.length;
 
-  // The TV photo shows as soon as it loads; what sits on the TV waits until then (tvReady): the screen
-  // switches on, and only then does Shony's clip start downloading, so the photo gets the bandwidth first.
+  // The photo shows as soon as it loads; what sits on the laptop waits until then (tvReady): the screen
+  // switches on, and only then does the first clip start downloading, so the photo gets the bandwidth first.
   const [tvReady, setTvReady] = useState(false);
   const [channel, setChannel] = useState(0);
   const [switching, setSwitching] = useState(false);
   const [switched, setSwitched] = useState(false);
   const timers = useRef<number[]>([]);
-  const video = useRef<HTMLVideoElement>(null);
-  const course = channel > 0 ? courseChannels[channel - 1] : undefined;
+  const current = CHANNELS[channel];
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
-  // Shony's clip only runs while its channel is on.
-  useEffect(() => {
-    if (channel === 0) video.current?.play().catch(() => {});
-    else video.current?.pause();
-  }, [channel]);
 
   const nextChannel = () => {
     const to = (channel + 1) % channelCount;
@@ -98,34 +93,30 @@ export default function HeroBackdrop() {
         </picture>
 
         <div className={styles.screen}>
-          {/* Switches on like an old set once the TV is in place. */}
+          {/* Switches on once the laptop is in place. Only the channel on screen is mounted, so each
+              clip downloads only when it's chosen; keyed, so a new channel starts from its beginning. */}
           <div className={styles.picture}>
-            <div className={styles.channel} hidden={channel !== 0}>
-              <Image src={CLIP_POSTER} alt="Shony Dominic teaching, on the laptop's screen" fill sizes="(min-width: 1024px) 32vw, 55vw" className={styles.media} />
-              {plays && tvReady && <video ref={video} className={styles.media} src={CLIP} poster={CLIP_POSTER} autoPlay loop muted playsInline preload="auto" aria-hidden="true" />}
+            <div key={channel} className={styles.channel}>
+              <Image src={current.poster} alt={current.alt} fill sizes="(min-width: 1024px) 32vw, 55vw" className={styles.media} />
+              {plays && tvReady && (
+                <video className={styles.media} src={current.video} poster={current.poster} autoPlay loop muted playsInline preload="auto" aria-hidden="true" />
+              )}
             </div>
-            {course && (
-              <Link href={`/course/${course.slug}`} className={styles.channel} aria-label={`Open the course ${course.courseTitle}`}>
-                <Image src={course.courseThumbnail} alt="" fill sizes="(min-width: 1024px) 32vw, 55vw" className={styles.letterbox} />
-              </Link>
-            )}
           </div>
-          <span className={cx(styles.static, switching && styles.staticOn)} aria-hidden="true" />
+          <span className={cx(styles.blank, switching && styles.blankOn)} aria-hidden="true" />
           {/* The set's on-screen display: the channel and what's on, fading after a moment. */}
           {/* The first one waits for the power-on to finish. */}
           {tvReady && (
             <span key={channel} className={cx(styles.osd, !switched && styles.osdIntro)} aria-live="polite">
               <span className={styles.osdNumber}>CH {channel + 1}</span>
-              <span className={styles.osdTitle}>{course ? course.courseTitle : 'Live session'}</span>
+              <span className={styles.osdTitle}>{current.title}</span>
             </span>
           )}
         </div>
 
-        {channelCount > 1 && (
-          <button type="button" className={styles.hint} onClick={nextChannel}>
-            Change channel <span aria-hidden="true">↻</span>
-          </button>
-        )}
+        <button type="button" className={styles.hint} onClick={nextChannel}>
+          Change channel <span aria-hidden="true">↻</span>
+        </button>
       </div>
     </div>
   );
