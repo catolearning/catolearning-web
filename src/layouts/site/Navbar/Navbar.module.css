@@ -11,6 +11,43 @@
   background: var(--color-white);
 }
 
+/* Home page: out of the flow, over the hero's video (which darkens its top for these white links). */
+.overHero {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background: transparent;
+  border-bottom-color: transparent;
+}
+
+/* Small and quiet, like the hero's own text. */
+.overHero .links {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.overHero .links,
+.overHero .account {
+  color: rgb(255 255 255 / 0.7);
+}
+
+.overHero .link:hover {
+  color: var(--color-white);
+}
+
+/* Sign in matches the hero's own white pill instead of a blue one on the blue wall. */
+.overHero .signIn {
+  background: var(--color-white);
+  color: var(--color-slate-900);
+}
+
+.overHero .signIn:hover {
+  background: var(--color-blue-50);
+}
+
+
 @media (min-width: 640px) {
   .navbar {
     padding-left: 40px;

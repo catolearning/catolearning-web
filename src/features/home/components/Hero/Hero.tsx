@@ -1,50 +1,29 @@
-import Image from 'next/image';
 import Link from 'next/link';
-import { assets } from '@/assets/assets';
-import RotatingWord from '../RotatingWord';
-import SocialProof from '../SocialProof';
+import HeroBackdrop from '../HeroBackdrop';
 import styles from './Hero.module.css';
 
+// The retro TV hero: the photo with our own faculty teaching on its screen (HeroBackdrop), the
+// headline above it on narrow screens and beside it on wide ones. The navbar floats over it on the home page.
 const Hero = () => {
   return (
-    <div id="hero" className={styles.hero}>
-      {/* The poster is the first video frame: it paints at once (it's the
-          page's largest element) and stays for visitors who prefer reduced
-          motion, for whom the video is hidden. */}
-      <Image src="/assets/hero-poster.webp" alt="" fill preload fetchPriority="high" sizes="100vw" className={styles.poster} />
-      <video autoPlay loop muted playsInline preload="auto" poster="/assets/hero-poster.webp" className={styles.video}>
-        <source src="/assets/hero-bg.mp4" type="video/mp4" />
-      </video>
-      <div className={styles.tint} />
+    <section id="hero" className={styles.hero}>
+      <HeroBackdrop />
+      <div className={styles.shade} />
       <div className={styles.content}>
-        <h1 className={styles.title}>
-          Courses built around Economics to crack
-          <br />
-          <span className={styles.wordWrap}>
-            <RotatingWord />
-            <Image src={assets.sketch} alt="sketch" width={214} height={30} className={styles.sketch} />
-          </span>
-        </h1>
-        <p className={styles.introDesktop}>
-          CatoLearning brings together expert economics faculty and syllabus-mapped video lessons you can try free, to help you clear India&apos;s toughest competitive exams.
-        </p>
-        <p className={styles.introMobile}>
-          Expert economics faculty and syllabus-mapped courses to help you clear India&apos;s toughest exams.
-        </p>
+        <h1 className={styles.title}>Economics, taught for the exams that matter</h1>
+        <p className={styles.intro}>Syllabus-mapped video lessons and free mock tests for UGC NET &amp; SET, UPSC, IES and HSST.</p>
         <div className={styles.actions}>
+          <Link href="/mock-tests" className={styles.secondary}>
+            Free mock tests
+          </Link>
           <Link href="/course-list" className={styles.primary}>
             Explore Courses
+            <span aria-hidden="true">→</span>
           </Link>
-          <Link href="/#how-it-works" className={styles.secondary}>
-            How it works
-            <Image src={assets.arrow_icon} alt="" width={15} height={11} />
-          </Link>
-        </div>
-        <div className={styles.socialProof}>
-          <SocialProof />
         </div>
       </div>
-    </div>
+      <p className={styles.caption}>Shony Dominic in a live session</p>
+    </section>
   );
 };
 

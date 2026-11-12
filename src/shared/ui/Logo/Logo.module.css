@@ -16,3 +16,7 @@
 .dark {
   color: var(--color-blue-400);
 }
+
+.inverse {
+  color: var(--color-white);
+}
