@@ -37,6 +37,16 @@
   color: var(--color-white);
 }
 
+/* Sign in matches the hero's own white pill instead of a blue one on the blue wall. */
+.overHero .signIn {
+  background: var(--color-white);
+  color: var(--color-slate-900);
+}
+
+.overHero .signIn:hover {
+  background: var(--color-blue-50);
+}
+
 
 @media (min-width: 640px) {
   .navbar {

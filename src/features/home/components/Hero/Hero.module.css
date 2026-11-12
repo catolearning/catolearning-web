@@ -103,12 +103,6 @@
   color: var(--color-white);
 }
 
-.proof {
-  width: 100%;
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-white);
-}
-
 @media (min-width: 768px) {
   .content {
     padding-top: 112px;
