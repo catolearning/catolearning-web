@@ -7,7 +7,7 @@ import styles from './HeroBackdrop.module.css';
 
 // The background is a photo of a silver laptop; Shony Dominic's clip plays on its screen as a
 // separate video, placed over the screen in percentages of the photo so it stays there at any size.
-// Two versions of the photo: the original (portrait) for phones and tablets, and one with only the
+// Two versions of the photo: the original (portrait, with extra table added at the bottom) for phones and tablets, and one with only the
 // plain wall and table extended sideways for wide screens, so the laptop isn't blown up and cropped.
 // New footage or photos get new file names: browsers and the image optimiser cache these by URL.
 const WIDE = '(min-width: 1024px) and (min-aspect-ratio: 5/4)';
@@ -107,7 +107,7 @@ export default function HeroBackdrop() {
   } = getImageProps({ ...shared, src: '/assets/hero-laptop-wide.webp', width: 1920, height: 1080 });
   const {
     props: { srcSet: tallSrcSet, ...tall },
-  } = getImageProps({ ...shared, src: '/assets/hero-laptop-tall.webp', width: 1106, height: 1422 });
+  } = getImageProps({ ...shared, src: '/assets/hero-laptop-tall-2.webp', width: 1106, height: 1872 });
 
   return (
     <div className={styles.backdrop}>

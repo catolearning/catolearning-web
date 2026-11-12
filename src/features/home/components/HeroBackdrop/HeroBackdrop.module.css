@@ -1,12 +1,13 @@
 /* Phones and tablets: a box under the hero's text, showing the original (portrait) photo.
    Wide screens: the widened photo fills the hero, with the text on the wall beside the laptop. */
 .backdrop {
-  /* Just tall enough for the laptop and its controls (--base), so it sits close under the buttons;
-     the hero's text area takes any spare height above. */
+  /* At least tall enough for the laptop and its controls (--base), placed close under the buttons;
+     any spare height on taller screens becomes more table below (the phone photo has extra table
+     at the bottom for this), not empty wall above the heading. */
   --base: calc(min(88vw, 52svh) + 36px);
   position: relative;
   order: 1;
-  flex: 0 0 var(--base);
+  flex: 1 0 var(--base);
   width: 100%;
   overflow: hidden;
   container-type: size;
@@ -17,18 +18,18 @@
 /* The photo at its own shape, scaled to cover the box (like object-fit: cover) and positioned so the laptop
    stays in view (--fx/--fy, like object-position). Everything on the laptop is placed in percentages of it. */
 /* Phones and tablets: zoomed in on the laptop, so it fills the box instead of the whole photo fitting
-   across it. The laptop is 71% of the photo's width and 34.6% of its height, centred at 50% across
-   and 59.7% down: sized so it's about 60% of the box's height but never wider than about 92% of the
+   across it. The laptop is 71% of the photo's width and 26.3% of its height, centred at 50% across
+   and 45.4% down: sized so it's about 60% of the box's height but never wider than about 92% of the
    box, then centred on it, never leaving a gap at an edge. */
 .stage {
-  --ratio: calc(1106 / 1422);
+  --ratio: calc(1106 / 1872);
   --w: min(max(100cqw, var(--base) * 1.7), 130cqw);
   --h: calc(var(--w) / var(--ratio));
   position: absolute;
   width: var(--w);
-  aspect-ratio: 1106 / 1422;
+  aspect-ratio: 1106 / 1872;
   left: clamp(100cqw - var(--w), 50cqw - var(--w) * 0.5, 0px);
-  top: clamp(100cqh - var(--h), calc(var(--base) / 2 - 18px) - var(--h) * 0.597, 0px);
+  top: clamp(100cqh - var(--h), calc(var(--base) / 2 - 18px) - var(--h) * 0.454, 0px);
 }
 
 /* The laptop comes first: its photo paints as soon as it arrives (no script needed), fading in, and
@@ -65,9 +66,9 @@
 .screen {
   position: absolute;
   left: 22.69%;
-  top: 43.95%;
+  top: 33.39%;
   width: 54.79%;
-  height: 24.54%;
+  height: 18.64%;
   overflow: hidden;
   border-radius: 2px;
   /* A dark display, until it wakes. */
@@ -129,7 +130,7 @@
 .controls {
   position: absolute;
   left: 50%;
-  top: 77.8%;
+  top: 59.71%;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
