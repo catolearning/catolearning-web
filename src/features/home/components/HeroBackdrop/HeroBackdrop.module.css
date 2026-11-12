@@ -1,5 +1,5 @@
 /* Phones and tablets: a box under the hero's text, showing the original (portrait) photo.
-   Wide screens: the widened photo fills the hero, with the text on the wall beside the TV. */
+   Wide screens: the widened photo fills the hero, with the text on the wall beside the laptop. */
 .backdrop {
   position: relative;
   order: 1;
@@ -12,25 +12,25 @@
   mask-image: linear-gradient(180deg, transparent 0%, #000 18%);
 }
 
-/* The photo at its own shape, scaled to cover the box (like object-fit: cover) and positioned so the TV
-   stays in view (--fx/--fy, like object-position). Everything on the TV is placed in percentages of it. */
-/* Phones and tablets: zoomed in on the TV, so it fills the box instead of the whole photo fitting
-   across it. The TV's body is 49.3% of the photo's width and 32.8% of its height, centred at 50.4%
-   across and 58.4% down: sized so it's about 80% of the box's height but never wider than 90% of
-   the box, then centred on it, never leaving a gap at an edge. */
+/* The photo at its own shape, scaled to cover the box (like object-fit: cover) and positioned so the laptop
+   stays in view (--fx/--fy, like object-position). Everything on the laptop is placed in percentages of it. */
+/* Phones and tablets: zoomed in on the laptop, so it fills the box instead of the whole photo fitting
+   across it. The laptop is 71% of the photo's width and 34.6% of its height, centred at 50% across
+   and 59.7% down: sized so it's about 60% of the box's height but never wider than about 92% of the
+   box, then centred on it, never leaving a gap at an edge. */
 .stage {
   --ratio: calc(1106 / 1422);
-  --w: min(max(100cqw, 190cqh), 183cqw);
+  --w: min(max(100cqw, 170cqh), 130cqw);
   --h: calc(var(--w) / var(--ratio));
   position: absolute;
   width: var(--w);
   aspect-ratio: 1106 / 1422;
-  left: clamp(100cqw - var(--w), 50cqw - var(--w) * 0.504, 0px);
-  top: clamp(100cqh - var(--h), 50cqh - var(--h) * 0.584, 0px);
+  left: clamp(100cqw - var(--w), 50cqw - var(--w) * 0.5, 0px);
+  top: clamp(100cqh - var(--h), 50cqh - var(--h) * 0.597, 0px);
 }
 
-/* The TV comes first: its photo paints as soon as it arrives (no script needed), fading in, and
-   shows its own static until the screen switches on. Everything that sits on the TV (the screen,
+/* The laptop comes first: its photo paints as soon as it arrives (no script needed), fading in, and
+   shows its own static until the screen switches on. Everything that sits on the laptop (the screen,
    the channel button) waits for .ready, which means the photo has loaded, so it never shows on the
    bare wall. */
 .photo {
@@ -44,13 +44,11 @@
 }
 
 .screen,
-.dial,
 .hint {
   visibility: hidden;
 }
 
 .ready .screen,
-.ready .dial,
 .ready .hint {
   visibility: visible;
 }
@@ -61,16 +59,16 @@
   height: 100%;
 }
 
-/* The TV's glass, measured on the photo. */
+/* The laptop's display, measured on the photo. */
 .screen {
   position: absolute;
-  left: 31.28%;
-  top: 46.69%;
-  width: 31.01%;
-  height: 18%;
+  left: 22.69%;
+  top: 43.95%;
+  width: 54.79%;
+  height: 24.54%;
   overflow: hidden;
-  border-radius: 4% / 5.5%;
-  /* A switched-off set's glass, until the power-on. */
+  border-radius: 2px;
+  /* A switched-off display, until the power-on. */
   background: var(--color-gray-900);
   container-type: size;
 }
@@ -110,7 +108,7 @@
   pointer-events: none;
 }
 
-/* Power-on: once the TV is in place, a bright line that opens into the picture. */
+/* Power-on: once the laptop is in place, a bright line that opens into the picture. */
 .picture {
   opacity: 0;
 }
@@ -228,28 +226,16 @@
   }
 }
 
-/* The dial panel right of the screen turns the channel. */
-.dial {
-  position: absolute;
-  left: 63.65%;
-  top: 46.2%;
-  width: 7.8%;
-  height: 19.1%;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.dial:focus-visible,
 .hint:focus-visible {
   outline: 2px solid var(--color-white);
   outline-offset: 2px;
 }
 
-/* A visible way to do the same, on the table under the TV. */
+/* Changes the channel, on the table under the laptop. */
 .hint {
   position: absolute;
-  left: 50.4%;
-  top: 75.6%;
+  left: 50%;
+  top: 78.6%;
   transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
@@ -292,7 +278,7 @@
     mask-image: none;
   }
 
-  /* The widened photo covers the hero (like object-fit: cover), the TV kept left of the text. */
+  /* The widened photo covers the hero (like object-fit: cover), the laptop kept left of the text. */
   .stage {
     --ratio: calc(16 / 9);
     --w: max(100cqw, 100cqh * var(--ratio));
@@ -302,22 +288,16 @@
   }
 
   .screen {
-    left: 26.13%;
-    top: 40.56%;
-    width: 18.03%;
-    height: 23.93%;
+    left: 14.14%;
+    top: 36.92%;
+    width: 31.86%;
+    height: 32.62%;
   }
 
-  .dial {
-    left: 44.95%;
-    top: 39.9%;
-    width: 4.53%;
-    height: 25.4%;
-  }
 
   .hint {
-    left: 37.2%;
-    top: 79.5%;
+    left: 30.02%;
+    top: 82.5%;
     font-size: var(--text-sm);
     line-height: var(--leading-sm);
   }

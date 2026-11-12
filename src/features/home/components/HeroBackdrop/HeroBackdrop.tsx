@@ -7,14 +7,14 @@ import { useCourses } from '@/features/courses';
 import cx from '@/shared/lib/cx';
 import styles from './HeroBackdrop.module.css';
 
-// The background is a photo of a retro red TV; Shony Dominic's clip plays on its screen as a
+// The background is a photo of a silver laptop; Shony Dominic's clip plays on its screen as a
 // separate video, placed over the screen in percentages of the photo so it stays there at any size.
 // Two versions of the photo: the original (portrait) for phones and tablets, and one with only the
-// plain wall and table extended sideways for wide screens, so the TV isn't blown up and cropped.
+// plain wall and table extended sideways for wide screens, so the laptop isn't blown up and cropped.
 // New footage or photos get new file names: browsers and the image optimiser cache these by URL.
 const WIDE = '(min-width: 1024px) and (min-aspect-ratio: 5/4)';
-const CLIP = '/assets/hero-shony.mp4';
-const CLIP_POSTER = '/assets/hero-shony-poster.webp';
+const CLIP = '/assets/hero-shony-wide.mp4';
+const CLIP_POSTER = '/assets/hero-shony-wide-poster.webp';
 // The clip plays everywhere (it's 0.7 MB); visitors who ask for less motion see its first frame instead.
 const PLAYS = '(prefers-reduced-motion: no-preference)';
 const STILL = '(prefers-reduced-motion: reduce)';
@@ -73,10 +73,10 @@ export default function HeroBackdrop() {
   const shared = { alt: '', sizes: '100vw', quality: 80, preload: true, fetchPriority: 'high' as const };
   const {
     props: { srcSet: wideSrcSet },
-  } = getImageProps({ ...shared, src: '/assets/hero-tv-wide.webp', width: 1920, height: 1080 });
+  } = getImageProps({ ...shared, src: '/assets/hero-laptop-wide.webp', width: 1920, height: 1080 });
   const {
     props: { srcSet: tallSrcSet, ...tall },
-  } = getImageProps({ ...shared, src: '/assets/hero-tv-tall.webp', width: 1106, height: 1422 });
+  } = getImageProps({ ...shared, src: '/assets/hero-laptop-tall.webp', width: 1106, height: 1422 });
 
   return (
     <div className={styles.backdrop}>
@@ -101,12 +101,12 @@ export default function HeroBackdrop() {
           {/* Switches on like an old set once the TV is in place. */}
           <div className={styles.picture}>
             <div className={styles.channel} hidden={channel !== 0}>
-              <Image src={CLIP_POSTER} alt="Shony Dominic teaching, on the TV's screen" fill sizes="(min-width: 1024px) 20vw, 35vw" className={styles.media} />
+              <Image src={CLIP_POSTER} alt="Shony Dominic teaching, on the laptop's screen" fill sizes="(min-width: 1024px) 32vw, 55vw" className={styles.media} />
               {plays && tvReady && <video ref={video} className={styles.media} src={CLIP} poster={CLIP_POSTER} autoPlay loop muted playsInline preload="auto" aria-hidden="true" />}
             </div>
             {course && (
               <Link href={`/course/${course.slug}`} className={styles.channel} aria-label={`Open the course ${course.courseTitle}`}>
-                <Image src={course.courseThumbnail} alt="" fill sizes="(min-width: 1024px) 20vw, 35vw" className={styles.letterbox} />
+                <Image src={course.courseThumbnail} alt="" fill sizes="(min-width: 1024px) 32vw, 55vw" className={styles.letterbox} />
               </Link>
             )}
           </div>
@@ -122,12 +122,9 @@ export default function HeroBackdrop() {
         </div>
 
         {channelCount > 1 && (
-          <>
-            <button type="button" className={styles.dial} onClick={nextChannel} aria-label="Next channel" title="Next channel" />
-            <button type="button" className={styles.hint} onClick={nextChannel}>
-              Change channel <span aria-hidden="true">↻</span>
-            </button>
-          </>
+          <button type="button" className={styles.hint} onClick={nextChannel}>
+            Change channel <span aria-hidden="true">↻</span>
+          </button>
         )}
       </div>
     </div>
