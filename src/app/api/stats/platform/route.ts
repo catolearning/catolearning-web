@@ -5,7 +5,7 @@ import { route } from '@/server/guard';
 import { cachedPublic } from '@/server/publicCache';
 
 // Platform numbers, computed from published courses (students, courses, lesson minutes, ratings).
-// Nothing shows them at the moment; the home hero's stats strip was removed.
+// Nothing shows them at the moment.
 export const GET = route(
   async (): Promise<PlatformStats> => cachedPublic('platformStats', platformStats),
   { public: true }

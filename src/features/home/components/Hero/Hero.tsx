@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { heroBodyFont, heroFont } from '@/features/home/lib/heroFont';
 import cx from '@/shared/lib/cx';
 import HeroBackdrop from '../HeroBackdrop';
+import StudentsPill from '../StudentsPill';
 import styles from './Hero.module.css';
 
 // The retro TV hero: the photo with our own faculty teaching on its screen (HeroBackdrop), the
@@ -23,6 +24,7 @@ const Hero = () => {
             <span aria-hidden="true">→</span>
           </Link>
         </div>
+        <StudentsPill />
       </div>
       <p className={styles.caption}>Shony Dominic in a live session</p>
     </section>

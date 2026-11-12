@@ -1,0 +1,51 @@
+/* A glass pill under the hero's buttons: overlapping faces, then the count. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+  padding: 5px 14px 5px 6px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-hero-wall-deep) 55%, transparent);
+  color: var(--color-white);
+  backdrop-filter: blur(6px);
+}
+
+.faces {
+  display: flex;
+}
+
+/* Each face overlaps the one before it, ringed in white like the signed-in avatar. */
+.face {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-full);
+  object-fit: cover;
+  box-shadow: 0 0 0 2px var(--color-white);
+}
+
+.face + .face {
+  margin-left: -9px;
+}
+
+.text {
+  font-family: var(--font-hero-body), var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  white-space: nowrap;
+}
+
+.text strong {
+  font-weight: 600;
+}
+
+@media (min-width: 768px) {
+  .face {
+    width: 34px;
+    height: 34px;
+  }
+
+  .face + .face {
+    margin-left: -10px;
+  }
+}
