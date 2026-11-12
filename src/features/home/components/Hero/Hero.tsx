@@ -16,12 +16,12 @@ const Hero = () => {
           <h1 className={styles.title}>Economics, taught for the exams that matter</h1>
           <p className={styles.intro}>Syllabus-mapped video lessons and free mock tests for UGC NET &amp; SET, UPSC, IES and HSST.</p>
           <div className={styles.actions}>
+            <Link href="/mock-tests" className={styles.secondary}>
+              Free mock tests
+            </Link>
             <Link href="/course-list" className={styles.primary}>
               Explore Courses
               <span aria-hidden="true">→</span>
-            </Link>
-            <Link href="/mock-tests" className={styles.secondary}>
-              Free mock tests
             </Link>
           </div>
         </div>

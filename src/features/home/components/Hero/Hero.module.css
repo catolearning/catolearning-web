@@ -26,6 +26,8 @@
     );
 }
 
+/* Proportions follow offloop.org's hero, measured: a one-line 48px headline (38px on
+   phones) at normal spacing, a small 70% white line straight under it, 36px pills. */
 .content {
   position: relative;
   display: flex;
@@ -34,26 +36,28 @@
   width: 100%;
   max-width: 64rem;
   margin: 0 auto;
-  padding: 0 20px 64px;
+  padding: 0 20px 100px;
   text-align: center;
 }
 
 .title {
   font-family: var(--font-display);
-  font-size: 44px;
-  line-height: 1.02;
+  font-size: 38px;
+  line-height: 1.08;
   font-weight: 400;
-  letter-spacing: -0.02em;
   color: var(--color-white);
+  /* Instrument Serif has one light weight; a hairline stroke gives it the medium
+     weight of offloop's headline face (Denton), which it otherwise matches closely. */
+  -webkit-text-stroke: 0.5px var(--color-white);
   text-wrap: balance;
 }
 
 .intro {
-  max-width: 34rem;
-  margin-top: 16px;
-  font-size: var(--text-base);
-  line-height: var(--leading-base);
-  color: rgb(255 255 255 / 0.78);
+  max-width: 30rem;
+  margin-top: 4px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: rgb(255 255 255 / 0.7);
   text-wrap: balance;
 }
 
@@ -62,7 +66,7 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
-  margin-top: 28px;
+  margin-top: 40px;
 }
 
 .primary,
@@ -70,11 +74,12 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 22px;
+  height: 36px;
+  padding: 0 16px;
   border-radius: var(--radius-full);
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  font-weight: 600;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
   transition: var(--transition);
 }
 
@@ -88,7 +93,6 @@
 }
 
 .secondary {
-  border: 1px solid rgb(255 255 255 / 0.18);
   background: rgb(255 255 255 / 0.1);
   color: var(--color-white);
   backdrop-filter: blur(6px);
@@ -120,16 +124,12 @@
   }
 
   .content {
-    padding-bottom: 96px;
+    padding-bottom: 108px;
   }
 
   .title {
-    font-size: 64px;
-  }
-
-  .intro {
-    font-size: var(--text-lg);
-    line-height: var(--leading-lg);
+    font-size: 48px;
+    line-height: 52px;
   }
 
   .caption {
@@ -138,8 +138,3 @@
   }
 }
 
-@media (min-width: 1024px) {
-  .title {
-    font-size: 76px;
-  }
-}
