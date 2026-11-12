@@ -25,8 +25,8 @@ export function chipLabel(title: string) {
 }
 
 // The hero's course chips, live: one per course open for enrolment now (published, not coming soon),
-// each opening its course page, so a newly published course appears here by itself. One line that
-// keeps its height while the list loads, so nothing below it moves.
+// each opening its course page, so a newly published course appears here by itself. They stand on the
+// table in the laptop scene (HeroBackdrop places them), on one line that keeps its height while loading.
 export default function CourseChips() {
   const { data: courses } = useCourses({ publishedOnly: true });
   const open = (courses ?? []).filter((course) => course.isPublished).slice(0, MAX_CHIPS);

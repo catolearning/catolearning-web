@@ -169,6 +169,8 @@
         color-mix(in srgb, var(--color-hero-wall-deep) 50%, transparent) 62%,
         color-mix(in srgb, var(--color-hero-wall-deep) 60%, transparent) 100%
       );
+    /* Fades out above the table, so the course tiles standing on it keep their true white. */
+    mask-image: linear-gradient(180deg, #000 62%, transparent 76%);
   }
 
   /* On the wall right of the TV (which the wide photo keeps left of centre). */
