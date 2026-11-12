@@ -126,15 +126,20 @@
   background: var(--color-blue-50);
 }
 
-/* A drawn arrow (the text "→" sits low and thin beside the label); it nudges forward on hover. */
+/* A drawn arrow (the text "→" sits low and thin beside the label); it nudges forward on hover.
+   Optically centred: lowercase letters sit a little below the line's middle, so the arrow drops 1px
+   to line up with them, and its stroke is thickened to match the label's weight. */
 .arrow {
   width: 15px;
   height: 15px;
+  margin-left: -2px;
+  stroke-width: 2.3;
+  transform: translateY(1px);
   transition: transform 0.2s var(--ease);
 }
 
 .primary:hover .arrow {
-  transform: translateX(3px);
+  transform: translate(3px, 1px);
 }
 
 @media (prefers-reduced-motion: reduce) {
