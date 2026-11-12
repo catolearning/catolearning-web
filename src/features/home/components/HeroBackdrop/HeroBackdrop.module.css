@@ -1,7 +1,14 @@
+/* Phones: a tall screen would crop the wide shot down to the TV's glass, so the
+   video gets a near-square box at the top instead (the whole TV fits), fading
+   into the hero's dark below. Wider screens: it fills the hero. */
 .backdrop {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 110vw;
   overflow: hidden;
+  mask-image: linear-gradient(180deg, #000 60%, transparent 100%);
 }
 
 .media {
@@ -10,6 +17,12 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* Phones crop the wide shot: keep the teacher, who stands a little left of centre. */
-  object-position: 45% 50%;
+}
+
+@media (min-width: 768px) {
+  .backdrop {
+    bottom: 0;
+    height: auto;
+    mask-image: none;
+  }
 }

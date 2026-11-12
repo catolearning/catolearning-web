@@ -1,4 +1,4 @@
-/* Pale cyan behind everything: what the light video fades into, and the text's background before it paints. */
+/* Warm ink behind everything: what the video fades into, and the text's background before it paints. */
 .hero {
   position: relative;
   display: flex;
@@ -8,28 +8,27 @@
   /* The phone tab bar covers the bottom 80px; on wider screens the hero fills the screen. */
   min-height: calc(100svh - 80px);
   overflow: hidden;
-  background: var(--color-cyan-50);
+  background: var(--color-ink-950);
   isolation: isolate;
 }
 
-/* Lightens the top a little (for the navbar) and fades the bottom half into pale cyan,
-   where the dark text sits; the page's white sections follow on from it. */
+/* Darkens the top a little (for the navbar) and fades the table under the TV into warm ink,
+   where the white text sits. The TV itself stays clear. */
 .shade {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--color-white) 55%, transparent) 0%, transparent 18%),
+    linear-gradient(180deg, color-mix(in srgb, var(--color-ink-950) 50%, transparent) 0%, transparent 18%),
     linear-gradient(
       180deg,
-      transparent 30%,
-      color-mix(in srgb, var(--color-cyan-50) 70%, transparent) 55%,
-      color-mix(in srgb, var(--color-cyan-50) 94%, transparent) 70%,
-      var(--color-cyan-50) 100%
+      transparent 50%,
+      color-mix(in srgb, var(--color-ink-950) 75%, transparent) 72%,
+      color-mix(in srgb, var(--color-ink-950) 96%, transparent) 100%
     );
 }
 
-/* Layout follows offloop.org's hero (a small line under the headline, 36px pills);
-   the look is light and calm, with the site's own Lora bold headline. */
+/* Layout follows offloop.org's hero (a small line under the headline, 36px pills),
+   with the site's own Lora bold headline. */
 .content {
   position: relative;
   display: flex;
@@ -48,7 +47,7 @@
   line-height: 1.15;
   font-weight: 700;
   letter-spacing: -0.025em;
-  color: var(--color-slate-900);
+  color: var(--color-white);
   text-wrap: balance;
 }
 
@@ -57,7 +56,7 @@
   margin-top: 12px;
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
-  color: var(--color-slate-600);
+  color: rgb(255 255 255 / 0.75);
   text-wrap: balance;
 }
 
@@ -84,22 +83,22 @@
 }
 
 .primary {
-  background: var(--color-primary);
-  color: var(--color-white);
+  background: var(--color-white);
+  color: var(--color-slate-900);
 }
 
 .primary:hover {
-  background: var(--color-primary-hover);
+  background: var(--color-blue-50);
 }
 
 .secondary {
-  border: 1px solid var(--color-border-strong);
-  background: var(--color-white);
-  color: var(--color-slate-800);
+  background: rgb(255 255 255 / 0.12);
+  color: var(--color-white);
+  backdrop-filter: blur(6px);
 }
 
 .secondary:hover {
-  background: var(--color-slate-50);
+  background: rgb(255 255 255 / 0.2);
 }
 
 /* Says what the footage is, quietly (bottom left: the WhatsApp button owns the right). */
@@ -109,7 +108,7 @@
   bottom: 12px;
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
-  color: var(--color-slate-500);
+  color: rgb(255 255 255 / 0.6);
 }
 
 .proof {

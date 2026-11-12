@@ -3,8 +3,8 @@ import HeroBackdrop from '../HeroBackdrop';
 import SocialProof from '../SocialProof';
 import styles from './Hero.module.css';
 
-// A full-screen loop of our own faculty teaching, graded light and calm, with the
-// headline low on a pale cyan fade (the navbar floats over it on the home page). The real
+// A full-screen loop of our own faculty teaching, playing on a vintage TV, with the
+// headline low on a warm dark fade (the navbar floats over it on the home page). The real
 // numbers sit in a slim strip just below, so the hero itself stays quiet.
 const Hero = () => {
   return (
