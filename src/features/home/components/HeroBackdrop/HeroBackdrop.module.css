@@ -46,14 +46,12 @@
 }
 
 .screen,
-.controls,
-.table {
+.controls {
   visibility: hidden;
 }
 
 .ready .screen,
-.ready .controls,
-.ready .table {
+.ready .controls {
   visibility: visible;
 }
 
@@ -210,36 +208,12 @@
   outline-offset: 2px;
 }
 
-/* Where the course chips stand on the table, in percentages of the photo like everything else on it:
-   phones and tablets just in front of the laptop, below its controls, inside the part of the photo the
-   screen shows (it's cropped at the sides). They rise onto the table once the display has woken. */
-.table {
-  position: absolute;
-  left: 13%;
-  right: 13%;
-  top: 84.5%;
-  display: flex;
-  justify-content: center;
-}
-
-.ready .table {
-  animation: set-down 0.7s 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-
-@keyframes set-down {
-  from {
-    opacity: 0;
-    transform: translateY(-14px);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .photo {
     animation: none;
   }
 
-  .ready .picture,
-  .ready .table {
+  .ready .picture {
     animation: none;
     opacity: 1;
   }
@@ -279,14 +253,6 @@
     top: 36.92%;
     width: 31.86%;
     height: 32.62%;
-  }
-
-  /* On the empty table right of the laptop, clear of the text above and the screen's right edge. */
-  .table {
-    left: 52%;
-    right: 12%;
-    top: 83%;
-    justify-content: flex-start;
   }
 
   .controls {
