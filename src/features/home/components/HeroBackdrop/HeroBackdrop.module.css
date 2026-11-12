@@ -13,7 +13,7 @@
 }
 
 /* The photo at its own shape, scaled to cover the box (like object-fit: cover) and positioned so the TV
-   stays in view (--fx/--fy, like object-position). The screen inside is placed in percentages of it. */
+   stays in view (--fx/--fy, like object-position). Everything on the TV is placed in percentages of it. */
 .stage {
   --ratio: calc(1106 / 1422);
   --fx: 0.43;
@@ -42,6 +42,17 @@
   overflow: hidden;
   border-radius: 4% / 5.5%;
   background: var(--color-black);
+  container-type: size;
+}
+
+.picture,
+.channel {
+  position: absolute;
+  inset: 0;
+}
+
+.channel[hidden] {
+  display: none;
 }
 
 .media {
@@ -52,14 +63,164 @@
   object-fit: cover;
 }
 
-/* A CRT's scanlines and darker edges, drawn once over the video (nothing animates). */
+/* Course images are designed with text on them, so they're shown whole, letterboxed like a broadcast. */
+.letterbox {
+  object-fit: contain;
+}
+
+/* A CRT's scanlines and darker edges, drawn once over the picture (nothing animates). */
 .screen::after {
   content: '';
   position: absolute;
   inset: 0;
+  z-index: 3;
   background: repeating-linear-gradient(180deg, rgb(0 0 0 / 0.1) 0 1px, transparent 1px 3px);
   box-shadow: inset 0 0 18px 4px rgb(0 0 0 / 0.45);
   border-radius: inherit;
+  pointer-events: none;
+}
+
+/* Power-on: a bright line that opens into the picture, once, as the page opens. */
+.picture {
+  animation: power-on 0.7s 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes power-on {
+  0% {
+    transform: scale(0.5, 0.006);
+    opacity: 0;
+  }
+  30% {
+    transform: scale(1, 0.006);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* Static between channels: the noise tile jumps about (transform only) while it's on. */
+.static {
+  position: absolute;
+  inset: -20%;
+  z-index: 2;
+  background: url('/assets/tv-static.webp') center / 50% auto;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.staticOn {
+  opacity: 1;
+  animation: static-jitter 0.18s steps(4) infinite;
+}
+
+@keyframes static-jitter {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-8%, 5%);
+  }
+  50% {
+    transform: translate(6%, -7%);
+  }
+  75% {
+    transform: translate(-4%, -3%);
+  }
+  100% {
+    transform: translate(3%, 6%);
+  }
+}
+
+/* The set's on-screen display, sized to the screen (cqh: the screen's own height). */
+.osd {
+  position: absolute;
+  left: 6%;
+  top: 7%;
+  right: 6%;
+  z-index: 4;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  font-size: max(9px, 8cqh);
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--color-tv-osd);
+  text-shadow: 0 0 6px var(--color-tv-osd), 0 1px 2px var(--color-black);
+  pointer-events: none;
+  animation: osd-fade 3.5s ease-in both;
+}
+
+.osdNumber {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.osdTitle {
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@keyframes osd-fade {
+  0%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The dial panel right of the screen turns the channel. */
+.dial {
+  position: absolute;
+  left: 63.65%;
+  top: 46.2%;
+  width: 7.8%;
+  height: 19.1%;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.dial:focus-visible,
+.hint:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 2px;
+}
+
+/* A visible way to do the same, on the table under the TV. */
+.hint {
+  position: absolute;
+  left: 43.1%;
+  top: 76.5%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  background: rgb(0 0 0 / 0.55);
+  color: var(--color-white);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.hint:hover {
+  background: rgb(0 0 0 / 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picture,
+  .osd {
+    animation: none;
+  }
 }
 
 @media (min-width: 1024px) and (min-aspect-ratio: 5/4) {
@@ -82,5 +243,19 @@
     top: 40.56%;
     width: 18.03%;
     height: 23.93%;
+  }
+
+  .dial {
+    left: 44.95%;
+    top: 39.9%;
+    width: 4.53%;
+    height: 25.4%;
+  }
+
+  .hint {
+    left: 33%;
+    top: 79.5%;
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
   }
 }

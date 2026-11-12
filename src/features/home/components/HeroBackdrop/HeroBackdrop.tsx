@@ -1,7 +1,10 @@
 'use client';
 
 import Image, { getImageProps } from 'next/image';
-import { useSyncExternalStore } from 'react';
+import Link from 'next/link';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCourses } from '@/features/courses';
+import cx from '@/shared/lib/cx';
 import styles from './HeroBackdrop.module.css';
 
 // The background is a photo of a retro red TV; Shony Dominic's clip plays on its screen as a
@@ -14,19 +17,52 @@ const CLIP = '/assets/hero-shony.mp4';
 const CLIP_POSTER = '/assets/hero-shony-poster.webp';
 // The clip only loads where it plays; phones and reduced-motion visitors see its first frame on the screen.
 const PLAYS = '(min-width: 768px) and (prefers-reduced-motion: no-preference)';
+const STILL = '(prefers-reduced-motion: reduce)';
+// The other channels are real published courses: the screen shows the course and opens its page.
+const COURSE_CHANNELS = 4;
+// Static fills the screen for a moment while the channel changes.
+const SWITCH_MS = 420;
 
-const subscribe = (onChange: () => void) => {
-  const query = window.matchMedia(PLAYS);
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
-};
-
-export default function HeroBackdrop() {
-  const plays = useSyncExternalStore(
-    subscribe,
-    () => window.matchMedia(PLAYS).matches,
+const useMedia = (query: string) =>
+  useSyncExternalStore(
+    (onChange) => {
+      const list = window.matchMedia(query);
+      list.addEventListener('change', onChange);
+      return () => list.removeEventListener('change', onChange);
+    },
+    () => window.matchMedia(query).matches,
     () => false,
   );
+
+export default function HeroBackdrop() {
+  const plays = useMedia(PLAYS);
+  const still = useMedia(STILL);
+  const { data: courses } = useCourses({ publishedOnly: true });
+  const courseChannels = (courses ?? []).filter((course) => course.isPublished).slice(0, COURSE_CHANNELS);
+  const channelCount = 1 + courseChannels.length;
+
+  const [channel, setChannel] = useState(0);
+  const [switching, setSwitching] = useState(false);
+  const timers = useRef<number[]>([]);
+  const video = useRef<HTMLVideoElement>(null);
+  const course = channel > 0 ? courseChannels[channel - 1] : undefined;
+
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  // Shony's clip only runs while its channel is on.
+  useEffect(() => {
+    if (channel === 0) video.current?.play().catch(() => {});
+    else video.current?.pause();
+  }, [channel]);
+
+  const nextChannel = () => {
+    const to = (channel + 1) % channelCount;
+    if (still) return setChannel(to);
+    setSwitching(true);
+    timers.current.push(
+      window.setTimeout(() => setChannel(to), SWITCH_MS / 2),
+      window.setTimeout(() => setSwitching(false), SWITCH_MS),
+    );
+  };
 
   // Art direction: <picture> picks the photo for the screen shape, next/image still sizes and converts both.
   const shared = { alt: '', sizes: '100vw', quality: 80, preload: true, fetchPriority: 'high' as const };
@@ -44,10 +80,36 @@ export default function HeroBackdrop() {
           <source media={WIDE} srcSet={wideSrcSet} />
           <img {...tall} srcSet={tallSrcSet} alt="" className={styles.photo} />
         </picture>
+
         <div className={styles.screen}>
-          <Image src={CLIP_POSTER} alt="Shony Dominic teaching, on the TV's screen" fill sizes="(min-width: 1024px) 20vw, 35vw" className={styles.media} />
-          {plays && <video className={styles.media} src={CLIP} poster={CLIP_POSTER} autoPlay loop muted playsInline preload="auto" aria-hidden="true" />}
+          {/* Switches on like an old set when the page opens. */}
+          <div className={styles.picture}>
+            <div className={styles.channel} hidden={channel !== 0}>
+              <Image src={CLIP_POSTER} alt="Shony Dominic teaching, on the TV's screen" fill sizes="(min-width: 1024px) 20vw, 35vw" className={styles.media} />
+              {plays && <video ref={video} className={styles.media} src={CLIP} poster={CLIP_POSTER} autoPlay loop muted playsInline preload="auto" aria-hidden="true" />}
+            </div>
+            {course && (
+              <Link href={`/course/${course.slug}`} className={styles.channel} aria-label={`Open the course ${course.courseTitle}`}>
+                <Image src={course.courseThumbnail} alt="" fill sizes="(min-width: 1024px) 20vw, 35vw" className={styles.letterbox} />
+              </Link>
+            )}
+          </div>
+          <span className={cx(styles.static, switching && styles.staticOn)} aria-hidden="true" />
+          {/* The set's on-screen display: the channel and what's on, fading after a moment. */}
+          <span key={channel} className={styles.osd} aria-live="polite">
+            <span className={styles.osdNumber}>CH {channel + 1}</span>
+            <span className={styles.osdTitle}>{course ? course.courseTitle : 'Live session'}</span>
+          </span>
         </div>
+
+        {channelCount > 1 && (
+          <>
+            <button type="button" className={styles.dial} onClick={nextChannel} aria-label="Next channel" title="Next channel" />
+            <button type="button" className={styles.hint} onClick={nextChannel}>
+              Change channel <span aria-hidden="true">↻</span>
+            </button>
+          </>
+        )}
       </div>
     </div>
   );

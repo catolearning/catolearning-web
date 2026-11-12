@@ -36,6 +36,8 @@
   /* The home hero's retro TV photo: its wall at the top, and a deeper shade of it behind text. */
   --color-hero-wall-top: #006cb4;
   --color-hero-wall-deep: #003a66;
+  /* The retro TV's on-screen display (channel number), a phosphor green. */
+  --color-tv-osd: #9dff9d;
 
   --color-blue-50: #eff6ff;
   --color-blue-100: #dbeafe;

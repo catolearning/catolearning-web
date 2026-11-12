@@ -11,9 +11,11 @@
   isolation: isolate;
 }
 
-/* Wide screens only: deepens the wall behind the navbar and behind the text. */
+/* Wide screens only: deepens the wall behind the navbar and behind the text. It's only a tint,
+   so clicks pass through to the TV's channel buttons under it. */
 .shade {
   display: none;
+  pointer-events: none;
 }
 
 /* Layout follows offloop.org's hero (a small line under the headline, 36px pills),
