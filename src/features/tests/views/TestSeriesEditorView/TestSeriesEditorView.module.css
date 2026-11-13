@@ -494,3 +494,9 @@
 .shortcut {
   color: var(--color-text-muted);
 }
+
+.namedThumbs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

@@ -11,7 +11,7 @@ import styles from './ThumbnailDesigner.module.css';
 
 // Same look as the ready-made thumbnails (public/assets/course_*.svg): a
 // diagonal gradient, two faint circles, a pill label, a title and a subtitle.
-const THEMES = [
+export const THUMBNAIL_THEMES = [
   { name: 'Teal', from: '#0f766e', to: '#022c26', accent: '#ccfbf1' },
   { name: 'Blue', from: '#1d4ed8', to: '#0f1f4d', accent: '#dbeafe' },
   { name: 'Rose', from: '#9f1239', to: '#3f0d1a', accent: '#fecdd3' },
@@ -20,7 +20,7 @@ const THEMES = [
   { name: 'Slate', from: '#334155', to: '#0f172a', accent: '#e2e8f0' },
 ];
 
-type Theme = { name: string; from: string; to: string; accent: string };
+export type Theme = { name: string; from: string; to: string; accent: string };
 
 const hslToRgb = (h: number, s: number, l: number) => {
   const k = (n: number) => (n + h / 30) % 12;
@@ -56,11 +56,13 @@ function themeFrom(hex: string): Theme {
   };
 }
 
-const W = 1280;
-const H = 720;
+export const THUMBNAIL_WIDTH = 1280;
+export const THUMBNAIL_HEIGHT = 720;
+const W = THUMBNAIL_WIDTH;
+const H = THUMBNAIL_HEIGHT;
 const PAD = 80;
 
-interface Design {
+export interface ThumbnailDesign {
   theme: Theme;
   label: string;
   title: string;
@@ -88,7 +90,8 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, maxLin
   return kept;
 }
 
-function draw(canvas: HTMLCanvasElement, { theme, label, title, subtitle }: Design, font: string) {
+/** Draws a design onto a 1280×720 canvas, in `font` (load it first for crisp text). */
+export function drawThumbnail(canvas: HTMLCanvasElement, { theme, label, title, subtitle }: ThumbnailDesign, font: string) {
   const ctx = canvas.getContext('2d')!;
   const gradient = ctx.createLinearGradient(0, 0, W, H);
   gradient.addColorStop(0, theme.from);
@@ -149,6 +152,9 @@ function draw(canvas: HTMLCanvasElement, { theme, label, title, subtitle }: Desi
 interface ThumbnailDesignerProps {
   /** Pre-fills the title, e.g. with the course title. */
   initialTitle: string;
+  /** Pre-fills the label and subtitle (default: "Economics" and none). */
+  initialLabel?: string;
+  initialSubtitle?: string;
   onCancel: () => void;
   /** Uploads and uses the image; a rejection is shown in the dialog. */
   onConfirm: (image: Blob) => Promise<void>;
@@ -156,9 +162,9 @@ interface ThumbnailDesignerProps {
 }
 
 // Builds a 1280×720 thumbnail from a colour theme and three lines of text.
-export default function ThumbnailDesigner({ initialTitle, onCancel, onConfirm, isSaving }: ThumbnailDesignerProps) {
+export default function ThumbnailDesigner({ initialTitle, initialLabel = 'Economics', initialSubtitle = '', onCancel, onConfirm, isSaving }: ThumbnailDesignerProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [design, setDesign] = useState<Design>({ theme: THEMES[0], label: 'Economics', title: initialTitle || 'Course title', subtitle: '' });
+  const [design, setDesign] = useState<ThumbnailDesign>({ theme: THUMBNAIL_THEMES[0], label: initialLabel, title: initialTitle || 'Course title', subtitle: initialSubtitle });
   const [error, setError] = useState('');
   const [customColor, setCustomColor] = useState('#0e7490');
   const isCustom = design.theme.name === 'Custom';
@@ -169,9 +175,9 @@ export default function ThumbnailDesigner({ initialTitle, onCancel, onConfirm, i
     if (!canvas) return;
     const font = getComputedStyle(document.body).fontFamily;
     let cancelled = false;
-    draw(canvas, design, font);
+    drawThumbnail(canvas, design, font);
     Promise.all([document.fonts.load(`800 92px ${font}`), document.fonts.load(`600 44px ${font}`), document.fonts.load(`700 26px ${font}`)])
-      .then(() => !cancelled && draw(canvas, design, font))
+      .then(() => !cancelled && drawThumbnail(canvas, design, font))
       .catch(() => undefined);
     return () => {
       cancelled = true;
@@ -196,7 +202,7 @@ export default function ThumbnailDesigner({ initialTitle, onCancel, onConfirm, i
         <canvas ref={canvasRef} width={W} height={H} className={styles.preview} role="img" aria-label={`Thumbnail preview: ${design.title}`} />
 
         <div className={styles.themes} role="group" aria-label="Colour">
-          {THEMES.map((theme) => (
+          {THUMBNAIL_THEMES.map((theme) => (
             <button
               key={theme.name}
               type="button"

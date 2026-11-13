@@ -13,7 +13,7 @@ import { courseStatus } from '@/features/courses/lib/courseStats';
 import { useImageUpload } from '@/features/media';
 import type { Educator } from '@/features/people';
 import { THUMBNAIL_PICKS } from '../courseFormUtils';
-import ThumbnailDesigner from '../ThumbnailDesigner';
+import ThumbnailDesigner from '@/shared/ui/ThumbnailDesigner';
 import styles from './DetailsStep.module.css';
 
 // The editor (TipTap/ProseMirror, ~125 KB) loads only when this form is

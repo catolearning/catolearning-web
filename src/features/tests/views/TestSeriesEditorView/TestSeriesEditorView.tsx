@@ -18,6 +18,7 @@ import ConfirmDialog from '@/shared/ui/ConfirmDialog';
 import FormField from '@/shared/ui/FormField';
 import { IconCheck, IconChevronDown, IconChevronUp, IconPlus, IconTrash } from '@/shared/ui/icons';
 import ImageField from '@/shared/ui/ImageField';
+import ThumbnailDesigner, { NamedThumbnails } from '@/shared/ui/ThumbnailDesigner';
 import Input from '@/shared/ui/Input';
 import Modal, { ModalHeader } from '@/shared/ui/Modal';
 import QueryState from '@/shared/ui/QueryState';
@@ -467,6 +468,13 @@ function Editor({ series, tests, courses }: { series: TestSeries; tests: MockTes
   const toast = useToast();
   const update = useUpdateTestSeries();
   const imageUpload = useImageUpload();
+  const [designing, setDesigning] = useState(false);
+  const uploadImage = async (file: File) => (await imageUpload.mutateAsync(file)).url;
+  // A designed or ready-made image is uploaded like any other, then used.
+  const applyDesign = async (image: Blob) => {
+    const ext = image.type === 'image/webp' ? 'webp' : 'jpg';
+    set('thumbnail', await uploadImage(new File([image], `series-thumbnail.${ext}`, { type: image.type })));
+  };
   const [draft, setDraft] = useState<Draft>(() => draftOf(series));
   const [showErrors, setShowErrors] = useState(false);
   const [gone, setGone] = useState(false);
@@ -613,8 +621,35 @@ function Editor({ series, tests, courses }: { series: TestSeries; tests: MockTes
             </FormField>
           </div>
           <FormField label="Thumbnail (16:9, shown on its card and page)">
-            <ImageField value={draft.thumbnail} onChange={(src) => set('thumbnail', src)} upload={async (file) => (await imageUpload.mutateAsync(file)).url} crop={{ aspect: 16 / 9, width: 1056 }} />
+            <ImageField
+              value={draft.thumbnail}
+              onChange={(src) => set('thumbnail', src)}
+              upload={uploadImage}
+              crop={{ aspect: 16 / 9, width: 1280 }}
+              extraActions={
+                <Button variant="secondary" size="sm" onClick={() => setDesigning(true)}>
+                  Design with text
+                </Button>
+              }
+            />
           </FormField>
+          <div className={styles.namedThumbs}>
+            <p className={styles.hint}>Or pick one made with the series&apos; name and exam (they follow the title as you type):</p>
+            <NamedThumbnails label="Test series" title={draft.title} subtitle={draft.exam} onPick={applyDesign} disabled={imageUpload.isPending} />
+          </div>
+          {designing && (
+            <ThumbnailDesigner
+              initialTitle={draft.title}
+              initialLabel="Test series"
+              initialSubtitle={draft.exam}
+              onCancel={() => setDesigning(false)}
+              onConfirm={async (image) => {
+                await applyDesign(image);
+                setDesigning(false);
+              }}
+              isSaving={imageUpload.isPending}
+            />
+          )}
           <FormField label="Description (who it's for, what's in it)">
             <RichTextEditor value={draft.description} onChange={(html) => set('description', html)} />
           </FormField>
