@@ -9,7 +9,7 @@ import { useApiMutation } from '@/shared/query/useApiMutation';
 // Enrollment and payment writes (payments reuse this list) change
 // student/course counts, each other's rows (enrollment.paymentStatus) and
 // both dashboards.
-export const ENROLLMENT_AFFECTED = [keys.enrollments.all, keys.payments.all, keys.students.all, keys.courses.all, keys.dashboard.all, keys.bundles.all];
+export const ENROLLMENT_AFFECTED = [keys.enrollments.all, keys.payments.all, keys.students.all, keys.courses.all, keys.dashboard.all, keys.bundles.all, keys.mockTests.all, keys.testSeries.all];
 
 export const useEnrollments = () => useQuery({ queryKey: keys.enrollments.list, queryFn: enrollmentsService.listEnrollments });
 

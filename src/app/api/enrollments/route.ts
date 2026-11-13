@@ -1,21 +1,8 @@
-import { prisma } from '@/server/db';
+import { createEnrollment, listEnrollments } from '@/server/adminEnrollments';
 import { parseBody, route } from '@/server/guard';
 import { enrollmentInput } from '@/server/schemas';
-import { enrollmentInclude, toEnrollment, toEnrollments } from '@/server/serializers';
 
-export const GET = route(
-  async () => {
-    const rows = await prisma.enrollment.findMany({ include: enrollmentInclude, orderBy: { enrolledAt: 'asc' } });
-    return toEnrollments(rows);
-  },
-  { roles: ['admin'] }
-);
+// Course enrollments and test series places, each recorded with its payment.
+export const GET = route(async () => listEnrollments(), { roles: ['admin'] });
 
-// Manual enrollment (no payment).
-export const POST = route(
-  async (req) => {
-    const input = await parseBody(req, enrollmentInput);
-    return toEnrollment(await prisma.enrollment.create({ data: input, include: enrollmentInclude }));
-  },
-  { roles: ['admin'] }
-);
+export const POST = route(async (req) => createEnrollment(await parseBody(req, enrollmentInput)), { roles: ['admin'] });

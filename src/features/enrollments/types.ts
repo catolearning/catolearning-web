@@ -13,9 +13,19 @@ export interface Enrollment {
   course: CourseSummary | null;
   /** Status of the payment for this student + course, if any. */
   paymentStatus: PaymentStatus | null;
+  /**
+   * 'course': an enrollment row. 'testSeries': a paid payment for a series (a series has no
+   * enrollment row; access follows the payment). For those, courseId is ''.
+   */
+  kind: 'course' | 'testSeries';
+  testSeriesId?: Id;
+  testSeries?: { _id: Id; title: string } | null;
+  /** Admins: the payment made for exactly this course or series (not via a bundle), if any. */
+  payment?: { _id: Id; amount: number; method: PaymentMethod } | null;
 }
 
-export type EnrollmentInput = Pick<Enrollment, 'studentId' | 'courseId'>;
+/** An admin enrolling a student: a course or a test series, recorded as a paid payment of `amount` (0 = free). */
+export type EnrollmentInput = { studentId: Id; courseId?: Id; testSeriesId?: Id; amount: number; method: PaymentMethod };
 
 export const PAYMENT_STATUSES = ['paid', 'pending', 'refunded', 'failed'] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];

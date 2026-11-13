@@ -3,7 +3,7 @@ import { coursesGrantedBy } from './bundles';
 import { ApiError } from '@/api/errors';
 import { assets } from '@/assets/assets';
 import type { Bundle, Course, Lesson, Module } from '@/features/courses/types';
-import type { Enrollment, Payment, PaymentStatus } from '@/features/enrollments/types';
+import type { Enrollment, Payment, PaymentMethod, PaymentStatus } from '@/features/enrollments/types';
 import type { CaptionTrack, ChapterMarker, Library, Video } from '@/features/library/types';
 import type { Announcement, Testimonial } from '@/features/home/types';
 import type { Campaign, CampaignStats, Coupon } from '@/features/marketing/types';
@@ -155,11 +155,15 @@ export async function toEnrollments(rows: EnrollmentRow[]): Promise<Enrollment[]
           OR: [...rows.map((e) => ({ studentId: e.studentId, courseId: e.courseId })), { studentId: { in: studentIds }, bundleId: { not: null } }],
         },
         orderBy: { createdAt: 'asc' },
-        select: { studentId: true, courseId: true, bundleCourseIds: true, status: true },
+        select: { id: true, studentId: true, courseId: true, bundleCourseIds: true, status: true, amount: true, method: true },
       })
     : [];
   const statusOf = new Map<string, PaymentStatus>();
-  for (const p of payments) for (const courseId of coursesGrantedBy(p)) statusOf.set(`${p.studentId}:${courseId}`, p.status as PaymentStatus);
+  const directOf = new Map<string, { _id: string; amount: number; method: PaymentMethod }>();
+  for (const p of payments) {
+    for (const courseId of coursesGrantedBy(p)) statusOf.set(`${p.studentId}:${courseId}`, p.status as PaymentStatus);
+    if (p.courseId) directOf.set(`${p.studentId}:${p.courseId}`, { _id: p.id, amount: p.amount, method: p.method });
+  }
   return rows.map((row) => ({
     _id: row.id,
     studentId: row.studentId,
@@ -168,8 +172,28 @@ export async function toEnrollments(rows: EnrollmentRow[]): Promise<Enrollment[]
     student: person(row.student),
     course: courseSummary(row.course),
     paymentStatus: statusOf.get(`${row.studentId}:${row.courseId}`) ?? null,
+    kind: 'course' as const,
+    payment: directOf.get(`${row.studentId}:${row.courseId}`) ?? null,
   }));
 }
+
+/** A test series "enrollment" is its paid payment; the id is prefixed so the routes can tell. */
+export const seriesEnrollmentId = (paymentId: string) => `series_${paymentId}`;
+export const seriesEnrollmentInclude = { student: true, testSeries: { select: { id: true, title: true } } } satisfies Prisma.PaymentInclude;
+
+export const toSeriesEnrollment = (row: Prisma.PaymentGetPayload<{ include: typeof seriesEnrollmentInclude }>): Enrollment => ({
+  _id: seriesEnrollmentId(row.id),
+  studentId: row.studentId ?? '',
+  courseId: '',
+  enrolledAt: row.createdAt.toISOString(),
+  student: person(row.student),
+  course: null,
+  paymentStatus: row.status as PaymentStatus,
+  kind: 'testSeries',
+  testSeriesId: row.testSeriesId ?? '',
+  testSeries: row.testSeries ? { _id: row.testSeries.id, title: row.testSeries.title } : null,
+  payment: { _id: row.id, amount: row.amount, method: row.method },
+});
 
 export const toEnrollment = async (row: EnrollmentRow) => (await toEnrollments([row]))[0];
 

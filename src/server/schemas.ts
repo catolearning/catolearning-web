@@ -277,7 +277,22 @@ export const campaignSpendInput = z.object({
 // A student's star rating for a course they're enrolled in (whole stars, like the display).
 export const ratingInput = z.object({ rating: z.number().int().min(1).max(5) });
 
-export const enrollmentInput = z.object({ studentId: z.string(), courseId: z.string() });
+// An admin enrolling a student in a course or a test series. It's recorded as a paid payment of
+// `amount` (0 for a free place), so the Payments page and revenue stay right.
+const enrollmentFields = {
+  studentId: z.string().min(1),
+  courseId: z.string().min(1).optional(),
+  testSeriesId: z.string().min(1).optional(),
+  amount: z.number().min(0).max(1e7),
+  method: z.enum(['card', 'upi', 'netbanking']),
+};
+export const enrollmentInput = z
+  .object(enrollmentFields)
+  .refine((e) => Boolean(e.courseId) !== Boolean(e.testSeriesId), { message: 'Pick a course or a test series' });
+export const enrollmentPatch = z
+  .object(enrollmentFields)
+  .partial()
+  .refine((e) => !(e.courseId && e.testSeriesId), { message: 'Pick a course or a test series' });
 
 // A payment is for one thing: a course, a bundle, a mock test or a test series.
 const paymentFields = {
