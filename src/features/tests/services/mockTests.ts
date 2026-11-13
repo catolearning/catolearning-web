@@ -36,6 +36,7 @@ export const deleteQuestion = (testId: string, questionId: string) => http.delet
 export const reorderQuestions = (testId: string, order: { id: string; sectionId: string }[]) =>
   http.patch<void>(`/mock-tests/${testId}/questions/order`, { order });
 
-export const importQuestions = (testId: string, csv: string) => http.post<ImportResult>(`/mock-tests/${testId}/questions/import`, { csv });
+export const importQuestions = (testId: string, file: { csv: string } | { json: string }) =>
+  http.post<ImportResult>(`/mock-tests/${testId}/questions/import`, file);
 
 export const getLeaderboard = (testId: string) => http.get<Leaderboard>(`/mock-tests/${testId}/leaderboard`);

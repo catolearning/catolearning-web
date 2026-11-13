@@ -384,7 +384,10 @@ export const editedQuestion = questionFields.pick({ text: true, options: true })
 // The full order of a test's questions, each with the section it now sits in.
 export const questionOrderInput = z.object({ order: z.array(z.object({ id: z.string(), sectionId: z.string() })) });
 
-export const questionImportInput = z.object({ csv: z.string().min(1, 'The file is empty').max(5_000_000) });
+// A CSV, or the JSON made by the AI prompt (Markdown + LaTeX strings).
+export const questionImportInput = z
+  .object({ csv: z.string().max(5_000_000).optional(), json: z.string().max(5_000_000).optional() })
+  .refine((v) => Boolean(v.csv?.trim() || v.json?.trim()), 'The file is empty');
 
 export const attemptSave = z.object({
   answers: z.record(z.string(), z.number().int().min(0).max(3)),

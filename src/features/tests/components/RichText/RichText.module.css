@@ -1,0 +1,79 @@
+.plain {
+  white-space: pre-wrap;
+}
+
+.rich {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.rich > * + * {
+  margin-top: 0.6em;
+}
+
+.inline > p {
+  display: inline;
+}
+
+.rich strong {
+  font-weight: 700;
+}
+
+.rich em {
+  font-style: italic;
+}
+
+.rich ul,
+.rich ol {
+  padding-left: 1.4em;
+}
+
+.rich ul {
+  list-style: disc;
+}
+
+.rich ol {
+  list-style: decimal;
+}
+
+.rich [data-table-scroll] {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.rich table {
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+
+.rich th,
+.rich td {
+  padding: 4px 10px;
+  border: 1px solid var(--color-border-strong);
+  text-align: left;
+  vertical-align: top;
+}
+
+.rich th {
+  font-weight: 700;
+  background: var(--color-surface-muted);
+}
+
+/* Display maths scrolls rather than widening the page on phones. */
+.rich :global(.katex-display) {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+}
+
+/* globals.css sets the site font on every element; inside a formula each
+   piece should inherit KaTeX's fonts instead (KaTeX's own classes still win). */
+:global(.katex) :where(*) {
+  font-family: inherit;
+}
+
+.pending {
+  display: block;
+  min-height: 1.5em;
+}

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError } from '@/api/errors';
 import { useAuth } from '@/features/auth';
 import NtaFrame from '@/features/tests/components/NtaFrame';
+import RichText from '@/features/tests/components/RichText';
 import StatusChip from '@/features/tests/components/StatusChip';
 import { clearMemory, formatCountdown, paletteStatus, PALETTE_LABELS, readMemory, writeMemory, type PaletteStatus } from '@/features/tests/lib/examState';
 import { OPTION_LETTERS } from '@/features/tests/lib/sections';
@@ -340,7 +341,7 @@ function Exam({ attempt, receivedAt }: { attempt: OpenAttempt; receivedAt: numbe
               </button>
             </h2>
             <div className={styles.questionContent}>
-              {question.text && <p className={styles.questionText}>{question.text}</p>}
+              {question.text && <RichText text={question.text} className={styles.questionText} />}
               {question.imageUrl && (
                 <Image
                   src={question.imageUrl}
@@ -357,7 +358,7 @@ function Exam({ attempt, receivedAt }: { attempt: OpenAttempt; receivedAt: numbe
                   {question.options.map((option, i) => (
                     <li key={i}>
                       <span className={styles.optionNumber}>{OPTION_LETTERS[i]}.</span>
-                      <span className={styles.optionText}>{option}</span>
+                      <RichText inline text={option} />
                     </li>
                   ))}
                 </ol>

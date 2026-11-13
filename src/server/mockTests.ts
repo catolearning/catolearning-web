@@ -251,3 +251,59 @@ export function parseQuestionCsv(csv: string): ParsedImport {
   if (!rows.length) errors.push({ row: 1, message: 'The file has a header but no questions' });
   return { questions, errors };
 }
+
+// ---- JSON import ------------------------------------------------------------
+// The format the "Copy AI prompt" text asks for: { questions: [{ section,
+// question, options[4], answer, explanation }] }, strings in Markdown + LaTeX.
+
+const ANSWER_LETTERS = ['A', 'B', 'C', 'D', '1', '2', '3', '4'];
+// In JSON "\frac", "\theta", "\beta" and "\rho" parse to a form feed, tab,
+// backspace and carriage return, silently breaking the formula; none belong
+// in question text. "\neq" or "\nu" turn into a line break inside $…$.
+const BROKEN_LATEX = /[\b\f\t\v\r]/;
+function brokenLatex(text: string) {
+  if (BROKEN_LATEX.test(text)) return true;
+  let inInline = false;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '\\') i++;
+    else if (text[i] === '$' && text[i + 1] === '$') i++;
+    else if (text[i] === '$') inInline = !inInline;
+    else if (text[i] === '\n' && inInline) return true;
+  }
+  return false;
+}
+
+const str = (value: unknown) => (typeof value === 'string' ? value.trim() : typeof value === 'number' ? String(value) : '');
+
+export function parseQuestionJson(json: string): ParsedImport {
+  let data: unknown;
+  try {
+    data = JSON.parse(json.replace(/^﻿/, '').trim().replace(/^```(?:json)?\s*|\s*```$/g, ''));
+  } catch (e) {
+    return { questions: [], errors: [{ row: 1, message: `Not valid JSON: ${(e as Error).message}` }] };
+  }
+  const list = Array.isArray(data) ? data : (data as { questions?: unknown })?.questions;
+  if (!Array.isArray(list) || !list.length) return { questions: [], errors: [{ row: 1, message: 'Expected { "questions": [ … ] } with at least one question' }] };
+
+  const errors: ParsedImport['errors'] = [];
+  const questions: ParsedImport['questions'] = [];
+  list.forEach((item: Record<string, unknown>, i) => {
+    const row = i + 1;
+    const raw = item && typeof item === 'object' ? item : {};
+    const options = Array.isArray(raw.options) ? raw.options.map(str) : [];
+    const answer = str(raw.answer).toUpperCase().replace(/^\(?([A-D1-4])\)?\.?$/, '$1');
+    const correctIndex = ANSWER_LETTERS.indexOf(answer) % 4;
+    const text = str(raw.question ?? raw.text);
+    const explanation = str(raw.explanation);
+    const problems = [
+      !str(raw.section) && 'no section',
+      !text && 'no question text',
+      options.length !== 4 ? `needs exactly 4 options (got ${options.length})` : options.some((o) => !o) && 'an empty option',
+      correctIndex < 0 && `answer must be A, B, C or D (got "${str(raw.answer)}")`,
+      [text, explanation, ...options].some(brokenLatex) && 'LaTeX backslashes must be doubled in JSON (write \\\\frac, \\\\theta)',
+    ].filter(Boolean);
+    if (problems.length) errors.push({ row, message: `Question ${row}: ${problems.join(', ')}` });
+    else questions.push({ sectionTitle: str(raw.section), text, options, correctIndex, explanation });
+  });
+  return { questions, errors };
+}

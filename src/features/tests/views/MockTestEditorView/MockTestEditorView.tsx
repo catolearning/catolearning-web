@@ -240,7 +240,7 @@ function Editor({ test }: { test: AdminMockTest }) {
         <div className={styles.questionsHeader}>
           <h2 className={styles.cardTitle}>Questions</h2>
           <Button variant="secondary" size="sm" onClick={() => setImporting(true)}>
-            <IconUpload /> Import CSV
+            <IconUpload /> Import questions
           </Button>
         </div>
         {!test.sections.length && <p className={styles.empty}>Add a section first.</p>}
@@ -329,9 +329,9 @@ function Editor({ test }: { test: AdminMockTest }) {
       {importing && (
         <ImportModal
           isImporting={importQuestions.isPending}
-          onImport={async (csv) => {
+          onImport={async (file) => {
             try {
-              const result = await importQuestions.mutateAsync({ testId: test._id, csv });
+              const result = await importQuestions.mutateAsync({ testId: test._id, file });
               if (result.imported) toast.success(`Imported ${result.imported} question(s)`);
               return result;
             } catch (error) {
@@ -346,7 +346,7 @@ function Editor({ test }: { test: AdminMockTest }) {
 }
 
 // Admin editor for one mock test: details, sections with their marking
-// scheme, and the questions (typed in, or imported from CSV).
+// scheme, and the questions (typed in, or imported from a JSON or CSV file).
 export default function MockTestEditorView({ testId }: { testId: string }) {
   const testQuery = useAdminMockTest(testId);
   return <QueryState queries={[testQuery]}>{(test) => <Editor test={test} />}</QueryState>;

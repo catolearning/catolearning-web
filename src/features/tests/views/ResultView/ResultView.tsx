@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import CourseOffer from '@/features/tests/components/CourseOffer';
 import Leaderboard from '@/features/tests/components/Leaderboard';
+import RichText from '@/features/tests/components/RichText';
 import ShareScore from '@/features/tests/components/ShareScore';
 import { formatTimeTaken } from '@/features/tests/lib/examState';
 import { OPTION_LETTERS } from '@/features/tests/lib/sections';
@@ -32,7 +33,7 @@ function ReviewItem({ question, number }: { question: ReviewQuestion; number: nu
         <h3 className={styles.reviewNumber}>Question {number}</h3>
         <span className={cx(styles.outcome, styles[outcome])}>{OUTCOME_LABELS[outcome]}</span>
       </div>
-      {question.text && <p className={styles.questionText}>{question.text}</p>}
+      {question.text && <RichText text={question.text} className={styles.questionText} />}
       {question.imageUrl && (
         <Image
           src={question.imageUrl}
@@ -50,7 +51,7 @@ function ReviewItem({ question, number }: { question: ReviewQuestion; number: nu
           return (
             <li key={i} className={cx(styles.option, isCorrect && styles.optionCorrect, isChosen && !isCorrect && styles.optionWrong)}>
               <span className={styles.optionLetter}>{OPTION_LETTERS[i]}.</span>
-              <span className={styles.optionText}>{option || `Option ${OPTION_LETTERS[i]}`}</span>
+              <RichText inline text={option || `Option ${OPTION_LETTERS[i]}`} className={styles.optionText} />
               {(isCorrect || isChosen) && (
                 <span className={styles.optionTag}>
                   {isCorrect && isChosen ? 'Your answer · correct' : isCorrect ? 'Correct answer' : 'Your answer'}
@@ -63,7 +64,7 @@ function ReviewItem({ question, number }: { question: ReviewQuestion; number: nu
       {question.explanation && (
         <div className={styles.explanation}>
           <strong>Explanation</strong>
-          <p>{question.explanation}</p>
+          <RichText text={question.explanation} className={styles.explanationText} />
         </div>
       )}
     </li>

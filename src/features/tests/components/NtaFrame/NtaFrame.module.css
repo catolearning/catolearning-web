@@ -8,8 +8,9 @@
   line-height: 1.42857;
 }
 
-/* globals.css gives every element the site font, so it's set on each one here. */
-.frame * {
+/* globals.css gives every element the site font, so it's set on each one here
+   (except inside KaTeX formulas, which keep their own fonts). */
+.frame :where(:not(:global(.katex), :global(.katex) *)) {
   font-family: var(--font-nta), Helvetica, Arial, sans-serif;
 }
 

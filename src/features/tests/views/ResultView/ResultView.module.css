@@ -249,7 +249,6 @@
 
 .questionText {
   margin-top: 10px;
-  white-space: pre-wrap;
   font-size: var(--text-default);
   line-height: var(--leading-base);
   color: var(--color-text);
@@ -301,7 +300,6 @@
 .optionText {
   flex: 1;
   min-width: 0;
-  white-space: pre-wrap;
   color: var(--color-text);
 }
 
@@ -329,9 +327,8 @@
   color: var(--color-gray-700);
 }
 
-.explanation p {
+.explanationText {
   margin-top: 4px;
-  white-space: pre-wrap;
 }
 
 .loading {

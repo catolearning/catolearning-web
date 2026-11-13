@@ -176,8 +176,9 @@
 
 /* NTA question papers are set in a Times face; the text keeps its line breaks (List I / List II). */
 .layout .questionText,
+.layout .questionText :where(:not(:global(.katex), :global(.katex) *)),
 .layout .optionList,
-.layout .optionList * {
+.layout .optionList :where(:not(:global(.katex), :global(.katex) *)) {
   font-family: 'Times New Roman', Times, serif;
 }
 
@@ -187,7 +188,6 @@
 }
 
 .questionText {
-  white-space: pre-wrap;
   font-size: 19px;
   line-height: 1.45;
 }
@@ -216,10 +216,6 @@
 .optionNumber {
   flex-shrink: 0;
   width: 48px;
-}
-
-.optionText {
-  white-space: pre-wrap;
 }
 
 .radios {

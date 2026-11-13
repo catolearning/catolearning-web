@@ -72,4 +72,5 @@ export function useReorderQuestions(testId: string) {
   });
 }
 
-export const useImportQuestions = () => useApiMutation(({ testId, csv }: { testId: string; csv: string }) => service.importQuestions(testId, csv), AFFECTED);
+export const useImportQuestions = () =>
+  useApiMutation(({ testId, file }: { testId: string; file: { csv: string } | { json: string } }) => service.importQuestions(testId, file), AFFECTED);

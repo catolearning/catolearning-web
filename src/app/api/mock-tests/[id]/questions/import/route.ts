@@ -2,19 +2,20 @@ import { randomUUID } from 'node:crypto';
 import type { Prisma } from '@/generated/prisma/client';
 import { prisma } from '@/server/db';
 import { parseBody, route } from '@/server/guard';
-import { parseQuestionCsv, sectionList } from '@/server/mockTests';
+import { parseQuestionCsv, parseQuestionJson, sectionList } from '@/server/mockTests';
 import { questionImportInput } from '@/server/schemas';
 
 type Params = { id: string };
 
-// Bulk add questions from a CSV (Excel: Save As → CSV UTF-8). All or nothing:
+// Bulk add questions from a CSV (Excel: Save As → CSV UTF-8) or the JSON the
+// AI prompt produces (Markdown tables, LaTeX maths). All or nothing:
 // any bad row and nothing is imported, so a fixed file can simply be re-sent.
 // Sections are matched by title; new titles become sections worth 2 marks
 // with no negative marking (the UGC NET pattern), editable afterwards.
 export const POST = route<Params>(
   async (req, { params }) => {
-    const { csv } = await parseBody(req, questionImportInput);
-    const { questions, errors } = parseQuestionCsv(csv);
+    const { csv, json } = await parseBody(req, questionImportInput);
+    const { questions, errors } = json?.trim() ? parseQuestionJson(json) : parseQuestionCsv(csv ?? '');
     if (errors.length) return { imported: 0, errors: errors.slice(0, 50) };
 
     const test = await prisma.mockTest.findUniqueOrThrow({ where: { id: params.id } });

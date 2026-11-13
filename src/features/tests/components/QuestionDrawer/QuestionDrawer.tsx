@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { useImageUpload } from '@/features/media';
+import RichText, { hasMarkup } from '@/features/tests/components/RichText';
 import { OPTION_LETTERS } from '@/features/tests/lib/sections';
 import type { AdminQuestion, QuestionInput, TestSection } from '@/features/tests/types';
 import Button from '@/shared/ui/Button';
@@ -21,6 +22,17 @@ interface QuestionDrawerProps {
   isSaving: boolean;
   onSave: (input: QuestionInput) => Promise<unknown>;
   onClose: () => void;
+}
+
+// How students will see text with a table or maths in it.
+function Preview({ text }: { text: string }) {
+  if (!hasMarkup(text)) return null;
+  return (
+    <div className={styles.preview} aria-label="Preview">
+      <span className={styles.previewLabel}>Preview</span>
+      <RichText text={text} />
+    </div>
+  );
 }
 
 // One MCQ: text (line breaks kept, for List I / List II questions), an
@@ -63,10 +75,11 @@ export default function QuestionDrawer({ sections, question, defaultSectionId, i
         <FormField
           label={hasImage ? 'Question (optional with an image)' : 'Question'}
           htmlFor="q-text"
-          hint="Line breaks are kept, so List I / List II columns can be typed out."
+          hint="Line breaks are kept. Markdown tables (| a | b |) and LaTeX between $ signs ($\frac{a}{b}$) show as tables and equations."
         >
           <Textarea id="q-text" value={form.text} onChange={(e) => set({ text: e.target.value })} rows={6} required={!hasImage} />
         </FormField>
+        <Preview text={form.text} />
         <FormField label="Image" hint="Optional. An image can show the whole question with its options, as on NTA's papers.">
           <ImageField value={form.imageUrl ?? ''} onChange={(imageUrl) => set({ imageUrl })} upload={upload} />
         </FormField>
@@ -90,6 +103,7 @@ export default function QuestionDrawer({ sections, question, defaultSectionId, i
         <FormField label="Explanation (shown after the test)" htmlFor="q-explanation">
           <Textarea id="q-explanation" value={form.explanation} onChange={(e) => set({ explanation: e.target.value })} rows={4} />
         </FormField>
+        <Preview text={form.explanation ?? ''} />
       </DrawerBody>
       <DrawerFooter>
         <Button variant="secondary" onClick={onClose}>
