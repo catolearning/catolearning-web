@@ -1,0 +1,140 @@
+.section {
+  margin: 40px 0;
+}
+
+.heading {
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
+  font-weight: 600;
+  color: var(--color-gray-900);
+}
+
+.lead {
+  margin-top: 4px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-600);
+}
+
+.chart {
+  margin: 16px 0 0;
+  padding: 12px;
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-xl);
+  background: var(--color-white);
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.grid {
+  stroke: var(--color-gray-200);
+  stroke-width: 1;
+}
+
+.axis {
+  fill: var(--color-gray-600);
+  font-size: 12px;
+}
+
+.line {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.dot {
+  fill: var(--color-white);
+  stroke: var(--color-primary);
+  stroke-width: 3;
+}
+
+.value {
+  fill: var(--color-gray-900);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.listTitle {
+  color: var(--color-gray-900);
+}
+
+.listMeta {
+  color: var(--color-gray-600);
+}
+
+.weak {
+  margin-top: 24px;
+}
+
+.subheading {
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: 600;
+  color: var(--color-gray-900);
+}
+
+.weakList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.weakRow {
+  display: grid;
+  gap: 4px;
+}
+
+.weakTitle {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 500;
+  color: var(--color-gray-900);
+}
+
+.track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-gray-100);
+}
+
+/* Drawn with transform so it never triggers layout. */
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  transform-origin: left;
+}
+
+.weakMeta {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-gray-600);
+}

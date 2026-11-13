@@ -1,0 +1,231 @@
+.page {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 32px 16px 64px;
+}
+
+.title {
+  font-size: var(--text-h2);
+  line-height: var(--leading-h2);
+  font-weight: 600;
+  color: var(--color-gray-900);
+}
+
+.lead {
+  margin-top: 6px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-600);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 16px;
+}
+
+.filter select {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  color: var(--color-gray-900);
+  font-size: var(--text-sm);
+}
+
+.score {
+  margin-left: auto;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-primary-text);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  padding: 16px;
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-xl);
+  background: var(--color-white);
+}
+
+.where {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-gray-600);
+}
+
+.number {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  margin-right: 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-blue-50);
+  color: var(--color-blue-700);
+  font-weight: 600;
+}
+
+.testLink {
+  color: var(--color-blue-700);
+  text-decoration: underline;
+}
+
+.question {
+  margin-top: 10px;
+  color: var(--color-gray-900);
+}
+
+.figure {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 10px;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  color: var(--color-gray-900);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.option:hover:not(:disabled) {
+  border-color: var(--color-primary);
+}
+
+.option:disabled {
+  cursor: default;
+}
+
+.right {
+  border-color: var(--color-success);
+  background: var(--color-success-soft);
+}
+
+.wrong {
+  border-color: var(--color-danger);
+  background: var(--color-red-50);
+}
+
+.letter {
+  font-weight: 600;
+}
+
+.tag,
+.tagMuted {
+  margin-left: auto;
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.tagMuted {
+  font-weight: 400;
+  color: var(--color-gray-600);
+}
+
+.reveal {
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-blue-700);
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.after {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-gray-200);
+}
+
+.verdictRight,
+.verdictWrong {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.verdictRight {
+  color: var(--color-success);
+}
+
+.verdictWrong {
+  color: var(--color-danger);
+}
+
+.explanation {
+  margin-top: 6px;
+  font-size: var(--text-sm);
+  color: var(--color-gray-800);
+}
+
+.more {
+  margin-top: 16px;
+  padding: 10px 16px;
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  color: var(--color-gray-900);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.empty {
+  margin-top: 16px;
+  padding: 32px 16px;
+  border: 1px dashed var(--color-gray-300);
+  border-radius: var(--radius-xl);
+  text-align: center;
+}
+
+.emptyTitle {
+  font-weight: 600;
+  color: var(--color-gray-900);
+}
+
+.button {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-weight: 600;
+}

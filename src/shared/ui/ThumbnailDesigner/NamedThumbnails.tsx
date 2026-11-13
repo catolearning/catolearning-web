@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import cx from '@/shared/lib/cx';
 import { canvasToBlob } from '@/shared/ui/ImageCropper';
-import { THUMBNAIL_HEIGHT as H, THUMBNAIL_WIDTH as W } from './ThumbnailDesigner';
+import { THUMBNAIL_HEIGHT, THUMBNAIL_WIDTH } from './ThumbnailDesigner';
 import styles from './NamedThumbnails.module.css';
 
 // The mock tests page's card cover, drawn full size: the first matches it exactly
@@ -26,8 +26,14 @@ function fit(ctx: CanvasRenderingContext2D, text: string, width: number) {
   return `${cut.trimEnd()}…`;
 }
 
-function drawCover(canvas: HTMLCanvasElement, cover: (typeof COVERS)[number], label: string, title: string, subtitle: string, font: string) {
+// `band`: the height of the middle strip that holds the text (all of it by default). A test series
+// thumbnail is 16:9 with its text in a 14:5 band, so its card's shorter cover can show just the band.
+function drawCover(canvas: HTMLCanvasElement, cover: (typeof COVERS)[number], label: string, title: string, subtitle: string, font: string, band = canvas.height) {
   const ctx = canvas.getContext('2d')!;
+  const W = canvas.width;
+  const H = canvas.height;
+  const top = (H - band) / 2;
+  const padY = Math.min(PAD, Math.round(band * 0.14));
   const gradient = ctx.createLinearGradient(0, 0, W, H);
   gradient.addColorStop(0, cover.from);
   gradient.addColorStop(1, cover.to);
@@ -58,10 +64,10 @@ function drawCover(canvas: HTMLCanvasElement, cover: (typeof COVERS)[number], la
     const pillW = ctx.measureText(pill).width + 56;
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.roundRect(PAD, PAD, pillW, 60, 30);
+    ctx.roundRect(PAD, top + padY, pillW, 60, 30);
     ctx.fill();
     ctx.fillStyle = '#0f172a';
-    ctx.fillText(pill, PAD + 28, PAD + 42);
+    ctx.fillText(pill, PAD + 28, top + padY + 42);
   }
 
   // The title and exam at the bottom left, white on the dark side.
@@ -72,12 +78,13 @@ function drawCover(canvas: HTMLCanvasElement, cover: (typeof COVERS)[number], la
     size -= 4;
     ctx.font = `800 ${size}px ${font}`;
   }
-  const bottom = subtitle.trim() ? H - PAD - 64 : H - PAD;
+  const last = top + band - padY;
+  const bottom = subtitle.trim() ? last - 64 : last;
   ctx.fillText(fit(ctx, title, W - PAD * 2), PAD, bottom);
   if (subtitle.trim()) {
     ctx.font = `500 44px ${font}`;
     ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-    ctx.fillText(fit(ctx, subtitle.trim(), W - PAD * 2), PAD, H - PAD);
+    ctx.fillText(fit(ctx, subtitle.trim(), W - PAD * 2), PAD, last);
   }
 }
 
@@ -85,6 +92,11 @@ interface NamedThumbnailsProps {
   label: string;
   title: string;
   subtitle?: string;
+  /** The images' size in pixels (default 1280×720). */
+  width?: number;
+  height?: number;
+  /** The height of the middle strip that holds the text (default: all of it). */
+  band?: number;
   /** Uploads and uses the picked image. */
   onPick: (image: Blob) => Promise<void>;
   disabled?: boolean;
@@ -92,7 +104,7 @@ interface NamedThumbnailsProps {
 
 // Ready-made thumbnails with the item's own name on them, in the style of the mock tests
 // page's series card, redrawn as the title is typed. Clicking one uploads it as the thumbnail.
-export default function NamedThumbnails({ label, title, subtitle = '', onPick, disabled = false }: NamedThumbnailsProps) {
+export default function NamedThumbnails({ label, title, subtitle = '', width = THUMBNAIL_WIDTH, height = THUMBNAIL_HEIGHT, band, onPick, disabled = false }: NamedThumbnailsProps) {
   const canvases = useRef<(HTMLCanvasElement | null)[]>([]);
   const [busy, setBusy] = useState<number | null>(null);
   const text = title.trim() || 'Your title';
@@ -103,7 +115,7 @@ export default function NamedThumbnails({ label, title, subtitle = '', onPick, d
     const drawAll = () =>
       COVERS.forEach((cover, i) => {
         const canvas = canvases.current[i];
-        if (canvas) drawCover(canvas, cover, label, text, subtitle, font);
+        if (canvas) drawCover(canvas, cover, label, text, subtitle, font, band);
       });
     drawAll();
     // Drawn again once the site's font has loaded (the canvas can't wait for it on its own).
@@ -113,7 +125,7 @@ export default function NamedThumbnails({ label, title, subtitle = '', onPick, d
     return () => {
       cancelled = true;
     };
-  }, [label, text, subtitle]);
+  }, [label, text, subtitle, width, height, band]);
 
   const pick = async (i: number) => {
     const canvas = canvases.current[i];
@@ -141,8 +153,9 @@ export default function NamedThumbnails({ label, title, subtitle = '', onPick, d
             ref={(el) => {
               canvases.current[i] = el;
             }}
-            width={W}
-            height={H}
+            width={width}
+            height={height}
+            style={{ aspectRatio: `${width} / ${height}` }}
             className={styles.canvas}
           />
           {busy === i && <span className={styles.saving}>Saving…</span>}

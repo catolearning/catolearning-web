@@ -167,6 +167,8 @@ export interface AttemptSummary {
   unattempted: number | null;
   /** Seconds between start and submit. */
   timeTakenSeconds: number | null;
+  /** Per section, once submitted (empty while open). */
+  sectionScores: SectionScore[];
 }
 
 export interface OpenAttempt extends AttemptSummary {
@@ -189,6 +191,17 @@ export interface SubmittedAttempt extends AttemptSummary {
   percentile: number | null;
   rankedCount: number;
   isRanked: boolean;
+  /** How everyone's first attempts went, for "How you compare"; null until someone is ranked. */
+  comparison: TestComparison | null;
+}
+
+/** Averages and the top scorer, over each student's first submitted attempt at a test. */
+export interface TestComparison {
+  students: number;
+  averageScore: number;
+  topScore: number;
+  averageTimeSeconds: number;
+  sections: { sectionId: string; averageScore: number; topScore: number; averageAccuracy: number }[];
 }
 
 export type AttemptDetail = OpenAttempt | SubmittedAttempt;
@@ -234,4 +247,13 @@ export interface AdminAttempt {
   timeTakenSeconds: number | null;
   /** Leaderboard rank; only first attempts are ranked. */
   rank: number | null;
+}
+
+/** A question the student last answered wrong, for "My mistakes" (from submitted attempts only). */
+export interface Mistake {
+  question: ReviewQuestion;
+  test: { _id: string; title: string; slug: string };
+  sectionTitle: string;
+  /** When the attempt with that wrong answer was submitted. */
+  answeredAt: string;
 }

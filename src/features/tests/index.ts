@@ -3,3 +3,4 @@ export type * from './types';
 export { useMockTest, useMockTestAccess, useMockTests, useTestSeries, useTestSeriesList } from './queries/mockTests';
 export { seriesPrice, seriesItems } from './lib/series';
 export { default as MyTests, useMyTests } from './components/MyTests';
+export { default as FreeTests, freeTests } from './components/FreeTests';

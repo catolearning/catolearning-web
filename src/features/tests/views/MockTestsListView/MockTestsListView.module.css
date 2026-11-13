@@ -427,6 +427,9 @@
 
 /* A series stands apart from single tests: a deeper cover. */
 .seriesCover {
+  /* 16:9 like a series thumbnail, so cards with and without one line up. */
+  height: auto;
+  aspect-ratio: 16 / 9;
   background: linear-gradient(135deg, var(--color-hero-wall-deep) 0%, var(--color-slate-900) 100%);
 }
 
@@ -476,6 +479,7 @@
 /* A series with an uploaded image shows it like a course card. */
 .thumbWrap {
   position: relative;
+  /* The whole 16:9 thumbnail, like a course card's. */
   aspect-ratio: 16 / 9;
   overflow: hidden;
   background: var(--color-surface-muted);
@@ -523,4 +527,19 @@
 .freeRight {
   right: 18px;
   left: auto;
+}
+
+/* "Try a free test", above the series. */
+.freeSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 24px 0 32px;
+}
+
+.freeLead {
+  margin-bottom: 8px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-600);
 }

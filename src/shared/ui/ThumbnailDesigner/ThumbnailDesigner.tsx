@@ -58,8 +58,6 @@ function themeFrom(hex: string): Theme {
 
 export const THUMBNAIL_WIDTH = 1280;
 export const THUMBNAIL_HEIGHT = 720;
-const W = THUMBNAIL_WIDTH;
-const H = THUMBNAIL_HEIGHT;
 const PAD = 80;
 
 export interface ThumbnailDesign {
@@ -90,9 +88,22 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, maxLin
   return kept;
 }
 
-/** Draws a design onto a 1280×720 canvas, in `font` (load it first for crisp text). */
-export function drawThumbnail(canvas: HTMLCanvasElement, { theme, label, title, subtitle }: ThumbnailDesign, font: string) {
+/**
+ * Draws a design onto the canvas at its own size (1280×720 for courses; other shapes, such as a
+ * test series' 1400×500 banner, keep the same layout), in `font` (load it first for crisp text).
+ */
+// `band`: the height of the middle strip that holds the text (all of it by default), for images
+// that are also shown cropped to a shorter shape, like a test series card's cover.
+export function drawThumbnail(canvas: HTMLCanvasElement, { theme, label, title, subtitle }: ThumbnailDesign, font: string, band = canvas.height) {
   const ctx = canvas.getContext('2d')!;
+  const W = canvas.width;
+  const H = canvas.height;
+  const top = (H - band) / 2;
+  const short = band < 600;
+  const padY = short ? Math.min(PAD, Math.round(band * 0.14)) : PAD;
+  // The circles and the title's height scale with the canvas, from the 1280×720 original.
+  const sx = W / THUMBNAIL_WIDTH;
+  const sy = H / THUMBNAIL_HEIGHT;
   const gradient = ctx.createLinearGradient(0, 0, W, H);
   gradient.addColorStop(0, theme.from);
   gradient.addColorStop(1, theme.to);
@@ -101,11 +112,11 @@ export function drawThumbnail(canvas: HTMLCanvasElement, { theme, label, title, 
 
   ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
   ctx.beginPath();
-  ctx.arc(1130, 608, 280, 0, Math.PI * 2);
+  ctx.arc(1130 * sx, 608 * sy, 280 * Math.min(sx, sy), 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
   ctx.beginPath();
-  ctx.arc(134, 85, 182, 0, Math.PI * 2);
+  ctx.arc(134 * sx, 85 * sy, 182 * Math.min(sx, sy), 0, Math.PI * 2);
   ctx.fill();
 
   ctx.textBaseline = 'alphabetic';
@@ -115,11 +126,11 @@ export function drawThumbnail(canvas: HTMLCanvasElement, { theme, label, title, 
     const pillW = Math.min(ctx.measureText(text).width + 64, W - PAD * 2);
     ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
     ctx.beginPath();
-    ctx.roundRect(PAD, PAD, pillW, 58, 29);
+    ctx.roundRect(PAD, top + padY, pillW, 58, 29);
     ctx.fill();
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'center';
-    ctx.fillText(text, PAD + pillW / 2, PAD + 38, pillW - 40);
+    ctx.fillText(text, PAD + pillW / 2, top + padY + 38, pillW - 40);
     ctx.textAlign = 'left';
   }
 
@@ -130,8 +141,9 @@ export function drawThumbnail(canvas: HTMLCanvasElement, { theme, label, title, 
     size -= 4;
     ctx.font = `800 ${size}px ${font}`;
   }
-  const titleLines = wrap(ctx, title.trim(), W - PAD * 2, 2);
-  let y = 300;
+  // A shorter text area has room for fewer lines; the title starts below the label either way.
+  const titleLines = wrap(ctx, title.trim(), W - PAD * 2, short && subtitle.trim() ? 1 : 2);
+  let y = top + Math.max(Math.round((300 * band) / THUMBNAIL_HEIGHT), padY + 58 + 30 + Math.round(size * 0.75));
   ctx.fillStyle = '#ffffff';
   for (const line of titleLines) {
     ctx.fillText(line, PAD, y);
@@ -141,7 +153,7 @@ export function drawThumbnail(canvas: HTMLCanvasElement, { theme, label, title, 
   if (subtitle.trim()) {
     ctx.font = `600 44px ${font}`;
     ctx.fillStyle = theme.accent;
-    for (const line of wrap(ctx, subtitle.trim(), W - PAD * 2, 2)) {
+    for (const line of wrap(ctx, subtitle.trim(), W - PAD * 2, short ? 1 : 2)) {
       y += 6;
       ctx.fillText(line, PAD, y);
       y += 54;
@@ -155,14 +167,29 @@ interface ThumbnailDesignerProps {
   /** Pre-fills the label and subtitle (default: "Economics" and none). */
   initialLabel?: string;
   initialSubtitle?: string;
+  /** The image's size in pixels (default 1280×720, a course thumbnail). */
+  width?: number;
+  height?: number;
+  /** The height of the middle strip that holds the text (default: all of it). */
+  band?: number;
   onCancel: () => void;
   /** Uploads and uses the image; a rejection is shown in the dialog. */
   onConfirm: (image: Blob) => Promise<void>;
   isSaving: boolean;
 }
 
-// Builds a 1280×720 thumbnail from a colour theme and three lines of text.
-export default function ThumbnailDesigner({ initialTitle, initialLabel = 'Economics', initialSubtitle = '', onCancel, onConfirm, isSaving }: ThumbnailDesignerProps) {
+// Builds a thumbnail (1280×720 unless told otherwise) from a colour theme and three lines of text.
+export default function ThumbnailDesigner({
+  initialTitle,
+  initialLabel = 'Economics',
+  initialSubtitle = '',
+  width = THUMBNAIL_WIDTH,
+  height = THUMBNAIL_HEIGHT,
+  band,
+  onCancel,
+  onConfirm,
+  isSaving,
+}: ThumbnailDesignerProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [design, setDesign] = useState<ThumbnailDesign>({ theme: THUMBNAIL_THEMES[0], label: initialLabel, title: initialTitle || 'Course title', subtitle: initialSubtitle });
   const [error, setError] = useState('');
@@ -175,14 +202,14 @@ export default function ThumbnailDesigner({ initialTitle, initialLabel = 'Econom
     if (!canvas) return;
     const font = getComputedStyle(document.body).fontFamily;
     let cancelled = false;
-    drawThumbnail(canvas, design, font);
+    drawThumbnail(canvas, design, font, band);
     Promise.all([document.fonts.load(`800 92px ${font}`), document.fonts.load(`600 44px ${font}`), document.fonts.load(`700 26px ${font}`)])
-      .then(() => !cancelled && drawThumbnail(canvas, design, font))
+      .then(() => !cancelled && drawThumbnail(canvas, design, font, band))
       .catch(() => undefined);
     return () => {
       cancelled = true;
     };
-  }, [design]);
+  }, [design, band]);
 
   const set = (key: 'label' | 'title' | 'subtitle') => (e: { target: { value: string } }) => setDesign((d) => ({ ...d, [key]: e.target.value }));
 
@@ -199,7 +226,7 @@ export default function ThumbnailDesigner({ initialTitle, initialLabel = 'Econom
     <Modal onClose={onCancel} zIndex={65} className={styles.panel}>
       <ModalHeader title="Design a thumbnail" onClose={onCancel} />
       <div className={styles.body}>
-        <canvas ref={canvasRef} width={W} height={H} className={styles.preview} role="img" aria-label={`Thumbnail preview: ${design.title}`} />
+        <canvas ref={canvasRef} width={width} height={height} style={{ aspectRatio: `${width} / ${height}` }} className={styles.preview} role="img" aria-label={`Thumbnail preview: ${design.title}`} />
 
         <div className={styles.themes} role="group" aria-label="Colour">
           {THUMBNAIL_THEMES.map((theme) => (

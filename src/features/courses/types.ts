@@ -67,6 +67,8 @@ export interface Course {
   courseRatings: CourseRating[];
   enrollmentCount: number;
   createdAt: ISODate;
+  /** Course page only: the published test series its students get with it. */
+  includedSeries?: { _id: Id; title: string; slug: string; testCount: number }[];
 }
 
 /** What the course editor sends on create/update; the server owns the rest. */

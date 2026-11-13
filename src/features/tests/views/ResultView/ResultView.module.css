@@ -336,3 +336,93 @@
   place-items: center;
   min-height: 50vh;
 }
+
+/* ---- How you compare ------------------------------------------------------ */
+
+.compare {
+  margin-top: 32px;
+}
+
+.compareLead {
+  margin-top: 4px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-600);
+}
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.barRow {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.barLabel {
+  color: var(--color-gray-700);
+}
+
+.barTrack {
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-gray-100);
+}
+
+/* Drawn with transform so it never triggers layout. */
+.barFill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-gray-400);
+  transform-origin: left;
+}
+
+.barMine {
+  background: var(--color-primary);
+}
+
+.barValue {
+  font-weight: 600;
+  color: var(--color-gray-900);
+  white-space: nowrap;
+}
+
+.insights {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+@media (min-width: 640px) {
+  .insights {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.insightGood,
+.insightFocus {
+  padding: 10px 14px;
+  border-radius: var(--radius-lg);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-800);
+}
+
+.insightGood {
+  background: var(--color-success-soft);
+}
+
+.insightFocus {
+  background: var(--color-warning-soft);
+}

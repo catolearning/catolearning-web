@@ -43,12 +43,26 @@ async function bundleSlugs(): Promise<string[]> {
   }
 }
 
+// The test series pages are what sells the tests, so they rank above single tests.
+async function testSeriesSlugs(): Promise<string[]> {
+  const port = process.env.PORT || 3000;
+  try {
+    const res = await fetch(`http://127.0.0.1:${port}/api/test-series`, { next: { revalidate: 3600 } });
+    if (!res.ok) return [];
+    const series: { slug: string }[] = await res.json();
+    return series.map((s) => s.slug).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [courseSlugs, testSlugs, bundles] = await Promise.all([listedCourseSlugs(), mockTestSlugs(), bundleSlugs()]);
+  const [courseSlugs, testSlugs, bundles, series] = await Promise.all([listedCourseSlugs(), mockTestSlugs(), bundleSlugs(), testSeriesSlugs()]);
   return [
     ...STATIC_PAGES.map((path) => ({ url: `${SITE_URL}${path}`, changeFrequency: 'weekly' as const, priority: path ? 0.5 : 1 })),
     ...courseSlugs.map((slug) => ({ url: `${SITE_URL}/course/${slug}`, changeFrequency: 'weekly' as const, priority: 0.8 })),
     ...bundles.map((slug) => ({ url: `${SITE_URL}/bundles/${slug}`, changeFrequency: 'weekly' as const, priority: 0.8 })),
+    ...series.map((slug) => ({ url: `${SITE_URL}/mock-tests/series/${slug}`, changeFrequency: 'weekly' as const, priority: 0.8 })),
     ...testSlugs.map((slug) => ({ url: `${SITE_URL}/mock-tests/${slug}`, changeFrequency: 'weekly' as const, priority: 0.6 })),
   ];
 }

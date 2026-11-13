@@ -1,6 +1,6 @@
 import 'server-only';
 import { ApiError } from '@/api/errors';
-import type { Answers, SectionScore, TestSection } from '@/features/tests/types';
+import type { Answers, SectionScore, TestComparison, TestSection } from '@/features/tests/types';
 import type { Prisma } from '@/generated/prisma/client';
 import { slugify } from '@/shared/lib/slug';
 import { prisma } from './db';
@@ -306,4 +306,46 @@ export function parseQuestionJson(json: string): ParsedImport {
     else questions.push({ sectionTitle: str(raw.section), text, options, correctIndex, explanation });
   });
   return { questions, errors };
+}
+
+// "How you compare" on the result screen: averages and the top score over each student's first
+// attempt (the ranked ones). Off the exam path, but cached a minute so a room reading results
+// together doesn't re-read every attempt.
+const COMPARISON_TTL_MS = 60_000;
+const comparisons = new Map<string, { at: number; count: number; value: Promise<TestComparison | null> }>();
+
+export function testComparison(testId: string, ranked: RankedAttempt[]): Promise<TestComparison | null> {
+  // A newly ranked student (their own first submit) always counts in what they're shown.
+  const hit = comparisons.get(testId);
+  if (hit && hit.count === ranked.length && Date.now() - hit.at < COMPARISON_TTL_MS) return hit.value;
+  const value = (async () => {
+    if (!ranked.length) return null;
+    const rows = await prisma.testAttempt.findMany({ where: { id: { in: ranked.map((r) => r.attemptId) } }, select: { sectionScores: true } });
+    const bySection = new Map<string, { scores: number[]; correct: number; answered: number }>();
+    for (const row of rows) {
+      for (const s of sectionScoreList(row.sectionScores)) {
+        const entry = bySection.get(s.sectionId) ?? { scores: [], correct: 0, answered: 0 };
+        entry.scores.push(s.score);
+        entry.correct += s.correct;
+        entry.answered += s.correct + s.wrong;
+        bySection.set(s.sectionId, entry);
+      }
+    }
+    const avg = (list: number[]) => (list.length ? Math.round((list.reduce((a, b) => a + b, 0) / list.length) * 10) / 10 : 0);
+    return {
+      students: ranked.length,
+      averageScore: avg(ranked.map((r) => r.score)),
+      topScore: Math.max(...ranked.map((r) => r.score)),
+      averageTimeSeconds: Math.round(avg(ranked.map((r) => r.timeTakenSeconds))),
+      sections: [...bySection].map(([sectionId, e]) => ({
+        sectionId,
+        averageScore: avg(e.scores),
+        topScore: Math.max(...e.scores),
+        averageAccuracy: e.answered ? Math.round((e.correct / e.answered) * 100) : 0,
+      })),
+    };
+  })();
+  comparisons.set(testId, { at: Date.now(), count: ranked.length, value });
+  value.catch(() => comparisons.delete(testId));
+  return value;
 }

@@ -87,7 +87,7 @@ function Checkout({ series, initialCoupon }: { series: TestSeries; initialCoupon
         <div className={styles.main}>
           <div className={styles.details}>
             <div className={styles.product}>
-              {series.thumbnail && <Image src={series.thumbnail} alt="" width={1056} height={594} sizes="96px" className={styles.thumbnail} />}
+              {series.thumbnail && <Image src={series.thumbnail} alt="" width={1280} height={720} sizes="96px" className={styles.thumbnail} />}
               <div>
                 <p className={styles.productTitle}>{series.title}</p>
                 <p className={styles.muted}>{`${series.tests.length} mock tests in ${series.content.length} section${series.content.length === 1 ? '' : 's'}`}</p>

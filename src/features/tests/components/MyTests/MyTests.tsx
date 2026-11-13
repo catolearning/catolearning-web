@@ -62,7 +62,7 @@ function SeriesProgressCard({ series, attempts, includedWith }: { series: TestSe
     <article className={card.card}>
       <Link href={`/mock-tests/series/${series.slug}`} className={card.thumb} tabIndex={-1} aria-hidden="true">
         {series.thumbnail ? (
-          <Image src={series.thumbnail} alt="" width={1056} height={594} sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 112px" className={card.image} />
+          <Image src={series.thumbnail} alt="" width={1280} height={720} sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 112px" className={card.image} />
         ) : (
           <span className={cx(card.image, styles.cover)}>
             <IconTests />
@@ -152,9 +152,16 @@ export default function MyTests({ data, courseTitles, className }: MyTestsProps)
 
       {recent.length > 0 && (
         <section className={cx(styles.section, !series.length && className)} aria-labelledby="my-results">
-          <h2 id="my-results" className={styles.title}>
-            Recent test results
-          </h2>
+          <div className={styles.head}>
+            <h2 id="my-results" className={styles.title}>
+              Recent test results
+            </h2>
+            {recent.some((a) => (a.wrong ?? 0) > 0) && (
+              <Link href="/my-mistakes" className={styles.link}>
+                Revise your mistakes
+              </Link>
+            )}
+          </div>
           <ol className={styles.results}>
             {recent.map((a) => {
               const test = titles.get(a.testId);

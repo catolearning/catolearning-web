@@ -81,6 +81,8 @@ export const keys = {
     all: ['attempts'] as const,
     mine: (userId: string | undefined) => ['attempts', 'mine', userId] as const,
     detail: (id: string) => ['attempts', 'detail', id] as const,
+    /** Questions the student last answered wrong (a submit changes them). */
+    mistakes: (userId: string | undefined) => ['attempts', 'mistakes', userId] as const,
   },
   testimonials: ['testimonials'] as const,
   /** The home hero's announcement line; admins and visitors see different shapes, keyed by role. */

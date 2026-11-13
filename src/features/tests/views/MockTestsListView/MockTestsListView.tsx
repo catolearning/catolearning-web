@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { useAuth, useSignInModal } from '@/features/auth';
 import { useMyAttempts } from '@/features/tests/queries/attempts';
 import { useMockTestAccess, useMockTests, useTestSeriesList } from '@/features/tests/queries/mockTests';
+import FreeTests, { freeTests } from '@/features/tests/components/FreeTests';
 import { seriesPrice } from '@/features/tests/lib/series';
 import Image from 'next/image';
 import type { AttemptSummary, MockTestSummary, TestSeries } from '@/features/tests/types';
@@ -30,7 +31,7 @@ function SeriesCard({ series, Title }: { series: TestSeries; Title: Heading }) {
     <li className={styles.card}>
       {series.thumbnail ? (
         <div className={styles.thumbWrap}>
-          <Image src={series.thumbnail} alt="" width={1056} height={594} sizes="(min-width: 1024px) 400px, 100vw" className={styles.thumb} />
+          <Image src={series.thumbnail} alt="" width={1280} height={720} sizes="(min-width: 1024px) 400px, 100vw" className={styles.thumb} />
           <span className={cx(styles.free, styles.freeRight)}>{owned ? 'Yours' : 'Test series'}</span>
         </div>
       ) : (
@@ -190,7 +191,7 @@ export default function MockTestsListView() {
       </header>
 
       <QueryState queries={[testsQuery, seriesQuery]}>
-        {(_, allSeries) => {
+        {(allTests, allSeries) => {
           const groups = groupByExam(allSeries);
           const shownGroups = groups
             .filter((g) => !exam || g.exam === exam)
@@ -200,9 +201,23 @@ export default function MockTestsListView() {
           // Headings per exam only when there's more than one group; the cards' titles sit under them.
           const grouped = groups.length > 1;
           const Title: Heading = grouped ? 'h3' : 'h2';
-          if (!allSeries.length) return <EmptyState className={styles.empty}>New mock tests are on their way. Check back soon.</EmptyState>;
+          const hasFree = freeTests(allTests, allSeries).length > 0;
+          if (!allSeries.length && !hasFree) return <EmptyState className={styles.empty}>New mock tests are on their way. Check back soon.</EmptyState>;
           return (
             <>
+              {/* The way in: tests anyone signed in can take now, each linking on to its series. */}
+              {hasFree && !query && (
+                <section className={styles.freeSection} aria-labelledby="free-tests">
+                  <h2 id="free-tests" className={styles.groupTitle}>
+                    Try a free test
+                  </h2>
+                  <p className={styles.freeLead}>Full tests in the real exam format, free for every signed-in student. See how you score, then pick a series.</p>
+                  <FreeTests tests={allTests} series={allSeries} headingLevel="h3" />
+                </section>
+              )}
+              {allSeries.length > 0 && hasFree && !query && (
+                <h2 className={styles.groupTitle}>Test series</h2>
+              )}
               {grouped && (
                 <div className={styles.tabs} role="group" aria-label="Exams">
                   {[null, ...groups.map((g) => g.exam)].map((name) => (
@@ -212,7 +227,7 @@ export default function MockTestsListView() {
                   ))}
                 </div>
               )}
-              {!shownGroups.length ? (
+              {!allSeries.length ? null : !shownGroups.length ? (
                 <EmptyState className={styles.empty}>No test series matches “{query.trim()}”. Try another word.</EmptyState>
               ) : (
                 <>

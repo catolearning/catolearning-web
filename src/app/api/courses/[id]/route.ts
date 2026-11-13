@@ -9,6 +9,7 @@ import { cachedPublic } from '@/server/publicCache';
 import { courseInput } from '@/server/schemas';
 import { courseInclude, toCourse, toCourses } from '@/server/serializers';
 import { binCourse } from '@/server/bin';
+import { listTestSeries } from '@/server/testSeries';
 
 type Params = { id: string };
 
@@ -20,7 +21,10 @@ export const GET = route<Params>(
     // Admins edit drafts, so they read fresh; everyone else shares the row (links are still signed per caller below).
     const row = caller?.role === 'admin' ? await load() : await cachedPublic(`course:${params.id}`, load);
     if (!row || (!row.isPublished && !row.isComingSoon && caller?.role !== 'admin')) return null;
-    return (await toCourses([row], caller))[0];
+    // The published test series this course comes with, for "This course includes" (public data, cached).
+    const series = (await listTestSeries(null)).filter((s) => s.courseIds.includes(row.id) && s.tests.length);
+    const [course] = await toCourses([row], caller);
+    return { ...course, includedSeries: series.map((s) => ({ _id: s._id, title: s.title, slug: s.slug, testCount: s.tests.length })) };
   },
   { public: true },
 );

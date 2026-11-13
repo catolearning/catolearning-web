@@ -71,6 +71,66 @@ function ReviewItem({ question, number }: { question: ReviewQuestion; number: nu
   );
 }
 
+const accuracyOf = (s: { correct: number; wrong: number }) => (s.correct + s.wrong ? Math.round((s.correct / (s.correct + s.wrong)) * 100) : null);
+
+// Where the student stands against everyone's first attempt, and which section to work on next.
+function HowYouCompare({ attempt }: { attempt: SubmittedAttempt }) {
+  const { comparison, test } = attempt;
+  if (!comparison || comparison.students < 2) return null;
+  const total = attempt.totalMarks || 1;
+  const bars = [
+    { label: 'You', value: attempt.score ?? 0, mine: true },
+    { label: `Average of ${comparison.students}`, value: comparison.averageScore, mine: false },
+    { label: 'Top score', value: comparison.topScore, mine: false },
+  ];
+  const sectionTitle = (id: string) => test.sections.find((s) => s.id === id)?.title ?? 'Section';
+  // Sections the student answered in, by their accuracy: the best is a strength, the worst the focus.
+  const rated = attempt.sectionScores
+    .map((s) => ({ id: s.sectionId, accuracy: accuracyOf(s) }))
+    .filter((s): s is { id: string; accuracy: number } => s.accuracy !== null)
+    .sort((a, b) => b.accuracy - a.accuracy);
+  const strongest = rated.length > 1 ? rated[0] : null;
+  const focus = rated.length > 1 && rated.at(-1)!.accuracy < rated[0].accuracy ? rated.at(-1)! : null;
+  const gap = Math.round(((attempt.score ?? 0) - comparison.averageScore) * 10) / 10;
+
+  return (
+    <section className={styles.compare} aria-labelledby="compare-heading">
+      <h2 id="compare-heading" className={styles.heading}>
+        How you compare
+      </h2>
+      <p className={styles.compareLead}>
+        {gap > 0 ? `${gap} marks above the average` : gap < 0 ? `${-gap} marks below the average` : 'Right on the average'}
+        {` of ${comparison.students} students' first attempts.`}
+      </p>
+      <ul className={styles.bars}>
+        {bars.map((b) => (
+          <li key={b.label} className={styles.barRow}>
+            <span className={styles.barLabel}>{b.label}</span>
+            <span className={styles.barTrack} aria-hidden="true">
+              <span className={cx(styles.barFill, b.mine && styles.barMine)} style={{ transform: `scaleX(${Math.max(0, Math.min(1, b.value / total))})` }} />
+            </span>
+            <span className={styles.barValue}>{`${b.value} / ${attempt.totalMarks}`}</span>
+          </li>
+        ))}
+      </ul>
+      {(strongest || focus) && (
+        <div className={styles.insights}>
+          {strongest && (
+            <p className={styles.insightGood}>
+              <strong>Strongest:</strong> {`${sectionTitle(strongest.id)}, ${strongest.accuracy}% of your answers right`}
+            </p>
+          )}
+          {focus && (
+            <p className={styles.insightFocus}>
+              <strong>Focus on:</strong> {`${sectionTitle(focus.id)}, ${focus.accuracy}% of your answers right`}
+            </p>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
 function Result({ attempt }: { attempt: SubmittedAttempt }) {
   const [filter, setFilter] = useState<Filter>('all');
   const { test } = attempt;
@@ -126,6 +186,8 @@ function Result({ attempt }: { attempt: SubmittedAttempt }) {
         {!attempt.isRanked && <p className={styles.rankNote}>This was a retake. Only your first attempt counts for the leaderboard.</p>}
       </section>
 
+      <HowYouCompare attempt={attempt} />
+
       {test.courseId && <CourseOffer test={test} />}
 
       <section>
@@ -139,6 +201,13 @@ function Result({ attempt }: { attempt: SubmittedAttempt }) {
                 <th scope="col">Correct</th>
                 <th scope="col">Wrong</th>
                 <th scope="col">Not answered</th>
+                <th scope="col">Accuracy</th>
+                {attempt.comparison && attempt.comparison.students > 1 && (
+                  <>
+                    <th scope="col">Average</th>
+                    <th scope="col">Top</th>
+                  </>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -154,6 +223,13 @@ function Result({ attempt }: { attempt: SubmittedAttempt }) {
                     <td>{s.correct}</td>
                     <td>{s.wrong}</td>
                     <td>{s.unattempted}</td>
+                    <td>{accuracyOf(s) === null ? '—' : `${accuracyOf(s)}%`}</td>
+                    {attempt.comparison && attempt.comparison.students > 1 && (
+                      <>
+                        <td>{attempt.comparison.sections.find((c) => c.sectionId === s.sectionId)?.averageScore ?? '—'}</td>
+                        <td>{attempt.comparison.sections.find((c) => c.sectionId === s.sectionId)?.topScore ?? '—'}</td>
+                      </>
+                    )}
                   </tr>
                 );
               })}
@@ -164,6 +240,11 @@ function Result({ attempt }: { attempt: SubmittedAttempt }) {
 
       <div className={styles.cta}>
         <Button href={`/mock-tests/${test.slug}`}>Take it again</Button>
+        {(attempt.wrong ?? 0) > 0 && (
+          <Button variant="secondary" href="/my-mistakes">
+            Revise your mistakes
+          </Button>
+        )}
         <Button variant="secondary" href="/mock-tests">
           More mock tests
         </Button>

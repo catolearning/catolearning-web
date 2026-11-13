@@ -14,6 +14,12 @@ export function useMyAttempts() {
   return useQuery({ queryKey: keys.attempts.mine(user?._id), queryFn: service.listMyAttempts, enabled: Boolean(user) });
 }
 
+/** Questions the signed-in user last answered wrong; idle when signed out. */
+export function useMyMistakes() {
+  const { user } = useAuth();
+  return useQuery({ queryKey: keys.attempts.mistakes(user?._id), queryFn: service.listMyMistakes, enabled: Boolean(user) });
+}
+
 // Fresh for a while, so the exam a start just returned isn't fetched again when its screen opens.
 // Safe to reuse: the screen merges in the answers the browser remembers and times the clock from dataUpdatedAt.
 export const useAttempt = (id: string) =>

@@ -9,6 +9,7 @@ import { BuyBar, plainText, teaserOf, useCourses } from '@/features/courses';
 import { CouponField, useCouponFromLink, type CouponPreview } from '@/features/marketing';
 import { useMyAttempts } from '@/features/tests/queries/attempts';
 import { useMockTestAccess, useTestSeries } from '@/features/tests/queries/mockTests';
+import SeriesProgress from '@/features/tests/components/SeriesProgress';
 import { seriesItems, seriesPrice } from '@/features/tests/lib/series';
 import type { SeriesItem, TestSeries } from '@/features/tests/types';
 import cx from '@/shared/lib/cx';
@@ -93,11 +94,12 @@ function SeriesPurchaseCard({ series, owned, onBuy, onStart, ctaRef, coupon, cou
 
   return (
     <div className={card.card}>
-      <div className={card.media}>
+      {/* A 16:9 picture like a course's, filled by the series' 16:9 thumbnail. */}
+      <div className={cx(card.media, page.media)}>
         {series.thumbnail ? (
-          <Image className={card.thumbnail} src={series.thumbnail} alt="" width={1056} height={594} sizes="(min-width: 1024px) 400px, 100vw" loading="eager" fetchPriority="high" />
+          <Image className={page.banner} src={series.thumbnail} alt="" width={1280} height={720} sizes="(min-width: 1024px) 400px, 100vw" loading="eager" fetchPriority="high" />
         ) : (
-          <div className={cx(card.thumbnail, page.cover)} aria-hidden="true">
+          <div className={page.cover} aria-hidden="true">
             <strong>{series.tests.length}</strong> mock tests
           </div>
         )}
@@ -315,6 +317,7 @@ function SeriesDetails({ series }: { series: TestSeries }) {
           />
         </aside>
         <div className={page.main}>
+          <SeriesProgress tests={series.tests} attempts={attempts} />
           {series.content.length > 0 && <SeriesSyllabus series={series} owned={owned} />}
           {description.length > SUBTITLE_CHARS && (
             <section className={page.section} aria-labelledby="about-heading">
@@ -349,9 +352,13 @@ function SeriesDetails({ series }: { series: TestSeries }) {
 export default function TestSeriesView({ slug }: { slug: string }) {
   const query = useTestSeries(slug);
   const access = useMockTestAccess();
+  const { user } = useAuth();
+  const attemptsQuery = useMyAttempts();
+  // The student's attempts are waited for too, so "Your progress" never pushes the page down.
+  const waiting = access.isPending || (Boolean(user) && attemptsQuery.isPending);
   return (
     <QueryState queries={[query]} spinnerSize="lg">
-      {(series) => (!series ? notFound() : access.isPending ? <div className={page.page} /> : <SeriesDetails series={series} />)}
+      {(series) => (!series ? notFound() : waiting ? <div className={page.page} /> : <SeriesDetails series={series} />)}
     </QueryState>
   );
 }

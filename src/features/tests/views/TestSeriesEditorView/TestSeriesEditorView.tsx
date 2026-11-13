@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { isNotFound } from '@/api/errors';
 import { useCourses, type Course } from '@/features/courses';
 import { useImageUpload } from '@/features/media';
-import { seriesItems, seriesPrice } from '@/features/tests/lib/series';
+import { seriesItems, seriesPrice, SERIES_THUMBNAIL } from '@/features/tests/lib/series';
 import { useMockTests, useTestSeries, useUpdateTestSeries } from '@/features/tests/queries/mockTests';
 import type { MockTestSummary, SeriesContentInput, TestSeries, TestSeriesInput } from '@/features/tests/types';
 import cx from '@/shared/lib/cx';
@@ -625,7 +625,7 @@ function Editor({ series, tests, courses }: { series: TestSeries; tests: MockTes
               value={draft.thumbnail}
               onChange={(src) => set('thumbnail', src)}
               upload={uploadImage}
-              crop={{ aspect: 16 / 9, width: 1280 }}
+              crop={{ aspect: SERIES_THUMBNAIL.width / SERIES_THUMBNAIL.height, width: SERIES_THUMBNAIL.width }}
               extraActions={
                 <Button variant="secondary" size="sm" onClick={() => setDesigning(true)}>
                   Design with text
@@ -635,10 +635,18 @@ function Editor({ series, tests, courses }: { series: TestSeries; tests: MockTes
           </FormField>
           <div className={styles.namedThumbs}>
             <p className={styles.hint}>Or pick one made with the series&apos; name and exam (they follow the title as you type):</p>
-            <NamedThumbnails label="Test series" title={draft.title} subtitle={draft.exam} onPick={applyDesign} disabled={imageUpload.isPending} />
+            <NamedThumbnails
+              label="Test series"
+              title={draft.title}
+              subtitle={draft.exam}
+              {...SERIES_THUMBNAIL}
+              onPick={applyDesign}
+              disabled={imageUpload.isPending}
+            />
           </div>
           {designing && (
             <ThumbnailDesigner
+              {...SERIES_THUMBNAIL}
               initialTitle={draft.title}
               initialLabel="Test series"
               initialSubtitle={draft.exam}

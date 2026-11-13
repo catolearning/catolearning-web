@@ -18,7 +18,7 @@ import { embedUrl } from './bunny';
 import type { Caller } from './guard';
 import { idList, prisma } from './db';
 import { cachedMockTest } from './mockTestCache';
-import { answerMap, optionList, orderQuestions, percentileOf, rankings, sectionList, sectionScoreList, timeTaken, totalMarks, type RankedAttempt } from './mockTests';
+import { answerMap, optionList, orderQuestions, percentileOf, rankings, sectionList, sectionScoreList, testComparison, timeTaken, totalMarks, type RankedAttempt } from './mockTests';
 
 // Database rows -> the response shapes in each feature's types.ts. Each
 // `*Include` is the Prisma include its serializer needs.
@@ -386,6 +386,7 @@ export const toAttemptSummary = (row: AttemptRow, marks: number): AttemptSummary
   wrong: row.wrong,
   unattempted: row.unattempted,
   timeTakenSeconds: timeTaken(row),
+  sectionScores: sectionScoreList(row.sectionScores),
 });
 
 /** What a student sees of an attempt: the exam while it's open, the result and review once submitted. */
@@ -422,6 +423,7 @@ export async function toAttemptDetail(attemptId: string, attempt?: Prisma.TestAt
     percentile: mine ? percentileOf(ranked, mine.score) : null,
     rankedCount: ranked.length,
     isRanked: !!mine,
+    comparison: await testComparison(row.testId, ranked),
   };
 }
 
