@@ -61,15 +61,18 @@ function SeriesCard({ series, Title }: { series: TestSeries; Title: Heading }) {
               <IconCheck className={styles.statusIcon} /> You have this series
             </span>
           ) : (
-            <span className={styles.statusNew}>
-              {price < series.price ? (
+            <p className={styles.price}>
+              <strong className={styles.priceNow}>{formatPrice(price)}</strong>
+              {price < series.price && (
                 <>
-                  <s>{formatPrice(series.price)}</s> {formatPrice(price)}
+                  <s className={styles.priceWas}>
+                    <span className="sr-only">Original price </span>
+                    {formatPrice(series.price)}
+                  </s>
+                  <span className={styles.priceOff}>{Math.round((1 - price / series.price) * 100)}% off</span>
                 </>
-              ) : (
-                formatPrice(price)
               )}
-            </span>
+            </p>
           )}
           <span className={styles.cta} aria-hidden="true">
             {owned ? 'Open series' : 'View series'}
