@@ -96,12 +96,16 @@
 
 .account {
   gap: 20px;
+  /* As tall as the avatar whatever fills it (the placeholder, the avatar or the shorter Sign in
+     button), so the bar's height doesn't change once the session is known. */
+  min-height: 36px;
   color: var(--color-gray-500);
 }
 
 .accountMobile {
   display: flex;
   align-items: center;
+  min-height: 32px;
 }
 
 @media (min-width: 768px) {

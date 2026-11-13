@@ -2,14 +2,14 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { useAuth } from '@/features/auth';
+import { useAuth, useSignInModal } from '@/features/auth';
 import { useMyAttempts } from '@/features/tests/queries/attempts';
 import { useMockTests } from '@/features/tests/queries/mockTests';
 import type { AttemptSummary, MockTestSummary } from '@/features/tests/types';
 import EmptyState from '@/shared/ui/EmptyState';
 import { IconArrowRight, IconCheck, IconClock, IconClose, IconSearch, IconTests } from '@/shared/ui/icons';
 import QueryState from '@/shared/ui/QueryState';
-import { formatDurationShort } from '@/shared/lib/format';
+import { formatDate, formatDurationShort } from '@/shared/lib/format';
 import styles from './MockTestsListView.module.css';
 
 // Search shows once there are more tests than fit at a glance.
@@ -27,6 +27,7 @@ function TestCard({ test, attempts }: { test: MockTestSummary; attempts: Attempt
   const best = submitted.length ? Math.max(...submitted.map((a) => a.score ?? 0)) : null;
   const inProgress = attempts.some((a) => !a.submittedAt);
   const action = inProgress ? 'Resume test' : best !== null ? 'Retake test' : 'Start test';
+  const lastTaken = submitted.length ? submitted.reduce((a, b) => (a.submittedAt! > b.submittedAt! ? a : b)).submittedAt : null;
 
   return (
     <li className={styles.card}>
@@ -71,6 +72,7 @@ function TestCard({ test, attempts }: { test: MockTestSummary; attempts: Attempt
           ) : best !== null ? (
             <span className={styles.statusDone}>
               <IconCheck className={styles.statusIcon} /> Best {best}/{test.totalMarks}
+              {lastTaken && <span className={styles.statusDate}> · {formatDate(lastTaken)}</span>}
             </span>
           ) : (
             <span className={styles.statusNew}>Not attempted yet</span>
@@ -82,6 +84,45 @@ function TestCard({ test, attempts }: { test: MockTestSummary; attempts: Attempt
         </div>
       </div>
     </li>
+  );
+}
+
+/** Signed out: what to do first. Signed in with results: a summary and the latest result. */
+function YourPractice({ tests, attempts }: { tests: MockTestSummary[]; attempts: AttemptSummary[] }) {
+  const { user, isReady } = useAuth();
+  const { open: openSignIn } = useSignInModal();
+  if (!isReady) return null;
+  if (!user) {
+    return (
+      <div className={styles.banner}>
+        <p>
+          <strong>Sign in with Google</strong> to take any test free and keep your scores.
+        </p>
+        <button type="button" className={styles.bannerButton} onClick={() => openSignIn()}>
+          Sign in
+        </button>
+      </div>
+    );
+  }
+  const submitted = attempts.filter((a) => a.submittedAt && tests.some((t) => t._id === a.testId));
+  if (!submitted.length) return null;
+  const latest = submitted.reduce((a, b) => (a.submittedAt! > b.submittedAt! ? a : b));
+  const bestPercent = Math.max(...submitted.map((a) => (a.totalMarks ? Math.round(((a.score ?? 0) / a.totalMarks) * 100) : 0)));
+  const testsTaken = new Set(submitted.map((a) => a.testId)).size;
+  return (
+    <div className={styles.banner}>
+      <p className={styles.practice}>
+        <span>
+          <strong>{testsTaken}</strong> {testsTaken === 1 ? 'test' : 'tests'} taken
+        </span>
+        <span>
+          Best <strong>{bestPercent}%</strong>
+        </span>
+      </p>
+      <Link href={`/test-results/${latest._id}`} className={styles.bannerButton}>
+        See your latest result
+      </Link>
+    </div>
   );
 }
 
@@ -170,6 +211,9 @@ export default function MockTestsListView() {
           );
         }}
       </QueryState>
+
+      {/* Below the tests: it appears once the session is known, so up here it would push them down. */}
+      <YourPractice tests={tests} attempts={attempts} />
     </div>
   );
 }
