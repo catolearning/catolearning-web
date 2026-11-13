@@ -1,0 +1,89 @@
+/* The hero's two buttons, the main one first. 44px tall on phones (a comfortable tap), 40px wider up. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: var(--radius-full);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  transition: var(--transition);
+}
+
+.primary {
+  background: var(--color-white);
+  color: var(--color-slate-900);
+}
+
+.primary:hover {
+  background: var(--color-blue-50);
+}
+
+.secondary {
+  background: color-mix(in srgb, var(--color-hero-wall-deep) 60%, transparent);
+  color: var(--color-white);
+}
+
+.secondary:hover {
+  background: var(--color-hero-wall-deep);
+}
+
+.primary:focus-visible,
+.secondary:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 2px;
+}
+
+/* A drawn arrow (the text "→" sits low and thin beside the label); it nudges forward on hover.
+   Optically centred: lowercase letters sit a little below the line's middle, so the arrow drops 1px
+   to line up with them, and its stroke is thickened to match the label's weight. */
+.arrow {
+  width: 16px;
+  height: 16px;
+  margin-left: -2px;
+  stroke-width: 2.3;
+  transform: translateY(1px);
+  transition: transform 0.2s var(--ease);
+}
+
+.primary:hover .arrow {
+  transform: translate(3px, 1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrow {
+    transition: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .primary,
+  .secondary {
+    height: 40px;
+    padding: 0 18px;
+    font-size: 14px;
+  }
+
+  .arrow {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+/* Wide screens: the hero's text is left-aligned beside the laptop. */
+@media (min-width: 1024px) and (min-aspect-ratio: 5/4) {
+  .actions {
+    justify-content: flex-start;
+  }
+}

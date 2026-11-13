@@ -3,6 +3,7 @@
 import Image, { getImageProps } from 'next/image';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import cx from '@/shared/lib/cx';
+import { IconPause, IconPlay } from '@/shared/ui/icons';
 import styles from './HeroBackdrop.module.css';
 
 // The background is a photo of a silver laptop; Shony Dominic's clip plays on its screen as a
@@ -23,8 +24,8 @@ const SCREENS = [
   { title: 'Try it, then enroll', video: '/assets/how-it-works/enroll.mp4', poster: '/assets/how-it-works/enroll.webp', alt: 'Opening a course page and enrolling' },
   { title: 'Learn at your pace', video: '/assets/how-it-works/learn.mp4', poster: '/assets/how-it-works/learn.webp', alt: 'Watching a lesson in the course player' },
 ];
-// The display dips to black for a moment between screens.
-const SWITCH_MS = 360;
+// A horizontal drag this far across the screen counts as a swipe to the next or previous screen.
+const SWIPE_PX = 40;
 // Wide screens with a mouse: the laptop leans a little toward the pointer (a few degrees at most).
 const TILTS = '(pointer: fine) and (min-width: 1024px) and (min-aspect-ratio: 5/4) and (prefers-reduced-motion: no-preference)';
 
@@ -46,15 +47,23 @@ export default function HeroBackdrop() {
   // wakes, and only then does the first clip start downloading, so the photo gets the bandwidth first.
   const [ready, setReady] = useState(false);
   const [screen, setScreen] = useState(0);
-  const [switching, setSwitching] = useState(false);
+  // Which way the last change went, so the new screen slides in from that side; null before any change.
+  const [direction, setDirection] = useState<'next' | 'prev' | null>(null);
+  // The visitor can pause the video (it plays by itself, so it must be pausable); paused, nothing moves on.
+  const [paused, setPaused] = useState(false);
+  const video = useRef<HTMLVideoElement | null>(null);
+  const swipeFrom = useRef<number | null>(null);
   // The laptop plays through its screens by itself, each moving on when its clip ends, until the
   // visitor picks one: from then on it stays on their choice (looping) and announces changes.
   const [manual, setManual] = useState(false);
-  const timers = useRef<number[]>([]);
   const stage = useRef<HTMLDivElement>(null);
   const current = SCREENS[screen];
 
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  // Pausing (or a new screen while paused) holds the video; playing again resumes it.
+  useEffect(() => {
+    if (paused) video.current?.pause();
+    else video.current?.play().catch(() => {});
+  }, [paused, screen]);
 
   // The tilt: the pointer's position over the hero, from -1 to 1 each way, set as CSS variables
   // once a frame (no re-render); the CSS turns them into a small rotation.
@@ -85,20 +94,19 @@ export default function HeroBackdrop() {
     };
   }, []);
 
-  const choose = (to: number) => {
-    setManual(true);
-    show(to);
+  const show = (to: number, dir: 'next' | 'prev' = to > screen ? 'next' : 'prev') => {
+    if (to === screen) return;
+    setDirection(dir);
+    setScreen(to);
   };
 
-  const show = (to: number) => {
-    if (to === screen) return;
-    if (still) return setScreen(to);
-    setSwitching(true);
-    timers.current.push(
-      window.setTimeout(() => setScreen(to), SWITCH_MS / 2),
-      window.setTimeout(() => setSwitching(false), SWITCH_MS),
-    );
+  // The visitor's own choice: it stays on what they picked from then on.
+  const choose = (to: number, dir?: 'next' | 'prev') => {
+    setManual(true);
+    show(to, dir);
   };
+  const next = () => choose((screen + 1) % SCREENS.length, 'next');
+  const previous = () => choose((screen - 1 + SCREENS.length) % SCREENS.length, 'prev');
 
   // Art direction: <picture> picks the photo for the screen shape, next/image still sizes and converts both.
   const shared = { alt: '', sizes: '100vw', quality: 80, preload: true, fetchPriority: 'high' as const };
@@ -128,20 +136,37 @@ export default function HeroBackdrop() {
           />
         </picture>
 
-        <div className={styles.screen}>
+        {/* A soft pool of light on the wall behind the laptop. */}
+        <span className={styles.glow} aria-hidden="true" />
+
+        {/* Swipe sideways on the screen (phones) to change what it shows. */}
+        <div
+          className={styles.screen}
+          onPointerDown={(e) => {
+            swipeFrom.current = e.clientX;
+          }}
+          onPointerUp={(e) => {
+            const from = swipeFrom.current;
+            swipeFrom.current = null;
+            if (from === null) return;
+            if (e.clientX - from < -SWIPE_PX) next();
+            else if (e.clientX - from > SWIPE_PX) previous();
+          }}
+        >
           {/* Wakes once the laptop is in place. Only the screen showing is mounted, so each clip
               downloads only when it's chosen; keyed, so a new one starts from its beginning. */}
           <div className={styles.picture}>
-            <div key={screen} className={styles.slide}>
+            <div key={screen} className={cx(styles.slide, direction && !still && (direction === 'next' ? styles.fromRight : styles.fromLeft))}>
               <Image src={current.poster} alt={current.alt} fill sizes="(min-width: 1024px) 32vw, 55vw" className={styles.media} />
               {plays && ready && (
                 <video
+                  ref={video}
                   className={styles.media}
                   src={current.video}
                   poster={current.poster}
                   autoPlay
                   loop={manual}
-                  onEnded={() => show((screen + 1) % SCREENS.length)}
+                  onEnded={() => show((screen + 1) % SCREENS.length, 'next')}
                   muted
                   playsInline
                   preload="auto"
@@ -150,10 +175,9 @@ export default function HeroBackdrop() {
               )}
             </div>
           </div>
-          <span className={cx(styles.blank, switching && styles.blankOn)} aria-hidden="true" />
         </div>
 
-        {/* A dot per screen, what's showing, and Next. */}
+        {/* A dot per screen, what's showing, pause, and Next. */}
         <div className={styles.controls}>
           <div className={styles.dots}>
             {SCREENS.map((item, i) => (
@@ -171,7 +195,10 @@ export default function HeroBackdrop() {
           <span className={styles.title} aria-live={manual ? 'polite' : 'off'}>
             {current.title}
           </span>
-          <button type="button" className={styles.next} onClick={() => choose((screen + 1) % SCREENS.length)}>
+          <button type="button" className={styles.pause} onClick={() => setPaused((p) => !p)} aria-label={paused ? 'Play the video' : 'Pause the video'}>
+            {paused ? <IconPlay className={styles.pauseIcon} /> : <IconPause className={styles.pauseIcon} />}
+          </button>
+          <button type="button" className={styles.next} onClick={next}>
             Next <span aria-hidden="true">→</span>
           </button>
         </div>

@@ -1,7 +1,6 @@
-import Link from 'next/link';
 import { heroBodyFont, heroFont } from '@/features/home/lib/heroFont';
 import cx from '@/shared/lib/cx';
-import { IconArrowRight } from '@/shared/ui/icons';
+import HeroActions from '../HeroActions';
 import HeroBackdrop from '../HeroBackdrop';
 import ScrollHint from '../ScrollHint';
 import styles from './Hero.module.css';
@@ -15,17 +14,11 @@ const Hero = () => {
       <HeroBackdrop />
       <div className={styles.shade} />
       <div className={styles.content}>
-        <h1 className={styles.title}>Economics, taught for the exams that matter</h1>
+        <h1 className={styles.title}>
+          Economics, taught for the exams that <em className={styles.accent}>matter</em>
+        </h1>
         <p className={styles.intro}>Video lessons and free mock tests, mapped to your exam&apos;s syllabus.</p>
-        <div className={styles.actions}>
-          <Link href="/mock-tests" className={styles.secondary}>
-            Free mock tests
-          </Link>
-          <Link href="/course-list" className={styles.primary}>
-            Explore Courses
-            <IconArrowRight className={styles.arrow} />
-          </Link>
-        </div>
+        <HeroActions />
       </div>
       <ScrollHint />
     </section>

@@ -51,6 +51,39 @@
   text-wrap: balance;
 }
 
+/* The heading's one accent: "matter" in Fraunces italic, underlined by a soft hand-drawn-looking stroke. */
+.accent {
+  position: relative;
+  font-style: italic;
+  white-space: nowrap;
+}
+
+.accent::after {
+  content: '';
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  bottom: 0.02em;
+  height: 0.12em;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-cyan-200) 75%, transparent);
+  transform: rotate(-1.5deg);
+  transform-origin: left center;
+  animation: underline 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.6s both;
+}
+
+@keyframes underline {
+  from {
+    transform: rotate(-1.5deg) scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accent::after {
+    animation: none;
+  }
+}
+
 /* A subtitle, not a footnote: sized to sit comfortably under the heading, in Figtree (heroBodyFont). */
 .intro {
   font-family: var(--font-hero-body), var(--font-sans);
@@ -60,14 +93,6 @@
   line-height: 1.55;
   color: var(--color-white);
   text-wrap: balance;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 32px;
 }
 
 /* The text rises in a line at a time as the page opens (transform and opacity only). */
@@ -102,60 +127,6 @@
   .content > * {
     animation: none;
   }
-}
-
-.primary,
-.secondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 16px;
-  border-radius: var(--radius-full);
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 500;
-  transition: var(--transition);
-}
-
-.primary {
-  background: var(--color-white);
-  color: var(--color-slate-900);
-}
-
-.primary:hover {
-  background: var(--color-blue-50);
-}
-
-/* A drawn arrow (the text "→" sits low and thin beside the label); it nudges forward on hover.
-   Optically centred: lowercase letters sit a little below the line's middle, so the arrow drops 1px
-   to line up with them, and its stroke is thickened to match the label's weight. */
-.arrow {
-  width: 15px;
-  height: 15px;
-  margin-left: -2px;
-  stroke-width: 2.3;
-  transform: translateY(1px);
-  transition: transform 0.2s var(--ease);
-}
-
-.primary:hover .arrow {
-  transform: translate(3px, 1px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .arrow {
-    transition: none;
-  }
-}
-
-.secondary {
-  background: color-mix(in srgb, var(--color-hero-wall-deep) 60%, transparent);
-  color: var(--color-white);
-}
-
-.secondary:hover {
-  background: var(--color-hero-wall-deep);
 }
 
 @media (min-width: 768px) {
@@ -209,9 +180,6 @@
     text-align: left;
   }
 
-  .actions {
-    justify-content: flex-start;
-  }
 }
 
 @media (min-width: 1280px) and (min-aspect-ratio: 5/4) {

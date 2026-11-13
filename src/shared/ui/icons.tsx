@@ -280,6 +280,12 @@ export const IconVideo = (props: IconProps) => (
   </Svg>
 );
 
+export const IconPause = ({ className }: IconProps) => (
+  <svg viewBox="0 0 24 24" width={20} height={20} fill="currentColor" className={className}>
+    <path d="M7 5.5h3.2v13H7zM13.8 5.5H17v13h-3.2z" />
+  </svg>
+);
+
 export const IconPlay = ({ className }: IconProps) => (
   <svg viewBox="0 0 24 24" width={20} height={20} fill="currentColor" className={className}>
     <path d="M8 5.5v13l11-6.5-11-6.5Z" />

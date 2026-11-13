@@ -71,6 +71,8 @@
   height: 18.64%;
   overflow: hidden;
   border-radius: 2px;
+  /* Vertical scrolling still works over it; sideways drags are swipes. */
+  touch-action: pan-y;
   /* A dark display, until it wakes. */
   background: var(--color-gray-900);
   container-type: size;
@@ -110,18 +112,54 @@
   }
 }
 
-/* Between screens the display dips to black for a moment. */
-.blank {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: var(--color-black);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.18s ease;
+/* A new screen slides in from the side it came from, like switching apps (none on the first). */
+.fromRight {
+  animation: slide-from-right 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-.blankOn {
+.fromLeft {
+  animation: slide-from-left 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes slide-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(14%);
+  }
+}
+
+@keyframes slide-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-14%);
+  }
+}
+
+/* Glare: a faint diagonal light across the glass, so the picture reads as being on a real screen. */
+.screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(115deg, rgb(255 255 255 / 0.16) 0%, rgb(255 255 255 / 0.06) 28%, transparent 42%);
+  pointer-events: none;
+}
+
+/* A soft pool of light on the wall behind the laptop, brightening as the display wakes. */
+.glow {
+  position: absolute;
+  left: 2%;
+  top: 18%;
+  width: 96%;
+  height: 46%;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.12) 60%, transparent);
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.2s ease 0.3s;
+}
+
+.ready .glow {
   opacity: 1;
 }
 
@@ -148,12 +186,12 @@
   gap: 2px;
 }
 
-/* Each dot is a 20px target with an 8px dot drawn inside it. */
+/* Each dot is a 28px target on phones (20px with a mouse) with an 8px dot drawn inside it. */
 .dot {
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  width: 28px;
+  height: 28px;
   border-radius: var(--radius-full);
   cursor: pointer;
 }
@@ -203,10 +241,37 @@
   background: var(--color-blue-50);
 }
 
+.pause {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  color: var(--color-white);
+  cursor: pointer;
+}
+
+.pause:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+
+.pauseIcon {
+  width: 14px;
+  height: 14px;
+}
+
 .dot:focus-visible,
+.pause:focus-visible,
 .next:focus-visible {
   outline: 2px solid var(--color-white);
   outline-offset: 2px;
+}
+
+@media (pointer: fine) {
+  .dot {
+    width: 20px;
+    height: 20px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -219,8 +284,8 @@
     opacity: 1;
   }
 
-  .blank,
-  .dot::before {
+  .dot::before,
+  .glow {
     transition: none;
   }
 }
@@ -254,6 +319,13 @@
     top: 36.92%;
     width: 31.86%;
     height: 32.62%;
+  }
+
+  .glow {
+    left: 0;
+    top: 12%;
+    width: 60%;
+    height: 80%;
   }
 
   .controls {
