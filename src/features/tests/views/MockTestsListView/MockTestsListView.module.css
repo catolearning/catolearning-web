@@ -96,61 +96,6 @@
   color: var(--color-gray-600);
 }
 
-/* What every test gives you: three short points on white tiles. Phones get a compact row of three
-   (icon and title only) so the tests aren't pushed below the screen; wider screens add the details. */
-.perks {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 24px;
-  padding: 0;
-  list-style: none;
-}
-
-.perk {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 8px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-white);
-  text-align: center;
-}
-
-.perkIcon {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-md);
-  background: var(--color-blue-50);
-  color: var(--color-primary);
-}
-
-.perkIcon svg {
-  width: 20px;
-  height: 20px;
-}
-
-.perkTitle {
-  display: block;
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  font-weight: 600;
-  color: var(--color-gray-900);
-}
-
-.perkText {
-  display: none;
-  margin-top: 2px;
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  color: var(--color-gray-600);
-}
-
 /* A strip under the tests: sign in first (signed out), or the student's practice so far. */
 .banner {
   display: flex;
@@ -467,23 +412,6 @@
   .title {
     font-size: var(--text-h1);
     line-height: var(--leading-h1);
-  }
-
-  .perks {
-    gap: 12px;
-    margin-top: 28px;
-  }
-
-  .perk {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 14px 16px;
-    text-align: left;
-  }
-
-  .perkText {
-    display: block;
   }
 }
 

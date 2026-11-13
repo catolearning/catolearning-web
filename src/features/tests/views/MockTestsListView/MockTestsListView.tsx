@@ -7,20 +7,13 @@ import { useMyAttempts } from '@/features/tests/queries/attempts';
 import { useMockTests } from '@/features/tests/queries/mockTests';
 import type { AttemptSummary, MockTestSummary } from '@/features/tests/types';
 import EmptyState from '@/shared/ui/EmptyState';
-import { IconArrowRight, IconCheck, IconClock, IconClose, IconSearch, IconTests } from '@/shared/ui/icons';
+import { IconArrowRight, IconCheck, IconClock, IconClose, IconSearch } from '@/shared/ui/icons';
 import QueryState from '@/shared/ui/QueryState';
 import { formatDate, formatDurationShort } from '@/shared/lib/format';
 import styles from './MockTestsListView.module.css';
 
 // Search shows once there are more tests than fit at a glance.
 const SEARCH_FROM = 4;
-
-// What every test gives a student, all real: the exam screen, the result and the answers.
-const PERKS = [
-  { title: 'The real exam screen', text: 'Timer, sections, question palette and mark for review, as on NTA’s.' },
-  { title: 'Score and rank', text: 'Your marks per section and where you stand among everyone.' },
-  { title: 'Every answer explained', text: 'Review each question with the right answer and why.' },
-];
 
 function TestCard({ test, attempts }: { test: MockTestSummary; attempts: AttemptSummary[] }) {
   const submitted = attempts.filter((a) => a.submittedAt);
@@ -126,8 +119,7 @@ function YourPractice({ tests, attempts }: { tests: MockTestSummary[]; attempts:
   );
 }
 
-// Every published mock test, laid out like the course list: a header on a light cyan wash, what every
-// test gives you, then a card per test with a clear way in and the student's own standing on it.
+// Every published mock test, laid out like the course list: a header on a light cyan wash, then a card per test with a clear way in and the student's own standing on it.
 export default function MockTestsListView() {
   const testsQuery = useMockTests();
   const { user } = useAuth();
@@ -177,20 +169,6 @@ export default function MockTestsListView() {
           </form>
         )}
       </header>
-
-      <ul className={styles.perks}>
-        {PERKS.map((perk) => (
-          <li key={perk.title} className={styles.perk}>
-            <span className={styles.perkIcon} aria-hidden="true">
-              <IconTests />
-            </span>
-            <span>
-              <strong className={styles.perkTitle}>{perk.title}</strong>
-              <span className={styles.perkText}>{perk.text}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
 
       <QueryState queries={[testsQuery]}>
         {(all) => {
