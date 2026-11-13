@@ -12,59 +12,106 @@
   color: var(--color-text-muted);
 }
 
-.scroll {
+/* One row per student: rank, face, name, then score and time on the right. Fits a phone as is. */
+.list {
   margin-top: 12px;
-  overflow-x: auto;
+  padding: 0;
+  overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  list-style: none;
 }
 
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--text-sm);
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
 }
 
-.table th {
-  padding: 8px 12px;
-  text-align: left;
-  font-size: var(--text-xs);
-  font-weight: 500;
-  color: var(--color-text-muted);
-  background: var(--color-surface-muted);
-}
-
-.table td {
-  padding: 8px 12px;
+.row + .row {
   border-top: 1px solid var(--color-border);
-  color: var(--color-text);
 }
 
-.table .num {
-  text-align: right;
-  white-space: nowrap;
+/* The student's own row stands out. */
+.me {
+  background: var(--color-blue-50);
 }
 
 .rank {
-  width: 4rem;
+  flex-shrink: 0;
+  min-width: 2.4em;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
   font-weight: 600;
+  color: var(--color-text-muted);
 }
 
-.person {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+/* The top three get a filled badge. */
+.podium {
+  display: inline-grid;
+  place-items: center;
+  min-width: 0;
+  width: 30px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-size: var(--text-xs);
 }
 
 .avatar {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
   border-radius: var(--radius-full);
   object-fit: cover;
 }
 
+.name {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 500;
+  color: var(--color-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .you {
+  flex-shrink: 0;
+  padding: 1px 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 600;
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-items: flex-end;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text);
+}
+
+.of {
+  font-weight: 400;
   color: var(--color-text-muted);
 }
 
-.me td {
-  background: var(--color-primary-soft);
+.time {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-text-muted);
 }

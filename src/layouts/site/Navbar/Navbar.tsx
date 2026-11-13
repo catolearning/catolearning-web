@@ -26,7 +26,8 @@ const NAV_LINKS = [
 ];
 
 // Pages that get a plain white bar instead of the tinted home/course one.
-const PLAIN_NAVBAR_PATHS = ['/my-enrollments', '/checkout', '/mock-tests', '/test-results'];
+// The mock test pages have the course list's cyan wash, so they keep the tinted bar.
+const PLAIN_NAVBAR_PATHS = ['/my-enrollments', '/checkout', '/test-results'];
 
 const Navbar = () => {
   const pathname = usePathname();
@@ -35,8 +36,7 @@ const Navbar = () => {
   const { open: openSignIn } = useSignInModal();
   // On the home page the bar floats, transparent, over the hero's video.
   const overHero = pathname === '/';
-  // The mock tests list has the course list's cyan wash, so it keeps the tinted bar; a test's own page stays plain.
-  const isPlainNavbarPage = pathname !== '/mock-tests' && PLAIN_NAVBAR_PATHS.some((path) => pathname.includes(path));
+  const isPlainNavbarPage = PLAIN_NAVBAR_PATHS.some((path) => pathname.includes(path));
   const roleLink = role ? ROLE_LINKS[role] : null;
 
   const handleSignOut = async () => {
