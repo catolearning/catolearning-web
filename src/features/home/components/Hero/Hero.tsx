@@ -4,7 +4,6 @@ import HeroActions from '../HeroActions';
 import HeroAnnouncement from '../HeroAnnouncement';
 import HeroBackdrop from '../HeroBackdrop';
 import HeroGreeting from '../HeroGreeting';
-import HeroSearch from '../HeroSearch';
 import ScrollHint from '../ScrollHint';
 import styles from './Hero.module.css';
 
@@ -28,7 +27,6 @@ const Hero = () => {
         </h1>
         <p className={styles.intro}>Video lessons and free mock tests, mapped to your exam&apos;s syllabus.</p>
         <HeroActions />
-        <HeroSearch />
       </div>
       <ScrollHint />
     </section>
