@@ -31,12 +31,12 @@ function SeriesCard({ series, Title }: { series: TestSeries; Title: Heading }) {
       {series.thumbnail ? (
         <div className={styles.thumbWrap}>
           <Image src={series.thumbnail} alt="" width={1056} height={594} sizes="(min-width: 1024px) 400px, 100vw" className={styles.thumb} />
-          <span className={styles.free}>{owned ? 'Yours' : 'Test series'}</span>
+          <span className={cx(styles.free, styles.freeRight)}>{owned ? 'Yours' : 'Test series'}</span>
         </div>
       ) : (
         <div className={cx(styles.cover, styles.seriesCover)} aria-hidden="true">
           <span className={styles.palette} />
-          <span className={styles.free}>{owned ? 'Yours' : 'Test series'}</span>
+          <span className={cx(styles.free, styles.freeRight)}>{owned ? 'Yours' : 'Test series'}</span>
           <span className={styles.coverStat}>
             <strong>{series.tests.length}</strong> tests
           </span>

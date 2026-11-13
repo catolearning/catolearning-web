@@ -518,3 +518,9 @@
   line-height: var(--leading-xs);
   font-weight: 600;
 }
+
+/* A series' tag sits top right, clear of the pill its thumbnail carries top left. */
+.freeRight {
+  right: 18px;
+  left: auto;
+}
