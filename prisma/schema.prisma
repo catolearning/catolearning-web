@@ -563,3 +563,13 @@ model Bundle {
 
   payments Payment[]
 }
+
+/// The home hero's announcement line (one row, id "home"): real news only, such as a course
+/// launch, set by admins from the dashboard. Hidden when switched off or empty.
+model Announcement {
+  id        String   @id
+  text      String   @default("")
+  href      String   @default("")
+  active    Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+}

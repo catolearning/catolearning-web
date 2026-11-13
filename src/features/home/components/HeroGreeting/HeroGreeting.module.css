@@ -1,0 +1,10 @@
+.greeting {
+  min-height: 22px;
+  margin-bottom: 10px;
+  font-family: var(--font-hero-body), var(--font-sans);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+  color: var(--color-white);
+  white-space: pre;
+}

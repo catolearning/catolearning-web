@@ -16,6 +16,14 @@ export interface Testimonial {
 
 export type TestimonialInput = Pick<Testimonial, 'name' | 'role' | 'image' | 'rating' | 'feedback'> & { position?: number };
 
+/** The home hero's announcement line, as admins edit it. */
+export interface Announcement {
+  text: string;
+  /** A page on this site ("/course/kerala-set-economics"), or empty for no link. */
+  href: string;
+  active: boolean;
+}
+
 /** An upload on the CATO Learning YouTube channel. */
 export interface YouTubeVideo {
   id: string;

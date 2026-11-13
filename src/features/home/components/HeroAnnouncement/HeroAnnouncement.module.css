@@ -1,0 +1,76 @@
+/* A slim glass pill: a "New" badge, the line, and an arrow when it links somewhere. It floats just
+   above the greeting line (Hero's .eyebrow), out of the layout, so nothing moves when it appears.
+   Centred on phones and tablets, left-aligned beside the laptop on wide screens. */
+.pill {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  width: max-content;
+  margin: 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  padding: 4px 14px 4px 4px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-hero-wall-deep) 60%, transparent);
+  color: var(--color-white);
+  font-family: var(--font-hero-body), var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  animation: drop-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+a.pill:hover {
+  background: var(--color-hero-wall-deep);
+}
+
+a.pill:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 2px;
+}
+
+.badge {
+  flex-shrink: 0;
+  padding: 2px 9px;
+  border-radius: var(--radius-full);
+  background: var(--color-white);
+  color: var(--color-slate-900);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 700;
+}
+
+.text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arrow {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.3;
+}
+
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill {
+    animation: none;
+  }
+}
+
+@media (min-width: 1024px) and (min-aspect-ratio: 5/4) {
+  .pill {
+    right: auto;
+    margin: 0;
+  }
+}
