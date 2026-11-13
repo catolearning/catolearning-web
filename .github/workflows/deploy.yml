@@ -41,6 +41,17 @@ jobs:
       - name: Run tests
         run: npm test --if-present
 
+      # Next's build cache: unchanged pages and modules aren't compiled again.
+      # Keyed on the lockfile and sources; the restore key reuses the last
+      # build's cache after any change.
+      - name: Cache Next.js build
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**', 'public/**', 'next.config.ts') }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+
       # NEXT_PUBLIC_* values are inlined at build time, so the server's env
       # file is too late for them. They're public (browsers see them), so they
       # live in the repo's Actions variables, not secrets.

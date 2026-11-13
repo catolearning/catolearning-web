@@ -62,31 +62,40 @@ if [[ -f "$DB_FILE" ]]; then
   sqlite3 "$DB_FILE" ".backup '$BACKUP_DIR/pre-deploy-$RELEASE_ID.db'"
 fi
 
-cd "$MIGRATION"
-echo "Installing migration dependencies..."
-npm ci --no-audit --no-fund
-npx prisma validate
-
 OLD_RELEASE=""
 [[ -L "$CURRENT" ]] && OLD_RELEASE="$(readlink -f "$CURRENT" || true)"
+OLD_MIGRATIONS="${OLD_RELEASE:+$(dirname "$OLD_RELEASE")/migration/prisma/migrations}"
 
-# migrate deploy takes an exclusive lock on SQLite, which it can't get while
-# the running app holds the database open in WAL mode ("database is locked").
-# So it only runs when something is pending, with the app stopped for those
-# few seconds (the old code shouldn't run against a new schema anyway).
-if npx prisma migrate status >/dev/null 2>&1; then
-  echo "No pending migrations."
+# Installing Prisma's dependencies takes ~50s and pins the single CPU at 100%
+# (slowing the live site), so it's skipped when the migrations are the same
+# as the running release's: the running release only went live after they
+# were applied, so nothing can be pending.
+if [[ -n "$OLD_MIGRATIONS" && -d "$OLD_MIGRATIONS" ]] && diff -rq "$MIGRATION/prisma/migrations" "$OLD_MIGRATIONS" >/dev/null 2>&1; then
+  echo "Migrations unchanged since the running release; skipping the migration step."
 else
-  echo "Applying migrations (stopping the app meanwhile)..."
-  pm2 stop "$PM2_NAME" >/dev/null 2>&1 || true
-  if ! npx prisma migrate deploy; then
-    echo "ERROR: Migration failed, restarting the previous release" >&2
-    pm2 start "$PM2_NAME" >/dev/null 2>&1 || true
-    exit 1
+  cd "$MIGRATION"
+  echo "Installing migration dependencies..."
+  npm ci --no-audit --no-fund
+  npx prisma validate
+
+  # migrate deploy takes an exclusive lock on SQLite, which it can't get while
+  # the running app holds the database open in WAL mode ("database is locked").
+  # So it only runs when something is pending, with the app stopped for those
+  # few seconds (the old code shouldn't run against a new schema anyway).
+  if npx prisma migrate status >/dev/null 2>&1; then
+    echo "No pending migrations."
+  else
+    echo "Applying migrations (stopping the app meanwhile)..."
+    pm2 stop "$PM2_NAME" >/dev/null 2>&1 || true
+    if ! npx prisma migrate deploy; then
+      echo "ERROR: Migration failed, restarting the previous release" >&2
+      pm2 start "$PM2_NAME" >/dev/null 2>&1 || true
+      exit 1
+    fi
   fi
+  # Only needed for the migration; it's ~750 MB per release.
+  rm -rf "$MIGRATION/node_modules"
 fi
-# Only needed for the migration; it's ~750 MB per release.
-rm -rf "$MIGRATION/node_modules"
 
 # ---- Activate ------------------------------------------------------------
 

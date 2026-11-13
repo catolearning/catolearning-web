@@ -43,6 +43,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   output: 'standalone',
   reactStrictMode: true,
+  // Reuses compiled modules across builds (.next/cache, kept between deploys
+  // by the workflow), so a small change rebuilds faster.
+  experimental: { turbopackFileSystemCacheForBuild: true },
   poweredByHeader: false,
   // Production only: the dev server needs eval and plain http.
   async headers() {
