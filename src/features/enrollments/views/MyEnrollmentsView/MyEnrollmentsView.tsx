@@ -15,6 +15,7 @@ import { lastLesson } from '@/features/enrollments/lib/playerMemory';
 import type { CourseProgress } from '@/features/enrollments/types';
 import styles from './MyEnrollmentsView.module.css';
 import { ReferralCard, UpdatesOptIn } from '@/features/marketing';
+import { MyTests, useMyTests } from '@/features/tests';
 
 /** "Explore more courses" shows at most this many. */
 const SUGGESTIONS = 4;
@@ -52,19 +53,21 @@ export default function MyEnrollmentsView() {
 }
 
 // The student's learning home: a greeting with their totals, the lesson to
-// pick up next, their courses (filterable by where they stand), and courses
-// they don't have yet. Someone with no courses gets a way to find one.
+// pick up next, their courses (filterable by where they stand), their test
+// series and latest test results, and courses they don't have yet. Someone with no courses gets a way to find one.
 function MyEnrollments() {
   const { user } = useAuth();
   const enrollmentsQuery = useMyEnrollments();
   const coursesQuery = useCourses();
   const progressQuery = useMyProgress();
+  // Loaded with the courses, so the test series section never pushes the page down as it arrives.
+  const myTestsQuery = useMyTests();
   const [filter, setFilter] = useState<Filter>('all');
   const firstName = user?.name?.split(' ')[0];
 
   return (
-    <QueryState queries={[enrollmentsQuery, coursesQuery, progressQuery]}>
-      {(enrollments, courses, progress) => {
+    <QueryState queries={[enrollmentsQuery, coursesQuery, progressQuery, myTestsQuery]}>
+      {(enrollments, courses, progress, myTests) => {
         const enrolledIds = new Set(enrollments.map((e) => e.courseId));
         const rows = rowsFor(
           courses.filter((c) => enrolledIds.has(c._id)),
@@ -135,6 +138,8 @@ function MyEnrollments() {
                 </section>
               </>
             )}
+
+            <MyTests data={myTests} courseTitles={new Map(rows.map((r) => [r.course._id, r.course.courseTitle]))} />
 
             <ReferralCard className={styles.section} />
             <UpdatesOptIn variant="card" className={styles.section} />

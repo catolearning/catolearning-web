@@ -1,0 +1,235 @@
+/* Phones: a compact row (small thumbnail beside the title, progress and
+   buttons under both). From 640px: a card with the thumbnail on top. */
+.card {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  column-gap: 12px;
+  padding: 12px;
+  overflow: hidden;
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-xl);
+  background: var(--color-white);
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+  transition: var(--transition);
+}
+
+.card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.thumb {
+  position: relative;
+  grid-row: 1 / span 3;
+  align-self: start;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-gray-800);
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 400ms var(--ease);
+}
+
+.card:hover .image {
+  transform: scale(1.04);
+}
+
+.play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.15);
+  opacity: 0;
+  transition: opacity var(--duration) var(--ease);
+}
+
+.card:hover .play {
+  opacity: 1;
+}
+
+.playIcon {
+  width: 48px;
+  height: 48px;
+  padding: 14px 12px 14px 16px;
+  border-radius: var(--radius-full);
+  background: rgb(255 255 255 / 0.95);
+  color: var(--color-gray-900);
+}
+
+.body {
+  display: contents;
+}
+
+.status,
+.title,
+.meta {
+  grid-column: 2;
+}
+
+.progress,
+.actions {
+  grid-column: 1 / -1;
+}
+
+/* Status pill: blue in progress, grey not started, green completed.
+   justify-self keeps it pill-sized in the phone grid instead of stretching. */
+.status {
+  align-self: flex-start;
+  justify-self: start;
+  padding: 1px 10px;
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 600;
+}
+
+.statusProgress {
+  background: var(--color-blue-50);
+  color: var(--color-blue-700);
+}
+
+.statusNew {
+  background: var(--color-gray-100);
+  color: var(--color-gray-700);
+}
+
+.statusCompleted {
+  background: var(--color-green-50);
+  color: var(--color-green-700);
+}
+
+.title {
+  margin-top: 6px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: 600;
+  color: var(--color-gray-900);
+}
+
+.meta {
+  margin-top: 2px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-600);
+}
+
+/* margin-top: auto keeps the bar and buttons at the bottom of equal-height cards. */
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.track {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-gray-200);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+  transform-origin: left;
+}
+
+.fillDone {
+  background: var(--color-green-700);
+}
+
+.progressText {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-gray-600);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 16px;
+}
+
+.primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 600;
+  color: var(--color-gray-900);
+  transition: var(--transition);
+}
+
+.primary:hover {
+  border-color: var(--color-gray-400);
+  background: var(--color-gray-50);
+}
+
+.actionIcon {
+  width: 14px;
+  height: 14px;
+}
+
+.secondary {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 500;
+  color: var(--color-blue-700);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.primary:focus-visible,
+.secondary:focus-visible {
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+
+@media (min-width: 640px) {
+  .card {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+  }
+
+  /* Stretch: "start" (from the phone grid) left it at the image's own width on wide cards. */
+  .thumb {
+    align-self: stretch;
+    border-radius: 0;
+  }
+
+  .body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 16px;
+  }
+
+  .title {
+    margin-top: 10px;
+  }
+
+  .progress {
+    padding-top: 16px;
+  }
+}
