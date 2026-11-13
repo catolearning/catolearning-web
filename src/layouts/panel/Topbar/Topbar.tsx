@@ -1,21 +1,38 @@
 'use client';
 
 import Link from 'next/link';
-import { IconMenu } from '@/shared/ui/icons';
+import { IconMenu, IconSearch } from '@/shared/ui/icons';
 import styles from './Topbar.module.css';
 
-export default function Topbar({ title, onMenuClick }: { title: string; onMenuClick: () => void }) {
+interface TopbarProps {
+  title: string;
+  hint?: string;
+  onMenuClick: () => void;
+  onJumpClick: () => void;
+}
+
+export default function Topbar({ title, hint, onMenuClick, onJumpClick }: TopbarProps) {
   return (
     <header className={styles.topbar}>
       <div className={styles.lead}>
         <button type="button" onClick={onMenuClick} aria-label="Open menu" className={styles.menu}>
           <IconMenu />
         </button>
-        <h1 className={styles.title}>{title}</h1>
+        <div className={styles.heading}>
+          <h1 className={styles.title}>{title}</h1>
+          {hint && <p className={styles.hint}>{hint}</p>}
+        </div>
       </div>
-      <Link href="/" className={styles.viewSite}>
-        View site
-      </Link>
+      <div className={styles.tools}>
+        <button type="button" onClick={onJumpClick} className={styles.jump} aria-label="Go to a page (Ctrl+K)" aria-keyshortcuts="Control+K Meta+K">
+          <IconSearch className={styles.jumpIcon} />
+          <span className={styles.jumpText}>Go to…</span>
+          <kbd className={styles.kbd}>Ctrl K</kbd>
+        </button>
+        <Link href="/" className={styles.viewSite} target="_blank">
+          View site ↗
+        </Link>
+      </div>
     </header>
   );
 }

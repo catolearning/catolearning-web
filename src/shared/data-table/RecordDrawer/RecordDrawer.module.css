@@ -48,3 +48,13 @@
   text-align: center;
   color: var(--color-gray-800);
 }
+
+.required {
+  color: var(--color-danger);
+}
+
+.legend {
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  color: var(--color-text-muted);
+}

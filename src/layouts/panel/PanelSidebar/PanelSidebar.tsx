@@ -15,6 +15,10 @@ export interface NavItem {
   // `exact` items only light up on their own path; the rest also match
   // nested routes (e.g. a course's edit page keeps "Courses" active).
   exact?: boolean;
+  /** Heading the item is listed under; items without one come first, ungrouped. */
+  group?: string;
+  /** One line about the page, shown under its title. */
+  hint?: string;
 }
 
 interface NavLinksProps {
@@ -24,16 +28,28 @@ interface NavLinksProps {
 }
 
 function NavLinks({ navItems, isActive, onNavigate }: NavLinksProps) {
-  return navItems.map(({ name, path, icon: Icon, exact }) => (
-    <Link
-      key={path}
-      href={path}
-      onClick={onNavigate}
-      className={cx(styles.link, isActive(path, exact) && styles.active)}
-    >
-      <Icon className={styles.icon} />
-      <span>{name}</span>
-    </Link>
+  const groups: { name?: string; items: NavItem[] }[] = [];
+  for (const item of navItems) {
+    const last = groups[groups.length - 1];
+    if (last && last.name === item.group) last.items.push(item);
+    else groups.push({ name: item.group, items: [item] });
+  }
+  return groups.map((g) => (
+    <div key={g.name ?? 'main'} className={styles.group}>
+      {g.name && <p className={styles.groupName}>{g.name}</p>}
+      {g.items.map(({ name, path, icon: Icon, exact }) => (
+        <Link
+          key={path}
+          href={path}
+          onClick={onNavigate}
+          aria-current={isActive(path, exact) ? 'page' : undefined}
+          className={cx(styles.link, isActive(path, exact) && styles.active)}
+        >
+          <Icon className={styles.icon} />
+          <span>{name}</span>
+        </Link>
+      ))}
+    </div>
   ));
 }
 
@@ -49,7 +65,8 @@ interface PanelSidebarProps {
 
 export default function PanelSidebar({ navItems, footer, mobileOpen, onMobileClose }: PanelSidebarProps) {
   const pathname = usePathname();
-  const isActive = (path: string, exact?: boolean) => (exact ? pathname === path : pathname.startsWith(path));
+  // A prefix match on whole segments, so /admin/test-series never lights up a /admin/test page.
+  const isActive = (path: string, exact?: boolean) => (exact ? pathname === path : pathname === path || pathname.startsWith(`${path}/`));
 
   return (
     <>

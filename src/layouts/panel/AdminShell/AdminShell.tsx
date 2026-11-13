@@ -25,61 +25,51 @@ import type { ReactNode } from 'react';
 import PanelShell from '../PanelShell';
 import type { NavItem } from '../PanelSidebar';
 
+// Grouped by job, so the 20 pages read as a few short lists. `hint` is the line under each page's title.
 const NAV_ITEMS: NavItem[] = [
-  { name: 'Dashboard', path: '/admin', icon: IconDashboard, exact: true },
-  { name: 'Courses', path: '/admin/courses', icon: IconCourses },
-  { name: 'Bundles', path: '/admin/bundles', icon: IconBundle },
-  { name: 'Video Library', path: '/admin/library', icon: IconVideo },
-  { name: 'File Library', path: '/admin/files', icon: IconFile },
-  { name: 'Mock Tests', path: '/admin/mock-tests', icon: IconTests },
-  { name: 'Students', path: '/admin/students', icon: IconStudents },
-  { name: 'Educators', path: '/admin/educators', icon: IconEducators },
-  { name: 'Enrollments', path: '/admin/enrollments', icon: IconEnrollments },
-  { name: 'Payments', path: '/admin/payments', icon: IconPayments },
-  { name: 'Coupons', path: '/admin/coupons', icon: IconTag },
-  { name: 'Campaigns', path: '/admin/campaigns', icon: IconCampaign },
-  { name: 'Marketing', path: '/admin/marketing', icon: IconChart },
-  { name: 'Follow-ups', path: '/admin/follow-ups', icon: IconFollowUp },
-  { name: 'Messages', path: '/admin/messages', icon: IconMail },
-  { name: 'Testimonials', path: '/admin/testimonials', icon: IconTestimonials },
-  { name: 'Admins', path: '/admin/admins', icon: IconAdmins },
-  { name: 'Logs', path: '/admin/logs', icon: IconLogs },
-  { name: 'Bin', path: '/admin/bin', icon: IconTrash },
+  { name: 'Dashboard', path: '/admin', icon: IconDashboard, exact: true, hint: 'Sales, students and what needs attention, at a glance.' },
+  { group: 'Content', name: 'Courses', path: '/admin/courses', icon: IconCourses, hint: 'Create and edit courses, their lessons and prices.' },
+  { group: 'Content', name: 'Bundles', path: '/admin/bundles', icon: IconBundle, hint: 'Several courses sold together at one price.' },
+  { group: 'Content', name: 'Video Library', path: '/admin/library', icon: IconVideo, hint: 'Upload and organise lesson videos (synced with Bunny Stream).' },
+  { group: 'Content', name: 'File Library', path: '/admin/files', icon: IconFile, hint: 'PDF notes and slides that lessons attach.' },
+  { group: 'Mock tests', name: 'Mock Tests', path: '/admin/mock-tests', icon: IconTests, hint: 'Write tests and their questions, or import them from a paper.' },
+  { group: 'Mock tests', name: 'Test Series', path: '/admin/test-series', icon: IconBundle, hint: 'Group tests into series that students buy, like a course.' },
+  { group: 'People', name: 'Students', path: '/admin/students', icon: IconStudents, hint: 'Everyone who signed in, and what they bought.' },
+  { group: 'People', name: 'Enrollments', path: '/admin/enrollments', icon: IconEnrollments, hint: 'Who has access to which course, and their progress.' },
+  { group: 'People', name: 'Educators', path: '/admin/educators', icon: IconEducators, hint: 'Teacher profiles shown on courses.' },
+  { group: 'People', name: 'Admins', path: '/admin/admins', icon: IconAdmins, hint: 'Who can open this panel.' },
+  { group: 'Sales', name: 'Payments', path: '/admin/payments', icon: IconPayments, hint: 'Every payment. Setting one to paid or refunded changes access.' },
+  { group: 'Sales', name: 'Coupons', path: '/admin/coupons', icon: IconTag, hint: 'Discount codes and referral rewards.' },
+  { group: 'Sales', name: 'Follow-ups', path: '/admin/follow-ups', icon: IconFollowUp, hint: 'Students who started a checkout but didn’t pay.' },
+  { group: 'Marketing', name: 'Marketing', path: '/admin/marketing', icon: IconChart, hint: 'Where sign-ups and sales come from.' },
+  { group: 'Marketing', name: 'Campaigns', path: '/admin/campaigns', icon: IconCampaign, hint: 'Tracking links and QR codes for each ad or post, with their results.' },
+  { group: 'Marketing', name: 'Messages', path: '/admin/messages', icon: IconMail, hint: 'Announcements to students, and every email and WhatsApp sent.' },
+  { group: 'Marketing', name: 'Testimonials', path: '/admin/testimonials', icon: IconTestimonials, hint: 'Student quotes shown on the home page.' },
+  { group: 'System', name: 'Logs', path: '/admin/logs', icon: IconLogs, hint: 'Recent requests and errors, kept for 7 days.' },
+  { group: 'System', name: 'Bin', path: '/admin/bin', icon: IconTrash, hint: 'Deleted items, restorable for 7 days.' },
 ];
 
-const PAGE_TITLES: Record<string, string> = {
-  '/admin': 'Dashboard',
-  '/admin/courses': 'Courses',
-  '/admin/bundles': 'Bundles',
-  '/admin/library': 'Video Library',
-  '/admin/files': 'File Library',
-  '/admin/mock-tests': 'Mock Tests',
-  '/admin/students': 'Students',
-  '/admin/educators': 'Educators',
-  '/admin/enrollments': 'Enrollments',
-  '/admin/payments': 'Payments',
-  '/admin/coupons': 'Coupons',
-  '/admin/campaigns': 'Campaigns',
-  '/admin/marketing': 'Marketing',
-  '/admin/follow-ups': 'Unfinished checkouts',
-  '/admin/messages': 'Messages',
-  '/admin/testimonials': 'Testimonials',
-  '/admin/admins': 'Admins',
-  '/admin/logs': 'Logs',
-  '/admin/bin': 'Bin',
-};
+// Pages whose title differs from their menu name.
+const PAGE_TITLES: Record<string, string> = { '/admin/follow-ups': 'Unfinished checkouts' };
+
+function pageFor(pathname: string) {
+  const base = '/' + pathname.split('/').filter(Boolean).slice(0, 2).join('/');
+  return NAV_ITEMS.find((n) => n.path === pathname) ?? NAV_ITEMS.find((n) => n.path === base);
+}
 
 function titleFor(pathname: string) {
-  if (PAGE_TITLES[pathname]) return PAGE_TITLES[pathname];
-  const base = '/' + pathname.split('/').filter(Boolean).slice(0, 2).join('/');
-  return PAGE_TITLES[base] || 'Admin';
+  const page = pageFor(pathname);
+  return page ? (PAGE_TITLES[page.path] ?? page.name) : 'Admin';
 }
+
+// Only on the page itself, not on an editor below it.
+const hintFor = (pathname: string) => NAV_ITEMS.find((n) => n.path === pathname)?.hint;
 
 // Admin panel chrome: role gate, sidebar nav and topbar around every
 // /admin page.
 export default function AdminShell({ children }: { children: ReactNode }) {
   return (
-    <PanelShell role="admin" navItems={NAV_ITEMS} titleFor={titleFor}>
+    <PanelShell role="admin" navItems={NAV_ITEMS} titleFor={titleFor} hintFor={hintFor}>
       {children}
     </PanelShell>
   );

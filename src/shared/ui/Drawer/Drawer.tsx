@@ -2,6 +2,7 @@
 
 import type { ComponentPropsWithoutRef, ElementType, ReactNode } from 'react';
 import cx from '@/shared/lib/cx';
+import useEscape from '@/shared/lib/useEscape';
 import { IconClose } from '../icons';
 import styles from './Drawer.module.css';
 
@@ -12,10 +13,13 @@ type DrawerProps = ComponentPropsWithoutRef<'div'> & {
   size?: 'md' | 'lg';
   zIndex?: number;
   onClose: () => void;
+  /** Escape calls onClose. Off by default: some drawers hold unsaved edits and close without asking. */
+  closeOnEscape?: boolean;
 };
 
 // Right-hand slide-over panel over a dimmed backdrop.
-export default function Drawer({ as: Tag = 'div', size = 'md', zIndex, onClose, className, children, ...rest }: DrawerProps) {
+export default function Drawer({ as: Tag = 'div', size = 'md', zIndex, onClose, closeOnEscape = false, className, children, ...rest }: DrawerProps) {
+  useEscape(onClose, closeOnEscape);
   return (
     <div className={styles.root} style={zIndex ? { zIndex } : undefined}>
       <div className={styles.backdrop} onClick={onClose} />

@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import Drawer, { DrawerHeader, DrawerTitle, DrawerBody, DrawerFooter } from '@/shared/ui/Drawer';
 import Button from '@/shared/ui/Button';
+import ConfirmDialog from '@/shared/ui/ConfirmDialog';
 import FormField from '@/shared/ui/FormField';
 import ImageField from '@/shared/ui/ImageField';
 import Input from '@/shared/ui/Input';
@@ -30,9 +31,11 @@ interface FieldControlProps {
   field: FieldSchema;
   value: FieldValue;
   onChange: (value: FieldValue) => void;
+  /** The drawer's first text box gets the cursor when it opens. */
+  autoFocus?: boolean;
 }
 
-function FieldControl({ field, value, onChange }: FieldControlProps) {
+function FieldControl({ field, value, onChange, autoFocus }: FieldControlProps) {
   switch (field.type) {
     case 'select':
       return (
@@ -63,7 +66,7 @@ function FieldControl({ field, value, onChange }: FieldControlProps) {
       );
     }
     case 'textarea':
-      return <Textarea value={String(value)} required={field.required} onChange={(e) => onChange(e.target.value)} rows={4} />;
+      return <Textarea value={String(value)} required={field.required} onChange={(e) => onChange(e.target.value)} rows={4} autoFocus={autoFocus} />;
     case 'toggle':
       return <Toggle checked={Boolean(value)} onChange={onChange} />;
     case 'image':
@@ -75,6 +78,7 @@ function FieldControl({ field, value, onChange }: FieldControlProps) {
           value={String(value)}
           required={field.required}
           step={field.type === 'number' ? 'any' : undefined}
+          autoFocus={autoFocus}
           onChange={(e) => onChange(field.type === 'number' ? Number(e.target.value) : e.target.value)}
         />
       );
@@ -102,6 +106,10 @@ export default function RecordDrawer({ title, fields, initialValues = {}, onSubm
     return base;
   });
 
+  const [startValues] = useState(values);
+  const [confirmClose, setConfirmClose] = useState(false);
+  const dirty = JSON.stringify(values) !== JSON.stringify(startValues);
+
   const set = (key: string, val: FieldValue) => setValues((prev) => ({ ...prev, [key]: val }));
 
   const handleSubmit = (e: FormEvent) => {
@@ -109,28 +117,69 @@ export default function RecordDrawer({ title, fields, initialValues = {}, onSubm
     onSubmit(values);
   };
 
+  // Closing (✕, Cancel, the backdrop or Escape) asks first when something was typed.
+  const requestClose = () => (dirty ? setConfirmClose(true) : onClose());
+
+  // Ctrl/⌘+S or Ctrl/⌘+Enter saves from any field.
+  const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'Enter' || e.key.toLowerCase() === 's')) {
+      e.preventDefault();
+      (e.currentTarget as HTMLFormElement).requestSubmit();
+    }
+  };
+
   return (
-    <Drawer as="form" onSubmit={handleSubmit} onClose={onClose}>
-      <DrawerHeader onClose={onClose}>
+    <Drawer as="form" onSubmit={handleSubmit} onKeyDown={onKeyDown} onClose={requestClose} closeOnEscape={!confirmClose}>
+      <DrawerHeader onClose={requestClose}>
         <DrawerTitle>{title}</DrawerTitle>
       </DrawerHeader>
 
       <DrawerBody className={styles.body}>
-        {fields.map((f) => (
-          <FormField key={f.key} label={f.label}>
-            <FieldControl field={f} value={values[f.key]} onChange={(val) => set(f.key, val)} />
+        {fields.map((f, i) => (
+          <FormField
+            key={f.key}
+            label={
+              f.required ? (
+                <>
+                  {f.label}
+                  <span className={styles.required} aria-hidden="true">
+                    {' '}
+                    *
+                  </span>
+                </>
+              ) : (
+                f.label
+              )
+            }
+          >
+            <FieldControl field={f} value={values[f.key]} onChange={(val) => set(f.key, val)} autoFocus={i === 0} />
           </FormField>
         ))}
+        {fields.some((f) => f.required) && (
+          <p className={styles.legend}>
+            <span className={styles.required}>*</span> Required
+          </p>
+        )}
       </DrawerBody>
 
       <DrawerFooter>
-        <Button variant="ghost" onClick={onClose}>
+        <Button variant="ghost" onClick={requestClose}>
           Cancel
         </Button>
-        <Button type="submit" disabled={isSaving}>
+        <Button type="submit" disabled={isSaving} title="Save (Ctrl+S)">
           {isSaving ? 'Saving…' : 'Save'}
         </Button>
       </DrawerFooter>
+
+      {confirmClose && (
+        <ConfirmDialog
+          title="Discard your changes?"
+          message="What you typed in this form hasn't been saved."
+          confirmLabel="Discard"
+          onCancel={() => setConfirmClose(false)}
+          onConfirm={onClose}
+        />
+      )}
     </Drawer>
   );
 }

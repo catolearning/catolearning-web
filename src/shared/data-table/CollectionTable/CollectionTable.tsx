@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useState, type MouseEvent, type ReactNode } from 'react';
 import Button from '@/shared/ui/Button';
 import FilterBar, { useListSearch, type ListFilter } from '@/shared/data-table/FilterBar';
 import ConfirmDialog from '@/shared/ui/ConfirmDialog';
@@ -28,7 +28,7 @@ function RowActions<T>({ row, onEdit, onDelete, deleteLabel = 'Delete' }: RowAct
   return (
     <>
       {onEdit && (
-        <button type="button" onClick={() => onEdit(row)} aria-label="Edit" className={styles.edit}>
+        <button type="button" onClick={() => onEdit(row)} aria-label="Edit" title="Edit" className={styles.edit}>
           <IconEdit className={styles.actionIcon} />
         </button>
       )}
@@ -40,6 +40,9 @@ function RowActions<T>({ row, onEdit, onDelete, deleteLabel = 'Delete' }: RowAct
     </>
   );
 }
+
+// A click anywhere on a row opens it, unless it landed on something with its own job.
+const opensRow = (e: MouseEvent) => !(e.target as HTMLElement).closest('a, button, input, select, textarea, label, [role="button"]') && !window.getSelection()?.toString();
 
 const cellValue = <T extends Row>(col: Column<T>, row: T): ReactNode =>
   col.render ? col.render(row) : String((row as Record<string, unknown>)[col.key] ?? '');
@@ -102,25 +105,31 @@ export default function CollectionTable<T extends Row>({
   const textFor = (row: T) => (typeof deleteText === 'function' ? deleteText(row) : deleteText);
   const pendingText = pendingDelete ? textFor(pendingDelete) : undefined;
   const [primary, ...rest] = columns;
+  const newButton = newHref ? (
+    <Button href={newHref}>
+      <IconPlus className={styles.plus} /> {newLabel}
+    </Button>
+  ) : (
+    onNew && (
+      <Button onClick={onNew}>
+        <IconPlus className={styles.plus} /> {newLabel}
+      </Button>
+    )
+  );
+  // With nothing at all yet, the empty message offers the first step right there.
+  const emptyContent = (
+    <>
+      <span>{empty}</span>
+      {!rows.length && newButton && <span className={styles.emptyAction}>{newButton}</span>}
+    </>
+  );
 
   return (
     <div className={styles.root}>
       <FilterBar
         state={list}
         placeholder={searchPlaceholder}
-        actions={
-          newHref ? (
-            <Button href={newHref}>
-              <IconPlus className={styles.plus} /> {newLabel}
-            </Button>
-          ) : (
-            onNew && (
-              <Button onClick={onNew}>
-                <IconPlus className={styles.plus} /> {newLabel}
-              </Button>
-            )
-          )
-        }
+        actions={newButton}
       />
 
       {/* Desktop: full table */}
@@ -140,12 +149,17 @@ export default function CollectionTable<T extends Row>({
             {filtered.length === 0 && (
               <tr>
                 <td colSpan={columns.length + (hasActions ? 1 : 0)} className={styles.emptyCell}>
-                  {empty}
+                  {emptyContent}
                 </td>
               </tr>
             )}
             {filtered.map((row) => (
-              <tr key={row._id} className={styles.row}>
+              <tr
+                key={row._id}
+                className={cx(styles.row, onEdit && styles.clickable)}
+                onClick={onEdit ? (e) => opensRow(e) && onEdit(row) : undefined}
+                title={onEdit ? 'Click to edit' : undefined}
+              >
                 {columns.map((col) => (
                   <td key={col.key} className={styles.td}>
                     {cellValue(col, row)}
@@ -166,7 +180,7 @@ export default function CollectionTable<T extends Row>({
           (usually an avatar/thumbnail + name), the rest render as
           label/value rows so nothing needs a sideways scroll to read. */}
       <div className={styles.cards}>
-        {filtered.length === 0 && <p className={styles.empty}>{empty}</p>}
+        {filtered.length === 0 && <div className={styles.empty}>{emptyContent}</div>}
         {filtered.map((row) => (
           <div key={row._id} className={styles.card}>
             <div className={styles.cardHeader}>

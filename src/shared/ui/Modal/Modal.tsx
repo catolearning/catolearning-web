@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import cx from '@/shared/lib/cx';
+import useEscape from '@/shared/lib/useEscape';
 import { IconClose } from '../icons';
 import styles from './Modal.module.css';
 
@@ -11,12 +12,15 @@ interface ModalProps {
   zIndex?: number;
   className?: string;
   backdropClassName?: string;
+  /** Escape closes it (the topmost layer only). On by default. */
+  closeOnEscape?: boolean;
   children: ReactNode;
 }
 
 // Centered dialog over a dimmed backdrop; clicking the backdrop closes it.
 // Defaults to the confirm-dialog layer.
-export default function Modal({ onClose, zIndex = 60, className, backdropClassName, children }: ModalProps) {
+export default function Modal({ onClose, zIndex = 60, className, backdropClassName, closeOnEscape = true, children }: ModalProps) {
+  useEscape(onClose, closeOnEscape);
   return (
     <div className={styles.root} style={{ zIndex }}>
       <div className={cx(styles.backdrop, backdropClassName)} onClick={onClose} />

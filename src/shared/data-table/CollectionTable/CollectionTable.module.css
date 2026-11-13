@@ -74,7 +74,23 @@
 .emptyCell {
   padding: 40px 16px;
   text-align: center;
-  color: var(--color-gray-400);
+  color: var(--color-gray-500);
+}
+
+.emptyCell > span,
+.empty > span {
+  display: block;
+}
+
+.emptyCell > .emptyAction,
+.empty > .emptyAction {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.clickable {
+  cursor: pointer;
 }
 
 .edit,
@@ -115,7 +131,7 @@
   text-align: center;
   font-size: var(--text-caption);
   line-height: var(--leading-caption);
-  color: var(--color-gray-400);
+  color: var(--color-gray-500);
 }
 
 .card {
