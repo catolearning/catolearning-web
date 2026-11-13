@@ -13,6 +13,9 @@ interface CrudCollectionProps<T extends { _id: string }> {
   columns: Column<T>[];
   fields: FieldSchema[];
   searchKeys?: (keyof T & string)[];
+  searchText?: ComponentProps<typeof CollectionTable<T>>['searchText'];
+  filters?: ComponentProps<typeof CollectionTable<T>>['filters'];
+  searchPlaceholder?: string;
   emptyLabel: string;
   onCreate: (values: FormValues) => Promise<unknown>;
   onUpdate: (id: string, values: FormValues) => Promise<unknown>;
@@ -37,6 +40,9 @@ export default function CrudCollection<T extends { _id: string }>({
   columns,
   fields,
   searchKeys,
+  searchText,
+  filters,
+  searchPlaceholder,
   emptyLabel,
   onCreate,
   onUpdate,
@@ -93,6 +99,9 @@ export default function CrudCollection<T extends { _id: string }>({
         columns={columns}
         rows={rows}
         searchKeys={searchKeys}
+        searchText={searchText}
+        filters={filters}
+        searchPlaceholder={searchPlaceholder}
         onNew={() => openDrawer(null)}
         newLabel={`New ${noun}`}
         onEdit={openDrawer}

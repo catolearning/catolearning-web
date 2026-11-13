@@ -47,7 +47,19 @@ export default function EducatorsView() {
           rows={educators}
           columns={COLUMNS}
           fields={fieldsFor(upload)}
-          searchKeys={['name']}
+          searchKeys={['name', 'bio']}
+          filters={[
+            {
+              id: 'courses',
+              label: 'All educators',
+              options: [
+                { value: 'yes', label: 'Teaching a course' },
+                { value: 'no', label: 'No courses' },
+              ],
+              test: (row, v) => (v === 'yes' ? row.courseCount > 0 : row.courseCount === 0),
+            },
+          ]}
+          searchPlaceholder="Search name or bio…"
           emptyLabel="No educators yet."
           onCreate={(values) => createEducator.mutateAsync(toInput(values))}
           onUpdate={(id, values) => updateEducator.mutateAsync({ id, input: toInput(values) })}

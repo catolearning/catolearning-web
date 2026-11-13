@@ -10,6 +10,7 @@ import { fromDay, toDay } from '@/features/marketing/lib/days';
 import type { Campaign, CampaignInput, Coupon } from '@/features/marketing/types';
 import type { Column } from '@/shared/data-table/CollectionTable';
 import CrudCollection from '@/shared/data-table/CrudCollection';
+import { optionsFrom, type ListFilter } from '@/shared/data-table/FilterBar';
 import type { FieldSchema, FormValues } from '@/shared/data-table/RecordDrawer';
 import { formatCurrency, formatNumber } from '@/shared/lib/format';
 import Badge from '@/shared/ui/Badge';
@@ -114,6 +115,34 @@ function toInput(values: FormValues): CampaignInput {
 // Every campaign with what it brought in: visits by its link, sign-ups, sales
 // (by its link, or its coupon while it ran), revenue, the spend typed in for
 // it, and revenue per rupee spent. Each campaign's page has its link and QR code.
+// Running means inside its dates (an open end counts as still running).
+const isRunning = (c: Campaign, now = Date.now()) => (!c.startsAt || new Date(c.startsAt).getTime() <= now) && (!c.endsAt || new Date(c.endsAt).getTime() >= now);
+
+const campaignFilters = (campaigns: Campaign[]): ListFilter<Campaign>[] => [
+  { id: 'source', label: 'Any source', options: optionsFrom(campaigns, (c) => c.source), test: (row, v) => row.source === v },
+  { id: 'medium', label: 'Any medium', options: optionsFrom(campaigns, (c) => c.medium), test: (row, v) => row.medium === v },
+  {
+    id: 'running',
+    label: 'Running or ended',
+    options: [
+      { value: 'running', label: 'Running now' },
+      { value: 'ended', label: 'Ended' },
+      { value: 'upcoming', label: 'Not started' },
+    ],
+    test: (row, v) =>
+      v === 'running' ? isRunning(row) : v === 'ended' ? Boolean(row.endsAt && new Date(row.endsAt).getTime() < Date.now()) : Boolean(row.startsAt && new Date(row.startsAt).getTime() > Date.now()),
+  },
+  {
+    id: 'sales',
+    label: 'Any results',
+    options: [
+      { value: 'sales', label: 'Has sales' },
+      { value: 'none', label: 'No sales yet' },
+    ],
+    test: (row, v) => (v === 'sales' ? row.stats.sales > 0 : row.stats.sales === 0),
+  },
+];
+
 export default function CampaignsView() {
   const campaignsQuery = useCampaigns();
   const coursesQuery = useCourses();
@@ -160,7 +189,9 @@ export default function CampaignsView() {
               columns={COLUMNS}
               fields={fieldsFor(courses, bundles, coupons)}
               formValues={formValues}
-              searchKeys={['name', 'slug', 'source']}
+              searchKeys={['name', 'slug', 'source', 'medium', 'notes', 'couponCode']}
+              filters={campaignFilters(campaigns)}
+              searchPlaceholder="Search campaign, source or coupon…"
               emptyLabel="No campaigns yet. Add one for your next ad, post or poster."
               onCreate={(values) => createCampaign.mutateAsync(toInput(values))}
               onUpdate={(id, values) => updateCampaign.mutateAsync({ id, input: toInput(values) })}

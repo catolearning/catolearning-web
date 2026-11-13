@@ -21,7 +21,7 @@ import { BUNNY_LIBRARY_NAME } from '@/features/library/lib/bunny';
 import ConfirmDialog from '@/shared/ui/ConfirmDialog';
 import EmptyState from '@/shared/ui/EmptyState';
 import QueryState from '@/shared/ui/QueryState';
-import SearchInput from '@/shared/ui/SearchInput';
+import FilterBar, { dateFilter, useListSearch, type ListFilter } from '@/shared/data-table/FilterBar';
 import Card from '@/shared/ui/Card';
 import { IconTrash } from '@/shared/ui/icons';
 import type { Library, Video } from '@/features/library/types';
@@ -48,6 +48,39 @@ interface LibraryDetailProps {
 // dashboard show up here too (the server syncs from Bunny). A video only
 // belongs to one collection, so deleting it here is a real delete (also from
 // Bunny), not just an unlink.
+const VIDEO_FILTERS: ListFilter<Video>[] = [
+  {
+    id: 'status',
+    label: 'Any status',
+    options: [
+      { value: 'ready', label: 'Ready' },
+      { value: 'processing', label: 'Processing' },
+      { value: 'uploading', label: 'Uploading' },
+      { value: 'failed', label: 'Failed' },
+    ],
+    test: (v, value) => v.status === value,
+  },
+  {
+    id: 'captions',
+    label: 'Captions or not',
+    options: [
+      { value: 'yes', label: 'Has captions' },
+      { value: 'no', label: 'No captions' },
+    ],
+    test: (v, value) => v.captions.length > 0 === (value === 'yes'),
+  },
+  {
+    id: 'chapters',
+    label: 'Chapters or not',
+    options: [
+      { value: 'yes', label: 'Has chapters' },
+      { value: 'no', label: 'No chapters' },
+    ],
+    test: (v, value) => v.chapters.length > 0 === (value === 'yes'),
+  },
+  dateFilter((v) => v.createdAt, 'Uploaded any time'),
+];
+
 export default function LibraryDetail({ libraryId }: LibraryDetailProps) {
   const pathname = usePathname();
   const libraryQuery = useLibrary(libraryId);
@@ -85,14 +118,13 @@ function LibraryPage({ library, videos }: { library: Library; videos: Video[] })
   const [managing, setManaging] = useState<Video | null>(null);
   const [pendingDeleteVideo, setPendingDeleteVideo] = useState<Video | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
-  const [query, setQuery] = useState('');
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
   const videoLibraryPath = parentPath(pathname);
   const videoById = new Map(videos.map((v) => [v._id, v]));
   const items = library.videoIds.flatMap((id) => videoById.get(id) ?? []);
-  const q = query.trim().toLowerCase();
-  const visibleItems = q ? items.filter((v) => v.fileName.toLowerCase().includes(q)) : items;
+  const list = useListSearch(items, { searchKeys: ['fileName'], searchText: (v) => v.chapters.map((c) => c.label).join(' '), filters: VIDEO_FILTERS });
+  const visibleItems = list.filtered;
   const totalMinutes = items.reduce((sum, v) => sum + minutesOf(v), 0);
 
   const onError = (error: Error) => toast.error(error.message);
@@ -157,12 +189,10 @@ function LibraryPage({ library, videos }: { library: Library; videos: Video[] })
       <Card as="section" padding="md" className={styles.videos}>
         <div className={styles.videosHeader}>
           <h2 className={styles.title}>Videos</h2>
-          {items.length > 0 && (
-            <SearchInput value={query} onChange={setQuery} size="sm" clearable placeholder="Search videos…" className={styles.search} />
-          )}
         </div>
+        {items.length > 0 && <FilterBar state={list} placeholder="Search videos or chapters…" />}
         {items.length === 0 && <p className={styles.empty}>No videos in this collection yet.</p>}
-        {items.length > 0 && visibleItems.length === 0 && <p className={styles.empty}>No videos match your search.</p>}
+        {items.length > 0 && visibleItems.length === 0 && <p className={styles.empty}>No videos match. Try other words or clear the filters.</p>}
         {visibleItems.length > 0 && (
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
             <SortableContext items={visibleItems.map((v) => v._id)} strategy={rectSortingStrategy}>

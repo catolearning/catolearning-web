@@ -72,7 +72,8 @@ Route groups: `(student)` uses the site chrome, `(learn)` (the course player) ha
 ### New component
 Use the folder `Name/Name.tsx`, `Name/Name.module.css` and `Name/index.ts` (`export { default } from './Name';`). Use a default export.
 Add `'use client'` only when the file uses hooks or browser APIs.
-Check `src/shared/ui/` (Button, Modal, Drawer, Toast, QueryState, FormField, ImageField, RichTextEditor…) and `src/shared/data-table/` (CrudCollection, CollectionTable, RecordDrawer, PickerModal) before building a new one.
+Check `src/shared/ui/` (Button, Modal, Drawer, Toast, QueryState, FormField, ImageField, RichTextEditor…) and `src/shared/data-table/` (CrudCollection, CollectionTable, RecordDrawer, PickerModal, FilterBar) before building a new one.
+- **Every admin list has search and filters.** `CollectionTable`/`CrudCollection` take `searchKeys`, `searchText` (row → extra text, e.g. a linked student's name) and `filters` (`ListFilter`: dropdown options plus a `test`); grids and cards use `FilteredList` or `useListSearch` + `FilterBar` (`shared/data-table/FilterBar`, with `dateFilter` and `optionsFrom` helpers). Search matches every typed word in any order. Filtering is client-side over rows already loaded. A new admin list should get the same. Dragging to reorder is off while a search narrows a list (the test editor's questions).
 
 ## Conventions and gotchas
 

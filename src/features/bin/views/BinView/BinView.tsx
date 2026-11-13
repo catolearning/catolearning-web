@@ -9,6 +9,7 @@ import Button from '@/shared/ui/Button';
 import ConfirmDialog from '@/shared/ui/ConfirmDialog';
 import EmptyState from '@/shared/ui/EmptyState';
 import QueryState from '@/shared/ui/QueryState';
+import { FilteredList, dateFilter, optionsFrom } from '@/shared/data-table/FilterBar';
 import { useToast } from '@/shared/ui/Toast';
 import { formatDateTime } from '@/shared/lib/format';
 import styles from './BinView.module.css';
@@ -55,57 +56,83 @@ export default function BinView() {
       <QueryState queries={[binQuery]}>
         {(items) =>
           items.length ? (
-            <div className={styles.scroll}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th scope="col">Item</th>
-                    <th scope="col">Type</th>
-                    <th scope="col">Deleted</th>
-                    <th scope="col">Gone for good</th>
-                    <th scope="col">
-                      <span className="sr-only">Actions</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {items.map((item) => (
-                    <tr key={item._id}>
-                      <td>
-                        <span className={styles.label}>{item.label}</span>
-                        {item.detail && <span className={styles.detail}>{item.detail}</span>}
-                      </td>
-                      <td>
-                        <Badge>{KIND_LABELS[item.kind] ?? item.kind}</Badge>
-                      </td>
-                      <td className={styles.nowrap}>
-                        {formatDateTime(item.deletedAt)}
-                        {item.deletedByName && <span className={styles.detail}>by {item.deletedByName}</span>}
-                      </td>
-                      <td className={styles.nowrap}>{timeLeft(item.purgeAt)}</td>
-                      <td className={styles.actions}>
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          disabled={restore.isPending}
-                          onClick={() =>
-                            restore.mutate(item._id, {
-                              onSuccess: () => toast.success(`"${item.label}" restored`),
-                              onError: (error) => toast.error(error.message),
-                            })
-                          }
-                        >
-                          Restore
-                        </Button>
-                        <Button size="sm" variant="ghost" onClick={() => setPurging(item)}>
-                          Delete forever
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <FilteredList
+              rows={items}
+              searchKeys={['label', 'detail', 'deletedByName']}
+              filters={[
+                {
+                  id: 'kind',
+                  label: 'All types',
+                  options: optionsFrom(items, (i) => ({
+                    value: i.kind,
+                    label: KIND_LABELS[i.kind] ?? i.kind,
+                  })),
+                  test: (i, v) => i.kind === v,
+                },
+                {
+                  id: 'by',
+                  label: 'Deleted by anyone',
+                  options: optionsFrom(items, (i) => i.deletedByName),
+                  test: (i, v) => i.deletedByName === v,
+                },
+                dateFilter<BinEntry>((i) => i.deletedAt, 'Deleted any time'),
+              ]}
+              placeholder="Search deleted items…"
+            >
+              {(shown) => (
+                <div className={styles.scroll}>
+                  <table className={styles.table}>
+                    <thead>
+                      <tr>
+                        <th scope="col">Item</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Deleted</th>
+                        <th scope="col">Gone for good</th>
+                        <th scope="col">
+                          <span className="sr-only">Actions</span>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {shown.map((item) => (
+                        <tr key={item._id}>
+                          <td>
+                            <span className={styles.label}>{item.label}</span>
+                            {item.detail && <span className={styles.detail}>{item.detail}</span>}
+                          </td>
+                          <td>
+                            <Badge>{KIND_LABELS[item.kind] ?? item.kind}</Badge>
+                          </td>
+                          <td className={styles.nowrap}>
+                            {formatDateTime(item.deletedAt)}
+                            {item.deletedByName && <span className={styles.detail}>by {item.deletedByName}</span>}
+                          </td>
+                          <td className={styles.nowrap}>{timeLeft(item.purgeAt)}</td>
+                          <td className={styles.actions}>
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              disabled={restore.isPending}
+                              onClick={() =>
+                                restore.mutate(item._id, {
+                                  onSuccess: () => toast.success(`"${item.label}" restored`),
+                                  onError: (error) => toast.error(error.message),
+                                })
+                              }
+                            >
+                              Restore
+                            </Button>
+                            <Button size="sm" variant="ghost" onClick={() => setPurging(item)}>
+                              Delete forever
+                            </Button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </FilteredList>
           ) : (
             <EmptyState>The Bin is empty.</EmptyState>
           )

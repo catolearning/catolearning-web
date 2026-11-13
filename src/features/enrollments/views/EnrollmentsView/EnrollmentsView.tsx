@@ -8,6 +8,7 @@ import QueryState from '@/shared/ui/QueryState';
 import PersonCell from '@/shared/data-table/PersonCell';
 import type { Column } from '@/shared/data-table/CollectionTable';
 import CrudCollection from '@/shared/data-table/CrudCollection';
+import { dateFilter, optionsFrom, type ListFilter } from '@/shared/data-table/FilterBar';
 import type { FieldSchema, FormValues } from '@/shared/data-table/RecordDrawer';
 import { assets } from '@/assets/assets';
 import type { Enrollment, EnrollmentInput } from '@/features/enrollments/types';
@@ -31,6 +32,28 @@ const fieldsFor = (students: Student[], courses: Course[]): FieldSchema[] => [
 
 const toInput = (values: FormValues): EnrollmentInput => ({ studentId: String(values.studentId), courseId: String(values.courseId) });
 
+const filtersFor = (enrollments: Enrollment[]): ListFilter<Enrollment>[] => [
+  {
+    id: 'course',
+    label: 'All courses',
+    options: optionsFrom(enrollments, (row) => ({ value: row.courseId, label: row.course?.courseTitle ?? 'Unknown course' })),
+    test: (row, v) => row.courseId === v,
+  },
+  {
+    id: 'payment',
+    label: 'Any payment',
+    options: [
+      { value: 'paid', label: 'Paid' },
+      { value: 'pending', label: 'Pending' },
+      { value: 'refunded', label: 'Refunded' },
+      { value: 'failed', label: 'Failed' },
+      { value: 'none', label: 'No payment (added by hand)' },
+    ],
+    test: (row, v) => (v === 'none' ? !row.paymentStatus : row.paymentStatus === v),
+  },
+  dateFilter((row) => row.enrolledAt, 'Enrolled any time'),
+];
+
 export default function EnrollmentsView() {
   const enrollmentsQuery = useEnrollments();
   const studentsQuery = useStudents();
@@ -47,6 +70,9 @@ export default function EnrollmentsView() {
           rows={enrollments}
           columns={COLUMNS}
           fields={fieldsFor(students, courses)}
+          searchText={(row) => `${row.student?.name ?? ''} ${row.course?.courseTitle ?? ''}`}
+          filters={filtersFor(enrollments)}
+          searchPlaceholder="Search student or course…"
           emptyLabel="No enrollments yet."
           onCreate={(values) => createEnrollment.mutateAsync(toInput(values))}
           onUpdate={(id, values) => updateEnrollment.mutateAsync({ id, input: toInput(values) })}

@@ -14,7 +14,7 @@ import ConfirmDialog from '@/shared/ui/ConfirmDialog';
 import EmptyState from '@/shared/ui/EmptyState';
 import { IconTrash } from '@/shared/ui/icons';
 import QueryState from '@/shared/ui/QueryState';
-import SearchInput from '@/shared/ui/SearchInput';
+import FilterBar, { dateFilter, useListSearch, type ListFilter } from '@/shared/data-table/FilterBar';
 import { useToast } from '@/shared/ui/Toast';
 import { formatFileSize } from '@/shared/lib/format';
 import FileCover from '../FileCover';
@@ -22,6 +22,20 @@ import FileSettingsDrawer from '../FileSettingsDrawer';
 import FileUploader from '../FileUploader';
 import SortableFileCard from '../SortableFileCard';
 import styles from './FileCollectionDetail.module.css';
+
+// Mirrors the video grid's filters (LibraryDetail).
+const FILE_FILTERS: ListFilter<LibraryFile>[] = [
+  {
+    id: 'used',
+    label: 'Used or unused',
+    options: [
+      { value: 'yes', label: 'Used in a lesson' },
+      { value: 'no', label: 'Not used yet' },
+    ],
+    test: (f, value) => f.usedIn > 0 === (value === 'yes'),
+  },
+  dateFilter((f) => f.createdAt, 'Uploaded any time'),
+];
 
 // One collection's own page (/admin/files/storage/[collectionId]), like a
 // video collection's: a stacked cover with its name (click to rename), the
@@ -66,12 +80,11 @@ function CollectionPage({ collection, files, libraryName }: { collection: FileCo
   const [managing, setManaging] = useState<LibraryFile | null>(null);
   const [pendingDeleteFile, setPendingDeleteFile] = useState<LibraryFile | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
-  const [query, setQuery] = useState('');
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
   const items = [...files].sort((a, b) => a.position - b.position);
-  const q = query.trim().toLowerCase();
-  const visibleItems = q ? items.filter((f) => f.title.toLowerCase().includes(q) || f.fileName.toLowerCase().includes(q)) : items;
+  const list = useListSearch(items, { searchKeys: ['title', 'fileName'], filters: FILE_FILTERS });
+  const visibleItems = list.filtered;
   const totalBytes = items.reduce((sum, f) => sum + f.sizeBytes, 0);
 
   const onError = (error: Error) => toast.error(error.message);
@@ -135,10 +148,10 @@ function CollectionPage({ collection, files, libraryName }: { collection: FileCo
       <Card as="section" padding="md" className={styles.files}>
         <div className={styles.filesHeader}>
           <h2 className={styles.title}>Files</h2>
-          {items.length > 0 && <SearchInput value={query} onChange={setQuery} size="sm" clearable placeholder="Search files…" className={styles.search} />}
         </div>
+        {items.length > 0 && <FilterBar state={list} placeholder="Search files…" />}
         {items.length === 0 && <p className={styles.empty}>No PDFs in this collection yet.</p>}
-        {items.length > 0 && visibleItems.length === 0 && <p className={styles.empty}>No files match your search.</p>}
+        {items.length > 0 && visibleItems.length === 0 && <p className={styles.empty}>No files match. Try other words or clear the filters.</p>}
         {visibleItems.length > 0 && (
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
             <SortableContext items={visibleItems.map((f) => f._id)} strategy={rectSortingStrategy}>

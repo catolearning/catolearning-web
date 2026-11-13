@@ -10,6 +10,7 @@ import Button from '@/shared/ui/Button';
 import Input from '@/shared/ui/Input';
 import { IconPlus } from '@/shared/ui/icons';
 import QueryState from '@/shared/ui/QueryState';
+import { FilteredList } from '@/shared/data-table/FilterBar';
 import EmptyState from '@/shared/ui/EmptyState';
 import { BUNNY_LIBRARY_ID, BUNNY_LIBRARY_NAME } from '@/features/library/lib/bunny';
 import type { Library } from '@/features/library/types';
@@ -106,17 +107,38 @@ export default function LibraryCollections({ libraryId }: { libraryId: string })
             return libraries.length === 0 ? (
               <p className={styles.empty}>No collections yet.</p>
             ) : (
-              <div className={styles.grid}>
-                {libraries.map((library) => (
-                  <LibraryCard
-                    key={library._id}
-                    name={library.name}
-                    videos={library.videoIds.flatMap((id) => videoById.get(id) ?? [])}
-                    href={`${pathname}/${library._id}`}
-                    onDelete={() => setPendingDeleteLibrary(library)}
-                  />
-                ))}
-              </div>
+              // A video's name finds the collection it's in.
+              <FilteredList
+                rows={libraries}
+                searchKeys={['name']}
+                searchText={(library) => library.videoIds.map((id) => videoById.get(id)?.fileName ?? '').join(' ')}
+                filters={[
+                  {
+                    id: 'empty',
+                    label: 'All collections',
+                    options: [
+                      { value: 'yes', label: 'With videos' },
+                      { value: 'no', label: 'Empty' },
+                    ],
+                    test: (library, v) => library.videoIds.length > 0 === (v === 'yes'),
+                  },
+                ]}
+                placeholder="Search collections or video names…"
+              >
+                {(shown) => (
+                  <div className={styles.grid}>
+                    {shown.map((library) => (
+                      <LibraryCard
+                        key={library._id}
+                        name={library.name}
+                        videos={library.videoIds.flatMap((id) => videoById.get(id) ?? [])}
+                        href={`${pathname}/${library._id}`}
+                        onDelete={() => setPendingDeleteLibrary(library)}
+                      />
+                    ))}
+                  </div>
+                )}
+              </FilteredList>
             );
           }}
         </QueryState>

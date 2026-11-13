@@ -8,6 +8,7 @@ import { discountedPrice } from '@/features/courses/lib/courseStats';
 import type { Bundle, BundleInput, Course } from '@/features/courses/types';
 import type { Column } from '@/shared/data-table/CollectionTable';
 import CrudCollection from '@/shared/data-table/CrudCollection';
+import { optionsFrom } from '@/shared/data-table/FilterBar';
 import type { FieldSchema, FormValues } from '@/shared/data-table/RecordDrawer';
 import { formatCurrency } from '@/shared/lib/format';
 import Badge from '@/shared/ui/Badge';
@@ -110,6 +111,25 @@ export default function BundlesAdminView() {
             fields={fieldsFor(courses)}
             formValues={formValues}
             searchKeys={['title', 'slug']}
+            searchText={(row) => row.courses.map((c) => c.courseTitle).join(' ')}
+            filters={[
+              {
+                id: 'status',
+                label: 'Published or draft',
+                options: [
+                  { value: 'published', label: 'Published' },
+                  { value: 'draft', label: 'Draft' },
+                ],
+                test: (row, v) => row.isPublished === (v === 'published'),
+              },
+              {
+                id: 'course',
+                label: 'Any course',
+                options: optionsFrom(bundles.flatMap((b) => b.courses), (c) => ({ value: c._id, label: c.courseTitle })),
+                test: (row, v) => row.courseIds.includes(v),
+              },
+            ]}
+            searchPlaceholder="Search bundle or course…"
             emptyLabel="No bundles yet. Add one to sell two or more courses together."
             onCreate={(values) => createBundle.mutateAsync(toInput(values))}
             onUpdate={(id, values) => updateBundle.mutateAsync({ id, input: toInput(values) })}

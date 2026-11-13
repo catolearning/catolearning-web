@@ -88,6 +88,18 @@ export default function AdminsView() {
             columns={COLUMNS}
             rows={admins}
             searchKeys={['name', 'email']}
+            filters={[
+              {
+                id: 'signedIn',
+                label: 'All admins',
+                options: [
+                  { value: 'yes', label: 'Signed in' },
+                  { value: 'no', label: 'Not signed in yet' },
+                ],
+                test: (row, v) => row.hasSignedIn === (v === 'yes'),
+              },
+            ]}
+            searchPlaceholder="Search name or email…"
             onNew={() => setAdding(true)}
             newLabel="Add admin"
             onDelete={handleRemove}

@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import Button from '@/shared/ui/Button';
-import SearchInput from '@/shared/ui/SearchInput';
+import FilterBar, { useListSearch, type ListFilter } from '@/shared/data-table/FilterBar';
 import ConfirmDialog from '@/shared/ui/ConfirmDialog';
 import { IconPlus, IconEdit, IconTrash } from '@/shared/ui/icons';
 import cx from '@/shared/lib/cx';
@@ -44,9 +44,9 @@ function RowActions<T>({ row, onEdit, onDelete, deleteLabel = 'Delete' }: RowAct
 const cellValue = <T extends Row>(col: Column<T>, row: T): ReactNode =>
   col.render ? col.render(row) : String((row as Record<string, unknown>)[col.key] ?? '');
 
-// Generic PocketBase-style collection table: search + create + row actions.
-// Pages supply columns/rows/handlers; this owns the search filter and the
-// delete confirmation step.
+// Generic PocketBase-style collection table: search, filters, create and row
+// actions. Pages supply columns/rows/handlers/filters; this owns the search
+// state and the delete confirmation step.
 interface DeleteText {
   label: string;
   title: string;
@@ -58,6 +58,11 @@ interface CollectionTableProps<T extends Row> {
   columns: Column<T>[];
   rows: T[];
   searchKeys?: (keyof T & string)[];
+  /** Extra searchable text per row, for values not in a plain field (a linked student's name). */
+  searchText?: (row: T) => string;
+  /** Dropdowns next to the search box. */
+  filters?: ListFilter<T>[];
+  searchPlaceholder?: string;
   onNew?: () => void;
   newHref?: string;
   newLabel?: string;
@@ -74,6 +79,9 @@ export default function CollectionTable<T extends Row>({
   columns,
   rows,
   searchKeys = [],
+  searchText,
+  filters,
+  searchPlaceholder,
   onNew,
   newHref,
   newLabel = 'New',
@@ -83,13 +91,10 @@ export default function CollectionTable<T extends Row>({
   deleteText,
   emptyLabel = 'No records yet.',
 }: CollectionTableProps<T>) {
-  const [query, setQuery] = useState('');
   const [pendingDelete, setPendingDelete] = useState<T | null>(null);
-
-  const q = query.trim().toLowerCase();
-  const filtered = q
-    ? rows.filter((row) => searchKeys.some((key) => String(row[key] ?? '').toLowerCase().includes(q)))
-    : rows;
+  const list = useListSearch(rows, { searchKeys, searchText, filters });
+  const { filtered } = list;
+  const empty = list.isFiltering && rows.length ? 'Nothing matches. Try other words or clear the filters.' : emptyLabel;
 
   const hasActions = Boolean(onEdit || onDelete);
   const requestDelete = onDelete ? setPendingDelete : undefined;
@@ -100,21 +105,23 @@ export default function CollectionTable<T extends Row>({
 
   return (
     <div className={styles.root}>
-      <div className={styles.toolbar}>
-        {searchKeys.length > 0 ? <SearchInput value={query} onChange={setQuery} className={styles.search} /> : <div />}
-
-        {newHref ? (
-          <Button href={newHref}>
-            <IconPlus className={styles.plus} /> {newLabel}
-          </Button>
-        ) : (
-          onNew && (
-            <Button onClick={onNew}>
+      <FilterBar
+        state={list}
+        placeholder={searchPlaceholder}
+        actions={
+          newHref ? (
+            <Button href={newHref}>
               <IconPlus className={styles.plus} /> {newLabel}
             </Button>
+          ) : (
+            onNew && (
+              <Button onClick={onNew}>
+                <IconPlus className={styles.plus} /> {newLabel}
+              </Button>
+            )
           )
-        )}
-      </div>
+        }
+      />
 
       {/* Desktop: full table */}
       <div className={styles.tableWrap}>
@@ -133,7 +140,7 @@ export default function CollectionTable<T extends Row>({
             {filtered.length === 0 && (
               <tr>
                 <td colSpan={columns.length + (hasActions ? 1 : 0)} className={styles.emptyCell}>
-                  {emptyLabel}
+                  {empty}
                 </td>
               </tr>
             )}
@@ -159,7 +166,7 @@ export default function CollectionTable<T extends Row>({
           (usually an avatar/thumbnail + name), the rest render as
           label/value rows so nothing needs a sideways scroll to read. */}
       <div className={styles.cards}>
-        {filtered.length === 0 && <p className={styles.empty}>{emptyLabel}</p>}
+        {filtered.length === 0 && <p className={styles.empty}>{empty}</p>}
         {filtered.map((row) => (
           <div key={row._id} className={styles.card}>
             <div className={styles.cardHeader}>

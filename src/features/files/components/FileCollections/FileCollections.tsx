@@ -12,6 +12,7 @@ import ConfirmDialog from '@/shared/ui/ConfirmDialog';
 import Input from '@/shared/ui/Input';
 import { IconPlus } from '@/shared/ui/icons';
 import QueryState from '@/shared/ui/QueryState';
+import { FilteredList } from '@/shared/data-table/FilterBar';
 import { useToast } from '@/shared/ui/Toast';
 import FileLibraryCard from '../FileLibraryCard';
 import styles from './FileCollections.module.css';
@@ -87,18 +88,37 @@ export default function FileCollections() {
             collections.length === 0 ? (
               <p className={styles.empty}>No collections yet.</p>
             ) : (
-              <div className={styles.grid}>
-                {collections.map((collection) => (
-                  <FileLibraryCard
-                    key={collection._id}
-                    name={collection.name}
-                    fileCount={collection.fileCount}
-                    totalBytes={collection.totalBytes}
-                    href={fileCollectionPath(collection._id)}
-                    onDelete={() => setPendingDelete(collection)}
-                  />
-                ))}
-              </div>
+              <FilteredList
+                rows={collections}
+                searchKeys={['name']}
+                filters={[
+                  {
+                    id: 'empty',
+                    label: 'All collections',
+                    options: [
+                      { value: 'yes', label: 'With files' },
+                      { value: 'no', label: 'Empty' },
+                    ],
+                    test: (collection, v) => collection.fileCount > 0 === (v === 'yes'),
+                  },
+                ]}
+                placeholder="Search collections…"
+              >
+                {(shown) => (
+                  <div className={styles.grid}>
+                    {shown.map((collection) => (
+                      <FileLibraryCard
+                        key={collection._id}
+                        name={collection.name}
+                        fileCount={collection.fileCount}
+                        totalBytes={collection.totalBytes}
+                        href={fileCollectionPath(collection._id)}
+                        onDelete={() => setPendingDelete(collection)}
+                      />
+                    ))}
+                  </div>
+                )}
+              </FilteredList>
             )
           }
         </QueryState>

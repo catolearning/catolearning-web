@@ -5,6 +5,7 @@ import { useCourses, type Course } from '@/features/courses';
 import { useAnnounceCourse, useMessages } from '@/features/marketing/queries/messaging';
 import type { MessageKind, MessagesOverview, OutboundMessage } from '@/features/marketing/types';
 import CollectionTable, { type Column } from '@/shared/data-table/CollectionTable';
+import { optionsFrom } from '@/shared/data-table/FilterBar';
 import { formatDateTime, formatNumber } from '@/shared/lib/format';
 import Badge from '@/shared/ui/Badge';
 import Button from '@/shared/ui/Button';
@@ -183,7 +184,31 @@ export default function MessagesView() {
             <CollectionTable
               columns={COLUMNS}
               rows={overview.messages.map((m) => ({ ...m, studentName: m.student?.name ?? '', kindLabel: KIND_LABEL[m.kind] ?? m.kind }))}
-              searchKeys={['studentName', 'to', 'kindLabel', 'courseTitle']}
+              searchKeys={['studentName', 'to', 'kindLabel', 'courseTitle', 'error']}
+              filters={[
+                { id: 'kind', label: 'Any kind', options: Object.entries(KIND_LABEL).map(([value, label]) => ({ value, label })), test: (row, v) => row.kind === v },
+                {
+                  id: 'channel',
+                  label: 'Email or WhatsApp',
+                  options: [
+                    { value: 'email', label: 'Email' },
+                    { value: 'whatsapp', label: 'WhatsApp' },
+                  ],
+                  test: (row, v) => row.channel === v,
+                },
+                {
+                  id: 'status',
+                  label: 'Any status',
+                  options: [
+                    { value: 'sent', label: 'Sent' },
+                    { value: 'failed', label: 'Failed' },
+                    { value: 'skipped', label: 'Skipped (no number)' },
+                  ],
+                  test: (row, v) => row.status === v,
+                },
+                { id: 'course', label: 'Any course', options: optionsFrom(overview.messages, (m) => m.courseTitle), test: (row, v) => row.courseTitle === v },
+              ]}
+              searchPlaceholder="Search student, address, course or error…"
               emptyLabel="Nothing sent yet."
             />
           </section>

@@ -7,6 +7,7 @@ import { newSection } from '@/features/tests/lib/sections';
 import type { MockTestInput, MockTestSummary } from '@/features/tests/types';
 import type { Column } from '@/shared/data-table/CollectionTable';
 import CrudCollection from '@/shared/data-table/CrudCollection';
+import { dateFilter, type ListFilter } from '@/shared/data-table/FilterBar';
 import type { FieldSchema, FormValues } from '@/shared/data-table/RecordDrawer';
 import Badge from '@/shared/ui/Badge';
 import QueryState from '@/shared/ui/QueryState';
@@ -57,6 +58,28 @@ const toInput = (values: FormValues): MockTestInput => ({
   instructions: String(values.instructions ?? ''),
 });
 
+const TEST_FILTERS: ListFilter<MockTestSummary>[] = [
+  {
+    id: 'status',
+    label: 'Published or draft',
+    options: [
+      { value: 'published', label: 'Published' },
+      { value: 'draft', label: 'Draft' },
+    ],
+    test: (row, v) => row.isPublished === (v === 'published'),
+  },
+  {
+    id: 'attempts',
+    label: 'Any attempts',
+    options: [
+      { value: 'yes', label: 'Taken by students' },
+      { value: 'no', label: 'Not taken yet' },
+    ],
+    test: (row, v) => (v === 'yes' ? (row.attemptCount ?? 0) > 0 : !row.attemptCount),
+  },
+  dateFilter((row) => row.createdAt, 'Created any time'),
+];
+
 export default function MockTestsAdminView() {
   const router = useRouter();
   const testsQuery = useMockTests();
@@ -73,7 +96,9 @@ export default function MockTestsAdminView() {
           rows={tests}
           columns={COLUMNS}
           fields={FIELDS}
-          searchKeys={['title']}
+          searchKeys={['title', 'slug']}
+          filters={TEST_FILTERS}
+          searchPlaceholder="Search tests…"
           emptyLabel="No mock tests yet. Create one, then add its questions."
           // A new test opens straight in the editor, with one section to fill.
           onCreate={async (values) => {

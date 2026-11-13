@@ -60,6 +60,15 @@ export default function TestimonialsView() {
           columns={COLUMNS}
           fields={fieldsFor(upload)}
           searchKeys={['name', 'role', 'feedback']}
+          filters={[
+            {
+              id: 'rating',
+              label: 'Any rating',
+              options: [5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: `${n} star${n === 1 ? '' : 's'}` })),
+              test: (row, v) => Math.round(row.rating) === Number(v),
+            },
+          ]}
+          searchPlaceholder="Search name, role or feedback…"
           emptyLabel="No testimonials yet. Add one and it appears on the home page."
           onCreate={(values) => createTestimonial.mutateAsync(toInput(values))}
           onUpdate={(id, values) => updateTestimonial.mutateAsync({ id, input: toInput(values) })}

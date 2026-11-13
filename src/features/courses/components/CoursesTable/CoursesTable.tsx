@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useToast } from '@/shared/ui/Toast';
 import Badge from '@/shared/ui/Badge';
 import CollectionTable, { type Column } from '@/shared/data-table/CollectionTable';
+import { dateFilter, optionsFrom, type ListFilter } from '@/shared/data-table/FilterBar';
 import { useDeleteCourse } from '@/features/courses/queries/courses';
 import { calculateRating, courseStatus, discountedPrice } from '@/features/courses/lib/courseStats';
 import { formatCurrency } from '@/shared/lib/format';
@@ -18,6 +19,41 @@ interface CoursesTableProps {
 }
 
 const BASE_PATH = '/admin/courses';
+
+const filtersFor = (rows: Course[]): ListFilter<Course>[] => [
+  {
+    id: 'status',
+    label: 'Any status',
+    options: ['Published', 'Coming soon', 'Draft'].map((s) => ({ value: s, label: s })),
+    test: (row, v) => courseStatus(row).label === v,
+  },
+  {
+    id: 'educator',
+    label: 'Any educator',
+    options: optionsFrom(rows, (row) => (row.educator ? { value: row.educator._id, label: row.educator.name } : null)),
+    test: (row, v) => row.educator?._id === v,
+  },
+  {
+    id: 'students',
+    label: 'Any students',
+    options: [
+      { value: 'yes', label: 'Has students' },
+      { value: 'no', label: 'No students yet' },
+    ],
+    test: (row, v) => row.enrollmentCount > 0 === (v === 'yes'),
+  },
+  {
+    id: 'price',
+    label: 'Free or paid',
+    options: [
+      { value: 'free', label: 'Free' },
+      { value: 'paid', label: 'Paid' },
+      { value: 'discount', label: 'On discount' },
+    ],
+    test: (row, v) => (v === 'free' ? discountedPrice(row) <= 0 : v === 'paid' ? discountedPrice(row) > 0 : row.discount > 0),
+  },
+  dateFilter((row) => row.createdAt, 'Created any time'),
+];
 
 export default function CoursesTable({ rows, emptyLabel }: CoursesTableProps) {
   const deleteCourse = useDeleteCourse();
@@ -64,7 +100,10 @@ export default function CoursesTable({ rows, emptyLabel }: CoursesTableProps) {
     <CollectionTable
       columns={columns}
       rows={rows}
-      searchKeys={['courseTitle']}
+      searchKeys={['courseTitle', 'slug']}
+      searchText={(row) => row.educator?.name ?? ''}
+      filters={filtersFor(rows)}
+      searchPlaceholder="Search course or educator…"
       newHref={`${BASE_PATH}/new`}
       newLabel="New Course"
       onEdit={(row) => router.push(`${BASE_PATH}/${row._id}`)}

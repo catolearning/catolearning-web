@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useFollowUps, useSendReminder } from '@/features/marketing/queries/messaging';
 import type { FollowUp, MessageChannels } from '@/features/marketing/types';
 import CollectionTable, { type Column } from '@/shared/data-table/CollectionTable';
+import { optionsFrom } from '@/shared/data-table/FilterBar';
 import { formatCurrency, formatDateTime } from '@/shared/lib/format';
 import Badge from '@/shared/ui/Badge';
 import QueryState from '@/shared/ui/QueryState';
@@ -139,6 +140,44 @@ export default function FollowUpsView() {
               columns={columnsFor(channels)}
               rows={followUps.map((f) => ({ ...f, studentName: f.student.name, studentEmail: f.student.email, courseTitle: f.product.title }))}
               searchKeys={['studentName', 'studentEmail', 'courseTitle']}
+              searchText={(row) => `${row.student.phone ?? ''} ${row.couponCode ?? ''}`}
+              filters={[
+                {
+                  id: 'course',
+                  label: 'Any course',
+                  options: optionsFrom(followUps, (f) => ({ value: f.product._id, label: f.product.kind === 'bundle' ? `${f.product.title} (bundle)` : f.product.title })),
+                  test: (row, v) => row.product._id === v,
+                },
+                {
+                  id: 'status',
+                  label: 'Pending or failed',
+                  options: [
+                    { value: 'pending', label: 'Left at checkout' },
+                    { value: 'failed', label: 'Payment failed' },
+                  ],
+                  test: (row, v) => row.status === v,
+                },
+                {
+                  id: 'optIn',
+                  label: 'Any student',
+                  options: [
+                    { value: 'yes', label: 'Opted in to updates' },
+                    { value: 'no', label: 'Not opted in' },
+                    { value: 'phone', label: 'Has a phone number' },
+                  ],
+                  test: (row, v) => (v === 'phone' ? Boolean(row.student.phone) : row.student.marketingOptIn === (v === 'yes')),
+                },
+                {
+                  id: 'reminded',
+                  label: 'Reminded or not',
+                  options: [
+                    { value: 'yes', label: 'Reminder sent' },
+                    { value: 'no', label: 'Not reminded' },
+                  ],
+                  test: (row, v) => Boolean(row.reminderSentAt) === (v === 'yes'),
+                },
+              ]}
+              searchPlaceholder="Search student, email, phone or course…"
               emptyLabel="No unfinished checkouts in this period."
             />
           </>

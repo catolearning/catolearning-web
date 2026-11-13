@@ -8,6 +8,7 @@ import type { Coupon, CouponInput, CouponType } from '@/features/marketing/types
 import cx from '@/shared/lib/cx';
 import { useToast } from '@/shared/ui/Toast';
 import CollectionTable from '@/shared/data-table/CollectionTable';
+import { dateFilter, optionsFrom, type ListFilter } from '@/shared/data-table/FilterBar';
 import RecordDrawer from '@/shared/data-table/RecordDrawer';
 import { formatCurrency, formatDate } from '@/shared/lib/format';
 import Badge from '@/shared/ui/Badge';
@@ -31,6 +32,23 @@ function statusOf(c: Coupon) {
   if (c.startsAt && new Date(c.startsAt).getTime() > now) return { label: 'Scheduled', tone: 'info' } as const;
   return { label: 'Active', tone: 'success' } as const;
 }
+
+const STATUS_FILTER: ListFilter<Coupon> = {
+  id: 'status',
+  label: 'Any status',
+  options: ['Active', 'Scheduled', 'Expired', 'Used up', 'Off'].map((s) => ({ value: s, label: s })),
+  test: (row, v) => statusOf(row).label === v,
+};
+
+const USED_FILTER: ListFilter<Coupon> = {
+  id: 'used',
+  label: 'Used or unused',
+  options: [
+    { value: 'yes', label: 'Used at least once' },
+    { value: 'no', label: 'Never used' },
+  ],
+  test: (row, v) => (v === 'yes' ? row.uses > 0 : row.uses === 0),
+};
 
 // A coupon's list can name courses and bundles (a bundle's id), shown by title.
 const columnsFor = (courses: Course[], bundles: Bundle[]): Column<Coupon>[] => {
@@ -181,6 +199,9 @@ function StudentCoupons({ type }: { type: Exclude<CouponType, 'campaign'> }) {
             columns={columns}
             rows={[...coupons].sort((a, b) => b.uses - a.uses)}
             searchKeys={['code']}
+            searchText={(row) => `${row.student?.name ?? ''} ${row.student?.email ?? ''}`}
+            filters={[STATUS_FILTER, USED_FILTER, dateFilter<Coupon>((row) => row.createdAt, 'Created any time')]}
+            searchPlaceholder="Search code or student…"
             onEdit={setEditing}
             emptyLabel={type === 'referral' ? 'No student has opened their referral code yet.' : 'No rewards yet.'}
           />
@@ -253,6 +274,26 @@ function CampaignCoupons() {
             fields={fieldsFor(courses, bundles)}
             formValues={formValues}
             searchKeys={['code', 'label']}
+            filters={[
+              STATUS_FILTER,
+              USED_FILTER,
+              {
+                id: 'course',
+                label: 'Any course',
+                options: [
+                  { value: '*', label: 'Works for every course' },
+                  ...optionsFrom(
+                    [...courses.map((c) => ({ value: c._id, label: c.courseTitle })), ...bundles.map((b) => ({ value: b._id, label: `${b.title} (bundle)` }))].filter((o) =>
+                      coupons.some((c) => c.courseIds.includes(o.value))
+                    ),
+                    (o) => o
+                  ),
+                ],
+                test: (row, v) => (v === '*' ? !row.courseIds.length : row.courseIds.includes(v)),
+              },
+              { id: 'kind', label: 'Any discount', options: [{ value: 'percent', label: 'Percent off' }, { value: 'flat', label: 'Rupees off' }], test: (row, v) => row.kind === v },
+            ]}
+            searchPlaceholder="Search code or where it's given out…"
             emptyLabel="No coupons yet. Add one to give students a discount code."
             onCreate={(values) => createCoupon.mutateAsync(toInput(values, undefined))}
             onUpdate={(id, values) => updateCoupon.mutateAsync({ id, input: toInput(values, coupons.find((c) => c._id === id)) })}

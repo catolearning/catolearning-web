@@ -115,10 +115,6 @@
   color: var(--color-gray-800);
 }
 
-.search {
-  flex-shrink: 0;
-  width: 16rem;
-}
 
 .empty {
   font-size: var(--text-caption);

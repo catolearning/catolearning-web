@@ -6,6 +6,9 @@ import { useState, type FormEvent } from 'react';
 import ImportModal from '@/features/tests/components/ImportModal';
 import QuestionDrawer from '@/features/tests/components/QuestionDrawer';
 import QuestionList from '@/features/tests/components/QuestionList';
+import { hasMarkup } from '@/features/tests/components/RichText';
+import { OPTION_LETTERS } from '@/features/tests/lib/sections';
+import FilterBar, { useListSearch, type ListFilter } from '@/shared/data-table/FilterBar';
 import SectionsEditor from '@/features/tests/components/SectionsEditor';
 import {
   useAdminMockTest,
@@ -121,6 +124,36 @@ function CourseOfferForm({ test, onSave, isSaving }: { test: AdminMockTest; onSa
   );
 }
 
+const questionFilters = (test: AdminMockTest): ListFilter<AdminQuestion>[] => [
+  ...(test.sections.length > 1
+    ? [{ id: 'section', label: 'All sections', options: test.sections.map((s) => ({ value: s.id, label: s.title })), test: (q: AdminQuestion, v: string) => q.sectionId === v }]
+    : []),
+  {
+    id: 'check',
+    label: 'All questions',
+    options: [
+      { value: 'figure', label: 'Says [FIGURE NEEDED]' },
+      { value: 'noExplanation', label: 'No explanation' },
+      { value: 'image', label: 'Has an image' },
+      { value: 'maths', label: 'Has a table or maths' },
+    ],
+    test: (q, v) =>
+      v === 'figure'
+        ? q.text.includes('[FIGURE NEEDED]') && !q.imageUrl
+        : v === 'noExplanation'
+          ? !q.explanation.trim()
+          : v === 'image'
+            ? Boolean(q.imageUrl)
+            : [q.text, ...q.options, q.explanation].some(hasMarkup),
+  },
+  {
+    id: 'answer',
+    label: 'Any answer',
+    options: OPTION_LETTERS.map((letter, i) => ({ value: String(i), label: `Answer ${letter}` })),
+    test: (q, v) => q.correctIndex === Number(v),
+  },
+];
+
 function Editor({ test }: { test: AdminMockTest }) {
   const toast = useToast();
   const undoDelete = useUndoDelete();
@@ -169,6 +202,14 @@ function Editor({ test }: { test: AdminMockTest }) {
   // Questions are numbered through the whole test, as in the exam.
   const groups = test.sections.map((section) => ({ section, questions: test.questions.filter((q) => q.sectionId === section.id) }));
   const startAts = groups.map((_, i) => 1 + groups.slice(0, i).reduce((n, g) => n + g.questions.length, 0));
+  const numberOf = new Map(groups.flatMap((g) => g.questions).map((q, i) => [q._id, i + 1]));
+  const list = useListSearch(test.questions, {
+    searchText: (q) => [q.text, ...q.options, q.explanation].join(' '),
+    filters: questionFilters(test),
+  });
+  // Search results are listed in exam order with their real numbers; dragging
+  // is off until the search is cleared, since a partial list can't be reordered.
+  const matches = [...list.filtered].sort((a, b) => (numberOf.get(a._id) ?? 0) - (numberOf.get(b._id) ?? 0));
 
   return (
     <div className={styles.page}>
@@ -244,7 +285,20 @@ function Editor({ test }: { test: AdminMockTest }) {
           </Button>
         </div>
         {!test.sections.length && <p className={styles.empty}>Add a section first.</p>}
-        {groups.map(({ section, questions }, i) => {
+        {test.questions.length > 1 && <FilterBar state={list} placeholder="Search question, option or explanation text…" />}
+        {list.isFiltering &&
+          (matches.length ? (
+            <QuestionList
+              questions={matches}
+              startAt={1}
+              numbers={matches.map((q) => numberOf.get(q._id) ?? 0)}
+              onEdit={(question) => setDrawer({ question, sectionId: question.sectionId })}
+              onDelete={setDeleting}
+            />
+          ) : (
+            <p className={styles.empty}>No questions match. Try other words or clear the filters.</p>
+          ))}
+        {!list.isFiltering && groups.map(({ section, questions }, i) => {
           const startAt = startAts[i];
           return (
             <section key={section.id} className={styles.section}>
