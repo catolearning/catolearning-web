@@ -76,6 +76,11 @@ export const keys = {
     detail: (id: string) => ['attempts', 'detail', id] as const,
   },
   testimonials: ['testimonials'] as const,
+  /** The home hero's announcement line; admins and visitors see different shapes, keyed by role. */
+  announcement: {
+    all: ['announcement'] as const,
+    view: (role: string | null) => ['announcement', role ?? 'visitor'] as const,
+  },
   coupons: {
     all: ['coupons'] as const,
     list: (type: string) => ['coupons', 'list', type] as const,

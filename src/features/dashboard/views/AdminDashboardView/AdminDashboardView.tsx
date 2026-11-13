@@ -8,6 +8,7 @@ import DashboardPanel, { type DashboardColumn } from '@/features/dashboard/compo
 import PersonCell from '@/shared/data-table/PersonCell';
 import { IconCourses, IconStudents, IconPayments, IconEnrollments } from '@/shared/ui/icons';
 import type { Enrollment, Payment } from '@/features/enrollments';
+import { AnnouncementEditor } from '@/features/home';
 import styles from './AdminDashboardView.module.css';
 
 const enrollmentColumns: DashboardColumn<Enrollment>[] = [
@@ -34,6 +35,8 @@ export default function AdminDashboardView() {
             <StatCard icon={IconPayments} label="Total Revenue" value={formatCurrency(dashboard.totalRevenue)} />
             <StatCard icon={IconEnrollments} label="Pending Payments" value={dashboard.pendingPayments} />
           </StatGrid>
+
+          <AnnouncementEditor />
 
           <div className={styles.panels}>
             <DashboardPanel

@@ -1,7 +1,9 @@
 import { heroBodyFont, heroFont } from '@/features/home/lib/heroFont';
 import cx from '@/shared/lib/cx';
 import HeroActions from '../HeroActions';
+import HeroAnnouncement from '../HeroAnnouncement';
 import HeroBackdrop from '../HeroBackdrop';
+import HeroGreeting from '../HeroGreeting';
 import ScrollHint from '../ScrollHint';
 import styles from './Hero.module.css';
 
@@ -14,6 +16,12 @@ const Hero = () => {
       <HeroBackdrop />
       <div className={styles.shade} />
       <div className={styles.content}>
+        {/* The announcement floats above the greeting line (which keeps its height), so it takes no
+            room and nothing moves when it arrives after the page has loaded. */}
+        <div className={styles.eyebrow}>
+          <HeroAnnouncement />
+          <HeroGreeting />
+        </div>
         <h1 className={styles.title}>
           Economics, taught for the exams that <em className={styles.accent}>matter</em>
         </h1>

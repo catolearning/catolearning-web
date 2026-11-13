@@ -36,11 +36,22 @@
   width: 100%;
   max-width: 40rem;
   margin: 0 auto;
-  padding: 96px 20px 8px;
+  /* Room under the navbar for the announcement pill that floats above the greeting. */
+  padding: 108px 20px 8px;
   text-align: center;
 }
 
 /* Fraunces semi-bold (heroFont, loaded only here) at natural spacing; Lora if it hasn't loaded. */
+/* The greeting line, with the announcement pill floating above it. As wide as the text column, so
+   the pill can use that width (not just the greeting's, which is empty for visitors). */
+.eyebrow {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: inherit;
+}
+
 .title {
   font-family: var(--font-hero), var(--font-serif);
   font-optical-sizing: auto;

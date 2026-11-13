@@ -140,6 +140,17 @@ export const testimonialInput = z.object({
 // No defaults here: zod applies them even to omitted fields, which would blank out what a partial update didn't send.
 export const testimonialPatch = z.object(testimonialFields).partial();
 
+// The home hero's announcement. Links stay on this site (a path starting with "/"), never another host.
+export const heroAnnouncementInput = z.object({
+  text: z.string().trim().max(120),
+  href: z
+    .string()
+    .trim()
+    .max(200)
+    .refine((v) => v === '' || (v.startsWith('/') && !v.startsWith('//')), 'Link to a page on this site, starting with /'),
+  active: z.boolean(),
+});
+
 // Discount codes. Codes are letters, digits, - and _, stored uppercase.
 const couponFields = {
   code: z
