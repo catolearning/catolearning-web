@@ -17,6 +17,8 @@ ENV_FILE="/opt/path/env"
 BACKUP_DIR="/var/lib/catolearning/backups"
 PM2_NAME="myapp"
 KEEP_RELEASES=3
+KEEP_DB_BACKUPS=20
+IMAGE_CACHE="/var/lib/catolearning/image-cache"
 export PORT="${PORT:-3000}"
 # Only nginx should reach the app; 0.0.0.0 would expose it on the public IP.
 export HOSTNAME="127.0.0.1"
@@ -53,6 +55,12 @@ mkdir -p "$UPLOAD_DIR" "$BACKUP_DIR"
 
 # Secrets stay outside the release archive.
 ln -s "$ENV_FILE" "$APP/.env"
+
+# next/image's resized copies live outside the release, so a deploy doesn't throw them
+# away and make the server resize every image again for the next visitors.
+mkdir -p "$IMAGE_CACHE" "$APP/.next/cache"
+rm -rf "$APP/.next/cache/images"
+ln -s "$IMAGE_CACHE" "$APP/.next/cache/images"
 ln -s "$ENV_FILE" "$MIGRATION/.env"
 
 # ---- Back up, then migrate ----------------------------------------------
@@ -144,7 +152,12 @@ for _ in $(seq 1 20); do
     ls -1dt "$RELEASES"/*/ | tail -n +$((KEEP_RELEASES + 1)) | while read -r old; do
       [[ "$(readlink -f "$old")" == "$(readlink -f "$CURRENT/..")" ]] || rm -rf "$old"
     done
-    find "$BACKUP_DIR" -name 'pre-deploy-*.db' -mtime +30 -delete
+    # Keep the newest KEEP_DB_BACKUPS pre-deploy backups (one is made on every deploy, so
+    # they pile up on busy days); the nightly backups (backup.sh) cover anything older.
+    ls -1t "$BACKUP_DIR"/pre-deploy-*.db 2>/dev/null | tail -n +$((KEEP_DB_BACKUPS + 1)) | xargs -r rm -f --
+    # Resized images nobody has asked for in a month (old sizes, replaced uploads).
+    find "$IMAGE_CACHE" -type f -mtime +30 -delete 2>/dev/null || true
+    find "$IMAGE_CACHE" -mindepth 1 -type d -empty -delete 2>/dev/null || true
     echo "Deployment successful: $RELEASE_ID"
     exit 0
   fi

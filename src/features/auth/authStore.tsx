@@ -3,7 +3,7 @@
 // Current session for the whole app, read from Auth.js (Google sign-in,
 // httpOnly session cookie). The role comes from the account in the database.
 
-import { createContext, useContext, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { SessionProvider, useSession } from 'next-auth/react';
 import * as authService from '@/features/auth/services/auth';
@@ -45,11 +45,29 @@ const writeSignedIn = (on: boolean) => {
   }
 };
 
+/** How often a visible tab rechecks the session, in seconds. */
+const SESSION_RECHECK = 180;
+
+/** Whether the page is on screen; hidden tabs (and phones in pockets) stop polling. */
+function usePageVisible() {
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    const update = () => setVisible(document.visibilityState === 'visible');
+    update();
+    document.addEventListener('visibilitychange', update);
+    return () => document.removeEventListener('visibilitychange', update);
+  }, []);
+  return visible;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const visible = usePageVisible();
   return (
-    // Rechecked every minute and on tab focus, so a device signed out by a sign-in elsewhere
-    // (students get one device at a time) notices quickly, even mid-video.
-    <SessionProvider refetchInterval={60} refetchOnWindowFocus>
+    // Rechecked every 3 minutes while the tab is on screen, and at once whenever it comes back
+    // into view, so a device signed out by a sign-in elsewhere (students get one device at a
+    // time) notices soon, even mid-video. Hidden tabs don't poll: /api/auth/session was the
+    // server's most frequent request.
+    <SessionProvider refetchInterval={visible ? SESSION_RECHECK : 0} refetchOnWindowFocus>
       <AuthStateProvider>{children}</AuthStateProvider>
     </SessionProvider>
   );

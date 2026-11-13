@@ -65,6 +65,9 @@ const nextConfig: NextConfig = {
     dangerouslyAllowSVG: true,
     contentDispositionType: 'attachment',
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
+    // Resized images are kept a week before being checked again (Next's default is 4 hours).
+    // Uploads get a new random name when replaced, so a long cache never shows a stale one.
+    minimumCacheTTL: 7 * 24 * 60 * 60,
     // Profile photos of Google accounts.
     remotePatterns: [
       { protocol: 'https', hostname: 'lh3.googleusercontent.com' },
