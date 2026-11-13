@@ -133,7 +133,7 @@ switch_to "$APP" || rollback "Failed to start Next.js"
 warm_up() {
   local base="http://127.0.0.1:$PORT" path
   for _ in 1 2 3; do
-    for path in / /course-list /mock-tests /my-enrollments /api/courses?published=true /api/testimonials /api/stats/platform \
+    for path in / /course-list /mock-tests /my-enrollments /api/courses?published=true /api/testimonials \
       /api/mock-tests /api/youtube /api/auth/session /api/me/enrollments /api/me/attempts; do
       curl --silent --output /dev/null --max-time 20 "$base$path" || true
     done

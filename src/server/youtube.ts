@@ -171,9 +171,24 @@ async function fetchChannel(): Promise<YouTubeChannel> {
   };
 }
 
-/** The channel and its latest uploads, cached for an hour. On failure, the last good copy (or an empty list). */
+// A refresh downloads about ten YouTube pages, so only one runs at a time.
+let refreshing: Promise<YouTubeChannel> | null = null;
+
+/**
+ * The channel and its latest uploads, cached for an hour. Once a copy exists, visitors always get
+ * it at once: an old copy is refreshed in the background (one refresh at a time), so nobody waits
+ * on YouTube. Only the very first request after a restart waits (the deploy's warm-up makes it).
+ */
 export async function getYouTubeChannel(): Promise<YouTubeChannel> {
   if (cached && Date.now() - cached.at < CACHE_MS) return cached.value;
+  refreshing ??= refreshChannel().finally(() => {
+    refreshing = null;
+  });
+  return cached ? cached.value : refreshing;
+}
+
+/** Fetches a fresh copy into the cache. On failure, the last good copy (or an empty list), retried in a minute. */
+async function refreshChannel(): Promise<YouTubeChannel> {
   try {
     const value = await fetchChannel();
     const partial =
