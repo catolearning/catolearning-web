@@ -4,80 +4,95 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useAuth, useSignInModal } from '@/features/auth';
 import { useMyAttempts } from '@/features/tests/queries/attempts';
-import { useMockTests } from '@/features/tests/queries/mockTests';
-import type { AttemptSummary, MockTestSummary } from '@/features/tests/types';
+import { useMockTestAccess, useMockTests, useTestSeriesList } from '@/features/tests/queries/mockTests';
+import { seriesPrice } from '@/features/tests/lib/series';
+import Image from 'next/image';
+import type { AttemptSummary, MockTestSummary, TestSeries } from '@/features/tests/types';
+import cx from '@/shared/lib/cx';
 import EmptyState from '@/shared/ui/EmptyState';
-import { IconArrowRight, IconCheck, IconClock, IconClose, IconSearch } from '@/shared/ui/icons';
+import { IconArrowRight, IconCheck, IconClose, IconSearch } from '@/shared/ui/icons';
 import QueryState from '@/shared/ui/QueryState';
-import { formatDate, formatDurationShort } from '@/shared/lib/format';
+import { formatPrice } from '@/shared/lib/format';
 import styles from './MockTestsListView.module.css';
 
-// Search shows once there are more tests than fit at a glance.
+// Search shows once there are more series than fit at a glance.
 const SEARCH_FROM = 4;
+// Series with no exam set are listed last, under this heading.
+const OTHER = 'More test series';
 
-function TestCard({ test, attempts }: { test: MockTestSummary; attempts: AttemptSummary[] }) {
-  const submitted = attempts.filter((a) => a.submittedAt);
-  const best = submitted.length ? Math.max(...submitted.map((a) => a.score ?? 0)) : null;
-  const inProgress = attempts.some((a) => !a.submittedAt);
-  const action = inProgress ? 'Resume test' : best !== null ? 'Retake test' : 'Start test';
-  const lastTaken = submitted.length ? submitted.reduce((a, b) => (a.submittedAt! > b.submittedAt! ? a : b)).submittedAt : null;
+type Heading = 'h2' | 'h3';
 
+function SeriesCard({ series, Title }: { series: TestSeries; Title: Heading }) {
+  const access = useMockTestAccess();
+  const owned = access.ownsSeries(series._id);
+  const price = seriesPrice(series);
   return (
     <li className={styles.card}>
-      {/* A cover drawn in CSS: a question palette behind the test's length. */}
-      <div className={styles.cover} aria-hidden="true">
-        <span className={styles.palette} />
-        <span className={styles.free}>Free</span>
-        <span className={styles.coverStat}>
-          <strong>{test.questionCount}</strong> questions
-        </span>
-        <span className={styles.coverTime}>
-          <IconClock className={styles.coverIcon} /> {formatDurationShort(test.durationMinutes)}
-        </span>
-      </div>
-
+      {series.thumbnail ? (
+        <div className={styles.thumbWrap}>
+          <Image src={series.thumbnail} alt="" width={1056} height={594} sizes="(min-width: 1024px) 400px, 100vw" className={styles.thumb} />
+          <span className={styles.free}>{owned ? 'Yours' : 'Test series'}</span>
+        </div>
+      ) : (
+        <div className={cx(styles.cover, styles.seriesCover)} aria-hidden="true">
+          <span className={styles.palette} />
+          <span className={styles.free}>{owned ? 'Yours' : 'Test series'}</span>
+          <span className={styles.coverStat}>
+            <strong>{series.tests.length}</strong> tests
+          </span>
+          <span className={styles.coverTime}>{`${series.content.length} sections`}</span>
+        </div>
+      )}
       <div className={styles.body}>
-        <h2 className={styles.cardTitle}>
-          {/* The whole card is clickable through this link's ::after. */}
-          <Link href={`/mock-tests/${test.slug}`} className={styles.cardLink}>
-            {test.title}
+        <Title className={styles.cardTitle}>
+          <Link href={`/mock-tests/series/${series.slug}`} className={styles.cardLink}>
+            {series.title}
           </Link>
-        </h2>
-        {test.description && <p className={styles.description}>{test.description}</p>}
+        </Title>
         <ul className={styles.facts}>
-          <li>{test.questionCount} questions</li>
-          <li>{test.totalMarks} marks</li>
-          <li>{formatDurationShort(test.durationMinutes)}</li>
+          <li>{series.tests.length} tests</li>
+          {series.content.slice(0, 3).map((s) => (
+            <li key={s.sectionId}>{s.title}</li>
+          ))}
         </ul>
-        {test.sections.length > 1 && (
-          <ul className={styles.sections} aria-label="Sections">
-            {test.sections.map((s) => (
-              <li key={s.id}>
-                {s.title} <span>· {s.questionCount}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-
         <div className={styles.footer}>
-          {inProgress ? (
-            <span className={styles.statusWarn}>In progress</span>
-          ) : best !== null ? (
+          {owned ? (
             <span className={styles.statusDone}>
-              <IconCheck className={styles.statusIcon} /> Best {best}/{test.totalMarks}
-              {lastTaken && <span className={styles.statusDate}> · {formatDate(lastTaken)}</span>}
+              <IconCheck className={styles.statusIcon} /> You have this series
             </span>
           ) : (
-            <span className={styles.statusNew}>Not attempted yet</span>
+            <span className={styles.statusNew}>
+              {price < series.price ? (
+                <>
+                  <s>{formatPrice(series.price)}</s> {formatPrice(price)}
+                </>
+              ) : (
+                formatPrice(price)
+              )}
+            </span>
           )}
           <span className={styles.cta} aria-hidden="true">
-            {action}
+            {owned ? 'Open series' : 'View series'}
             <IconArrowRight className={styles.ctaArrow} />
           </span>
         </div>
       </div>
     </li>
   );
+}
+
+type Group = { exam: string; series: TestSeries[] };
+
+// One section per exam (the admin's exam label); unlabelled series come last.
+function groupByExam(series: TestSeries[]): Group[] {
+  const groups = new Map<string, Group>();
+  const groupFor = (exam: string) => {
+    const key = exam.trim() || OTHER;
+    if (!groups.has(key)) groups.set(key, { exam: key, series: [] });
+    return groups.get(key)!;
+  };
+  for (const s of series) groupFor(s.exam).series.push(s);
+  return [...groups.values()].sort((a, b) => Number(a.exam === OTHER) - Number(b.exam === OTHER) || a.exam.localeCompare(b.exam));
 }
 
 /** Signed out: what to do first. Signed in with results: a summary and the latest result. */
@@ -89,7 +104,7 @@ function YourPractice({ tests, attempts }: { tests: MockTestSummary[]; attempts:
     return (
       <div className={styles.banner}>
         <p>
-          <strong>Sign in with Google</strong> to take any test free and keep your scores.
+          <strong>Sign in with Google</strong> to take the free tests and keep your scores.
         </p>
         <button type="button" className={styles.bannerButton} onClick={() => openSignIn()}>
           Sign in
@@ -119,19 +134,20 @@ function YourPractice({ tests, attempts }: { tests: MockTestSummary[]; attempts:
   );
 }
 
-// Every published mock test, laid out like the course list: a header on a light cyan wash, then a card per test with a clear way in and the student's own standing on it.
+// Published test series, laid out like the course list: a header on a light cyan wash, then a card per series. Tests are
+// reached through their series (sections → sub-sections → tests, like a course), so single tests aren't listed here.
 export default function MockTestsListView() {
   const testsQuery = useMockTests();
+  const seriesQuery = useTestSeriesList();
   const { user } = useAuth();
   const attemptsQuery = useMyAttempts();
   const attempts = useMemo(() => (user ? (attemptsQuery.data ?? []) : []), [user, attemptsQuery.data]);
   const [query, setQuery] = useState('');
+  const [exam, setExam] = useState<string | null>(null);
   const tests = testsQuery.data ?? [];
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const matches = (test: MockTestSummary) => {
-    const haystack = `${test.title} ${test.description} ${test.sections.map((s) => s.title).join(' ')}`.toLowerCase();
-    return words.every((w) => haystack.includes(w));
-  };
+  const matches = (text: string) => words.every((w) => text.toLowerCase().includes(w));
+  const seriesText = (s: TestSeries) => `${s.title} ${s.exam} ${s.content.map((c) => [c.title, ...c.subsections.map((sub) => sub.title)].join(' ')).join(' ')}`;
 
   return (
     <div className={styles.page}>
@@ -144,20 +160,20 @@ export default function MockTestsListView() {
           <span aria-current="page">Mock tests</span>
         </nav>
         <h1 className={styles.title}>Mock tests</h1>
-        <p className={styles.lead}>Full-length practice tests in the real exam format. Free for every signed-in student.</p>
+        <p className={styles.lead}>Test series in the real exam format, arranged by exam: previous year papers, model papers and more, with free tests to try in each.</p>
 
-        {tests.length >= SEARCH_FROM && (
+        {(seriesQuery.data?.length ?? 0) >= SEARCH_FROM && (
           <form className={styles.search} role="search" onSubmit={(e) => e.preventDefault()}>
             <IconSearch className={styles.searchIcon} />
             <label htmlFor="test-search" className="sr-only">
-              Search mock tests
+              Search test series
             </label>
             <input
               id="test-search"
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search by test or subject"
+              placeholder="Search by series or subject"
               className={styles.searchInput}
               autoComplete="off"
             />
@@ -170,21 +186,52 @@ export default function MockTestsListView() {
         )}
       </header>
 
-      <QueryState queries={[testsQuery]}>
-        {(all) => {
-          const shown = all.filter(matches);
-          if (!all.length) return <EmptyState className={styles.empty}>New mock tests are on their way. Check back soon.</EmptyState>;
-          if (!shown.length) return <EmptyState className={styles.empty}>No mock test matches “{query.trim()}”. Try another word.</EmptyState>;
+      <QueryState queries={[testsQuery, seriesQuery]}>
+        {(_, allSeries) => {
+          const groups = groupByExam(allSeries);
+          const shownGroups = groups
+            .filter((g) => !exam || g.exam === exam)
+            .map((g) => ({ ...g, series: g.series.filter((s) => matches(seriesText(s))) }))
+            .filter((g) => g.series.length);
+          const seriesCount = shownGroups.reduce((sum, g) => sum + g.series.length, 0);
+          // Headings per exam only when there's more than one group; the cards' titles sit under them.
+          const grouped = groups.length > 1;
+          const Title: Heading = grouped ? 'h3' : 'h2';
+          if (!allSeries.length) return <EmptyState className={styles.empty}>New mock tests are on their way. Check back soon.</EmptyState>;
           return (
             <>
-              <p className={styles.count}>
-                {shown.length} {shown.length === 1 ? 'test' : 'tests'}
-              </p>
-              <ul className={styles.grid}>
-                {shown.map((test) => (
-                  <TestCard key={test._id} test={test} attempts={attempts.filter((a) => a.testId === test._id)} />
-                ))}
-              </ul>
+              {grouped && (
+                <div className={styles.tabs} role="group" aria-label="Exams">
+                  {[null, ...groups.map((g) => g.exam)].map((name) => (
+                    <button key={name ?? 'all'} type="button" className={cx(styles.tab, exam === name && styles.tabOn)} aria-pressed={exam === name} onClick={() => setExam(name)}>
+                      {name ?? 'All exams'}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {!shownGroups.length ? (
+                <EmptyState className={styles.empty}>No test series matches “{query.trim()}”. Try another word.</EmptyState>
+              ) : (
+                <>
+                  <p className={styles.count}>
+                    {seriesCount} test series
+                  </p>
+                  {shownGroups.map((g) => (
+                    <section key={g.exam} className={styles.group} aria-labelledby={grouped ? `exam-${g.exam}` : undefined}>
+                      {grouped && (
+                        <h2 id={`exam-${g.exam}`} className={styles.groupTitle}>
+                          {g.exam}
+                        </h2>
+                      )}
+                      <ul className={styles.grid}>
+                        {g.series.map((s) => (
+                          <SeriesCard key={s._id} series={s} Title={Title} />
+                        ))}
+                      </ul>
+                    </section>
+                  ))}
+                </>
+              )}
             </>
           );
         }}

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import * as enrollmentsService from '@/features/enrollments/services/enrollments';
 import type { EnrollmentInput, PaymentMethod } from '@/features/enrollments/types';
 import { useAuth } from '@/features/auth';
+import type { ProductRef } from '@/features/marketing';
 import { keys } from '@/shared/query/keys';
 import { useApiMutation } from '@/shared/query/useApiMutation';
 
@@ -34,10 +35,10 @@ export function useMyEnrollments() {
   return { ...query, isEnrolledIn: (courseId: string) => courseIds.has(courseId) };
 }
 
-// Buying changes bundle prices too (owned courses come off) and coupon uses.
+// Buying changes bundle prices too (owned courses come off), coupon uses, and which tests
+// the student can take (bought, or with a course).
 export const useCheckout = () =>
   useApiMutation(
-    ({ item, method, couponCode }: { item: { courseId: string } | { bundleId: string }; method: PaymentMethod; couponCode?: string }) =>
-      enrollmentsService.checkout(item, method, couponCode),
-    [...ENROLLMENT_AFFECTED, keys.coupons.all, keys.bundles.all]
+    ({ item, method, couponCode }: { item: ProductRef; method: PaymentMethod; couponCode?: string }) => enrollmentsService.checkout(item, method, couponCode),
+    [...ENROLLMENT_AFFECTED, keys.coupons.all, keys.bundles.all, keys.mockTests.all, keys.testSeries.all]
   );

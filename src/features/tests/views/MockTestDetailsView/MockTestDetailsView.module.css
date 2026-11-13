@@ -183,7 +183,43 @@
   color: var(--color-text);
 }
 
+.price {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--leading-h3);
+  margin-bottom: 12px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.price strong {
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+
+.otherWays {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-muted);
+}
+
+.otherWays li + li {
+  margin-top: 6px;
+}
+
 .startNote {
+  /* Two lines kept for the note, whichever it says, so the card's height doesn't change. */
+  min-height: calc(2 * var(--leading-xs));
   margin-top: 10px;
   font-size: var(--text-xs);
   line-height: var(--leading-xs);

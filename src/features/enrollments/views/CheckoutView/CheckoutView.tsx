@@ -63,10 +63,9 @@ function CheckoutContent({ course, alreadyEnrolled, initialCoupon }: { course: C
     checkout.mutate(
       { item: { courseId: course._id }, method, couponCode: coupon?.code },
       {
-        onSuccess: (enrollment) => {
-          // The enrollment id is unique per sale, so the ad platforms count it once.
+        onSuccess: ({ paymentId }) => {
           const price = coupon ? coupon.amount : discountedPrice(course);
-          track({ name: 'purchase', transactionId: enrollment._id, coupon: coupon?.code, item: { id: course._id, name: course.courseTitle, price } });
+          track({ name: 'purchase', transactionId: paymentId, coupon: coupon?.code, item: { id: course._id, name: course.courseTitle, price } });
           toast.success('Payment successful — you are enrolled!');
           router.replace('/my-enrollments');
         },

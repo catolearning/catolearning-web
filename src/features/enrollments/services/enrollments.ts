@@ -1,5 +1,6 @@
 import type { Enrollment, EnrollmentInput, PaymentMethod } from '@/features/enrollments/types';
 import { http } from '@/api/http';
+import type { ProductRef } from '@/features/marketing';
 import { payWithRazorpay, type RazorpayOrder } from '@/features/enrollments/lib/razorpayCheckout';
 
 export const listEnrollments = () => http.get<Enrollment[]>('/enrollments');
@@ -17,9 +18,10 @@ export const listMyEnrollments = () => http.get<Enrollment[]>('/me/enrollments')
 // and opens a Razorpay order, the buyer pays in Razorpay's widget, and the
 // server verifies the signed result before enrolling. Rejects if the buyer
 // closes the widget. A coupon code is re-checked and priced by the server.
-// `item` is a course or a bundle (which enrolls in each of its courses; the first enrollment comes back).
-export async function checkout(item: { courseId: string } | { bundleId: string }, method: PaymentMethod, couponCode?: string): Promise<Enrollment> {
+// `item` is a course, a bundle (which enrolls in each of its courses), a mock test or a test series.
+// The payment id comes back: unique per sale, so the ad platforms count the purchase once.
+export async function checkout(item: ProductRef, method: PaymentMethod, couponCode?: string): Promise<{ paymentId: string }> {
   const order = await http.post<RazorpayOrder>('/me/checkout', { ...item, method, couponCode });
   const result = await payWithRazorpay(order, method);
-  return http.post<Enrollment>('/me/checkout/verify', result);
+  return http.post<{ paymentId: string }>('/me/checkout/verify', result);
 }

@@ -17,7 +17,7 @@ import type { Caller } from './guard';
 export const BIN_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export type BinKind = 'course' | 'mockTest' | 'mockSection' | 'mockQuestion' | 'video' | 'videoCollection' | 'file' | 'fileCollection' | 'educator' | 'testimonial' | 'coupon' | 'campaign' | 'bundle';
+export type BinKind = 'course' | 'mockTest' | 'mockSection' | 'mockQuestion' | 'video' | 'videoCollection' | 'file' | 'fileCollection' | 'educator' | 'testimonial' | 'coupon' | 'campaign' | 'bundle' | 'testSeries';
 
 type Tx = Prisma.TransactionClient;
 type Row = Record<string, unknown>;
@@ -210,6 +210,16 @@ export async function binBundle(id: string, caller: Caller | null) {
   });
 }
 
+/** A test series. Its buyers lose the tests it gave until it's restored (their payments link back then). */
+export async function binTestSeries(id: string, caller: Caller | null) {
+  const series = await prisma.testSeries.findUniqueOrThrow({ where: { id } });
+  const payments = await prisma.payment.findMany({ where: { testSeriesId: id }, select: { id: true } });
+  return prisma.$transaction(async (tx) => {
+    await tx.testSeries.delete({ where: { id } });
+    return putInBin(tx, caller, { kind: 'testSeries', label: series.title, detail: 'Test series', snapshot: { series, paymentIds: payments.map((p) => p.id) } });
+  });
+}
+
 /** A campaign with its spend entries and visit counts. */
 export async function binCampaign(id: string, caller: Caller | null) {
   const campaign = await prisma.campaign.findUniqueOrThrow({ where: { id } });
@@ -340,6 +350,12 @@ const restorers: Record<BinKind, (s: Snapshot, tx: Tx) => Promise<void>> = {
     if (await tx.bundle.findUnique({ where: { slug: bundle.slug }, select: { id: true } })) throw new ApiError(409, `Another bundle now uses the URL ${bundle.slug}`);
     await tx.bundle.create({ data: bundle as unknown as Prisma.BundleCreateInput });
     await tx.payment.updateMany({ where: { id: { in: s.paymentIds as string[] }, bundleId: null }, data: { bundleId: bundle.id } });
+  },
+  async testSeries(s, tx) {
+    const series = s.series as Row & { id: string; slug: string };
+    if (await tx.testSeries.findUnique({ where: { slug: series.slug }, select: { id: true } })) throw new ApiError(409, `Another test series now uses the URL ${series.slug}`);
+    await tx.testSeries.create({ data: fromSnapshot(series) as unknown as Prisma.TestSeriesUncheckedCreateInput });
+    await tx.payment.updateMany({ where: { id: { in: s.paymentIds as string[] }, testSeriesId: null }, data: { testSeriesId: series.id } });
   },
   async campaign(s, tx) {
     const campaign = s.campaign as Row & { id: string; slug: string; couponId: string | null };

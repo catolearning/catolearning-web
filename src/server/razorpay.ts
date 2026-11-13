@@ -5,7 +5,7 @@ import { validatePaymentVerification, validateWebhookSignature } from 'razorpay/
 import { ApiError } from '@/api/errors';
 import type { PaymentMethod } from '@/features/enrollments/types';
 import { prisma } from './db';
-import { coursesGrantedBy } from './bundles';
+import { coursesGrantedBy, paymentGrantsSomething } from './bundles';
 import { syncReferralReward } from './coupons';
 import { sendReceipt } from './messaging';
 
@@ -90,7 +90,7 @@ function payerDetails(payment: Payments.RazorpayPayment) {
 // on the same Razorpay account) are rejected before anything is captured.
 export async function completeOrder(orderId: string, paymentId: string) {
   const existing = await prisma.payment.findUnique({ where: { razorpayOrderId: orderId } });
-  if (!existing?.studentId || !coursesGrantedBy(existing).length) throw new ApiError(404, 'Order not found');
+  if (!existing?.studentId || !paymentGrantsSomething(existing)) throw new ApiError(404, 'Order not found');
   if (existing.status === 'refunded') throw new ApiError(409, 'This payment was refunded');
   const payer = existing.status === 'paid' ? undefined : payerDetails(await ensureCaptured(orderId, paymentId));
   const enrollment = await fulfilOrder(orderId, paymentId, payer);
@@ -102,8 +102,8 @@ export async function completeOrder(orderId: string, paymentId: string) {
 async function fulfilOrder(orderId: string, paymentId: string, payer?: ReturnType<typeof payerDetails>) {
   return prisma.$transaction(async (tx) => {
     const payment = await tx.payment.findUnique({ where: { razorpayOrderId: orderId } });
-    const courseIds = payment ? coursesGrantedBy(payment) : [];
-    if (!payment?.studentId || !courseIds.length) throw new ApiError(404, 'Order not found');
+    if (!payment?.studentId || !paymentGrantsSomething(payment)) throw new ApiError(404, 'Order not found');
+    const courseIds = coursesGrantedBy(payment);
     const studentId = payment.studentId;
     if (payment.status !== 'paid') {
       await syncReferralReward(tx, { ...payment, status: 'paid' });
@@ -116,12 +116,12 @@ async function fulfilOrder(orderId: string, paymentId: string, payer?: ReturnTyp
         },
       });
     }
-    // A bundle enrolls the student in each of its courses; the first enrollment is returned.
-    const enrollments = [];
+    // A bundle enrolls the student in each of its courses. A test series needs no row:
+    // access to its tests follows the paid payment itself (mockTestAccess.ts).
     for (const courseId of courseIds) {
-      enrollments.push(await tx.enrollment.upsert({ where: { studentId_courseId: { studentId, courseId } }, create: { studentId, courseId }, update: {} }));
+      await tx.enrollment.upsert({ where: { studentId_courseId: { studentId, courseId } }, create: { studentId, courseId }, update: {} });
     }
-    return enrollments[0];
+    return { paymentId: payment.id };
   });
 }
 

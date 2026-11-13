@@ -207,7 +207,7 @@ function BundleDetails({ bundle }: { bundle: Bundle }) {
   const [showBuyBar, setShowBuyBar] = useState(false);
   const ownsAll = ownsWholeBundle(bundle);
   // A code from the link (?coupon=, or a friend's referral link) is checked on arrival; a typed one on Apply.
-  const couponState = useCouponFromLink(bundle._id, { enabled: !ownsAll, bundle: true });
+  const couponState = useCouponFromLink(bundle._id, { enabled: !ownsAll, kind: 'bundle' });
   const { coupon } = couponState;
 
   // For ads: a bundle page seen (does nothing without cookie consent).

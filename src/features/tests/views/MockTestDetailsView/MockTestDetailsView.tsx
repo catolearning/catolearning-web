@@ -7,11 +7,12 @@ import { useCourse } from '@/features/courses';
 import Leaderboard from '@/features/tests/components/Leaderboard';
 import { formatTimeTaken } from '@/features/tests/lib/examState';
 import { useMyAttempts } from '@/features/tests/queries/attempts';
-import { useMockTest } from '@/features/tests/queries/mockTests';
-import type { MockTestSummary } from '@/features/tests/types';
+import { useMockTest, useMockTestAccess, useTestSeriesList } from '@/features/tests/queries/mockTests';
+import { seriesPrice, seriesWithTest } from '@/features/tests/lib/series';
+import type { MockTestSummary, TestSeries } from '@/features/tests/types';
 import Button from '@/shared/ui/Button';
 import QueryState from '@/shared/ui/QueryState';
-import { formatDateTime, formatDurationShort } from '@/shared/lib/format';
+import { formatDateTime, formatDurationShort, formatPrice } from '@/shared/lib/format';
 import styles from './MockTestDetailsView.module.css';
 
 // "Part of <course>" under the description, when an admin linked one.
@@ -29,22 +30,49 @@ function LinkedCourse({ courseId, testSlug }: { courseId: string; testSlug: stri
   );
 }
 
+// The series a test is in, each a way to get it (a locked test) or more like it (a free one).
+function SeriesLinks({ series }: { series: TestSeries[] }) {
+  if (!series.length) return null;
+  return (
+    <ul className={styles.otherWays}>
+      {series.map((s) => (
+        <li key={s._id}>
+          {`Part of ${s.tests.length} tests in `}
+          <Link href={`/mock-tests/series/${s.slug}`} className={styles.courseLink}>
+            {s.title}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function StartPanel({ test }: { test: MockTestSummary }) {
   const router = useRouter();
   const { user, isReady } = useAuth();
   const { open: openSignIn } = useSignInModal();
   const attemptsQuery = useMyAttempts();
+  const access = useMockTestAccess();
+  const series = seriesWithTest(useTestSeriesList().data ?? [], test);
   const mine = (attemptsQuery.data ?? []).filter((a) => a.testId === test._id);
   const open = mine.find((a) => !a.submittedAt);
   const submitted = mine.filter((a) => a.submittedAt);
+  const locked = access.isLocked(test._id);
+  // A running attempt carries on even without access (e.g. after a refund); the server allows it too.
+  const mustBuy = locked && !open && !access.canTake(test._id);
+  // The cheapest series with it, offered when the test is locked.
+  const offer = [...series].sort((a, b) => seriesPrice(a) - seriesPrice(b))[0];
 
   // A running attempt goes straight back to the exam; a new one starts with the instructions page, like the real exam.
   const begin = () => {
+    if (mustBuy && offer) return router.push(`/mock-tests/series/${offer.slug}`);
     if (!user) return openSignIn();
     router.push(open ? `/test/${open._id}` : `/test/instructions/${test._id}`);
   };
 
-  const label = open ? 'Resume test' : submitted.length ? 'Take it again' : 'Start test';
+  const label = mustBuy ? 'View the test series' : !user ? 'Sign in to start' : open ? 'Resume test' : submitted.length ? 'Take it again' : 'Start test';
+  // The button waits for what the student owns, so it never flips from the series to Start.
+  const waiting = !isReady || access.isPending;
 
   return (
     <aside className={styles.startCard}>
@@ -62,16 +90,32 @@ function StartPanel({ test }: { test: MockTestSummary }) {
           <dd>{formatDurationShort(test.durationMinutes)}</dd>
         </div>
       </dl>
-      <Button fullWidth size="lg" onClick={begin} disabled={!isReady}>
-        {user ? label : 'Sign in to start'}
+      {/* The price line keeps its place whatever it says, so nothing shifts. */}
+      <p className={styles.price}>
+        {!locked ? (
+          series.length ? 'Free preview' : 'Free for signed-in students'
+        ) : access.owns(test._id) ? (
+          'Yours with your test series'
+        ) : offer ? (
+          <>
+            <span>{'In the series for '}</span>
+            <strong>{formatPrice(seriesPrice(offer))}</strong>
+          </>
+        ) : null}
+      </p>
+      <Button fullWidth size="lg" onClick={begin} disabled={waiting}>
+        {label}
       </Button>
       <p className={styles.startNote}>
-        {open
-          ? 'Your timer kept running while you were away.'
-          : submitted.length
-            ? 'Retakes are scored, but only your first attempt counts for the leaderboard.'
-            : 'The timer starts as soon as you begin and keeps running if you leave.'}
+        {mustBuy
+          ? `One payment unlocks all ${offer?.tests.length ?? ''} tests in the series, and the ones added later.`
+          : open
+            ? 'Your timer kept running while you were away.'
+            : submitted.length
+              ? 'Retakes are scored, but only your first attempt counts for the leaderboard.'
+              : 'The timer starts as soon as you begin and keeps running if you leave.'}
       </p>
+      <SeriesLinks series={series} />
     </aside>
   );
 }
@@ -126,13 +170,16 @@ function History({ testId, totalMarks }: { testId: string; totalMarks: number })
 // resume button, the student's past attempts and the leaderboard.
 export default function MockTestDetailsView({ slug }: { slug: string }) {
   const testQuery = useMockTest(slug);
+  // The start card names the series a test is in. Loaded with the test (public and cached),
+  // so the card has its full height from the first paint.
+  const seriesQuery = useTestSeriesList();
   const { user } = useAuth();
   const instructionsFor = (test: MockTestSummary) => test.instructions.split('\n').map((line) => line.replace(/^\s*[-•*\d.)]+\s*/, '').trim()).filter(Boolean);
 
   return (
     <div className={styles.page}>
       <div className={styles.backdrop} />
-      <QueryState queries={[testQuery]}>
+      <QueryState queries={[testQuery, seriesQuery]}>
         {(test) => (
           <>
             <Link href="/mock-tests" className={styles.back}>

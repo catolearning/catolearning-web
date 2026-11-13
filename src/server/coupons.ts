@@ -27,7 +27,7 @@ export const normalizeCode = (code: string | null | undefined) => (code ?? '').t
 type Priced = { listPrice: number; amount: number; coupon: Coupon | null };
 
 /** What's being bought: a course at its own price, or a bundle (at its price for this student). */
-export type PricedItem = { kind: 'course' | 'bundle'; id: string; listPrice: number };
+export type PricedItem = { kind: 'course' | 'bundle' | 'test series'; id: string; listPrice: number };
 export const courseItem = (course: { id: string; coursePrice: number; discount: number }): PricedItem => ({ kind: 'course', id: course.id, listPrice: discountedPrice(course) });
 
 export async function priceWithCoupon(
@@ -49,14 +49,15 @@ export async function priceWithCoupon(
   if (studentId && coupon.referrerId === studentId) throw new ApiError(400, 'Share your referral code with friends; it can’t be used on your own purchases');
   if (coupon.startsAt && coupon.startsAt > now) throw new ApiError(400, `${code} isn't active yet`);
   if (coupon.expiresAt && coupon.expiresAt < now) throw new ApiError(400, `${code} has expired`);
-  // A coupon's list can name courses and bundles; empty means everything.
+  // A coupon's list can name courses, bundles and test series; empty means everything.
   const courseIds = idList(coupon.courseIds);
   if (courseIds.length && !courseIds.includes(item.id)) throw new ApiError(400, `${code} doesn't apply to this ${item.kind}`);
 
   const [used, usedByStudent, boughtBefore] = await Promise.all([
     coupon.maxUses == null ? 0 : prisma.payment.count({ where: { couponId: coupon.id, status: 'paid' } }),
     coupon.perUserOnce && studentId ? prisma.payment.count({ where: { couponId: coupon.id, studentId, status: 'paid' } }) : 0,
-    coupon.referrerId && studentId ? prisma.payment.count({ where: { studentId, status: 'paid' } }) : 0,
+    // Only courses count: buying a test series doesn't use up a friend's referral discount.
+    coupon.referrerId && studentId ? prisma.payment.count({ where: { studentId, status: 'paid', OR: [{ courseId: { not: null } }, { bundleId: { not: null } }] } }) : 0,
   ]);
   if (boughtBefore) throw new ApiError(400, 'Referral codes are for a student’s first course');
   if (coupon.maxUses != null && used >= coupon.maxUses) throw new ApiError(400, `${code} has been fully used`);

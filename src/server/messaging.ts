@@ -4,6 +4,7 @@ import { ApiError } from '@/api/errors';
 import { formatCurrency } from '@/shared/lib/format';
 import type { MessageChannel, Prisma } from '@/generated/prisma/client';
 import { idList, prisma } from './db';
+import { ownedSeriesIds } from './mockTestAccess';
 import { emailReady, sendEmail, sendEmails, type Email } from './email';
 import { sendWhatsApp, whatsappReady } from './whatsapp';
 
@@ -33,20 +34,30 @@ function pageLink(path: string, channel: MessageChannel, medium: string, extra: 
 const courseLink = (slug: string, channel: MessageChannel, medium: string, extra: Record<string, string> = {}) =>
   pageLink(`/course/${slug}`, channel, medium, extra);
 
-// What a payment was for: a course, or a bundle (with the courses it gives).
-async function productOf(payment: { courseId: string | null; bundleId: string | null; bundleCourseIds?: Prisma.JsonValue | null }) {
+type ProductRef = { courseId: string | null; bundleId: string | null; testSeriesId?: string | null };
+type Product = { title: string; path: string; courseId: string | null; bundleId: string | null; courseIds: string[]; series?: { id: string; courseIds: Prisma.JsonValue } };
+
+// What a payment was for: a course, a bundle (with the courses it gives) or a test series.
+async function productOf(payment: ProductRef & { bundleCourseIds?: Prisma.JsonValue | null }): Promise<Product | null> {
   if (payment.courseId) {
     const course = await prisma.course.findUnique({ where: { id: payment.courseId }, select: { id: true, courseTitle: true, slug: true } });
     return course && { title: course.courseTitle, path: `/course/${course.slug}`, courseId: course.id, bundleId: null, courseIds: [course.id] };
+  }
+  if (payment.testSeriesId) {
+    const series = await prisma.testSeries.findUnique({ where: { id: payment.testSeriesId }, select: { id: true, title: true, slug: true, courseIds: true } });
+    return series && { title: series.title, path: `/mock-tests/series/${series.slug}`, courseId: null, bundleId: null, courseIds: [], series };
   }
   if (!payment.bundleId) return null;
   const bundle = await prisma.bundle.findUnique({ where: { id: payment.bundleId }, select: { id: true, title: true, slug: true, courseIds: true } });
   return bundle && { title: bundle.title, path: `/bundles/${bundle.slug}`, courseId: null, bundleId: bundle.id, courseIds: idList(bundle.courseIds) };
 }
 
-/** Whether the student already has every course a product gives. */
-const hasAll = async (studentId: string, courseIds: string[]) =>
-  (await prisma.enrollment.count({ where: { studentId, courseId: { in: courseIds } } })) === courseIds.length;
+/** Whether the student already has what a product gives (every course of it, or the series). */
+async function hasAll(studentId: string, product: Product) {
+  if (product.series) return (await ownedSeriesIds(studentId, [product.series])).size > 0;
+  return (await prisma.enrollment.count({ where: { studentId, courseId: { in: product.courseIds } } })) === product.courseIds.length;
+}
+const isTest = (product: Product) => Boolean(product.series);
 
 // ---- Unsubscribe ------------------------------------------------------------
 
@@ -120,19 +131,22 @@ export async function sendReceipt(paymentId: string) {
     const { student } = payment;
     const lines = [
       `Hi ${firstName(student.name)},`,
-      product.bundleId
-        ? `Thank you for enrolling in ${product.title}. Your payment went through and its ${product.courseIds.length} courses are ready in My Enrollments.`
-        : `Thank you for enrolling in ${product.title}. Your payment went through and the course is ready in My Enrollments.`,
+      product.series
+        ? `Thank you for buying ${product.title}. Your payment went through and every test in the series is ready to take.`
+        : product.bundleId
+          ? `Thank you for enrolling in ${product.title}. Your payment went through and its ${product.courseIds.length} courses are ready in My Enrollments.`
+          : `Thank you for enrolling in ${product.title}. Your payment went through and the course is ready in My Enrollments.`,
       `Amount paid: ${formatCurrency(payment.amount)}${payment.couponCode ? ` (coupon ${payment.couponCode})` : ''}`,
       `Payment ID: ${payment.razorpayPaymentId ?? payment.id}`,
       `Date: ${payment.createdAt.toLocaleDateString('en-IN')}`,
     ];
-    const href = `${siteUrl()}/my-enrollments`;
+    const href = isTest(product) ? `${siteUrl()}${product.path}` : `${siteUrl()}/my-enrollments`;
+    const label = isTest(product) ? 'Start practising' : 'Start learning';
     const result = await sendEmail({
       to: student.email,
       subject: `Your receipt for ${product.title}`,
-      html: emailHtml(lines.map(esc), { label: 'Start learning', href }),
-      text: `${lines.join('\n')}\n\nStart learning: ${href}`,
+      html: emailHtml(lines.map(esc), { label, href }),
+      text: `${lines.join('\n')}\n\n${label}: ${href}`,
     });
     await log([{ channel: 'email', kind: 'receipt', to: student.email, userId: student.id, paymentId, courseId: product.courseId, bundleId: product.bundleId, ...outcome(result) }]);
   } catch (error) {
@@ -142,7 +156,7 @@ export async function sendReceipt(paymentId: string) {
 
 // ---- Unfinished checkouts ---------------------------------------------------
 
-type Unpaid = { id: string; studentId: string; courseId: string | null; bundleId: string | null };
+type Unpaid = ProductRef & { id: string; studentId: string };
 
 async function remind(payment: Unpaid) {
   const [student, product] = await Promise.all([prisma.user.findUnique({ where: { id: payment.studentId } }), productOf(payment)]);
@@ -158,10 +172,10 @@ async function remind(payment: Unpaid) {
       `Still thinking about ${product.title}?`,
       [
         `Hi ${firstName(student.name)},`,
-        `You started enrolling in ${product.title} but the payment wasn't completed. If something went wrong at checkout, you can pick up where you left off.`,
-        `If you have a question about the ${product.bundleId ? 'courses' : 'course'}, just reply to this email.`,
+        `You started ${isTest(product) ? 'buying' : 'enrolling in'} ${product.title} but the payment wasn't completed. If something went wrong at checkout, you can pick up where you left off.`,
+        `If you have a question about the ${product.series ? 'test series' : product.bundleId ? 'courses' : 'course'}, just reply to this email.`,
       ],
-      { label: 'Finish enrolling', href: link('email') }
+      { label: isTest(product) ? 'Finish checkout' : 'Finish enrolling', href: link('email') }
     );
     rows.push({ channel: 'email', to: student.email, ...base, ...outcome(await sendEmail(email)) });
   }
@@ -175,11 +189,20 @@ async function remind(payment: Unpaid) {
   await log(rows);
 }
 
-/** Every unpaid try at the same course or bundle by this student. */
+/** Every unpaid try at the same course, bundle or test series by this student. */
 const sameProduct = (p: Unpaid) => ({
   studentId: p.studentId,
   status: { in: ['pending' as const, 'failed' as const] },
-  ...(p.bundleId ? { bundleId: p.bundleId } : { courseId: p.courseId }),
+  courseId: p.courseId,
+  bundleId: p.bundleId,
+  testSeriesId: p.testSeriesId ?? null,
+});
+const unpaidOf = (p: ProductRef & { id: string; studentId: string }): Unpaid => ({
+  id: p.id,
+  studentId: p.studentId,
+  courseId: p.courseId,
+  bundleId: p.bundleId,
+  testSeriesId: p.testSeriesId ?? null,
 });
 
 /** For the admin's "Send reminder" button: one unpaid checkout, now. */
@@ -190,8 +213,8 @@ export async function sendCheckoutReminder(paymentId: string) {
   if (payment.status !== 'pending' && payment.status !== 'failed') throw new ApiError(409, 'This checkout is no longer unpaid');
   if (!payment.student.marketingOptIn) throw new ApiError(400, "This student hasn't asked for updates. Contact them yourself instead.");
   if (!emailReady() && !whatsappReady('reminder')) throw new ApiError(503, 'Email and WhatsApp are not set up');
-  if (await hasAll(payment.studentId, product.courseIds)) throw new ApiError(409, 'The student has enrolled since');
-  const unpaid = { id: payment.id, studentId: payment.studentId, courseId: payment.courseId, bundleId: payment.bundleId };
+  if (await hasAll(payment.studentId, product)) throw new ApiError(409, 'The student has bought it since');
+  const unpaid = unpaidOf({ ...payment, studentId: payment.studentId });
   await prisma.payment.updateMany({ where: sameProduct(unpaid), data: { reminderSentAt: new Date() } });
   await remind(unpaid);
 }
@@ -212,20 +235,20 @@ export function sendRemindersSoon() {
         reminderSentAt: null,
         createdAt: { gte: new Date(now - REMIND_WITHIN), lte: new Date(now - REMIND_AFTER) },
         student: { marketingOptIn: true },
-        OR: [{ courseId: { not: null } }, { bundleId: { not: null } }],
+        OR: [{ courseId: { not: null } }, { bundleId: { not: null } }, { testSeriesId: { not: null } }],
       },
       orderBy: { createdAt: 'desc' },
       take: 25,
-      select: { id: true, studentId: true, courseId: true, bundleId: true, bundleCourseIds: true },
+      select: { id: true, studentId: true, courseId: true, bundleId: true, bundleCourseIds: true, testSeriesId: true },
     });
     for (const payment of due) {
       if (!payment.studentId) continue;
-      const unpaid = { id: payment.id, studentId: payment.studentId, courseId: payment.courseId, bundleId: payment.bundleId };
+      const unpaid = unpaidOf({ ...payment, studentId: payment.studentId });
       // Claims every unpaid row for this student and course (or bundle), so one reminder covers repeated tries.
       const claimed = await prisma.payment.updateMany({ where: { ...sameProduct(unpaid), reminderSentAt: null }, data: { reminderSentAt: new Date() } });
       if (!claimed.count) continue;
       const product = await productOf(payment);
-      if (!product || (await hasAll(payment.studentId, product.courseIds))) continue;
+      if (!product || (await hasAll(payment.studentId, product))) continue;
       await remind(unpaid);
     }
   })().catch((error) => console.error('checkout reminders failed', error));

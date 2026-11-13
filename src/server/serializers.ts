@@ -9,7 +9,7 @@ import type { Announcement, Testimonial } from '@/features/home/types';
 import type { Campaign, CampaignStats, Coupon } from '@/features/marketing/types';
 import type { BinEntry, BinKind } from '@/features/bin/types';
 import type { FileCollection, LibraryFile } from '@/features/files/types';
-import type { AdminAttempt, AdminQuestion, AttemptDetail, AttemptSummary, ExamQuestion, LeaderboardEntry, MockTestSummary, ReviewQuestion } from '@/features/tests/types';
+import type { AdminAttempt, AdminQuestion, AttemptDetail, AttemptSummary, ExamQuestion, LeaderboardEntry, MockTestSummary, ReviewQuestion, SeriesContentInput, SeriesSection, TestSeries } from '@/features/tests/types';
 import type { LogEntry } from '@/features/logs/types';
 import type { Admin, Educator, Student } from '@/features/people/types';
 import type { PersonSummary } from '@/shared/types';
@@ -173,7 +173,11 @@ export async function toEnrollments(rows: EnrollmentRow[]): Promise<Enrollment[]
 
 export const toEnrollment = async (row: EnrollmentRow) => (await toEnrollments([row]))[0];
 
-export const paymentInclude = { ...enrollmentInclude, bundle: { select: { id: true, title: true } } } satisfies Prisma.PaymentInclude;
+export const paymentInclude = {
+  ...enrollmentInclude,
+  bundle: { select: { id: true, title: true } },
+  testSeries: { select: { id: true, title: true } },
+} satisfies Prisma.PaymentInclude;
 
 export const toPayment = (row: Prisma.PaymentGetPayload<{ include: typeof paymentInclude }>): Payment => ({
   _id: row.id,
@@ -194,6 +198,8 @@ export const toPayment = (row: Prisma.PaymentGetPayload<{ include: typeof paymen
   course: courseSummary(row.course),
   bundleId: row.bundleId,
   bundle: row.bundle ? { _id: row.bundle.id, title: row.bundle.title } : null,
+  testSeriesId: row.testSeriesId,
+  testSeries: row.testSeries ? { _id: row.testSeries.id, title: row.testSeries.title } : null,
 });
 
 // uses and revenue come from paid payments (see couponStats in the coupons routes).
@@ -308,6 +314,7 @@ export const toMockTestSummary = (row: MockTestRow & { _count?: { attempts: numb
     createdAt: row.createdAt.toISOString(),
     courseId: row.courseId,
     couponCode: row.couponCode,
+    exam: row.exam,
     ...(withAdminFields && { attemptCount: row._count?.attempts ?? 0 }),
   };
 };
@@ -519,3 +526,51 @@ export const toBundle = (
   ownedCourseIds: pricing.ownedCourseIds,
   myPrice: pricing.price,
 });
+
+// ---- Test series --------------------------------------------------------------
+
+/** A series' stored content, read defensively (it's JSON). */
+export function seriesContentOf(value: Prisma.JsonValue): SeriesContentInput {
+  if (!Array.isArray(value)) return [];
+  return (value as unknown as SeriesContentInput).map((s) => ({
+    sectionId: String(s.sectionId),
+    title: String(s.title ?? ''),
+    subsections: (Array.isArray(s.subsections) ? s.subsections : []).map((sub) => ({
+      subsectionId: String(sub.subsectionId),
+      title: String(sub.title ?? ''),
+      items: (Array.isArray(sub.items) ? sub.items : []).map((i) => ({ testId: String(i.testId), isPreviewFree: Boolean(i.isPreviewFree) })),
+    })),
+  }));
+}
+
+/**
+ * `tests` holds the serialized tests the caller may see. The public gets only those (and no empty
+ * sub-sections or sections); admins get every item, with `test` absent for deleted ones.
+ */
+export function toTestSeries(row: Prisma.TestSeriesGetPayload<object>, tests: Map<string, MockTestSummary>, admin = false): TestSeries {
+  const content: SeriesSection[] = seriesContentOf(row.content)
+    .map((s) => ({
+      ...s,
+      subsections: s.subsections
+        .map((sub) => ({ ...sub, items: sub.items.map((i) => ({ ...i, test: tests.get(i.testId) })).filter((i) => admin || i.test) }))
+        .filter((sub) => admin || sub.items.length),
+    }))
+    .filter((s) => admin || s.subsections.length);
+  const seen = new Set<string>();
+  const ordered = content.flatMap((s) => s.subsections.flatMap((sub) => sub.items)).flatMap((i) => (i.test && !seen.has(i.testId) && seen.add(i.testId) ? [i.test] : []));
+  return {
+    _id: row.id,
+    title: row.title,
+    slug: row.slug,
+    description: row.description,
+    exam: row.exam,
+    thumbnail: row.thumbnail,
+    price: row.price,
+    discount: row.discount,
+    content,
+    tests: ordered,
+    courseIds: idList(row.courseIds),
+    isPublished: row.isPublished,
+    createdAt: row.createdAt.toISOString(),
+  };
+}

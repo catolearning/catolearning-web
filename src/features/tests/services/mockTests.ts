@@ -1,5 +1,18 @@
-import type { AdminAttempt, AdminMockTest, AdminQuestion, ImportResult, Leaderboard, MockTestInput, MockTestSummary, QuestionInput } from '@/features/tests/types';
+import type {
+  AdminAttempt,
+  AdminMockTest,
+  AdminQuestion,
+  ImportResult,
+  Leaderboard,
+  MockTestAccess,
+  MockTestInput,
+  MockTestSummary,
+  QuestionInput,
+  TestSeries,
+  TestSeriesInput,
+} from '@/features/tests/types';
 import { http } from '@/api/http';
+import type { BinReceipt } from '@/features/bin';
 
 export const listMockTests = () => http.get<MockTestSummary[]>('/mock-tests');
 
@@ -40,3 +53,17 @@ export const importQuestions = (testId: string, file: { csv: string } | { json: 
   http.post<ImportResult>(`/mock-tests/${testId}/questions/import`, file);
 
 export const getLeaderboard = (testId: string) => http.get<Leaderboard>(`/mock-tests/${testId}/leaderboard`);
+
+/** The signed-in student's paid tests and series (free tests aren't listed). */
+export const getMockTestAccess = () => http.get<MockTestAccess>('/me/mock-test-access');
+
+export const listTestSeries = () => http.get<TestSeries[]>('/test-series');
+
+/** By id or slug; null when it isn't published. */
+export const getTestSeries = (idOrSlug: string) => http.get<TestSeries | null>(`/test-series/${idOrSlug}`);
+
+export const createTestSeries = (input: TestSeriesInput) => http.post<TestSeries>('/test-series', input);
+
+export const updateTestSeries = (id: string, input: Partial<TestSeriesInput>) => http.patch<TestSeries>(`/test-series/${id}`, input);
+
+export const deleteTestSeries = (id: string) => http.delete<BinReceipt>(`/test-series/${id}`);

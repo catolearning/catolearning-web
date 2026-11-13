@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useBundles, useCourses, type Bundle, type Course } from '@/features/courses';
+import { useTestSeriesList, type TestSeries } from '@/features/tests';
 import { useUndoDelete } from '@/features/bin';
 import { useCoupons, useCreateCoupon, useDeleteCoupon, useUpdateCoupon } from '@/features/marketing/queries/coupons';
 import type { Coupon, CouponInput, CouponType } from '@/features/marketing/types';
@@ -50,9 +51,18 @@ const USED_FILTER: ListFilter<Coupon> = {
   test: (row, v) => (v === 'yes' ? row.uses > 0 : row.uses === 0),
 };
 
-// A coupon's list can name courses and bundles (a bundle's id), shown by title.
-const columnsFor = (courses: Course[], bundles: Bundle[]): Column<Coupon>[] => {
-  const titles = new Map([...courses.map((c) => [c._id, c.courseTitle] as const), ...bundles.map((b) => [b._id, `${b.title} (bundle)`] as const)]);
+type Product = { value: string; label: string };
+
+// Everything a coupon can be limited to: courses, bundles and test series.
+const productsOf = (courses: Course[], bundles: Bundle[], series: TestSeries[]): Product[] => [
+  ...courses.map((c) => ({ value: c._id, label: c.courseTitle })),
+  ...bundles.map((b) => ({ value: b._id, label: `${b.title} (bundle)` })),
+  ...series.map((s) => ({ value: s._id, label: `${s.title} (test series)` })),
+];
+
+// A coupon's list can name any of them by id, shown by title.
+const columnsFor = (products: Product[]): Column<Coupon>[] => {
+  const titles = new Map(products.map((p) => [p.value, p.label] as const));
   return [
     {
       key: 'code',
@@ -67,8 +77,8 @@ const columnsFor = (courses: Course[], bundles: Bundle[]): Column<Coupon>[] => {
     { key: 'value', label: 'Discount', render: (row) => <span className={styles.nowrap}>{discountLabel(row)}</span> },
     {
       key: 'courseIds',
-      label: 'Courses',
-      render: (row) => (row.courseIds.length ? row.courseIds.map((id) => titles.get(id) ?? 'Deleted course').join(', ') : 'All courses'),
+      label: 'For',
+      render: (row) => (row.courseIds.length ? row.courseIds.map((id) => titles.get(id) ?? 'Deleted item').join(', ') : 'Everything'),
     },
     { key: 'uses', label: 'Uses', render: (row) => <span className={styles.nowrap}>{row.maxUses == null ? row.uses : `${row.uses} / ${row.maxUses}`}</span> },
     { key: 'revenue', label: 'Revenue', render: (row) => <span className={styles.nowrap}>{formatCurrency(row.revenue)}</span> },
@@ -84,7 +94,7 @@ const columnsFor = (courses: Course[], bundles: Bundle[]): Column<Coupon>[] => {
   ];
 };
 
-const fieldsFor = (courses: Course[], bundles: Bundle[]): FieldSchema[] => [
+const fieldsFor = (products: Product[]): FieldSchema[] => [
   { key: 'code', label: 'Code (letters, numbers, - and _; students can type it in any case)', type: 'text', required: true },
   { key: 'label', label: 'Note for yourself (e.g. "YouTube – Paper 1 playlist")', type: 'text' },
   {
@@ -100,13 +110,9 @@ const fieldsFor = (courses: Course[], bundles: Bundle[]): FieldSchema[] => [
   { key: 'value', label: 'Discount (applied after the course’s own discount)', type: 'number', required: true },
   {
     key: 'courseId',
-    label: 'Course',
+    label: 'Works for',
     type: 'select',
-    options: [
-      { value: ALL_COURSES, label: 'All courses and bundles' },
-      ...courses.map((c) => ({ value: c._id, label: c.courseTitle })),
-      ...bundles.map((b) => ({ value: b._id, label: `${b.title} (bundle)` })),
-    ],
+    options: [{ value: ALL_COURSES, label: 'Every course, bundle and test series' }, ...products],
   },
   // A text field so blank can mean unlimited (number fields start at 0).
   { key: 'maxUses', label: 'Total uses allowed (blank for unlimited)', type: 'text' },
@@ -254,60 +260,62 @@ function CampaignCoupons() {
   const couponsQuery = useCoupons('campaign');
   const coursesQuery = useCourses();
   const bundlesQuery = useBundles();
+  const seriesQuery = useTestSeriesList();
   const createCoupon = useCreateCoupon();
   const updateCoupon = useUpdateCoupon();
   const deleteCoupon = useDeleteCoupon();
   const undoDelete = useUndoDelete();
 
   return (
-    <QueryState queries={[couponsQuery, coursesQuery, bundlesQuery]}>
-      {(coupons, courses, bundles) => (
-        <>
-          <p className={styles.intro}>
-            Share a code as a link and it&apos;s filled in at checkout: <code className={styles.code}>/course/&lt;course&gt;?coupon=CODE</code>. Uses and
-            revenue count paid payments only.
-          </p>
-          <CrudCollection
-            noun="Coupon"
-            rows={coupons}
-            columns={columnsFor(courses, bundles)}
-            fields={fieldsFor(courses, bundles)}
-            formValues={formValues}
-            searchKeys={['code', 'label']}
-            filters={[
-              STATUS_FILTER,
-              USED_FILTER,
-              {
-                id: 'course',
-                label: 'Any course',
-                options: [
-                  { value: '*', label: 'Works for every course' },
-                  ...optionsFrom(
-                    [...courses.map((c) => ({ value: c._id, label: c.courseTitle })), ...bundles.map((b) => ({ value: b._id, label: `${b.title} (bundle)` }))].filter((o) =>
-                      coupons.some((c) => c.courseIds.includes(o.value))
+    <QueryState queries={[couponsQuery, coursesQuery, bundlesQuery, seriesQuery]}>
+      {(coupons, courses, bundles, series) => {
+        const products = productsOf(courses, bundles, series);
+        return (
+          <>
+            <p className={styles.intro}>
+              Share a code as a link and it&apos;s filled in at checkout: <code className={styles.code}>/course/&lt;course&gt;?coupon=CODE</code>. Uses and
+              revenue count paid payments only.
+            </p>
+            <CrudCollection
+              noun="Coupon"
+              rows={coupons}
+              columns={columnsFor(products)}
+              fields={fieldsFor(products)}
+              formValues={formValues}
+              searchKeys={['code', 'label']}
+              filters={[
+                STATUS_FILTER,
+                USED_FILTER,
+                {
+                  id: 'course',
+                  label: 'Any course',
+                  options: [
+                    { value: '*', label: 'Works for every course' },
+                    ...optionsFrom(
+                      products.filter((o) => coupons.some((c) => c.courseIds.includes(o.value))),
+                      (o) => o
                     ),
-                    (o) => o
-                  ),
-                ],
-                test: (row, v) => (v === '*' ? !row.courseIds.length : row.courseIds.includes(v)),
-              },
-              { id: 'kind', label: 'Any discount', options: [{ value: 'percent', label: 'Percent off' }, { value: 'flat', label: 'Rupees off' }], test: (row, v) => row.kind === v },
-            ]}
-            searchPlaceholder="Search code or where it's given out…"
-            emptyLabel="No coupons yet. Add one to give students a discount code."
-            onCreate={(values) => createCoupon.mutateAsync(toInput(values, undefined))}
-            onUpdate={(id, values) => updateCoupon.mutateAsync({ id, input: toInput(values, coupons.find((c) => c._id === id)) })}
-            onDelete={(id) => deleteCoupon.mutateAsync(id)}
-            onDeleted={undoDelete}
-            deleteText={{
-              label: 'Delete',
-              title: 'Delete this coupon?',
-              message: 'It stops working at once and moves to the Bin for 7 days. Payments that used it keep the code.',
-              confirm: 'Delete',
-            }}
-          />
-        </>
-      )}
+                  ],
+                  test: (row, v) => (v === '*' ? !row.courseIds.length : row.courseIds.includes(v)),
+                },
+                { id: 'kind', label: 'Any discount', options: [{ value: 'percent', label: 'Percent off' }, { value: 'flat', label: 'Rupees off' }], test: (row, v) => row.kind === v },
+              ]}
+              searchPlaceholder="Search code or where it's given out…"
+              emptyLabel="No coupons yet. Add one to give students a discount code."
+              onCreate={(values) => createCoupon.mutateAsync(toInput(values, undefined))}
+              onUpdate={(id, values) => updateCoupon.mutateAsync({ id, input: toInput(values, coupons.find((c) => c._id === id)) })}
+              onDelete={(id) => deleteCoupon.mutateAsync(id)}
+              onDeleted={undoDelete}
+              deleteText={{
+                label: 'Delete',
+                title: 'Delete this coupon?',
+                message: 'It stops working at once and moves to the Bin for 7 days. Payments that used it keep the code.',
+                confirm: 'Delete',
+              }}
+            />
+          </>
+        );
+      }}
     </QueryState>
   );
 }

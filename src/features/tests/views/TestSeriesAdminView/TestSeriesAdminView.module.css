@@ -1,0 +1,29 @@
+.intro {
+  max-width: 720px;
+  margin-bottom: 16px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-500);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.link {
+  font-weight: 500;
+  color: var(--color-blue-600);
+  text-decoration: underline;
+}
+
+.secondary {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-gray-500);
+}
+
+.nowrap {
+  white-space: nowrap;
+}

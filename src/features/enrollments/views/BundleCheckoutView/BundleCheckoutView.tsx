@@ -43,7 +43,7 @@ function Checkout({ bundle, initialCoupon }: { bundle: Bundle; initialCoupon?: s
   const checkout = useCheckout();
   const [method, setMethod] = useState<PaymentMethod>('card');
   const ownsAll = bundle.ownedCourseIds.length >= bundle.courses.length;
-  const couponState = useCouponFromLink(bundle._id, { enabled: !ownsAll, linkCode: initialCoupon, bundle: true });
+  const couponState = useCouponFromLink(bundle._id, { enabled: !ownsAll, linkCode: initialCoupon, kind: 'bundle' });
   const { coupon } = couponState;
 
   // Nothing left to buy: back to their courses.
@@ -63,9 +63,9 @@ function Checkout({ bundle, initialCoupon }: { bundle: Bundle; initialCoupon?: s
     checkout.mutate(
       { item: { bundleId: bundle._id }, method, couponCode: coupon?.code },
       {
-        onSuccess: (enrollment) => {
+        onSuccess: ({ paymentId }) => {
           const price = coupon ? coupon.amount : bundle.myPrice;
-          track({ name: 'purchase', transactionId: enrollment._id, coupon: coupon?.code, item: { id: bundle._id, name: bundle.title, price } });
+          track({ name: 'purchase', transactionId: paymentId, coupon: coupon?.code, item: { id: bundle._id, name: bundle.title, price } });
           toast.success('Payment successful — you are enrolled in every course!');
           router.replace('/my-enrollments');
         },

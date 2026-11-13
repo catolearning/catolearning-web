@@ -42,13 +42,15 @@ export interface Payment {
   createdAt: ISODate;
   student: PersonSummary | null;
   course: CourseSummary | null;
-  /** A bundle purchase has a bundle instead of a course (courseId is then ''). */
+  /** A bundle or test series purchase has that instead of a course (courseId is then ''). */
   bundleId: Id | null;
   bundle: { _id: Id; title: string } | null;
+  testSeriesId: Id | null;
+  testSeries: { _id: Id; title: string } | null;
 }
 
-/** An admin's record: for a course or for a bundle. */
-export type PaymentInput = Pick<Payment, 'studentId' | 'amount' | 'status' | 'method'> & { courseId?: Id; bundleId?: Id };
+/** An admin's record: for a course, a bundle or a test series. */
+export type PaymentInput = Pick<Payment, 'studentId' | 'amount' | 'status' | 'method'> & { courseId?: Id; bundleId?: Id; testSeriesId?: Id };
 
 export interface CourseProgress {
   courseId: Id;

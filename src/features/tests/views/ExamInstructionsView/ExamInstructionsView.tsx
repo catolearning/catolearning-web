@@ -7,7 +7,8 @@ import NtaFrame from '@/features/tests/components/NtaFrame';
 import StatusChip from '@/features/tests/components/StatusChip';
 import { PALETTE_MEANINGS, STATUS_ORDER } from '@/features/tests/lib/examState';
 import { useMyAttempts, useStartAttempt } from '@/features/tests/queries/attempts';
-import { useMockTest } from '@/features/tests/queries/mockTests';
+import { useMockTest, useMockTestAccess } from '@/features/tests/queries/mockTests';
+import { ApiError } from '@/api/errors';
 import type { MockTestSummary } from '@/features/tests/types';
 import QueryState from '@/shared/ui/QueryState';
 import { useToast } from '@/shared/ui/Toast';
@@ -26,6 +27,7 @@ function Instructions({ test }: { test: MockTestSummary }) {
   const { open: openSignIn } = useSignInModal();
   const attemptsQuery = useMyAttempts();
   const start = useStartAttempt();
+  const access = useMockTestAccess();
   const [agreed, setAgreed] = useState(false);
   const running = attemptsQuery.data?.find((a) => a.testId === test._id && !a.submittedAt);
   const ownLines = test.instructions.split('\n').map((l) => l.replace(/^\s*[-•*\d.)]+\s*/, '').trim()).filter(Boolean);
@@ -34,11 +36,18 @@ function Instructions({ test }: { test: MockTestSummary }) {
   const proceed = async () => {
     if (!user) return openSignIn();
     if (running) return router.replace(`/test/${running._id}`);
+    // A test in a series the student doesn't have: to its page, which offers the series.
+    const toBuy = () => {
+      toast.info('This test is part of a test series. Get the series to take it.');
+      router.replace(`/mock-tests/${test.slug}`);
+    };
+    if (access.isSuccess && !access.canTake(test._id)) return toBuy();
     if (!agreed) return toast.warn('Please accept the declaration before you proceed.');
     try {
       const attempt = await start.mutateAsync(test._id);
       router.replace(`/test/${attempt._id}`);
     } catch (error) {
+      if (error instanceof ApiError && error.status === 402) return toBuy();
       toast.error(error instanceof Error ? error.message : "Couldn't start the test");
     }
   };

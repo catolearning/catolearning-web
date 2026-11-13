@@ -7,3 +7,5 @@ export { calculateCourseDuration, calculateNoOfLessons, calculateRating, discoun
 export { bundleMetadata, courseJsonLd, courseMetadata, fetchPublicBundle, fetchPublicCourse, jsonLdHtml } from './lib/courseSeo';
 export { default as BundleCard } from './components/BundleCard';
 export { useBundle, useBundles } from './queries/bundles';
+export { default as BuyBar } from './components/BuyBar';
+export { plainText, teaserOf } from './lib/courseText';

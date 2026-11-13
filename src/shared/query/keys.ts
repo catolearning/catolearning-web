@@ -69,6 +69,13 @@ export const keys = {
     leaderboard: (id: string, userId: string | undefined) => ['mockTests', 'leaderboard', id, userId] as const,
     /** Admin: everyone's attempts at one test. */
     attempts: (id: string) => ['mockTests', 'attempts', id] as const,
+    /** The paid tests and series the signed-in student can take. */
+    access: (userId: string | undefined) => ['mockTests', 'access', userId] as const,
+  },
+  testSeries: {
+    all: ['testSeries'] as const,
+    list: ['testSeries', 'list'] as const,
+    detail: (idOrSlug: string) => ['testSeries', 'detail', idOrSlug] as const,
   },
   attempts: {
     all: ['attempts'] as const,

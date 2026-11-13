@@ -1,3 +1,4 @@
+import type { ProductRef } from '@/features/marketing/types';
 import { useQuery } from '@tanstack/react-query';
 import * as couponsService from '@/features/marketing/services/coupons';
 import { useAuth } from '@/features/auth';
@@ -19,7 +20,7 @@ export const useDeleteCoupon = () => useApiMutation(couponsService.deleteCoupon,
 
 // Not cached: a code's validity depends on the moment and on other students' payments.
 export const usePreviewCoupon = () =>
-  useApiMutation(({ item, code }: { item: { courseId: string } | { bundleId: string }; code: string }) => couponsService.previewCoupon(item, code), []);
+  useApiMutation(({ item, code }: { item: ProductRef; code: string }) => couponsService.previewCoupon(item, code), []);
 
 export function useMyReferral() {
   const { user, role } = useAuth();

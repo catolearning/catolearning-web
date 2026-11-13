@@ -7,7 +7,7 @@ import { newSection } from '@/features/tests/lib/sections';
 import type { MockTestInput, MockTestSummary } from '@/features/tests/types';
 import type { Column } from '@/shared/data-table/CollectionTable';
 import CrudCollection from '@/shared/data-table/CrudCollection';
-import { dateFilter, type ListFilter } from '@/shared/data-table/FilterBar';
+import { dateFilter, optionsFrom, type ListFilter } from '@/shared/data-table/FilterBar';
 import type { FieldSchema, FormValues } from '@/shared/data-table/RecordDrawer';
 import Badge from '@/shared/ui/Badge';
 import QueryState from '@/shared/ui/QueryState';
@@ -33,6 +33,7 @@ const COLUMNS: Column<MockTestSummary>[] = [
       </Link>
     ),
   },
+  { key: 'exam', label: 'Exam', render: (row) => row.exam || '—' },
   { key: 'questions', label: 'Questions', render: (row) => `${row.questionCount} in ${row.sections.length} section(s)` },
   { key: 'marks', label: 'Marks', render: (row) => row.totalMarks },
   { key: 'duration', label: 'Duration', render: (row) => formatDurationShort(row.durationMinutes) },
@@ -57,6 +58,19 @@ const toInput = (values: FormValues): MockTestInput => ({
   description: String(values.description ?? ''),
   instructions: String(values.instructions ?? ''),
 });
+
+const filtersFor = (tests: MockTestSummary[]): ListFilter<MockTestSummary>[] => [
+  {
+    id: 'exam',
+    label: 'Any exam',
+    options: optionsFrom(
+      tests.filter((t) => t.exam),
+      (t) => ({ value: t.exam, label: t.exam })
+    ),
+    test: (row, v) => row.exam === v,
+  },
+  ...TEST_FILTERS,
+];
 
 const TEST_FILTERS: ListFilter<MockTestSummary>[] = [
   {
@@ -96,8 +110,8 @@ export default function MockTestsAdminView() {
           rows={tests}
           columns={COLUMNS}
           fields={FIELDS}
-          searchKeys={['title', 'slug']}
-          filters={TEST_FILTERS}
+          searchKeys={['title', 'slug', 'exam']}
+          filters={filtersFor(tests)}
           searchPlaceholder="Search tests…"
           emptyLabel="No mock tests yet. Create one, then add its questions."
           // A new test opens straight in the editor, with one section to fill.

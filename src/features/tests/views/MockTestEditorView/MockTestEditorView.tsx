@@ -10,9 +10,12 @@ import { hasMarkup } from '@/features/tests/components/RichText';
 import { OPTION_LETTERS } from '@/features/tests/lib/sections';
 import FilterBar, { useListSearch, type ListFilter } from '@/shared/data-table/FilterBar';
 import SectionsEditor from '@/features/tests/components/SectionsEditor';
+import { seriesItems } from '@/features/tests/lib/series';
 import {
   useAdminMockTest,
   useDeleteMockTest,
+  useMockTests,
+  useTestSeriesList,
   useDeleteQuestion,
   useImportQuestions,
   useReorderQuestions,
@@ -78,6 +81,56 @@ function DetailsForm({ test, onSave, isSaving }: { test: AdminMockTest; onSave: 
         <div className={styles.formActions}>
           <Button type="submit" size="sm" disabled={isSaving}>
             {isSaving ? 'Saving…' : 'Save details'}
+          </Button>
+        </div>
+      )}
+    </form>
+  );
+}
+
+// The exam it's grouped under on the mock tests page, and the series it's sold in (set up under Test Series).
+function ExamForm({ test, onSave, isSaving }: { test: AdminMockTest; onSave: (input: Partial<MockTestInput>) => Promise<unknown>; isSaving: boolean }) {
+  const exams = [...new Set((useMockTests().data ?? []).map((t) => t.exam).filter(Boolean))].sort();
+  const series = (useTestSeriesList().data ?? []).filter((s) => seriesItems(s.content).some((i) => i.testId === test._id));
+  const [exam, setExam] = useState(test.exam);
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    onSave({ exam: exam.trim() });
+  };
+  return (
+    <form onSubmit={submit} className={styles.details}>
+      <FormField label="Exam" htmlFor="t-exam" hint="Tests are grouped by this on the mock tests page.">
+        <Input id="t-exam" list="t-exams" value={exam} onChange={(e) => setExam(e.target.value)} maxLength={80} placeholder="e.g. UGC NET Economics" />
+        <datalist id="t-exams">
+          {exams.map((x) => (
+            <option key={x} value={x} />
+          ))}
+        </datalist>
+      </FormField>
+      <div>
+        <p className={styles.legend}>Test series</p>
+        {series.length ? (
+          <ul className={styles.seriesList}>
+            {series.map((s) => {
+              const free = seriesItems(s.content).some((i) => i.testId === test._id && i.isPreviewFree);
+              return (
+                <li key={s._id}>
+                  <Link href={`/admin/test-series/${s._id}`} className={styles.seriesLink}>
+                    {s.title}
+                  </Link>
+                  {` · ${s.isPublished ? 'published' : 'draft'}${free ? ' · free preview' : ''}`}
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className={styles.legendHint}>In no series, so it&apos;s free for every signed-in student. Add it to a series under Test Series to sell it.</p>
+        )}
+      </div>
+      {exam.trim() !== test.exam && (
+        <div className={styles.formActions}>
+          <Button type="submit" size="sm" disabled={isSaving}>
+            {isSaving ? 'Saving…' : 'Save'}
           </Button>
         </div>
       )}
@@ -259,6 +312,11 @@ function Editor({ test }: { test: AdminMockTest }) {
       <Card padding="md">
         <h2 className={styles.cardTitle}>Details</h2>
         <DetailsForm key={`${test.title}|${test.durationMinutes}|${test.description}|${test.instructions}`} test={test} onSave={saveTest} isSaving={updateTest.isPending} />
+      </Card>
+
+      <Card padding="md">
+        <h2 className={styles.cardTitle}>Exam and series</h2>
+        <ExamForm key={test.exam} test={test} onSave={saveTest} isSaving={updateTest.isPending} />
       </Card>
 
       <Card padding="md">

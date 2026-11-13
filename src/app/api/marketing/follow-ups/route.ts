@@ -3,10 +3,11 @@ import type { FollowUp, FollowUpList } from '@/features/marketing/types';
 import { idList, prisma } from '@/server/db';
 import { route, searchParams } from '@/server/guard';
 import { channelStatus } from '@/server/messaging';
+import { testsOwnedBy } from '@/server/mockTestAccess';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// Students who started paying for a course or bundle in the last ?days= (default 14) and
+// Students who started paying for a course, bundle or test series in the last ?days= (default 14) and
 // haven't got it: one row per student and course, the latest try first.
 export const GET = route(
   async (req): Promise<FollowUpList> => {
@@ -16,15 +17,19 @@ export const GET = route(
         status: { in: ['pending', 'failed'] },
         createdAt: { gte: new Date(Date.now() - days * DAY_MS) },
         studentId: { not: null },
-        OR: [{ courseId: { not: null } }, { bundleId: { not: null } }],
+        OR: [{ courseId: { not: null } }, { bundleId: { not: null } }, { testSeriesId: { not: null } }],
       },
       orderBy: { createdAt: 'desc' },
       include: {
         student: { select: { id: true, name: true, email: true, phone: true, marketingOptIn: true, enrollments: { select: { courseId: true } } } },
         course: { select: { id: true, courseTitle: true, slug: true } },
         bundle: { select: { id: true, title: true, slug: true, courseIds: true } },
+        testSeries: { select: { id: true, title: true, slug: true } },
       },
     });
+    // The series students who tried to buy one already have (bought since, or with a course).
+    const testBuyers = [...new Set(unpaid.filter((p) => p.testSeries).map((p) => p.studentId!))];
+    const testsOwned = new Map(await Promise.all(testBuyers.map(async (id) => [id, await testsOwnedBy(id)] as const)));
     // A phone number from an earlier Razorpay payment helps when the student never gave one.
     const studentIds = [...new Set(unpaid.map((p) => p.studentId!))];
     const contacts = await prisma.payment.findMany({
@@ -41,12 +46,16 @@ export const GET = route(
         ? { kind: 'course', _id: p.course.id, title: p.course.courseTitle, path: `/course/${p.course.slug}` }
         : p.bundle
           ? { kind: 'bundle', _id: p.bundle.id, title: p.bundle.title, path: `/bundles/${p.bundle.slug}` }
-          : null;
+          : p.testSeries
+            ? { kind: 'testSeries', _id: p.testSeries.id, title: p.testSeries.title, path: `/mock-tests/series/${p.testSeries.slug}` }
+            : null;
       if (!p.student || !product) continue;
-      // Gone from the list once they have it: the course, or every course in the bundle.
+      // Gone from the list once they have it: the course, every course in the bundle, or the series.
+      const tests = testsOwned.get(p.student.id);
+      if (p.testSeries && tests?.seriesIds.includes(p.testSeries.id)) continue;
       const owned = new Set(p.student.enrollments.map((e) => e.courseId));
-      const needs = p.course ? [p.course.id] : idList(p.bundle!.courseIds);
-      if (needs.every((id) => owned.has(id))) continue;
+      const needs = p.course ? [p.course.id] : p.bundle ? idList(p.bundle.courseIds) : [];
+      if (needs.length && needs.every((id) => owned.has(id))) continue;
       const key = `${p.studentId}:${product._id}`;
       const row = rows.get(key);
       if (row) {

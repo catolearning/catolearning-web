@@ -26,6 +26,8 @@ export interface MockTestSummary {
   /** The course offered on the result screen, and a coupon to link with it. */
   courseId: string | null;
   couponCode: string | null;
+  /** The exam it prepares for; the list page groups by it ('' = none). */
+  exam: string;
   /** Admins only: how many attempts students have made (in progress or submitted). */
   attemptCount?: number;
 }
@@ -55,6 +57,60 @@ export interface MockTestInput {
   isPublished?: boolean;
   courseId?: string | null;
   couponCode?: string | null;
+  exam?: string;
+}
+
+/** A test's place in a series. A free preview can be taken by anyone signed in, before buying. */
+export interface SeriesItem {
+  testId: string;
+  isPreviewFree: boolean;
+  /** The test itself, filled in by the API (absent when it was deleted, or for the public when unpublished). */
+  test?: MockTestSummary;
+}
+
+export interface SeriesSubsection {
+  subsectionId: string;
+  title: string;
+  items: SeriesItem[];
+}
+
+/** E.g. "Previous year papers", with sub-sections "2024", "2023". */
+export interface SeriesSection {
+  sectionId: string;
+  title: string;
+  subsections: SeriesSubsection[];
+}
+
+/** Mock tests sold together like a course: sections, sub-sections, tests. */
+export interface TestSeries {
+  _id: string;
+  title: string;
+  slug: string;
+  /** Sanitized HTML, like a course description. */
+  description: string;
+  exam: string;
+  thumbnail: string;
+  price: number;
+  discount: number;
+  content: SeriesSection[];
+  /** Every test in it, in order, once each (the public sees only published ones). */
+  tests: MockTestSummary[];
+  /** Courses whose students get the whole series. */
+  courseIds: string[];
+  isPublished: boolean;
+  createdAt: string;
+}
+
+/** What admins send: the content without the tests filled in. */
+export type SeriesContentInput = { sectionId: string; title: string; subsections: { subsectionId: string; title: string; items: { testId: string; isPreviewFree: boolean }[] }[] }[];
+
+export type TestSeriesInput = Pick<TestSeries, 'title' | 'price'> &
+  Partial<Pick<TestSeries, 'slug' | 'description' | 'exam' | 'thumbnail' | 'discount' | 'courseIds' | 'isPublished'>> & { content?: SeriesContentInput };
+
+/** The series the signed-in student has (bought, or with a course), and the locked tests those open. */
+export interface MockTestAccess {
+  testIds: string[];
+  seriesIds: string[];
 }
 
 export interface QuestionInput {

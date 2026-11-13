@@ -42,20 +42,20 @@ enum VideoStatus {
 
 // Everyone who signs in: students, and admins who run the platform.
 model User {
-  id            String    @id @default(cuid())
-  name          String?
-  email         String    @unique
-  emailVerified DateTime?
-  image         String?
-  role          Role      @default(student)
+  id               String    @id @default(cuid())
+  name             String?
+  email            String    @unique
+  emailVerified    DateTime?
+  image            String?
+  role             Role      @default(student)
   /// Where they came from before signing up ({ source, medium, campaign, ... } from the cl_src cookie).
-  signupSource  Json?
+  signupSource     Json?
   /// Mobile number for WhatsApp updates, as the student typed it (digits, optional +country code).
   phone            String?
   /// Opted in to reminders and new-course updates by email and WhatsApp (receipts are always sent).
   marketingOptIn   Boolean   @default(false)
   marketingOptInAt DateTime?
-  createdAt     DateTime  @default(now())
+  createdAt        DateTime  @default(now())
 
   accounts    Account[]
   sessions    Session[]
@@ -223,7 +223,12 @@ model Payment {
   courseId  String?
   course    Course? @relation(fields: [courseId], references: [id], onDelete: SetNull)
 
+  // A test series (every test it lists now or later), bought like a course.
+  testSeriesId String?
+  testSeries   TestSeries? @relation(fields: [testSeriesId], references: [id], onDelete: SetNull)
+
   @@index([studentId, courseId])
+  @@index([studentId, testSeriesId])
   // The admin Payments page lists them by date.
   @@index([createdAt])
   @@index([couponId, status])
@@ -253,16 +258,16 @@ model Coupon {
   createdAt   DateTime   @default(now())
 
   /// A student's referral code: friends get a discount, the referrer a reward coupon per sale.
-  referrerId         String?   @unique
-  referrer           User?     @relation("ReferralCode", fields: [referrerId], references: [id], onDelete: Cascade)
+  referrerId         String? @unique
+  referrer           User?   @relation("ReferralCode", fields: [referrerId], references: [id], onDelete: Cascade)
   /// A personal coupon only this student can use (referral rewards).
   ownerId            String?
-  owner              User?     @relation("OwnedCoupons", fields: [ownerId], references: [id], onDelete: Cascade)
+  owner              User?   @relation("OwnedCoupons", fields: [ownerId], references: [id], onDelete: Cascade)
   /// The referred sale a reward was issued for, so it's issued once.
-  rewardForPaymentId String?   @unique
+  rewardForPaymentId String? @unique
 
   campaigns Campaign[]
-  payments Payment[]
+  payments  Payment[]
 
   @@index([ownerId])
 }
@@ -364,6 +369,8 @@ model MockTest {
   courseId        String?
   course          Course?  @relation(fields: [courseId], references: [id], onDelete: SetNull)
   couponCode      String?
+  /// The exam it prepares for ("UGC NET Economics – Paper 2"); the mock tests page groups by it.
+  exam            String   @default("")
 
   questions MockQuestion[]
   attempts  TestAttempt[]
@@ -572,4 +579,31 @@ model Announcement {
   href      String   @default("")
   active    Boolean  @default(false)
   updatedAt DateTime @updatedAt
+}
+
+/// Mock tests sold together like a course: sections (e.g. "Previous year papers") hold sub-sections
+/// (e.g. "2024") that list tests. Buyers can take every test it lists, including tests added later.
+/// While a series is published, its tests are locked to its buyers, except those marked free preview.
+model TestSeries {
+  id          String   @id @default(cuid())
+  title       String
+  /// The readable part of its URL (/mock-tests/series/<slug>).
+  slug        String   @unique
+  /// Rich text (sanitized HTML), like a course description.
+  description String   @default("")
+  /// The exam it prepares for; the mock tests page shows it with that exam's tests.
+  exam        String   @default("")
+  /// An uploaded image, shown on its card and page like a course thumbnail.
+  thumbnail   String   @default("")
+  price       Float
+  /// Percent off the price, as on courses.
+  discount    Float    @default(0)
+  /// [{ sectionId, title, subsections: [{ subsectionId, title, items: [{ testId, isPreviewFree }] }] }]
+  content     Json     @default("[]")
+  /// Courses whose students get the whole series (ids, read with idList).
+  courseIds   Json     @default("[]")
+  isPublished Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  payments Payment[]
 }

@@ -12,6 +12,9 @@ import Select from '@/shared/ui/Select';
 import { useToast } from '@/shared/ui/Toast';
 import styles from './FollowUpsView.module.css';
 
+const KIND_NOTE = { course: '', bundle: ' (bundle)', testSeries: ' (test series)' } as const;
+const productLabel = (p: FollowUp['product']) => `${p.title}${KIND_NOTE[p.kind]}`;
+
 const PERIODS = [
   { value: '7', label: 'Last 7 days' },
   { value: '14', label: 'Last 14 days' },
@@ -78,7 +81,7 @@ const columnsFor = (channels: MessageChannels): Column<Row>[] => [
     label: 'Course',
     render: (row) => (
       <span className={styles.stack}>
-        <span>{row.product.kind === 'bundle' ? `${row.product.title} (bundle)` : row.product.title}</span>
+        <span>{productLabel(row.product)}</span>
         <span className={styles.secondary}>{`${formatCurrency(row.amount)}${row.couponCode ? ` with ${row.couponCode}` : ''}`}</span>
       </span>
     ),
@@ -117,7 +120,7 @@ export default function FollowUpsView() {
     <div className={styles.page}>
       <div className={styles.toolbar}>
         <p className={styles.intro}>
-          Students who started paying for a course or bundle and didn&apos;t finish. Students who opted in to updates also get one reminder automatically, an hour after leaving.
+          Students who started paying for a course, bundle or test series and didn&apos;t finish. Students who opted in to updates also get one reminder automatically, an hour after leaving.
         </p>
         <label htmlFor="follow-up-period" className="sr-only">
           Period
@@ -145,7 +148,7 @@ export default function FollowUpsView() {
                 {
                   id: 'course',
                   label: 'Any course',
-                  options: optionsFrom(followUps, (f) => ({ value: f.product._id, label: f.product.kind === 'bundle' ? `${f.product.title} (bundle)` : f.product.title })),
+                  options: optionsFrom(followUps, (f) => ({ value: f.product._id, label: productLabel(f.product) })),
                   test: (row, v) => row.product._id === v,
                 },
                 {

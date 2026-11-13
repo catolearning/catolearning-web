@@ -1,6 +1,7 @@
 import { ApiError } from '@/api/errors';
 import { prisma } from '@/server/db';
 import { parseBody, route } from '@/server/guard';
+import { assertCanTakeTest } from '@/server/mockTestAccess';
 import { cachedMockTest, rememberAttempt } from '@/server/mockTestCache';
 import { closeExpiredAttempts, orderQuestions, sectionList, totalMarks } from '@/server/mockTests';
 import { attemptStart } from '@/server/schemas';
@@ -29,6 +30,9 @@ export const POST = route(async (req, { caller }) => {
   if (open) return toAttemptDetail(open.id);
   const test = await cachedMockTest(testId);
   if (!test?.isPublished) throw new ApiError(404, 'Mock test not found');
+  // A test in a published series needs that series (bought, or with a course). Only new attempts
+  // are checked: a running one carries on (refunded or not) and saves never query this.
+  await assertCanTakeTest(caller!, test.id);
   if (!orderQuestions(test.questions, sectionList(test.sections)).length) throw new ApiError(409, 'This test has no questions yet');
   const startedAt = new Date();
   const row = await prisma.testAttempt.create({

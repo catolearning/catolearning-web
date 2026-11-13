@@ -1,11 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth';
 import * as service from '@/features/tests/services/mockTests';
-import type { AdminMockTest, MockTestInput, QuestionInput } from '@/features/tests/types';
+import type { AdminMockTest, MockTestInput, QuestionInput, TestSeriesInput } from '@/features/tests/types';
+import { lockedTests } from '@/features/tests/lib/series';
+import { useMemo } from 'react';
 import { keys } from '@/shared/query/keys';
 import { useApiMutation } from '@/shared/query/useApiMutation';
 
-const AFFECTED = [keys.mockTests.all];
+// Series list their tests, so a test edit changes them too.
+const AFFECTED = [keys.mockTests.all, keys.testSeries.all];
 
 export const useMockTests = () => useQuery({ queryKey: keys.mockTests.list, queryFn: service.listMockTests });
 
@@ -74,3 +77,53 @@ export function useReorderQuestions(testId: string) {
 
 export const useImportQuestions = () =>
   useApiMutation(({ testId, file }: { testId: string; file: { csv: string } | { json: string } }) => service.importQuestions(testId, file), AFFECTED);
+
+// ---- Test series and access ------------------------------------------------
+
+/**
+ * What the user may take, worked out like the server does (mockTestAccess.ts): a test in a
+ * published series is locked unless it's a free preview there, or the student owns a series
+ * with it (bought, or with a course). Admins take everything.
+ */
+export function useMockTestAccess() {
+  const { user, role } = useAuth();
+  const seriesQuery = useTestSeriesList();
+  const query = useQuery({ queryKey: keys.mockTests.access(user?._id), queryFn: service.getMockTestAccess, enabled: role === 'student' });
+  const locked = useMemo(() => lockedTests(seriesQuery.data ?? []), [seriesQuery.data]);
+  const testIds = new Set(query.data?.testIds);
+  const seriesIds = new Set(query.data?.seriesIds);
+  const isAdmin = role === 'admin';
+  return {
+    /** Until both are known, pages show nothing that could flip (Buy ↔ Start). */
+    isPending: seriesQuery.isPending || (role === 'student' && query.isPending),
+    isSuccess: seriesQuery.isSuccess && (role !== 'student' || query.isSuccess),
+    /** In a published series and not a free preview: only the series' owners can take it. */
+    isLocked: (testId: string) => locked.has(testId),
+    /** Whether the user can start the test now. */
+    canTake: (testId: string) => isAdmin || !locked.has(testId) || testIds.has(testId),
+    /** A locked test the student has through a series. */
+    owns: (testId: string) => testIds.has(testId),
+    ownsSeries: (seriesId: string) => isAdmin || seriesIds.has(seriesId),
+  };
+}
+
+// Admins see drafts too, so the role is in the key.
+export function useTestSeriesList() {
+  const { role } = useAuth();
+  return useQuery({ queryKey: [...keys.testSeries.list, role], queryFn: service.listTestSeries });
+}
+
+export function useTestSeries(idOrSlug: string) {
+  const { role } = useAuth();
+  return useQuery({ queryKey: [...keys.testSeries.detail(idOrSlug), role], queryFn: () => service.getTestSeries(idOrSlug), enabled: Boolean(idOrSlug) });
+}
+
+const SERIES_AFFECTED = [keys.testSeries.all, keys.coupons.all];
+
+export const useCreateTestSeries = () => useApiMutation((input: TestSeriesInput) => service.createTestSeries(input), SERIES_AFFECTED);
+
+export const useUpdateTestSeries = () =>
+  useApiMutation(({ id, input }: { id: string; input: Partial<TestSeriesInput> }) => service.updateTestSeries(id, input), SERIES_AFFECTED);
+
+export const useDeleteTestSeries = () => useApiMutation((id: string) => service.deleteTestSeries(id), [...SERIES_AFFECTED, keys.bin.all]);
+

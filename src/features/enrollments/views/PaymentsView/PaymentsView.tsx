@@ -3,6 +3,7 @@
 import { useBundles, useCourses, type Bundle, type Course } from '@/features/courses';
 import { useCreatePayment, useDeletePayment, usePayments, useUpdatePayment } from '@/features/enrollments/queries/payments';
 import { useStudents, type Student } from '@/features/people';
+import { useTestSeriesList, type TestSeries } from '@/features/tests';
 import { formatCurrency, formatDate } from '@/shared/lib/format';
 import QueryState from '@/shared/ui/QueryState';
 import PaymentStatusBadge from '@/features/enrollments/components/PaymentStatusBadge';
@@ -45,7 +46,7 @@ const COLUMNS: Column<Payment>[] = [
   {
     key: 'course',
     label: 'Course',
-    render: (row) => (row.bundleId ? `${row.bundle?.title ?? 'Deleted bundle'} (bundle)` : (row.course?.courseTitle ?? 'Unknown course')),
+    render: (row) => productOf(row).label,
   },
   {
     key: 'amount',
@@ -72,12 +73,15 @@ const COLUMNS: Column<Payment>[] = [
   { key: 'createdAt', label: 'Date', render: (row) => formatDate(row.createdAt) },
 ];
 
-const productOf = (row: Payment) =>
-  row.bundleId ? { value: `${BUNDLE}${row.bundleId}`, label: `${row.bundle?.title ?? 'Deleted bundle'} (bundle)` } : { value: row.courseId, label: row.course?.courseTitle ?? 'Unknown course' };
+function productOf(row: Payment) {
+  if (row.bundleId) return { value: `${BUNDLE}${row.bundleId}`, label: `${row.bundle?.title ?? 'Deleted bundle'} (bundle)` };
+  if (row.testSeriesId) return { value: `${SERIES}${row.testSeriesId}`, label: `${row.testSeries?.title ?? 'Deleted test series'} (test series)` };
+  return { value: row.courseId, label: row.course?.courseTitle ?? 'Unknown course' };
+}
 
 const filtersFor = (payments: Payment[]): ListFilter<Payment>[] => [
   { id: 'status', label: 'Any status', options: STATUS_OPTIONS, test: (row, v) => row.status === v },
-  { id: 'course', label: 'All courses', options: optionsFrom(payments, productOf), test: (row, v) => productOf(row).value === v },
+  { id: 'course', label: 'Anything bought', options: optionsFrom(payments, productOf), test: (row, v) => productOf(row).value === v },
   { id: 'method', label: 'Any method', options: METHOD_OPTIONS, test: (row, v) => row.method === v },
   {
     id: 'coupon',
@@ -91,26 +95,37 @@ const filtersFor = (payments: Payment[]): ListFilter<Payment>[] => [
 const searchText = (row: Payment) =>
   [row.student?.name, row.payerContact, row.payerEmail, productOf(row).label, row.couponCode, row.razorpayPaymentId, row.paymentDetail, row.amount].join(' ');
 
-// A bundle is picked in the same list; its value is "bundle:<id>".
+// Bundles and test series are picked in the same list; their values are "bundle:<id>" and "series:<id>".
 const BUNDLE = 'bundle:';
+const SERIES = 'series:';
 
-const fieldsFor = (students: Student[], courses: Course[], bundles: Bundle[]): FieldSchema[] => [
+const fieldsFor = (students: Student[], courses: Course[], bundles: Bundle[], series: TestSeries[]): FieldSchema[] => [
   { key: 'studentId', label: 'Student', type: 'select', required: true, options: students.map((s) => ({ value: s._id, label: s.name })) },
   {
     key: 'courseId',
-    label: 'Course or bundle (a paid bundle enrolls the student in each of its courses)',
+    label: 'What was bought (a paid bundle enrolls the student in each of its courses; a paid test series unlocks its tests)',
     type: 'select',
     required: true,
-    options: [...courses.map((c) => ({ value: c._id, label: c.courseTitle })), ...bundles.map((b) => ({ value: `${BUNDLE}${b._id}`, label: `${b.title} (bundle)` }))],
+    options: [
+      ...courses.map((c) => ({ value: c._id, label: c.courseTitle })),
+      ...bundles.map((b) => ({ value: `${BUNDLE}${b._id}`, label: `${b.title} (bundle)` })),
+      ...series.map((s) => ({ value: `${SERIES}${s._id}`, label: `${s.title} (test series)` })),
+    ],
   },
   { key: 'amount', label: 'Amount', type: 'number', required: true },
   { key: 'status', label: 'Status', type: 'select', required: true, options: STATUS_OPTIONS },
   { key: 'method', label: 'Method', type: 'select', required: true, options: METHOD_OPTIONS },
 ];
 
+function productInput(value: string) {
+  if (value.startsWith(BUNDLE)) return { bundleId: value.slice(BUNDLE.length) };
+  if (value.startsWith(SERIES)) return { testSeriesId: value.slice(SERIES.length) };
+  return { courseId: value };
+}
+
 const toInput = (values: FormValues): PaymentInput => ({
   studentId: String(values.studentId),
-  ...(String(values.courseId).startsWith(BUNDLE) ? { bundleId: String(values.courseId).slice(BUNDLE.length) } : { courseId: String(values.courseId) }),
+  ...productInput(String(values.courseId)),
   amount: Number(values.amount),
   status: values.status as PaymentStatus,
   method: values.method as PaymentMethod,
@@ -121,19 +136,20 @@ export default function PaymentsView() {
   const studentsQuery = useStudents();
   const coursesQuery = useCourses();
   const bundlesQuery = useBundles();
+  const seriesQuery = useTestSeriesList();
   const createPayment = useCreatePayment();
   const updatePayment = useUpdatePayment();
   const deletePayment = useDeletePayment();
 
   return (
-    <QueryState queries={[paymentsQuery, studentsQuery, coursesQuery, bundlesQuery]}>
-      {(payments, students, courses, bundles) => (
+    <QueryState queries={[paymentsQuery, studentsQuery, coursesQuery, bundlesQuery, seriesQuery]}>
+      {(payments, students, courses, bundles, series) => (
         <CrudCollection
           noun="Payment"
           rows={payments}
           columns={COLUMNS}
-          fields={fieldsFor(students, courses, bundles)}
-          formValues={(p) => (p ? { courseId: p.bundleId ? `${BUNDLE}${p.bundleId}` : p.courseId } : {})}
+          fields={fieldsFor(students, courses, bundles, series)}
+          formValues={(p) => (p ? { courseId: productOf(p).value } : {})}
           searchText={searchText}
           filters={filtersFor(payments)}
           searchPlaceholder="Search student, phone, email, course, payment id…"

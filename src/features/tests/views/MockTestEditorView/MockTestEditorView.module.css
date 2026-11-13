@@ -136,3 +136,30 @@
 .add {
   margin-top: 8px;
 }
+
+
+.legend {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.legendHint {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-text-muted);
+}
+
+
+.seriesList {
+  margin-top: 4px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-muted);
+}
+
+.seriesLink {
+  color: var(--color-primary-text);
+  text-decoration: underline;
+}

@@ -14,6 +14,10 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 export const coursesGrantedBy = (payment: { courseId: string | null; bundleCourseIds?: Prisma.JsonValue | null }) =>
   payment.courseId ? [payment.courseId] : idList(payment.bundleCourseIds ?? []);
 
+/** Whether a payment is for something: courses (above) or a test series. */
+export const paymentGrantsSomething = (payment: { courseId: string | null; bundleCourseIds?: Prisma.JsonValue | null; testSeriesId?: string | null }) =>
+  Boolean(payment.testSeriesId || coursesGrantedBy(payment).length);
+
 export async function bundleCourses(bundle: Pick<Bundle, 'courseIds'>) {
   const ids = idList(bundle.courseIds);
   const rows = await prisma.course.findMany({ where: { id: { in: ids } } });
@@ -52,12 +56,17 @@ export async function buyableBundle(bundleId: string, studentId: string) {
 }
 
 /** An admin's payment record: the course, or the bundle with the courses it grants today. Empty when neither changes. */
-export async function paymentProduct(input: { courseId?: string; bundleId?: string }) {
+export async function paymentProduct(input: { courseId?: string; bundleId?: string; testSeriesId?: string }) {
+  const none = { courseId: null, bundleId: null, bundleCourseIds: Prisma.DbNull, testSeriesId: null };
   if (input.bundleId) {
     const bundle = await prisma.bundle.findUnique({ where: { id: input.bundleId } });
     if (!bundle) throw new ApiError(400, 'That bundle no longer exists');
-    return { courseId: null, bundleId: bundle.id, bundleCourseIds: idList(bundle.courseIds) };
+    return { ...none, bundleId: bundle.id, bundleCourseIds: idList(bundle.courseIds) };
   }
-  if (input.courseId) return { courseId: input.courseId, bundleId: null, bundleCourseIds: Prisma.DbNull };
+  if (input.testSeriesId) {
+    if (!(await prisma.testSeries.findUnique({ where: { id: input.testSeriesId }, select: { id: true } }))) throw new ApiError(400, 'That test series no longer exists');
+    return { ...none, testSeriesId: input.testSeriesId };
+  }
+  if (input.courseId) return { ...none, courseId: input.courseId };
   return {};
 }

@@ -279,30 +279,33 @@ export const ratingInput = z.object({ rating: z.number().int().min(1).max(5) });
 
 export const enrollmentInput = z.object({ studentId: z.string(), courseId: z.string() });
 
-// A payment is for a course or a bundle (one of the two).
+// A payment is for one thing: a course, a bundle, a mock test or a test series.
 const paymentFields = {
   studentId: z.string(),
   courseId: z.string().min(1).optional(),
   bundleId: z.string().min(1).optional(),
+  testSeriesId: z.string().min(1).optional(),
   amount: z.number().nonnegative(),
   status: z.enum(['paid', 'pending', 'refunded', 'failed']),
   method: z.enum(['card', 'upi', 'netbanking']),
 };
-const oneProduct = (p: { courseId?: string; bundleId?: string }) => !(p.courseId && p.bundleId);
-export const paymentInput = z
+const productCount = (p: { courseId?: string; bundleId?: string; testSeriesId?: string }) => [p.courseId, p.bundleId, p.testSeriesId].filter(Boolean).length;
+export const paymentInput = z.object(paymentFields).refine((p) => productCount(p) === 1, { message: 'Pick a course, bundle or test series' });
+export const paymentPatch = z
   .object(paymentFields)
-  .refine((p) => oneProduct(p) && Boolean(p.courseId || p.bundleId), { message: 'Pick a course or a bundle' });
-export const paymentPatch = z.object(paymentFields).partial().refine(oneProduct, { message: 'Pick a course or a bundle' });
+  .partial()
+  .refine((p) => productCount(p) <= 1, { message: 'Pick a course, bundle or test series' });
 
 // Several courses sold together. Publishing needs at least two published courses (checked in the route).
+const bundleSlug = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(80)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and single dashes in the URL');
 const bundleFields = {
   title: z.string().trim().min(1, 'Give the bundle a title').max(120),
-  slug: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .max(80)
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and single dashes in the URL'),
+  slug: bundleSlug,
   description: z.string().trim().max(2000),
   price: z.number().positive('The bundle needs a price').max(1e7),
   courseIds: z.array(z.string()).max(30),
@@ -315,6 +318,51 @@ export const bundleInput = z.object({
   isPublished: bundleFields.isPublished.default(false),
 });
 export const bundlePatch = z.object(bundleFields).partial();
+
+// Mock tests sold like a course: sections → sub-sections → tests. Tests added later reach past
+// buyers. Publishing needs a published test in it (checked in the route).
+const seriesTitle = z.string().trim().min(1, 'Give every section and sub-section a title').max(120);
+const seriesContent = z
+  .array(
+    z.object({
+      sectionId: z.string().min(1),
+      title: seriesTitle,
+      subsections: z
+        .array(
+          z.object({
+            subsectionId: z.string().min(1),
+            title: seriesTitle,
+            items: z.array(z.object({ testId: z.string().min(1), isPreviewFree: z.boolean() })).max(200),
+          })
+        )
+        .max(100),
+    })
+  )
+  .max(50);
+const testSeriesFields = {
+  title: z.string().trim().min(1, 'Give the series a title').max(120),
+  slug: bundleSlug,
+  description: z.string().max(20_000).transform(sanitizeDescription),
+  exam: z.string().trim().max(80),
+  thumbnail: imageSrc,
+  price: z.number().positive('The series needs a price').max(1e7),
+  discount: z.number().min(0).max(100),
+  content: seriesContent,
+  courseIds: z.array(z.string()).max(50),
+  isPublished: z.boolean(),
+};
+export const testSeriesInput = z.object({
+  ...testSeriesFields,
+  slug: testSeriesFields.slug.optional(),
+  description: testSeriesFields.description.default(''),
+  exam: testSeriesFields.exam.default(''),
+  thumbnail: testSeriesFields.thumbnail.default(''),
+  discount: testSeriesFields.discount.default(0),
+  content: testSeriesFields.content.default([]),
+  courseIds: testSeriesFields.courseIds.default([]),
+  isPublished: testSeriesFields.isPublished.default(false),
+});
+export const testSeriesPatch = z.object(testSeriesFields).partial();
 
 export const libraryInput = z.object({ name: z.string().trim().min(1) });
 export const libraryPatch = z.object({ name: z.string().trim().min(1), videoIds: z.array(z.string()) }).partial();
@@ -356,6 +404,7 @@ const mockTestFields = {
     .max(30)
     .transform((c) => c.toUpperCase() || null)
     .nullable(),
+  exam: z.string().trim().max(80),
 };
 // Publishing also needs questions; the route checks that against the database.
 export const mockTestInput = z.object({
@@ -366,6 +415,7 @@ export const mockTestInput = z.object({
   isPublished: mockTestFields.isPublished.default(false),
   courseId: mockTestFields.courseId.default(null),
   couponCode: mockTestFields.couponCode.default(null),
+  exam: mockTestFields.exam.default(''),
 });
 export const mockTestPatch = z.object(mockTestFields).partial();
 
