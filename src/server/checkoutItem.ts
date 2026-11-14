@@ -49,6 +49,7 @@ export async function pricedProduct(input: ProductInput, studentId: string | nul
   if (input.liveSeriesId) {
     const series = await prisma.liveSeries.findUnique({ where: { id: input.liveSeriesId, isPublished: true } });
     if (!series) throw new ApiError(404, 'Live test series not found');
+    if (series.price === 0) throw new ApiError(400, 'This live test series is free: just join its live tests');
     if (forCheckout && studentId && (await ownedLiveSeriesIds(studentId, [series])).size) throw new ApiError(409, 'You already have this live test series');
     return { item: { kind: 'live test series', id: series.id, listPrice: seriesPrice(series) }, title: series.title, grants: { ...NONE, liveSeriesId: series.id } };
   }

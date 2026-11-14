@@ -115,10 +115,10 @@ export async function listLiveTests(caller: Caller | null, onlyId?: string) {
   const { mockTestInclude, toLiveTest, toMockTestSummary } = await import('./serializers');
   const [testRows, seriesRows] = await Promise.all([
     prisma.mockTest.findMany({ where: { id: { in: [...new Set(rows.map((r) => r.testId))] } }, include: mockTestInclude }),
-    prisma.liveSeries.findMany({ where: { id: { in: [...new Set(rows.map((r) => r.liveSeriesId).filter((id) => id != null))] } }, select: { id: true, title: true, slug: true } }),
+    prisma.liveSeries.findMany({ where: { id: { in: [...new Set(rows.map((r) => r.liveSeriesId).filter((id) => id != null))] } }, select: { id: true, title: true, slug: true, price: true } }),
   ]);
   const tests = new Map(testRows.map((t) => [t.id, toMockTestSummary(t)]));
-  const seriesById = new Map(seriesRows.map((s) => [s.id, { _id: s.id, title: s.title, slug: s.slug }]));
+  const seriesById = new Map(seriesRows.map((s) => [s.id, { _id: s.id, title: s.title, slug: s.slug, isFree: s.price === 0 }]));
   // "Live test 3 of 10": numbered by start time among the series' live tests the caller can see.
   const all = onlyId ? (admin ? await prisma.liveTest.findMany({ orderBy: { startsAt: 'asc' } }) : await publicLiveTests()) : rows;
   const numberOf = (row: LiveTest) => {

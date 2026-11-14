@@ -21,7 +21,9 @@ const at = (iso: string) => new Date(iso).toLocaleString('en-IN', { weekday: 'sh
 export default function LiveSeriesCard({ series }: { series: LiveSeries }) {
   const now = useNow(1000);
   const access = useMockTestAccess();
-  const owned = access.isSuccess && access.ownsLiveSeries(series._id);
+  // A free live series (price 0) is everyone's: no price, just the action.
+  const free = series.price === 0;
+  const owned = free || (access.isSuccess && access.ownsLiveSeries(series._id));
   const ordered = series.lives;
   // The one to show: live now, else the next to start, else the last one (all done).
   const current = ordered.find((l) => liveStateOf(l, now) === 'open' || liveStateOf(l, now) === 'running') ?? ordered.find((l) => liveStateOf(l, now) === 'scheduled') ?? ordered.at(-1)!;
@@ -35,9 +37,9 @@ export default function LiveSeriesCard({ series }: { series: LiveSeries }) {
       <div className={cx(styles.top, state === 'open' && styles.topLive)}>
         <span className={cx(styles.state, live && styles.stateLive)}>
           {live && <span className={styles.dot} aria-hidden="true" />}
-          {live ? 'Live now' : state === 'scheduled' ? 'Live test series' : 'Series complete'}
+          {live ? 'Live now' : state === 'scheduled' ? (free ? 'Free live test series' : 'Live test series') : 'Series complete'}
         </span>
-        <p className={styles.when}>{state === 'ended' ? `All ${ordered.length} live tests done` : `Live test ${index + 1} of ${ordered.length} · ${at(current.startsAt)}`}</p>
+        <p className={styles.when}>{state === 'ended' ? ordered.length === 1 ? 'Its live test is done' : `All ${ordered.length} live tests done` : `Live test ${index + 1} of ${ordered.length} · ${at(current.startsAt)}`}</p>
         <p className={styles.count}>
           {state === 'scheduled'
             ? `Next in ${countdown(current.startsAt, now)}`
@@ -77,7 +79,7 @@ export default function LiveSeriesCard({ series }: { series: LiveSeries }) {
             <span />
           )}
           <span className={styles.more} aria-hidden="true">
-            {owned ? 'View schedule' : 'View live series'}
+            {free ? 'Free · view schedule' : owned ? 'View schedule' : 'View live series'}
           </span>
         </div>
       </div>

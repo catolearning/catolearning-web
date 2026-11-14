@@ -73,7 +73,7 @@ export default function LiveTestCard({ live }: { live: LiveTest }) {
           {`${live.test.questionCount} questions · ${live.test.totalMarks} marks · `}
           <IconClock className={styles.icon} />
           {formatDurationShort(live.test.durationMinutes)}
-          {!live.isFree && (live.series ? ' · For live series buyers' : ' · For series students')}
+          {!live.isFree && !live.series?.isFree && (live.series ? ' · For live series buyers' : ' · For series students')}
         </p>
         <div className={styles.footer}>
           {state === 'scheduled' ? (

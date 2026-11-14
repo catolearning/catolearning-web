@@ -25,7 +25,7 @@ export function lockedTests(series: Pick<TestSeries, 'isPublished' | 'content'>[
     for (const item of seriesItems(s.content)) (item.isPreviewFree ? free : listed).add(item.testId);
   }
   // A live test series' papers (the public list only has published live series' live tests).
-  for (const live of lives) if (live.series) listed.add(live.test._id);
+  for (const live of lives) if (live.series && !live.series.isFree) listed.add(live.test._id);
   return new Set([...listed].filter((id) => !free.has(id)));
 }
 

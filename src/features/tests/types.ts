@@ -280,7 +280,7 @@ export interface LiveTest {
   isFree: boolean;
   isPublished: boolean;
   /** The live test series it's part of, and its place there by start time ("Live test 3 of 10"). */
-  series: { _id: string; title: string; slug: string } | null;
+  series: { _id: string; title: string; slug: string; /** A free live series (price 0): open to everyone signed in. */ isFree: boolean } | null;
   number: { index: number; total: number } | null;
   test: Pick<MockTestSummary, '_id' | 'title' | 'slug' | 'questionCount' | 'totalMarks' | 'durationMinutes' | 'sections' | 'instructions'>;
   /** Admins only. */

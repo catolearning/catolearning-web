@@ -523,7 +523,8 @@ const liveSeriesFields = {
   description: testSeriesFields.description,
   exam: testSeriesFields.exam,
   thumbnail: testSeriesFields.thumbnail,
-  price: testSeriesFields.price,
+  // 0 makes it free for everyone signed in (no checkout).
+  price: z.number().min(0).max(1e7),
   discount: testSeriesFields.discount,
   courseIds: testSeriesFields.courseIds,
   isPublished: testSeriesFields.isPublished,

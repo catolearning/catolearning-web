@@ -52,19 +52,19 @@ const COLUMNS: Column<LiveSeries>[] = [
     label: 'Price',
     render: (row) => (
       <span className={styles.stack}>
-        <span className={styles.nowrap}>{formatCurrency(seriesPrice(row))}</span>
+        <span className={styles.nowrap}>{row.price === 0 ? 'Free' : formatCurrency(seriesPrice(row))}</span>
         {row.discount > 0 && <span className={styles.secondary}>{`${formatCurrency(row.price)} less ${row.discount}%`}</span>}
       </span>
     ),
   },
-  { key: 'buyers', label: 'Buyers', render: (row) => row.buyerCount ?? 0 },
+  { key: 'buyers', label: 'Buyers', render: (row) => (row.price === 0 ? '—' : (row.buyerCount ?? 0)) },
   { key: 'isPublished', label: 'Status', render: (row) => <Badge tone={row.isPublished ? 'success' : 'neutral'}>{row.isPublished ? 'Published' : 'Draft'}</Badge> },
 ];
 
 const fieldsFor = (courses: Course[], upload: (file: File) => Promise<string>): FieldSchema[] => [
   { key: 'title', label: 'Title (e.g. "UGC NET Economics – Live Test Series 2026")', type: 'text', required: true },
   { key: 'exam', label: 'Exam (groups it on the mock tests page, e.g. "UGC NET Economics")', type: 'text' },
-  { key: 'price', label: 'Price in ₹', type: 'number', required: true },
+  { key: 'price', label: 'Price in ₹ (0: free for every signed-in student, papers included)', type: 'number', required: true },
   { key: 'discount', label: 'Discount %', type: 'number' },
   { key: 'description', label: 'Description (what it covers, how often the live tests are; a blank line starts a new paragraph)', type: 'textarea' },
   { key: 'thumbnail', label: 'Thumbnail (16:9, 1280×720)', type: 'image', upload },

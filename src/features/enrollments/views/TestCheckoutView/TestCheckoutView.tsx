@@ -44,7 +44,7 @@ function LiveCheckout({ id, coupon }: { id: string; coupon?: string }) {
             kind="liveSeries"
             series={series}
             page={`/mock-tests/live-series/${series.slug}`}
-            owned={access.isSuccess && access.ownsLiveSeries(series._id)}
+            owned={series.price === 0 || (access.isSuccess && access.ownsLiveSeries(series._id))}
             initialCoupon={coupon}
             details={<LiveDetails series={series} />}
           />

@@ -28,16 +28,21 @@ export async function ownedSeriesIds(studentId: string, series: Pick<TestSeries,
   return owned;
 }
 
-/** Which of these live test series the student owns: a paid payment for it, or one of its courses. */
-export async function ownedLiveSeriesIds(studentId: string, series: Pick<LiveSeries, 'id' | 'courseIds'>[]) {
-  if (!series.length) return new Set<string>();
+/**
+ * Which of these live test series the student has: a free one (price 0, for everyone signed in),
+ * a paid payment for it, or one of its courses.
+ */
+export async function ownedLiveSeriesIds(studentId: string, series: Pick<LiveSeries, 'id' | 'courseIds' | 'price'>[]) {
+  const free = series.filter((s) => s.price === 0).map((s) => s.id);
+  series = series.filter((s) => s.price > 0);
+  if (!series.length) return new Set(free);
   const courseIds = [...new Set(series.flatMap(seriesCourseIds))];
   const [paid, enrolled] = await Promise.all([
     prisma.payment.findMany({ where: { studentId, status: 'paid', liveSeriesId: { in: series.map((s) => s.id) } }, select: { liveSeriesId: true } }),
     courseIds.length ? prisma.enrollment.findMany({ where: { studentId, courseId: { in: courseIds } }, select: { courseId: true } }) : [],
   ]);
   const courses = new Set(enrolled.map((e) => e.courseId));
-  const owned = new Set(paid.map((p) => p.liveSeriesId!));
+  const owned = new Set([...free, ...paid.map((p) => p.liveSeriesId!)]);
   for (const s of series) if (seriesCourseIds(s).some((id) => courses.has(id))) owned.add(s.id);
   return owned;
 }
@@ -53,7 +58,8 @@ export async function canTakeTest(caller: Caller, testId: string) {
       .map((i) => ({ series: s, free: i.isPreviewFree }))
   );
   const live = (await liveSeriesTests()).filter((l) => l.testIds.includes(testId)).map((l) => l.series);
-  if ((!placements.length && !live.length) || placements.some((p) => p.free)) return true;
+  // Papers of a free live series (price 0) are free once their live test is over, like the series.
+  if ((!placements.length && !live.length) || placements.some((p) => p.free) || (!placements.length && live.some((s) => s.price === 0))) return true;
   if (placements.length && (await ownedSeriesIds(caller.id, [...new Set(placements.map((p) => p.series))])).size) return true;
   return live.length > 0 && (await ownedLiveSeriesIds(caller.id, live)).size > 0;
 }

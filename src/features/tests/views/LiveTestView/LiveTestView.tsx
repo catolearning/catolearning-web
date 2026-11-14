@@ -28,7 +28,7 @@ function Live({ live }: { live: LiveTest }) {
   const access = useMockTestAccess();
   const join = () => (user ? router.push(`/test/instructions/${live.test._id}?live=${live._id}`) : openSignIn());
   // A live series' live test that isn't free: for its buyers. Once over, they can retake the paper.
-  const forBuyers = !live.isFree && live.series;
+  const forBuyers = !live.isFree && live.series && !live.series.isFree;
   const owns = Boolean(live.series && access.isSuccess && access.ownsLiveSeries(live.series._id));
   const getSeries = forBuyers && !owns && access.isSuccess && state !== 'ended' && (
     <Button href={`/mock-tests/live-series/${live.series!.slug}`}>{`Get ${live.series!.title}`}</Button>
@@ -73,7 +73,7 @@ function Live({ live }: { live: LiveTest }) {
           ) : state === 'open' ? (
             <Button onClick={join}>{user ? 'Join now' : 'Sign in to join'}</Button>
           ) : null}
-          {state === 'ended' && owns && (
+          {state === 'ended' && (owns || (user && live.series?.isFree)) && (
             <Button variant="secondary" href={`/test/instructions/${live.test._id}?live=${live._id}`}>
               Retake as practice
             </Button>
@@ -88,7 +88,7 @@ function Live({ live }: { live: LiveTest }) {
           <li>{`Entry closes at ${time(live.entryClosesAt)}, ${live.entryMinutes} minutes after the start. Join late and you lose the minutes you missed, as in the real exam.`}</li>
           <li>Your score and every answer explained show as soon as you submit. Your rank and the live rank list open for everyone when it ends.</li>
           <li>
-            {live.isFree ? (
+            {live.isFree || live.series?.isFree ? (
               'Free for every signed-in student.'
             ) : live.series ? (
               <>

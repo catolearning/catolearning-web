@@ -42,7 +42,7 @@ type Product = {
   bundleId: string | null;
   courseIds: string[];
   series?: { id: string; courseIds: Prisma.JsonValue };
-  liveSeries?: { id: string; courseIds: Prisma.JsonValue };
+  liveSeries?: { id: string; courseIds: Prisma.JsonValue; price: number };
 };
 
 // What a payment was for: a course, a bundle (with the courses it gives) or a test series.
@@ -56,7 +56,7 @@ async function productOf(payment: ProductRef & { bundleCourseIds?: Prisma.JsonVa
     return series && { title: series.title, path: `/mock-tests/series/${series.slug}`, courseId: null, bundleId: null, courseIds: [], series };
   }
   if (payment.liveSeriesId) {
-    const live = await prisma.liveSeries.findUnique({ where: { id: payment.liveSeriesId }, select: { id: true, title: true, slug: true, courseIds: true } });
+    const live = await prisma.liveSeries.findUnique({ where: { id: payment.liveSeriesId }, select: { id: true, title: true, slug: true, courseIds: true, price: true } });
     return live && { title: live.title, path: `/mock-tests/live-series/${live.slug}`, courseId: null, bundleId: null, courseIds: [], liveSeries: live };
   }
   if (!payment.bundleId) return null;

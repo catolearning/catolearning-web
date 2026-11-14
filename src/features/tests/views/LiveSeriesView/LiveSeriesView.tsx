@@ -42,6 +42,7 @@ interface CardProps {
 // The buying side, like a test series': price, one button, and what the live series honestly
 // includes, worked out from its own live tests.
 function PurchaseCard({ series, owned, onBuy, onGo, goLabel, ctaRef, coupon, couponField, includedWith }: CardProps) {
+  const isFreeSeries = series.price === 0;
   const price = coupon ? coupon.amount : seriesPrice(series);
   const percentOff = series.price ? Math.round((1 - price / series.price) * 100) : 0;
   const free = series.lives.filter((l) => l.isFree).length;
@@ -52,7 +53,7 @@ function PurchaseCard({ series, owned, onBuy, onGo, goLabel, ctaRef, coupon, cou
     'Your score and every answer explained when you submit; your rank when each live test ends',
     'An overall rank across the whole series',
     'Each paper to retake as practice once its live test has ended',
-    'Live tests added to the series later, at no extra cost',
+    isFreeSeries ? 'Live tests added to the series later' : 'Live tests added to the series later, at no extra cost',
   ].filter(Boolean) as string[];
 
   return (
@@ -70,7 +71,7 @@ function PurchaseCard({ series, owned, onBuy, onGo, goLabel, ctaRef, coupon, cou
         {owned ? (
           <p className={card.owned}>
             <IconCheck className={card.ownedIcon} />
-            {includedWith.length ? `Included with ${includedWith[0].title}.` : 'You have this live series.'}
+            {series.price === 0 ? 'Free for every signed-in student.' : includedWith.length ? `Included with ${includedWith[0].title}.` : 'You have this live series.'}
           </p>
         ) : (
           <div className={card.pricing}>
@@ -132,7 +133,9 @@ function Details({ series }: { series: LiveSeries }) {
   const access = useMockTestAccess();
   const attempts = useMyAttempts().data ?? [];
   const now = useNow(30_000);
-  const owned = access.ownsLiveSeries(series._id);
+  // A free live series (price 0) is everyone's: no price or checkout, just its live tests.
+  const free = series.price === 0;
+  const owned = free || access.ownsLiveSeries(series._id);
   const includedWith = (useCourses().data ?? []).filter((c) => series.courseIds.includes(c._id) && c.isPublished).map((c) => ({ title: c.courseTitle, slug: c.slug }));
   const ctaRef = useRef<HTMLButtonElement>(null);
   const [showBuyBar, setShowBuyBar] = useState(false);
@@ -177,7 +180,7 @@ function Details({ series }: { series: LiveSeries }) {
           <div className={header.badges}>
             <Badge tone="danger">Live test series</Badge>
             {series.exam && <Badge tone="neutral">{series.exam}</Badge>}
-            {owned && <Badge tone="success">You have this live series</Badge>}
+            {free ? <Badge tone="success">Free</Badge> : owned && <Badge tone="success">You have this live series</Badge>}
           </div>
           <h1 className={header.title}>{series.title}</h1>
           {series.description && <p className={header.subtitle}>{teaserOf(plainText(series.description))}</p>}
