@@ -3,16 +3,16 @@
 // the registered business exactly. Replace every value before going live.
 export const COMPANY = {
   brand: 'CatoLearning',
-  legalName: 'TODO: Registered business name',
-  address: 'TODO: Registered address, City, State, PIN',
-  email: 'TODO: support@your-domain.com',
-  phone: 'TODO: +91 00000 00000',
+  legalName: 'CatoLearning',
+  address: 'Kottayam, Kerala, India',
+  email: 'catolearning@gmail.com',
+  phone: '+91 62383 89813',
   // The WhatsApp Business number students can chat with: country code and number, digits only (e.g. 919876543210).
   // The site's chat button and the WhatsApp links appear once it's filled in.
   whatsapp: '916238389813',
   // Grievance officer, required by the IT Rules 2021 for Indian online businesses.
-  grievanceOfficer: 'TODO: Full name',
-  jurisdiction: 'TODO: City, State',
+  grievanceOfficer: 'Shony Dominic',
+  jurisdiction: 'Kottayam, Kerala',
   updated: '6 November 2026',
 };
 
