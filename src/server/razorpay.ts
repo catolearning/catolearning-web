@@ -25,13 +25,21 @@ const client = () => {
 // reports, so a payment can be traced to a student and course there.
 export async function createOrder(amountRupees: number, receipt: string, notes: Record<string, string>) {
   const { keyId } = config();
-  const order = await client().orders.create({
-    amount: Math.round(amountRupees * 100),
-    currency: 'INR',
-    receipt,
-    // Razorpay caps each note at 256 characters.
-    notes: Object.fromEntries(Object.entries(notes).map(([key, value]) => [key, value.slice(0, 256)])),
-  });
+  const order = await client()
+    .orders.create({
+      amount: Math.round(amountRupees * 100),
+      currency: 'INR',
+      receipt,
+      // Razorpay caps each note at 256 characters.
+      notes: Object.fromEntries(Object.entries(notes).map(([key, value]) => [key, value.slice(0, 256)])),
+    })
+    .catch((error: unknown) => {
+      // Razorpay rejects with a plain object ({ statusCode, error: { description } }), not an Error, which the
+      // request log showed as "[object Object]": keep its reason, and tell the student to try again.
+      const detail = (error as { error?: { description?: string } })?.error?.description ?? (error instanceof Error ? error.message : JSON.stringify(error));
+      console.error('Razorpay order failed:', detail);
+      throw new ApiError(502, `Couldn't start the payment (${detail}). Please try again in a minute.`);
+    });
   return { orderId: order.id, amount: Number(order.amount), currency: 'INR' as const, keyId };
 }
 
