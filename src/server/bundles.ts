@@ -15,8 +15,12 @@ export const coursesGrantedBy = (payment: { courseId: string | null; bundleCours
   payment.courseId ? [payment.courseId] : idList(payment.bundleCourseIds ?? []);
 
 /** Whether a payment is for something: courses (above) or a test series. */
-export const paymentGrantsSomething = (payment: { courseId: string | null; bundleCourseIds?: Prisma.JsonValue | null; testSeriesId?: string | null }) =>
-  Boolean(payment.testSeriesId || coursesGrantedBy(payment).length);
+export const paymentGrantsSomething = (payment: {
+  courseId: string | null;
+  bundleCourseIds?: Prisma.JsonValue | null;
+  testSeriesId?: string | null;
+  liveSeriesId?: string | null;
+}) => Boolean(payment.testSeriesId || payment.liveSeriesId || coursesGrantedBy(payment).length);
 
 export async function bundleCourses(bundle: Pick<Bundle, 'courseIds'>) {
   const ids = idList(bundle.courseIds);
@@ -56,8 +60,8 @@ export async function buyableBundle(bundleId: string, studentId: string) {
 }
 
 /** An admin's payment record: the course, or the bundle with the courses it grants today. Empty when neither changes. */
-export async function paymentProduct(input: { courseId?: string; bundleId?: string; testSeriesId?: string }) {
-  const none = { courseId: null, bundleId: null, bundleCourseIds: Prisma.DbNull, testSeriesId: null };
+export async function paymentProduct(input: { courseId?: string; bundleId?: string; testSeriesId?: string; liveSeriesId?: string }) {
+  const none = { courseId: null, bundleId: null, bundleCourseIds: Prisma.DbNull, testSeriesId: null, liveSeriesId: null };
   if (input.bundleId) {
     const bundle = await prisma.bundle.findUnique({ where: { id: input.bundleId } });
     if (!bundle) throw new ApiError(400, 'That bundle no longer exists');
@@ -66,6 +70,10 @@ export async function paymentProduct(input: { courseId?: string; bundleId?: stri
   if (input.testSeriesId) {
     if (!(await prisma.testSeries.findUnique({ where: { id: input.testSeriesId }, select: { id: true } }))) throw new ApiError(400, 'That test series no longer exists');
     return { ...none, testSeriesId: input.testSeriesId };
+  }
+  if (input.liveSeriesId) {
+    if (!(await prisma.liveSeries.findUnique({ where: { id: input.liveSeriesId }, select: { id: true } }))) throw new ApiError(400, 'That live test series no longer exists');
+    return { ...none, liveSeriesId: input.liveSeriesId };
   }
   if (input.courseId) return { ...none, courseId: input.courseId };
   return {};

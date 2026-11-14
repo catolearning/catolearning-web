@@ -4,7 +4,7 @@ import { ApiError } from '@/api/errors';
 import { formatCurrency } from '@/shared/lib/format';
 import type { MessageChannel, Prisma } from '@/generated/prisma/client';
 import { idList, prisma } from './db';
-import { ownedSeriesIds } from './mockTestAccess';
+import { ownedLiveSeriesIds, ownedSeriesIds } from './mockTestAccess';
 import { emailReady, sendEmail, sendEmails, type Email } from './email';
 import { sendWhatsApp, whatsappReady } from './whatsapp';
 
@@ -34,8 +34,16 @@ function pageLink(path: string, channel: MessageChannel, medium: string, extra: 
 const courseLink = (slug: string, channel: MessageChannel, medium: string, extra: Record<string, string> = {}) =>
   pageLink(`/course/${slug}`, channel, medium, extra);
 
-type ProductRef = { courseId: string | null; bundleId: string | null; testSeriesId?: string | null };
-type Product = { title: string; path: string; courseId: string | null; bundleId: string | null; courseIds: string[]; series?: { id: string; courseIds: Prisma.JsonValue } };
+type ProductRef = { courseId: string | null; bundleId: string | null; testSeriesId?: string | null; liveSeriesId?: string | null };
+type Product = {
+  title: string;
+  path: string;
+  courseId: string | null;
+  bundleId: string | null;
+  courseIds: string[];
+  series?: { id: string; courseIds: Prisma.JsonValue };
+  liveSeries?: { id: string; courseIds: Prisma.JsonValue };
+};
 
 // What a payment was for: a course, a bundle (with the courses it gives) or a test series.
 async function productOf(payment: ProductRef & { bundleCourseIds?: Prisma.JsonValue | null }): Promise<Product | null> {
@@ -47,6 +55,10 @@ async function productOf(payment: ProductRef & { bundleCourseIds?: Prisma.JsonVa
     const series = await prisma.testSeries.findUnique({ where: { id: payment.testSeriesId }, select: { id: true, title: true, slug: true, courseIds: true } });
     return series && { title: series.title, path: `/mock-tests/series/${series.slug}`, courseId: null, bundleId: null, courseIds: [], series };
   }
+  if (payment.liveSeriesId) {
+    const live = await prisma.liveSeries.findUnique({ where: { id: payment.liveSeriesId }, select: { id: true, title: true, slug: true, courseIds: true } });
+    return live && { title: live.title, path: `/mock-tests/live-series/${live.slug}`, courseId: null, bundleId: null, courseIds: [], liveSeries: live };
+  }
   if (!payment.bundleId) return null;
   const bundle = await prisma.bundle.findUnique({ where: { id: payment.bundleId }, select: { id: true, title: true, slug: true, courseIds: true } });
   return bundle && { title: bundle.title, path: `/bundles/${bundle.slug}`, courseId: null, bundleId: bundle.id, courseIds: idList(bundle.courseIds) };
@@ -55,9 +67,10 @@ async function productOf(payment: ProductRef & { bundleCourseIds?: Prisma.JsonVa
 /** Whether the student already has what a product gives (every course of it, or the series). */
 async function hasAll(studentId: string, product: Product) {
   if (product.series) return (await ownedSeriesIds(studentId, [product.series])).size > 0;
+  if (product.liveSeries) return (await ownedLiveSeriesIds(studentId, [product.liveSeries])).size > 0;
   return (await prisma.enrollment.count({ where: { studentId, courseId: { in: product.courseIds } } })) === product.courseIds.length;
 }
-const isTest = (product: Product) => Boolean(product.series);
+const isTest = (product: Product) => Boolean(product.series || product.liveSeries);
 
 // ---- Unsubscribe ------------------------------------------------------------
 
@@ -173,7 +186,7 @@ async function remind(payment: Unpaid) {
       [
         `Hi ${firstName(student.name)},`,
         `You started ${isTest(product) ? 'buying' : 'enrolling in'} ${product.title} but the payment wasn't completed. If something went wrong at checkout, you can pick up where you left off.`,
-        `If you have a question about the ${product.series ? 'test series' : product.bundleId ? 'courses' : 'course'}, just reply to this email.`,
+        `If you have a question about the ${product.liveSeries ? 'live test series' : product.series ? 'test series' : product.bundleId ? 'courses' : 'course'}, just reply to this email.`,
       ],
       { label: isTest(product) ? 'Finish checkout' : 'Finish enrolling', href: link('email') }
     );
@@ -196,6 +209,7 @@ const sameProduct = (p: Unpaid) => ({
   courseId: p.courseId,
   bundleId: p.bundleId,
   testSeriesId: p.testSeriesId ?? null,
+  liveSeriesId: p.liveSeriesId ?? null,
 });
 const unpaidOf = (p: ProductRef & { id: string; studentId: string }): Unpaid => ({
   id: p.id,
@@ -203,6 +217,7 @@ const unpaidOf = (p: ProductRef & { id: string; studentId: string }): Unpaid => 
   courseId: p.courseId,
   bundleId: p.bundleId,
   testSeriesId: p.testSeriesId ?? null,
+  liveSeriesId: p.liveSeriesId ?? null,
 });
 
 /** For the admin's "Send reminder" button: one unpaid checkout, now. */
@@ -235,11 +250,11 @@ export function sendRemindersSoon() {
         reminderSentAt: null,
         createdAt: { gte: new Date(now - REMIND_WITHIN), lte: new Date(now - REMIND_AFTER) },
         student: { marketingOptIn: true },
-        OR: [{ courseId: { not: null } }, { bundleId: { not: null } }, { testSeriesId: { not: null } }],
+        OR: [{ courseId: { not: null } }, { bundleId: { not: null } }, { testSeriesId: { not: null } }, { liveSeriesId: { not: null } }],
       },
       orderBy: { createdAt: 'desc' },
       take: 25,
-      select: { id: true, studentId: true, courseId: true, bundleId: true, bundleCourseIds: true, testSeriesId: true },
+      select: { id: true, studentId: true, courseId: true, bundleId: true, bundleCourseIds: true, testSeriesId: true, liveSeriesId: true },
     });
     for (const payment of due) {
       if (!payment.studentId) continue;
@@ -325,3 +340,44 @@ export const channelStatus = () => ({
   whatsappReminder: whatsappReady('reminder'),
   whatsappAnnouncement: whatsappReady('announcement'),
 });
+
+// ---- Live mock test reminders ----------------------------------------------------
+
+const LIVE_REMIND_BEFORE = 60 * 60 * 1000;
+const LIVE_CHECK_MS = 5 * 60 * 1000;
+let lastLiveCheck = 0;
+
+// Students who tapped "Remind me" get one email in the hour before a live test starts (they asked
+// for it, so it isn't marketing). Runs after requests at most every 5 minutes, so there's no cron.
+export function sendLiveRemindersSoon() {
+  const now = Date.now();
+  if (now - lastLiveCheck < LIVE_CHECK_MS || !emailReady()) return;
+  lastLiveCheck = now;
+  void (async () => {
+    const lives = await prisma.liveTest.findMany({ where: { isPublished: true, startsAt: { gt: new Date(now), lte: new Date(now + LIVE_REMIND_BEFORE) } } });
+    for (const live of lives) {
+      const due = await prisma.liveRegistration.findMany({ where: { liveTestId: live.id, reminderSentAt: null }, include: { user: true }, take: 500 });
+      if (!due.length) continue;
+      // Claimed first, so two servers or overlapping runs can't both send.
+      await prisma.liveRegistration.updateMany({ where: { id: { in: due.map((d) => d.id) }, reminderSentAt: null }, data: { reminderSentAt: new Date() } });
+      const when = live.startsAt.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
+      const href = pageLink(`/mock-tests/live/${live.id}`, 'email', 'live-reminder');
+      const rows: LogRow[] = [];
+      for (const { user } of due) {
+        const lines = [
+          `Hi ${firstName(user.name)},`,
+          `${live.title} starts at ${when} today. Join from the link below when it begins; entry closes ${live.entryMinutes} minutes after the start, and everyone finishes at the same time.`,
+          'You see your score and answers when you submit; your rank opens for everyone when the live test ends.',
+        ];
+        const result = await sendEmail({
+          to: user.email,
+          subject: `Starting soon: ${live.title}`,
+          html: emailHtml(lines.map(esc), { label: 'Open the live test', href }),
+          text: `${lines.join('\n')}\n\nOpen the live test: ${href}`,
+        });
+        rows.push({ channel: 'email', kind: 'live_reminder', to: user.email, userId: user.id, ...outcome(result) });
+      }
+      await log(rows);
+    }
+  })().catch((error) => console.error('live test reminders failed', error));
+}

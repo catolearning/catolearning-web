@@ -57,13 +57,14 @@ model User {
   marketingOptInAt DateTime?
   createdAt        DateTime  @default(now())
 
-  accounts    Account[]
-  sessions    Session[]
-  enrollments Enrollment[]
-  payments    Payment[]
-  progress    Progress[]
-  attempts    TestAttempt[]
-  messages    OutboundMessage[]
+  accounts          Account[]
+  sessions          Session[]
+  enrollments       Enrollment[]
+  payments          Payment[]
+  progress          Progress[]
+  attempts          TestAttempt[]
+  liveRegistrations LiveRegistration[]
+  messages          OutboundMessage[]
 
   referralCode Coupon?  @relation("ReferralCode")
   coupons      Coupon[] @relation("OwnedCoupons")
@@ -226,9 +227,13 @@ model Payment {
   // A test series (every test it lists now or later), bought like a course.
   testSeriesId String?
   testSeries   TestSeries? @relation(fields: [testSeriesId], references: [id], onDelete: SetNull)
+  // A live test series (its live exams, and their papers for practice afterwards).
+  liveSeriesId String?
+  liveSeries   LiveSeries? @relation(fields: [liveSeriesId], references: [id], onDelete: SetNull)
 
   @@index([studentId, courseId])
   @@index([studentId, testSeriesId])
+  @@index([studentId, liveSeriesId])
   // The admin Payments page lists them by date.
   @@index([createdAt])
   @@index([couponId, status])
@@ -374,6 +379,7 @@ model MockTest {
 
   questions MockQuestion[]
   attempts  TestAttempt[]
+  liveTests LiveTest[]
 }
 
 model MockQuestion {
@@ -416,8 +422,57 @@ model TestAttempt {
   userId String
   user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  /// Set when the attempt was made in a live mock test: its results wait for the live test to end.
+  liveTestId String?
+  liveTest   LiveTest? @relation(fields: [liveTestId], references: [id], onDelete: SetNull)
+
   @@index([testId, submittedAt])
   @@index([userId, testId])
+  @@index([liveTestId, submittedAt])
+}
+
+/// A mock test held live, like the real exam: everyone starts at `startsAt` and finishes at
+/// `startsAt` + the test's duration; entry closes `entryMinutes` after the start, and results,
+/// answers and the live rank list open for everyone at the end (src/server/liveTests.ts).
+model LiveTest {
+  id           String   @id @default(cuid())
+  /// Shown on its page and card, e.g. "All-Kerala UGC NET Economics Live Mock #1".
+  title        String
+  startsAt     DateTime
+  entryMinutes Int      @default(15)
+  /// Free for any signed-in student, or only for those who can take the test (its series' owners).
+  isFree       Boolean  @default(true)
+  isPublished  Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  testId String
+  test   MockTest @relation(fields: [testId], references: [id], onDelete: Restrict)
+
+  /// The live test series it's part of ("Live test 3 of 10"): bought on its own, it opens the
+  /// series' live tests that aren't free, and their papers for practice once each has ended.
+  liveSeriesId String?
+  liveSeries   LiveSeries? @relation(fields: [liveSeriesId], references: [id], onDelete: SetNull)
+
+  attempts      TestAttempt[]
+  registrations LiveRegistration[]
+
+  @@index([startsAt])
+  @@index([liveSeriesId])
+}
+
+/// A student's "Remind me" for a live mock test.
+model LiveRegistration {
+  id             String    @id @default(cuid())
+  createdAt      DateTime  @default(now())
+  /// Set when the reminder email went out (sent once).
+  reminderSentAt DateTime?
+
+  liveTestId String
+  liveTest   LiveTest @relation(fields: [liveTestId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([liveTestId, userId])
 }
 
 // ---- File library (lesson PDFs) -------------------------------------------
@@ -606,4 +661,29 @@ model TestSeries {
   createdAt   DateTime @default(now())
 
   payments Payment[]
+}
+
+/// A live test series: a product of its own, like a test series but made of live exams held at set
+/// times (LiveTest.liveSeriesId). Buyers (and students of its courses) join its live exams that
+/// aren't free, see its overall live rank, and can retake each paper as practice once it has ended.
+model LiveSeries {
+  id          String   @id @default(cuid())
+  title       String
+  /// The readable part of its URL (/mock-tests/live-series/<slug>).
+  slug        String   @unique
+  /// Rich text (sanitized HTML), like a course description.
+  description String   @default("")
+  /// The exam it prepares for; the mock tests page groups by it.
+  exam        String   @default("")
+  /// 16:9, like a test series thumbnail.
+  thumbnail   String   @default("")
+  price       Float
+  discount    Float    @default(0)
+  /// Courses whose students get the live series (ids, read with idList).
+  courseIds   Json     @default("[]")
+  isPublished Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  liveTests LiveTest[]
+  payments  Payment[]
 }

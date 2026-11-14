@@ -17,8 +17,8 @@ export const GET = route(
 // Checkout payments are created by /me/checkout. A paid record enrolls the student.
 export const POST = route(
   async (req) => {
-    const { courseId, bundleId, testSeriesId, ...input } = await parseBody(req, paymentInput);
-    const product = await paymentProduct({ courseId, bundleId, testSeriesId });
+    const { courseId, bundleId, testSeriesId, liveSeriesId, ...input } = await parseBody(req, paymentInput);
+    const product = await paymentProduct({ courseId, bundleId, testSeriesId, liveSeriesId });
     const row = await prisma.$transaction(async (tx) => {
       const payment = await tx.payment.create({ data: { ...input, ...product }, include: paymentInclude });
       await syncAccessForPayment(tx, payment);

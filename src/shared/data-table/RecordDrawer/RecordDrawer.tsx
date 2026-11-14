@@ -19,7 +19,8 @@ export interface FieldSchema {
   key: string;
   label: string;
   /** 'checklist': several options, kept as ids joined by commas in the order they were ticked. */
-  type?: 'text' | 'email' | 'number' | 'date' | 'textarea' | 'select' | 'toggle' | 'image' | 'checklist';
+  /** 'datetime-local': a date and time in the admin's own time zone ("2026-11-20T10:00"). */
+  type?: 'text' | 'email' | 'number' | 'date' | 'datetime-local' | 'textarea' | 'select' | 'toggle' | 'image' | 'checklist';
   required?: boolean;
   /** For type 'select' and 'checklist'. */
   options?: { value: string; label: string }[];

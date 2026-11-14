@@ -111,6 +111,8 @@ export type TestSeriesInput = Pick<TestSeries, 'title' | 'price'> &
 export interface MockTestAccess {
   testIds: string[];
   seriesIds: string[];
+  /** Live test series the student has (bought, or with a course). */
+  liveSeriesIds: string[];
 }
 
 export interface QuestionInput {
@@ -169,6 +171,8 @@ export interface AttemptSummary {
   timeTakenSeconds: number | null;
   /** Per section, once submitted (empty while open). */
   sectionScores: SectionScore[];
+  /** Set for an attempt in a live mock test. */
+  liveTestId: string | null;
 }
 
 export interface OpenAttempt extends AttemptSummary {
@@ -193,6 +197,12 @@ export interface SubmittedAttempt extends AttemptSummary {
   isRanked: boolean;
   /** How everyone's first attempts went, for "How you compare"; null until someone is ranked. */
   comparison: TestComparison | null;
+  /**
+   * A live test's attempt before the live test ends: when its rank, the rank list and "How you
+   * compare" open (rank fields are null and comparison is null until then). The score and answers
+   * show at once.
+   */
+  rankAt: string | null;
 }
 
 /** Averages and the top scorer, over each student's first submitted attempt at a test. */
@@ -257,3 +267,81 @@ export interface Mistake {
   /** When the attempt with that wrong answer was submitted. */
   answeredAt: string;
 }
+
+/** A mock test held live: everyone starts at `startsAt`; entry closes at `entryClosesAt`; all finish and results open at `endsAt`. */
+export interface LiveTest {
+  _id: string;
+  title: string;
+  startsAt: string;
+  entryClosesAt: string;
+  endsAt: string;
+  entryMinutes: number;
+  /** Free for any signed-in student, or only for its live series' buyers (a one-off: those who can take the test). */
+  isFree: boolean;
+  isPublished: boolean;
+  /** The live test series it's part of, and its place there by start time ("Live test 3 of 10"). */
+  series: { _id: string; title: string; slug: string } | null;
+  number: { index: number; total: number } | null;
+  test: Pick<MockTestSummary, '_id' | 'title' | 'slug' | 'questionCount' | 'totalMarks' | 'durationMinutes' | 'sections' | 'instructions'>;
+  /** Admins only. */
+  registeredCount?: number;
+  attemptCount?: number;
+}
+
+export type LiveTestInput = Pick<LiveTest, 'title' | 'startsAt' | 'entryMinutes' | 'isFree' | 'isPublished'> & { testId: string; liveSeriesId?: string | null };
+
+/** Several live tests of a live series scheduled at once, one every `everyDays` days from `firstStartsAt`. */
+export interface LiveTestBulkInput {
+  liveSeriesId: string;
+  testIds: string[];
+  firstStartsAt: string;
+  everyDays: number;
+  titlePrefix: string;
+  firstNumber?: number;
+  entryMinutes?: number;
+  isFree?: boolean;
+  isPublished?: boolean;
+}
+
+/** A series' overall live rank: everyone's live scores across its ended live tests, added up. */
+export interface SeriesLiveRank {
+  top: SeriesLiveEntry[];
+  me: SeriesLiveEntry | null;
+  rankedCount: number;
+  /** How many of the series' live tests have ended (and count), and their marks added up. */
+  endedCount: number;
+  totalMarks: number;
+}
+
+export interface SeriesLiveEntry {
+  rank: number;
+  student: PersonSummary;
+  score: number;
+  testsTaken: number;
+}
+
+/**
+ * A live test series: a product of its own (price, page, buyers), made of live tests held at set
+ * times. Buyers (and students of its courses) join its live tests that aren't free, get the overall
+ * live rank, and can retake each paper as practice once it has ended.
+ */
+export interface LiveSeries {
+  _id: string;
+  title: string;
+  slug: string;
+  /** Sanitized HTML. */
+  description: string;
+  exam: string;
+  thumbnail: string;
+  price: number;
+  discount: number;
+  courseIds: string[];
+  isPublished: boolean;
+  createdAt: string;
+  /** Its live tests in start order (the public sees published ones). */
+  lives: LiveTest[];
+  /** Admins only: paid buyers. */
+  buyerCount?: number;
+}
+
+export type LiveSeriesInput = Pick<LiveSeries, 'title' | 'description' | 'exam' | 'thumbnail' | 'price' | 'discount' | 'courseIds' | 'isPublished'> & { slug?: string };

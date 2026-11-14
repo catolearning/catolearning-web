@@ -9,7 +9,7 @@ import type { Announcement, Testimonial } from '@/features/home/types';
 import type { Campaign, CampaignStats, Coupon } from '@/features/marketing/types';
 import type { BinEntry, BinKind } from '@/features/bin/types';
 import type { FileCollection, LibraryFile } from '@/features/files/types';
-import type { AdminAttempt, AdminQuestion, AttemptDetail, AttemptSummary, ExamQuestion, LeaderboardEntry, MockTestSummary, ReviewQuestion, SeriesContentInput, SeriesSection, TestSeries } from '@/features/tests/types';
+import type { AdminAttempt, AdminQuestion, AttemptDetail, AttemptSummary, ExamQuestion, LeaderboardEntry, MockTestSummary, ReviewQuestion, SeriesContentInput, SeriesLiveEntry, SeriesSection, TestSeries, LiveTest, LiveSeries } from '@/features/tests/types';
 import type { LogEntry } from '@/features/logs/types';
 import type { Admin, Educator, Student } from '@/features/people/types';
 import type { PersonSummary } from '@/shared/types';
@@ -18,6 +18,7 @@ import { embedUrl } from './bunny';
 import type { Caller } from './guard';
 import { idList, prisma } from './db';
 import { cachedMockTest } from './mockTestCache';
+import { liveEndOf, liveRankings, type SeriesLiveRow } from './liveTests';
 import { answerMap, optionList, orderQuestions, percentileOf, rankings, sectionList, sectionScoreList, testComparison, timeTaken, totalMarks, type RankedAttempt } from './mockTests';
 
 // Database rows -> the response shapes in each feature's types.ts. Each
@@ -201,6 +202,7 @@ export const paymentInclude = {
   ...enrollmentInclude,
   bundle: { select: { id: true, title: true } },
   testSeries: { select: { id: true, title: true } },
+  liveSeries: { select: { id: true, title: true } },
 } satisfies Prisma.PaymentInclude;
 
 export const toPayment = (row: Prisma.PaymentGetPayload<{ include: typeof paymentInclude }>): Payment => ({
@@ -224,6 +226,8 @@ export const toPayment = (row: Prisma.PaymentGetPayload<{ include: typeof paymen
   bundle: row.bundle ? { _id: row.bundle.id, title: row.bundle.title } : null,
   testSeriesId: row.testSeriesId,
   testSeries: row.testSeries ? { _id: row.testSeries.id, title: row.testSeries.title } : null,
+  liveSeriesId: row.liveSeriesId,
+  liveSeries: row.liveSeries ? { _id: row.liveSeries.id, title: row.liveSeries.title } : null,
 });
 
 // uses and revenue come from paid payments (see couponStats in the coupons routes).
@@ -387,6 +391,7 @@ export const toAttemptSummary = (row: AttemptRow, marks: number): AttemptSummary
   unattempted: row.unattempted,
   timeTakenSeconds: timeTaken(row),
   sectionScores: sectionScoreList(row.sectionScores),
+  liveTestId: row.liveTestId,
 });
 
 /** What a student sees of an attempt: the exam while it's open, the result and review once submitted. */
@@ -411,19 +416,23 @@ export async function toAttemptDetail(attemptId: string, attempt?: Prisma.TestAt
       serverNow: new Date().toISOString(),
     };
   }
-  const ranked = await rankings(row.testId);
+  // A live attempt shows its score and answers at once, but its rank (among that live test's attempts),
+  // the rank list and "How you compare" wait for the live test to end, while others are still writing.
+  const liveEnd = await liveEndOf(row.liveTestId);
+  const review = { ...base, status: 'submitted' as const, test: summary, questions: questions.map((q) => toReviewQuestion(q, answers)), sectionScores: sectionScoreList(row.sectionScores) };
+  if (liveEnd && Date.now() < liveEnd) {
+    return { ...review, rank: null, percentile: null, rankedCount: 0, isRanked: false, comparison: null, rankAt: new Date(liveEnd).toISOString() };
+  }
+  const ranked = row.liveTestId ? await liveRankings(row.liveTestId) : await rankings(row.testId);
   const mine = ranked.find((r) => r.attemptId === row.id);
   return {
-    ...base,
-    status: 'submitted',
-    test: summary,
-    questions: questions.map((q) => toReviewQuestion(q, answers)),
-    sectionScores: sectionScoreList(row.sectionScores),
+    ...review,
     rank: mine?.rank ?? null,
     percentile: mine ? percentileOf(ranked, mine.score) : null,
     rankedCount: ranked.length,
     isRanked: !!mine,
-    comparison: await testComparison(row.testId, ranked),
+    comparison: await testComparison(row.liveTestId ? `live:${row.liveTestId}` : row.testId, ranked),
+    rankAt: null,
   };
 }
 
@@ -443,6 +452,13 @@ export const toLeaderboardEntries = (ranked: RankedAttempt[], users: Map<string,
       score: r.score,
       timeTakenSeconds: r.timeTakenSeconds,
     };
+  });
+
+/** A series' overall live rank rows, named like the leaderboards ("First L."). */
+export const toSeriesLiveEntries = (rows: SeriesLiveRow[], users: Map<string, { id: string; name: string | null; image: string | null }>): SeriesLiveEntry[] =>
+  rows.map((r) => {
+    const u = users.get(r.userId);
+    return { rank: r.rank, student: { _id: r.userId, name: shortName(u?.name ?? null), imageUrl: avatarOf(u?.image) }, score: r.score, testsTaken: r.testsTaken };
   });
 
 // ---- File library -----------------------------------------------------------
@@ -600,3 +616,55 @@ export function toTestSeries(row: Prisma.TestSeriesGetPayload<object>, tests: Ma
     createdAt: row.createdAt.toISOString(),
   };
 }
+
+// ---- Live mock tests ------------------------------------------------------------
+
+export const toLiveTest = (
+  row: Prisma.LiveTestGetPayload<object>,
+  test: MockTestSummary,
+  admin?: { registeredCount: number; attemptCount: number },
+  series: LiveTest['series'] = null,
+  number: LiveTest['number'] = null
+): LiveTest => {
+  const startsAt = row.startsAt.getTime();
+  return {
+    _id: row.id,
+    title: row.title,
+    startsAt: row.startsAt.toISOString(),
+    entryClosesAt: new Date(startsAt + row.entryMinutes * 60_000).toISOString(),
+    endsAt: new Date(startsAt + test.durationMinutes * 60_000).toISOString(),
+    entryMinutes: row.entryMinutes,
+    isFree: row.isFree,
+    isPublished: row.isPublished,
+    series,
+    number,
+    test: {
+      _id: test._id,
+      title: test.title,
+      slug: test.slug,
+      questionCount: test.questionCount,
+      totalMarks: test.totalMarks,
+      durationMinutes: test.durationMinutes,
+      sections: test.sections,
+      instructions: test.instructions,
+    },
+    ...admin,
+  };
+};
+
+/** A live test series with its live tests (in start order); `buyerCount` for admins. */
+export const toLiveSeries = (row: Prisma.LiveSeriesGetPayload<object>, lives: LiveTest[], buyerCount?: number): LiveSeries => ({
+  _id: row.id,
+  title: row.title,
+  slug: row.slug,
+  description: row.description,
+  exam: row.exam,
+  thumbnail: row.thumbnail,
+  price: row.price,
+  discount: row.discount,
+  courseIds: idList(row.courseIds),
+  isPublished: row.isPublished,
+  createdAt: row.createdAt.toISOString(),
+  lives: [...lives].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt)),
+  ...(buyerCount != null && { buyerCount }),
+});

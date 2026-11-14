@@ -4,6 +4,12 @@ import type {
   AdminQuestion,
   ImportResult,
   Leaderboard,
+  LiveSeries,
+  LiveSeriesInput,
+  LiveTest,
+  LiveTestBulkInput,
+  LiveTestInput,
+  SeriesLiveRank,
   MockTestAccess,
   MockTestInput,
   MockTestSummary,
@@ -67,3 +73,41 @@ export const createTestSeries = (input: TestSeriesInput) => http.post<TestSeries
 export const updateTestSeries = (id: string, input: Partial<TestSeriesInput>) => http.patch<TestSeries>(`/test-series/${id}`, input);
 
 export const deleteTestSeries = (id: string) => http.delete<BinReceipt>(`/test-series/${id}`);
+
+export const listLiveTests = () => http.get<LiveTest[]>('/live-tests');
+
+/** Null when there's no such live test (or it isn't published). */
+export const getLiveTest = (id: string) => http.get<LiveTest | null>(`/live-tests/${id}`);
+
+export const createLiveTest = (input: LiveTestInput) => http.post<LiveTest>('/live-tests', input);
+
+export const updateLiveTest = (id: string, input: Partial<LiveTestInput>) => http.patch<LiveTest>(`/live-tests/${id}`, input);
+
+export const deleteLiveTest = (id: string) => http.delete<BinReceipt>(`/live-tests/${id}`);
+
+/** The live rank list; empty until the live test ends. */
+export const getLiveLeaderboard = (id: string) => http.get<Leaderboard>(`/live-tests/${id}/leaderboard`);
+
+/** Ids of the live tests the signed-in student asked to be reminded about. */
+export const listMyLiveRegistrations = () => http.get<string[]>('/me/live-registrations');
+
+export const registerForLiveTest = (id: string) => http.post<void>(`/me/live-registrations/${id}`);
+
+export const unregisterFromLiveTest = (id: string) => http.delete(`/me/live-registrations/${id}`);
+
+/** Several of a series' tests scheduled at once. */
+export const createLiveTestsBulk = (input: LiveTestBulkInput) => http.post<LiveTest[]>('/live-tests/bulk', input);
+
+/** A series' overall live rank (its ended live tests' scores added up). */
+export const getSeriesLiveRank = (seriesId: string) => http.get<SeriesLiveRank>(`/live-series/${seriesId}/live-rank`);
+
+export const listLiveSeries = () => http.get<LiveSeries[]>('/live-series');
+
+/** By id or slug; null when it isn't published. */
+export const getLiveSeries = (idOrSlug: string) => http.get<LiveSeries | null>(`/live-series/${idOrSlug}`);
+
+export const createLiveSeries = (input: LiveSeriesInput) => http.post<LiveSeries>('/live-series', input);
+
+export const updateLiveSeries = (id: string, input: Partial<LiveSeriesInput>) => http.patch<LiveSeries>(`/live-series/${id}`, input);
+
+export const deleteLiveSeries = (id: string) => http.delete<BinReceipt>(`/live-series/${id}`);

@@ -4,11 +4,14 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useAuth, useSignInModal } from '@/features/auth';
 import { useMyAttempts } from '@/features/tests/queries/attempts';
-import { useMockTestAccess, useMockTests, useTestSeriesList } from '@/features/tests/queries/mockTests';
+import { useLiveSeriesList, useLiveTests, useMockTestAccess, useMockTests, useTestSeriesList } from '@/features/tests/queries/mockTests';
+import { liveStateOf } from '@/features/tests/lib/live';
+import LiveTestCard from '@/features/tests/components/LiveTestCard';
+import LiveSeriesCard from '@/features/tests/components/LiveTestCard/LiveSeriesCard';
 import FreeTests, { freeTests } from '@/features/tests/components/FreeTests';
 import { seriesPrice } from '@/features/tests/lib/series';
 import Image from 'next/image';
-import type { AttemptSummary, MockTestSummary, TestSeries } from '@/features/tests/types';
+import type { AttemptSummary, LiveSeries, LiveTest, MockTestSummary, TestSeries } from '@/features/tests/types';
 import cx from '@/shared/lib/cx';
 import EmptyState from '@/shared/ui/EmptyState';
 import { IconArrowRight, IconCheck, IconClose, IconSearch } from '@/shared/ui/icons';
@@ -22,6 +25,26 @@ const SEARCH_FROM = 4;
 const OTHER = 'More test series';
 
 type Heading = 'h2' | 'h3';
+
+/** Live tests shown: running or upcoming, and ones that ended in the last week (their results). */
+const RECENT_MS = 7 * 24 * 60 * 60 * 1000;
+/** Live test series with live tests, the one live now first, then by their next start; finished ones last. */
+function liveSeriesToShow(series: LiveSeries[]) {
+  const now = Date.now();
+  const rank = (s: LiveSeries) => {
+    const next = s.lives.find((l) => liveStateOf(l, now) !== 'ended');
+    if (!next) return [2, 0];
+    return [liveStateOf(next, now) === 'scheduled' ? 1 : 0, Date.parse(next.startsAt)];
+  };
+  return series.filter((s) => s.lives.length).sort((a, b) => rank(a)[0] - rank(b)[0] || rank(a)[1] - rank(b)[1]);
+}
+
+/** One-off live tests (not in a live series). */
+function liveToShow(lives: LiveTest[]) {
+  const now = Date.now();
+  const order = (l: LiveTest) => (now >= Date.parse(l.endsAt) ? 2 : now >= Date.parse(l.startsAt) ? 0 : 1);
+  return lives.filter((l) => !l.series && now - Date.parse(l.endsAt) < RECENT_MS).sort((a, b) => order(a) - order(b) || Date.parse(a.startsAt) - Date.parse(b.startsAt));
+}
 
 function SeriesCard({ series, Title }: { series: TestSeries; Title: Heading }) {
   const access = useMockTestAccess();
@@ -143,6 +166,8 @@ function YourPractice({ tests, attempts }: { tests: MockTestSummary[]; attempts:
 export default function MockTestsListView() {
   const testsQuery = useMockTests();
   const seriesQuery = useTestSeriesList();
+  const liveQuery = useLiveTests();
+  const liveSeriesQuery = useLiveSeriesList();
   const { user } = useAuth();
   const attemptsQuery = useMyAttempts();
   const attempts = useMemo(() => (user ? (attemptsQuery.data ?? []) : []), [user, attemptsQuery.data]);
@@ -190,8 +215,10 @@ export default function MockTestsListView() {
         )}
       </header>
 
-      <QueryState queries={[testsQuery, seriesQuery]}>
-        {(allTests, allSeries) => {
+      <QueryState queries={[testsQuery, seriesQuery, liveQuery, liveSeriesQuery]}>
+        {(allTests, allSeries, allLive, allLiveSeries) => {
+          const lives = liveToShow(allLive);
+          const liveSeries = liveSeriesToShow(allLiveSeries);
           const groups = groupByExam(allSeries);
           const shownGroups = groups
             .filter((g) => !exam || g.exam === exam)
@@ -201,10 +228,28 @@ export default function MockTestsListView() {
           // Headings per exam only when there's more than one group; the cards' titles sit under them.
           const grouped = groups.length > 1;
           const Title: Heading = grouped ? 'h3' : 'h2';
-          const hasFree = freeTests(allTests, allSeries).length > 0;
-          if (!allSeries.length && !hasFree) return <EmptyState className={styles.empty}>New mock tests are on their way. Check back soon.</EmptyState>;
+          const hasFree = freeTests(allTests, allSeries, allLive).length > 0;
+          if (!allSeries.length && !hasFree && !lives.length && !liveSeries.length) return <EmptyState className={styles.empty}>New mock tests are on their way. Check back soon.</EmptyState>;
           return (
             <>
+              {/* Live mock tests first: they happen at a set time. */}
+              {lives.length + liveSeries.length > 0 && !query && (
+                <section className={styles.freeSection} aria-labelledby="live-tests">
+                  <h2 id="live-tests" className={styles.groupTitle}>
+                    Live mock tests
+                  </h2>
+                  <p className={styles.freeLead}>Like the real exam: everyone starts and finishes together. Your score shows when you submit, and the rank list opens at the end.</p>
+                  <ul className={styles.liveGrid}>
+                    {/* Live test series (sold on their own; their page has the schedule), then one-off live tests. */}
+                    {liveSeries.map((s) => (
+                      <LiveSeriesCard key={s._id} series={s} />
+                    ))}
+                    {lives.map((live) => (
+                      <LiveTestCard key={live._id} live={live} />
+                    ))}
+                  </ul>
+                </section>
+              )}
               {/* The way in: tests anyone signed in can take now, each linking on to its series. */}
               {hasFree && !query && (
                 <section className={styles.freeSection} aria-labelledby="free-tests">
@@ -212,7 +257,7 @@ export default function MockTestsListView() {
                     Try a free test
                   </h2>
                   <p className={styles.freeLead}>Full tests in the real exam format, free for every signed-in student. See how you score, then pick a series.</p>
-                  <FreeTests tests={allTests} series={allSeries} headingLevel="h3" />
+                  <FreeTests tests={allTests} series={allSeries} lives={allLive} headingLevel="h3" />
                 </section>
               )}
               {allSeries.length > 0 && hasFree && !query && (

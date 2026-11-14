@@ -1,4 +1,4 @@
-import type { MockTestSummary, SeriesItem, SeriesSection, TestSeries } from '@/features/tests/types';
+import type { MockTestSummary, SeriesItem, SeriesSection, TestSeries, LiveTest } from '@/features/tests/types';
 
 // Reading a series' sections → sub-sections → tests. Used by the API (server) and the pages.
 
@@ -17,13 +17,15 @@ export const seriesPrice = (series: { price: number; discount: number }) => Math
  * The tests that published series lock to their buyers: every test a series lists, unless it's a
  * free preview in one of them. Tests in no published series are free for anyone signed in.
  */
-export function lockedTests(series: Pick<TestSeries, 'isPublished' | 'content'>[]) {
+export function lockedTests(series: Pick<TestSeries, 'isPublished' | 'content'>[], lives: Pick<LiveTest, 'series' | 'test'>[] = []) {
   const listed = new Set<string>();
   const free = new Set<string>();
   for (const s of series) {
     if (!s.isPublished) continue;
     for (const item of seriesItems(s.content)) (item.isPreviewFree ? free : listed).add(item.testId);
   }
+  // A live test series' papers (the public list only has published live series' live tests).
+  for (const live of lives) if (live.series) listed.add(live.test._id);
   return new Set([...listed].filter((id) => !free.has(id)));
 }
 

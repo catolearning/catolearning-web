@@ -9,10 +9,10 @@ import { createOrder } from '@/server/razorpay';
 
 const body = z
   .object({ ...productFields, method: z.enum(PAYMENT_METHODS), couponCode: z.string().max(40).optional() })
-  .refine(oneProduct, { message: 'Buy a course, a bundle or a test series' });
+  .refine(oneProduct, { message: 'Buy a course, a bundle or a series' });
 
 // Razorpay notes name what was bought, for its dashboard.
-const NOTE = { course: 'course', bundle: 'bundle', 'test series': 'test_series' } as const;
+const NOTE = { course: 'course', bundle: 'bundle', 'test series': 'test_series', 'live test series': 'live_series' } as const;
 
 // Step 1 of checkout: price the course, bundle or test series here (never trust
 // the client) and open a Razorpay order backed by a pending payment. The browser

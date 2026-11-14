@@ -300,16 +300,18 @@ const paymentFields = {
   courseId: z.string().min(1).optional(),
   bundleId: z.string().min(1).optional(),
   testSeriesId: z.string().min(1).optional(),
+  liveSeriesId: z.string().min(1).optional(),
   amount: z.number().nonnegative(),
   status: z.enum(['paid', 'pending', 'refunded', 'failed']),
   method: z.enum(['card', 'upi', 'netbanking']),
 };
-const productCount = (p: { courseId?: string; bundleId?: string; testSeriesId?: string }) => [p.courseId, p.bundleId, p.testSeriesId].filter(Boolean).length;
-export const paymentInput = z.object(paymentFields).refine((p) => productCount(p) === 1, { message: 'Pick a course, bundle or test series' });
+const productCount = (p: { courseId?: string; bundleId?: string; testSeriesId?: string; liveSeriesId?: string }) =>
+  [p.courseId, p.bundleId, p.testSeriesId, p.liveSeriesId].filter(Boolean).length;
+export const paymentInput = z.object(paymentFields).refine((p) => productCount(p) === 1, { message: 'Pick a course, bundle, test series or live test series' });
 export const paymentPatch = z
   .object(paymentFields)
   .partial()
-  .refine((p) => productCount(p) <= 1, { message: 'Pick a course, bundle or test series' });
+  .refine((p) => productCount(p) <= 1, { message: 'Pick a course, bundle, test series or live test series' });
 
 // Several courses sold together. Publishing needs at least two published courses (checked in the route).
 const bundleSlug = z
@@ -469,7 +471,8 @@ export const attemptSave = z.object({
   answers: z.record(z.string(), z.number().int().min(0).max(3)),
   marked: z.array(z.string()).max(1000),
 });
-export const attemptStart = z.object({ testId: z.string().min(1) });
+// `liveTestId` starts the attempt inside a live mock test (its window and shared deadline apply).
+export const attemptStart = z.object({ testId: z.string().min(1), liveTestId: z.string().min(1).optional() });
 
 // ---- File library -----------------------------------------------------------
 
@@ -479,3 +482,60 @@ export const libraryFilePatch = z.object({
   title: z.string().trim().min(1, 'Give the file a title').max(200),
   collectionId: z.string().min(1),
 }).partial();
+
+// A live mock test: a test held at a fixed time. The route checks the test exists and has questions.
+const liveTestFields = {
+  title: z.string().trim().min(1, 'Give the live test a title').max(120),
+  testId: z.string().min(1, 'Pick the mock test to hold live'),
+  startsAt: z.iso.datetime({ offset: true }).transform((v) => new Date(v)),
+  entryMinutes: z.number().int().min(1).max(180),
+  isFree: z.boolean(),
+  isPublished: z.boolean(),
+  // The live test series it belongs to; null for a one-off.
+  liveSeriesId: z.string().min(1).nullable(),
+};
+export const liveTestInput = z.object({
+  ...liveTestFields,
+  entryMinutes: liveTestFields.entryMinutes.default(15),
+  isFree: liveTestFields.isFree.default(true),
+  isPublished: liveTestFields.isPublished.default(false),
+  liveSeriesId: liveTestFields.liveSeriesId.default(null),
+});
+// Several live tests of a live series scheduled at once: the first at `firstStartsAt`, then one every
+// `everyDays` days at the same time, titled "<titlePrefix> <n>" from `firstNumber`.
+export const liveTestBulkInput = z.object({
+  liveSeriesId: z.string().min(1),
+  testIds: z.array(z.string().min(1)).min(1).max(60),
+  firstStartsAt: liveTestFields.startsAt,
+  everyDays: z.number().int().min(1).max(60),
+  titlePrefix: z.string().trim().min(1).max(100),
+  firstNumber: z.number().int().min(1).max(999).default(1),
+  entryMinutes: liveTestFields.entryMinutes.default(15),
+  isFree: liveTestFields.isFree.default(false),
+  isPublished: liveTestFields.isPublished.default(false),
+});
+export const liveTestPatch = z.object(liveTestFields).partial();
+
+// A live test series: a product of its own, sold like a test series; its live tests link to it.
+const liveSeriesFields = {
+  title: testSeriesFields.title,
+  slug: testSeriesFields.slug,
+  description: testSeriesFields.description,
+  exam: testSeriesFields.exam,
+  thumbnail: testSeriesFields.thumbnail,
+  price: testSeriesFields.price,
+  discount: testSeriesFields.discount,
+  courseIds: testSeriesFields.courseIds,
+  isPublished: testSeriesFields.isPublished,
+};
+export const liveSeriesInput = z.object({
+  ...liveSeriesFields,
+  slug: liveSeriesFields.slug.optional(),
+  description: liveSeriesFields.description.default(''),
+  exam: liveSeriesFields.exam.default(''),
+  thumbnail: liveSeriesFields.thumbnail.default(''),
+  discount: liveSeriesFields.discount.default(0),
+  courseIds: liveSeriesFields.courseIds.default([]),
+  isPublished: liveSeriesFields.isPublished.default(false),
+});
+export const liveSeriesPatch = z.object(liveSeriesFields).partial();

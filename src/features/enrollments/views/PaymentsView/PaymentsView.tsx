@@ -3,7 +3,7 @@
 import { useBundles, useCourses, type Bundle, type Course } from '@/features/courses';
 import { useCreatePayment, useDeletePayment, usePayments, useUpdatePayment } from '@/features/enrollments/queries/payments';
 import { useStudents, type Student } from '@/features/people';
-import { useTestSeriesList, type TestSeries } from '@/features/tests';
+import { useLiveSeriesList, useTestSeriesList, type LiveSeries, type TestSeries } from '@/features/tests';
 import { formatCurrency, formatDate } from '@/shared/lib/format';
 import QueryState from '@/shared/ui/QueryState';
 import PaymentStatusBadge from '@/features/enrollments/components/PaymentStatusBadge';
@@ -76,6 +76,7 @@ const COLUMNS: Column<Payment>[] = [
 function productOf(row: Payment) {
   if (row.bundleId) return { value: `${BUNDLE}${row.bundleId}`, label: `${row.bundle?.title ?? 'Deleted bundle'} (bundle)` };
   if (row.testSeriesId) return { value: `${SERIES}${row.testSeriesId}`, label: `${row.testSeries?.title ?? 'Deleted test series'} (test series)` };
+  if (row.liveSeriesId) return { value: `${LIVE}${row.liveSeriesId}`, label: `${row.liveSeries?.title ?? 'Deleted live test series'} (live test series)` };
   return { value: row.courseId, label: row.course?.courseTitle ?? 'Unknown course' };
 }
 
@@ -95,11 +96,12 @@ const filtersFor = (payments: Payment[]): ListFilter<Payment>[] => [
 const searchText = (row: Payment) =>
   [row.student?.name, row.payerContact, row.payerEmail, productOf(row).label, row.couponCode, row.razorpayPaymentId, row.paymentDetail, row.amount].join(' ');
 
-// Bundles and test series are picked in the same list; their values are "bundle:<id>" and "series:<id>".
+// Bundles and (live) test series are picked in the same list; their values are "bundle:<id>", "series:<id>" and "live:<id>".
 const BUNDLE = 'bundle:';
 const SERIES = 'series:';
+const LIVE = 'live:';
 
-const fieldsFor = (students: Student[], courses: Course[], bundles: Bundle[], series: TestSeries[]): FieldSchema[] => [
+const fieldsFor = (students: Student[], courses: Course[], bundles: Bundle[], series: TestSeries[], liveSeries: LiveSeries[]): FieldSchema[] => [
   { key: 'studentId', label: 'Student', type: 'select', required: true, options: students.map((s) => ({ value: s._id, label: s.name })) },
   {
     key: 'courseId',
@@ -110,6 +112,7 @@ const fieldsFor = (students: Student[], courses: Course[], bundles: Bundle[], se
       ...courses.map((c) => ({ value: c._id, label: c.courseTitle })),
       ...bundles.map((b) => ({ value: `${BUNDLE}${b._id}`, label: `${b.title} (bundle)` })),
       ...series.map((s) => ({ value: `${SERIES}${s._id}`, label: `${s.title} (test series)` })),
+      ...liveSeries.map((s) => ({ value: `${LIVE}${s._id}`, label: `${s.title} (live test series)` })),
     ],
   },
   { key: 'amount', label: 'Amount', type: 'number', required: true },
@@ -120,6 +123,7 @@ const fieldsFor = (students: Student[], courses: Course[], bundles: Bundle[], se
 function productInput(value: string) {
   if (value.startsWith(BUNDLE)) return { bundleId: value.slice(BUNDLE.length) };
   if (value.startsWith(SERIES)) return { testSeriesId: value.slice(SERIES.length) };
+  if (value.startsWith(LIVE)) return { liveSeriesId: value.slice(LIVE.length) };
   return { courseId: value };
 }
 
@@ -137,18 +141,19 @@ export default function PaymentsView() {
   const coursesQuery = useCourses();
   const bundlesQuery = useBundles();
   const seriesQuery = useTestSeriesList();
+  const liveSeriesQuery = useLiveSeriesList();
   const createPayment = useCreatePayment();
   const updatePayment = useUpdatePayment();
   const deletePayment = useDeletePayment();
 
   return (
-    <QueryState queries={[paymentsQuery, studentsQuery, coursesQuery, bundlesQuery, seriesQuery]}>
-      {(payments, students, courses, bundles, series) => (
+    <QueryState queries={[paymentsQuery, studentsQuery, coursesQuery, bundlesQuery, seriesQuery, liveSeriesQuery]}>
+      {(payments, students, courses, bundles, series, liveSeries) => (
         <CrudCollection
           noun="Payment"
           rows={payments}
           columns={COLUMNS}
-          fields={fieldsFor(students, courses, bundles, series)}
+          fields={fieldsFor(students, courses, bundles, series, liveSeries)}
           formValues={(p) => (p ? { courseId: productOf(p).value } : {})}
           searchText={searchText}
           filters={filtersFor(payments)}

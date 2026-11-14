@@ -7,7 +7,8 @@ import { useCourse } from '@/features/courses';
 import Leaderboard from '@/features/tests/components/Leaderboard';
 import { formatTimeTaken } from '@/features/tests/lib/examState';
 import { useMyAttempts } from '@/features/tests/queries/attempts';
-import { useMockTest, useMockTestAccess, useTestSeriesList } from '@/features/tests/queries/mockTests';
+import { useNow } from '@/features/tests/lib/live';
+import { useLiveTests, useMockTest, useMockTestAccess, useTestSeriesList } from '@/features/tests/queries/mockTests';
 import { seriesPrice, seriesWithTest } from '@/features/tests/lib/series';
 import type { MockTestSummary, TestSeries } from '@/features/tests/types';
 import Button from '@/shared/ui/Button';
@@ -54,6 +55,12 @@ function StartPanel({ test }: { test: MockTestSummary }) {
   const attemptsQuery = useMyAttempts();
   const access = useMockTestAccess();
   const series = seriesWithTest(useTestSeriesList().data ?? [], test);
+  // A live run of this test (scheduled or under way) keeps it for the live test until results open.
+  const now = useNow(60_000);
+  const lives = useLiveTests().data ?? [];
+  const live = lives.find((l) => l.test._id === test._id && now < Date.parse(l.endsAt));
+  // A paper held live in a live test series is its buyers' (offered when no test series has it).
+  const liveOffer = lives.find((l) => l.test._id === test._id && l.series)?.series;
   const mine = (attemptsQuery.data ?? []).filter((a) => a.testId === test._id);
   const open = mine.find((a) => !a.submittedAt);
   const submitted = mine.filter((a) => a.submittedAt);
@@ -65,12 +72,14 @@ function StartPanel({ test }: { test: MockTestSummary }) {
 
   // A running attempt goes straight back to the exam; a new one starts with the instructions page, like the real exam.
   const begin = () => {
+    if (live) return router.push(`/mock-tests/live/${live._id}`);
     if (mustBuy && offer) return router.push(`/mock-tests/series/${offer.slug}`);
+    if (mustBuy && liveOffer) return router.push(`/mock-tests/live-series/${liveOffer.slug}`);
     if (!user) return openSignIn();
     router.push(open ? `/test/${open._id}` : `/test/instructions/${test._id}`);
   };
 
-  const label = mustBuy ? 'View the test series' : !user ? 'Sign in to start' : open ? 'Resume test' : submitted.length ? 'Take it again' : 'Start test';
+  const label = live ? 'Go to the live test' : mustBuy ? (offer || !liveOffer ? 'View the test series' : 'View the live series') : !user ? 'Sign in to start' : open ? 'Resume test' : submitted.length ? 'Take it again' : 'Start test';
   // The button waits for what the student owns, so it never flips from the series to Start.
   const waiting = !isReady || access.isPending;
 
@@ -107,7 +116,9 @@ function StartPanel({ test }: { test: MockTestSummary }) {
         {label}
       </Button>
       <p className={styles.startNote}>
-        {mustBuy
+        {live
+          ? `Held live on ${new Date(live.startsAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}. Practice opens after its results.`
+          : mustBuy
           ? `One payment unlocks all ${offer?.tests.length ?? ''} tests in the series, and the ones added later.`
           : open
             ? 'Your timer kept running while you were away.'

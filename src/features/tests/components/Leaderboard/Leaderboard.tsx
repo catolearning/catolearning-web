@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useLeaderboard } from '@/features/tests/queries/mockTests';
+import { useLeaderboard, useLiveLeaderboard } from '@/features/tests/queries/mockTests';
 import { formatTimeTaken } from '@/features/tests/lib/examState';
 import type { LeaderboardEntry } from '@/features/tests/types';
 import cx from '@/shared/lib/cx';
@@ -30,18 +30,23 @@ function Row({ entry, isMe, totalMarks }: { entry: LeaderboardEntry; isMe: boole
 
 // Top 10 by first attempt (score, then speed), with the student's own row added below when they're
 // further down. A list rather than a table, so it fits a phone without scrolling sideways.
-export default function Leaderboard({ testId, headingLevel = 2 }: { testId: string; headingLevel?: 2 | 3 }) {
-  const query = useLeaderboard(testId);
+// With `liveTestId` it's that live mock test's rank list instead (one attempt each).
+export default function Leaderboard({ testId, liveTestId, headingLevel = 2 }: { testId: string; liveTestId?: string; headingLevel?: 2 | 3 }) {
+  const testQuery = useLeaderboard(liveTestId ? undefined : testId);
+  const liveQuery = useLiveLeaderboard(liveTestId ?? '', Boolean(liveTestId));
+  const query = liveTestId ? liveQuery : testQuery;
   const Heading = `h${headingLevel}` as const;
   return (
     <section className={styles.wrap}>
-      <Heading className={styles.heading}>Leaderboard</Heading>
+      <Heading className={styles.heading}>{liveTestId ? 'Live rank list' : 'Leaderboard'}</Heading>
       <QueryState queries={[query]} spinnerSize="sm">
         {(board) =>
           board.top.length ? (
             <>
               <p className={styles.note}>
-                {`${board.rankedCount} ${board.rankedCount === 1 ? 'student' : 'students'} ranked. Only each student's first attempt counts.`}
+                {liveTestId
+                  ? `${board.rankedCount} ${board.rankedCount === 1 ? 'student' : 'students'} took the live test.`
+                  : `${board.rankedCount} ${board.rankedCount === 1 ? 'student' : 'students'} ranked. Only each student's first attempt counts.`}
                 {board.me && ` You're #${board.me.rank}, ahead of or level with ${board.me.percentile}% of them.`}
               </p>
               <ol className={styles.list}>
@@ -54,7 +59,7 @@ export default function Leaderboard({ testId, headingLevel = 2 }: { testId: stri
               </ol>
             </>
           ) : (
-            <p className={styles.note}>Nobody has finished this test yet. Be the first on the board.</p>
+            <p className={styles.note}>{liveTestId ? 'Nobody took this live test.' : 'Nobody has finished this test yet. Be the first on the board.'}</p>
           )
         }
       </QueryState>

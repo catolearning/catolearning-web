@@ -6,7 +6,9 @@ import { notFound, useRouter } from 'next/navigation';
 import { RequireRole } from '@/features/auth';
 import { useCheckout } from '@/features/enrollments/queries/enrollments';
 import { CouponField, UpdatesOptIn, useCouponFromLink } from '@/features/marketing';
-import { seriesPrice, useMockTestAccess, useTestSeries, type TestSeries } from '@/features/tests';
+import { seriesPrice, useLiveSeries, useMockTestAccess, useTestSeries, type LiveSeries, type TestSeries } from '@/features/tests';
+import type { ProductKind } from '@/features/marketing';
+import type { ReactNode } from 'react';
 import { track } from '@/shared/lib/analytics';
 import QueryState from '@/shared/ui/QueryState';
 import { useToast } from '@/shared/ui/Toast';
@@ -15,29 +17,82 @@ import PaymentMethodPicker from '@/features/enrollments/components/PaymentMethod
 import type { PaymentMethod } from '@/features/enrollments/types';
 import styles from './TestCheckoutView.module.css';
 
-// Checkout for a test series. The server prices it and refuses a series the student already
-// has; its tests open to them from the paid payment itself (no enrollment).
-export default function TestCheckoutView({ seriesId, coupon }: { seriesId: string; coupon?: string }) {
-  const query = useTestSeries(seriesId);
+// Checkout for a test series or a live test series. The server prices it and refuses one the
+// student already has; what it opens follows from the paid payment itself (no enrollment).
+export default function TestCheckoutView({ seriesId, coupon, live = false }: { seriesId: string; coupon?: string; live?: boolean }) {
+  return <RequireRole role="student">{live ? <LiveCheckout id={seriesId} coupon={coupon} /> : <SeriesCheckout id={seriesId} coupon={coupon} />}</RequireRole>;
+}
+
+function SeriesCheckout({ id, coupon }: { id: string; coupon?: string }) {
+  const query = useTestSeries(id);
+  const access = useMockTestAccess();
   return (
-    <RequireRole role="student">
-      <QueryState queries={[query]} spinnerSize="lg">
-        {(series) => (series ? <Checkout series={series} initialCoupon={coupon} /> : notFound())}
-      </QueryState>
-    </RequireRole>
+    <QueryState queries={[query]} spinnerSize="lg">
+      {(series) => (series ? <Checkout kind="testSeries" series={series} page={`/mock-tests/series/${series.slug}`} owned={access.isSuccess && access.ownsSeries(series._id)} initialCoupon={coupon} details={<SeriesDetails series={series} />} /> : notFound())}
+    </QueryState>
   );
 }
 
-function Checkout({ series, initialCoupon }: { series: TestSeries; initialCoupon?: string }) {
+function LiveCheckout({ id, coupon }: { id: string; coupon?: string }) {
+  const query = useLiveSeries(id);
+  const access = useMockTestAccess();
+  return (
+    <QueryState queries={[query]} spinnerSize="lg">
+      {(series) =>
+        series ? (
+          <Checkout
+            kind="liveSeries"
+            series={series}
+            page={`/mock-tests/live-series/${series.slug}`}
+            owned={access.isSuccess && access.ownsLiveSeries(series._id)}
+            initialCoupon={coupon}
+            details={<LiveDetails series={series} />}
+          />
+        ) : (
+          notFound()
+        )
+      }
+    </QueryState>
+  );
+}
+
+function SeriesDetails({ series }: { series: TestSeries }) {
+  return (
+    <>
+      <p className={styles.muted}>{`${series.tests.length} mock tests in ${series.content.length} section${series.content.length === 1 ? '' : 's'}`}</p>
+    </>
+  );
+}
+
+const dateOf = (iso: string) => new Date(iso).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+
+function LiveDetails({ series }: { series: LiveSeries }) {
+  return <p className={styles.muted}>{`${series.lives.length} live test${series.lives.length === 1 ? '' : 's'}${series.lives.length ? `, from ${dateOf(series.lives[0].startsAt)}` : ''}`}</p>;
+}
+
+type Product = Pick<TestSeries, '_id' | 'title' | 'slug' | 'price' | 'discount' | 'thumbnail'>;
+
+function Checkout({
+  kind,
+  series,
+  page,
+  owned,
+  initialCoupon,
+  details,
+}: {
+  kind: Extract<ProductKind, 'testSeries' | 'liveSeries'>;
+  series: Product & ({ content: TestSeries['content'] } | { lives: LiveSeries['lives'] });
+  page: string;
+  owned: boolean;
+  initialCoupon?: string;
+  details: ReactNode;
+}) {
   const router = useRouter();
   const toast = useToast();
   const checkout = useCheckout();
-  const access = useMockTestAccess();
   const [method, setMethod] = useState<PaymentMethod>('card');
-  const page = `/mock-tests/series/${series.slug}`;
   const price = seriesPrice(series);
-  const owned = access.isSuccess && access.ownsSeries(series._id);
-  const couponState = useCouponFromLink(series._id, { enabled: !owned, linkCode: initialCoupon, kind: 'testSeries' });
+  const couponState = useCouponFromLink(series._id, { enabled: !owned, linkCode: initialCoupon, kind });
   const { coupon } = couponState;
 
   useEffect(() => {
@@ -53,11 +108,11 @@ function Checkout({ series, initialCoupon }: { series: TestSeries; initialCoupon
 
   const handlePay = () =>
     checkout.mutate(
-      { item: { testSeriesId: series._id }, method, couponCode: coupon?.code },
+      { item: kind === 'liveSeries' ? { liveSeriesId: series._id } : { testSeriesId: series._id }, method, couponCode: coupon?.code },
       {
         onSuccess: ({ paymentId }) => {
           track({ name: 'purchase', transactionId: paymentId, coupon: coupon?.code, item: { id: series._id, name: series.title, price: coupon ? coupon.amount : price } });
-          toast.success('Payment successful. Every test in the series is yours.');
+          toast.success(kind === 'liveSeries' ? 'Payment successful. You can join every live test in the series.' : 'Payment successful. Every test in the series is yours.');
           router.replace(page);
         },
         onError: (error) => {
@@ -74,7 +129,7 @@ function Checkout({ series, initialCoupon }: { series: TestSeries; initialCoupon
         <OrderSummary
           price={series.price}
           discount={series.discount ? { label: `Discount (${series.discount}%)`, amount: series.price - price } : null}
-          back={{ href: page, label: 'Back to the series' }}
+          back={{ href: page, label: kind === 'liveSeries' ? 'Back to the live series' : 'Back to the series' }}
           isPaying={checkout.isPending}
           onPay={handlePay}
           coupon={coupon}
@@ -90,18 +145,29 @@ function Checkout({ series, initialCoupon }: { series: TestSeries; initialCoupon
               {series.thumbnail && <Image src={series.thumbnail} alt="" width={1280} height={720} sizes="96px" className={styles.thumbnail} />}
               <div>
                 <p className={styles.productTitle}>{series.title}</p>
-                <p className={styles.muted}>{`${series.tests.length} mock tests in ${series.content.length} section${series.content.length === 1 ? '' : 's'}`}</p>
+                {details}
               </div>
             </div>
-            <ul className={styles.sections}>
-              {series.content.map((section) => (
-                <li key={section.sectionId}>
-                  <span>{section.title}</span>
-                  <span className={styles.muted}>{`${section.subsections.reduce((n, s) => n + s.items.length, 0)} tests`}</span>
-                </li>
-              ))}
-            </ul>
-            <p className={styles.muted}>Tests added to the series later are included too.</p>
+            {'content' in series ? (
+              <ul className={styles.sections}>
+                {series.content.map((section) => (
+                  <li key={section.sectionId}>
+                    <span>{section.title}</span>
+                    <span className={styles.muted}>{`${section.subsections.reduce((n, s) => n + s.items.length, 0)} tests`}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <ul className={styles.sections}>
+                {series.lives.map((live) => (
+                  <li key={live._id}>
+                    <span>{live.title}</span>
+                    <span className={styles.muted}>{dateOf(live.startsAt)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className={styles.muted}>{'content' in series ? 'Tests added to the series later are included too.' : 'Live tests added to the series later are included too, and each paper can be retaken as practice once its live test ends.'}</p>
             <PaymentMethodPicker value={method} onChange={setMethod} />
             <UpdatesOptIn className={styles.optIn} />
           </div>

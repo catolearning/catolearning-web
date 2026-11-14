@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { FreeTests, freeTests, useMockTests, useTestSeriesList } from '@/features/tests';
+import { FreeTests, freeTests, useLiveTests, useMockTests, useTestSeriesList } from '@/features/tests';
 import SectionHeader from '../SectionHeader';
 import styles from './FreeTestsSection.module.css';
 
@@ -15,14 +15,15 @@ export default function FreeTestsSection() {
   const seriesQuery = useTestSeriesList();
   const tests = testsQuery.data ?? [];
   const series = seriesQuery.data ?? [];
-  if (!freeTests(tests, series).length) return null;
+  const lives = useLiveTests().data ?? [];
+  if (!freeTests(tests, series, lives).length) return null;
   return (
     <section className={styles.section} aria-labelledby="free-tests-home">
       <SectionHeader title="Try a free mock test" id="free-tests-home">
         Full tests in the real exam format, with your score, rank and every answer explained. Free for every signed-in student.
       </SectionHeader>
       <div className={styles.body}>
-        <FreeTests tests={tests} series={series} limit={SHOWN} />
+        <FreeTests tests={tests} series={series} lives={lives} limit={SHOWN} />
       </div>
       <Link href="/mock-tests" className={styles.all}>
         See all mock tests and test series

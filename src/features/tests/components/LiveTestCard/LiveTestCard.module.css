@@ -1,0 +1,213 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  transition: var(--transition);
+}
+
+.card:hover {
+  border-color: var(--color-blue-200);
+  box-shadow: var(--shadow-md);
+}
+
+/* The time block: navy, red-tinted while entry is open. */
+.top {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  background: linear-gradient(135deg, var(--color-hero-wall-deep) 0%, var(--color-slate-900) 100%);
+  color: var(--color-white);
+}
+
+.topLive {
+  background: linear-gradient(135deg, var(--color-red-700) 0%, var(--color-slate-900) 100%);
+}
+
+.state {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-white);
+  color: var(--color-slate-900);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 700;
+}
+
+.stateLive {
+  color: var(--color-danger);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-danger);
+  animation: pulse 1.4s var(--ease) infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.when {
+  margin-top: 6px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  opacity: 0.9;
+}
+
+.count {
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px;
+}
+
+.title {
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: 600;
+  color: var(--color-gray-900);
+}
+
+.link::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-600);
+}
+
+.icon {
+  width: 14px;
+  height: 14px;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+}
+
+/* Above the card-wide link. */
+.remind,
+.join {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 16px;
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.remind {
+  border: 1px solid var(--color-primary);
+  background: var(--color-surface);
+  color: var(--color-primary-text);
+}
+
+.remindOn {
+  border-color: var(--color-success);
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.join {
+  border: 0;
+  background: var(--color-danger);
+  color: var(--color-white);
+}
+
+.arrow {
+  width: 15px;
+  height: 15px;
+}
+
+.more {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-primary-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    animation: none;
+  }
+}
+
+.series {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 600;
+  color: var(--color-primary-text);
+}
+
+/* A live series' progress: one dot per live test. */
+.dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--color-gray-300);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+}
+
+.stepDone {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+
+.stepNow {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 3px var(--color-red-50);
+}
+
+.price {
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: 700;
+  color: var(--color-text);
+}

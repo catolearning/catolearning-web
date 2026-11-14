@@ -72,6 +72,23 @@ export const keys = {
     /** The paid tests and series the signed-in student can take. */
     access: (userId: string | undefined) => ['mockTests', 'access', userId] as const,
   },
+  liveTests: {
+    all: ['liveTests'] as const,
+    /** Admins see drafts and counts, so the role is in the key. */
+    list: (role: string | null | undefined) => ['liveTests', 'list', role] as const,
+    detail: (id: string, role: string | null | undefined) => ['liveTests', 'detail', id, role] as const,
+    /** Live tests the signed-in student asked to be reminded about. */
+    mine: (userId: string | undefined) => ['liveTests', 'mine', userId] as const,
+    leaderboard: (id: string, userId: string | undefined) => ['liveTests', 'leaderboard', id, userId] as const,
+    /** A live test series' overall live rank (its live tests' scores added up). */
+    seriesRank: (seriesId: string, userId: string | undefined) => ['liveTests', 'seriesRank', seriesId, userId] as const,
+  },
+  liveSeries: {
+    all: ['liveSeries'] as const,
+    /** Admins see drafts and buyer counts, so the role is in the key. */
+    list: (role: string | null | undefined) => ['liveSeries', 'list', role] as const,
+    detail: (idOrSlug: string, role: string | null | undefined) => ['liveSeries', 'detail', idOrSlug, role] as const,
+  },
   testSeries: {
     all: ['testSeries'] as const,
     list: ['testSeries', 'list'] as const,

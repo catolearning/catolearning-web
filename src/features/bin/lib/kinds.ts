@@ -15,4 +15,6 @@ export const KIND_LABELS: Record<BinKind, string> = {
   campaign: 'Campaign',
   bundle: 'Bundle',
   testSeries: 'Test series',
+  liveTest: 'Live mock test',
+  liveSeries: 'Live test series',
 };

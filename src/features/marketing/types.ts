@@ -103,7 +103,7 @@ export interface FollowUp {
   _id: Id;
   student: { _id: Id; name: string; email: string; phone: string | null; marketingOptIn: boolean };
   /** The course or bundle they were buying; `path` is its public page. */
-  product: { kind: 'course' | 'bundle' | 'testSeries'; _id: Id; title: string; path: string };
+  product: { kind: 'course' | 'bundle' | 'testSeries' | 'liveSeries'; _id: Id; title: string; path: string };
   amount: number;
   couponCode: string | null;
   status: 'pending' | 'failed';
@@ -211,5 +211,5 @@ export interface CampaignDetail extends Campaign {
 }
 
 /** Something that can be bought (and priced with a coupon): one id of the three kinds. */
-export type ProductRef = { courseId: string } | { bundleId: string } | { testSeriesId: string };
-export type ProductKind = 'course' | 'bundle' | 'testSeries';
+export type ProductRef = { courseId: string } | { bundleId: string } | { testSeriesId: string } | { liveSeriesId: string };
+export type ProductKind = 'course' | 'bundle' | 'testSeries' | 'liveSeries';

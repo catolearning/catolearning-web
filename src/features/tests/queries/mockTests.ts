@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth';
 import * as service from '@/features/tests/services/mockTests';
-import type { AdminMockTest, MockTestInput, QuestionInput, TestSeriesInput } from '@/features/tests/types';
+import type { AdminMockTest, LiveSeriesInput, LiveTestBulkInput, LiveTestInput, MockTestInput, QuestionInput, TestSeriesInput } from '@/features/tests/types';
 import { lockedTests } from '@/features/tests/lib/series';
 import { useMemo } from 'react';
 import { keys } from '@/shared/query/keys';
@@ -88,15 +88,18 @@ export const useImportQuestions = () =>
 export function useMockTestAccess() {
   const { user, role } = useAuth();
   const seriesQuery = useTestSeriesList();
+  const liveQuery = useLiveTests();
   const query = useQuery({ queryKey: keys.mockTests.access(user?._id), queryFn: service.getMockTestAccess, enabled: role === 'student' });
-  const locked = useMemo(() => lockedTests(seriesQuery.data ?? []), [seriesQuery.data]);
+  // Papers of a live test series are its buyers' too (a test series' free preview still opens them).
+  const locked = useMemo(() => lockedTests(seriesQuery.data ?? [], liveQuery.data ?? []), [seriesQuery.data, liveQuery.data]);
   const testIds = new Set(query.data?.testIds);
   const seriesIds = new Set(query.data?.seriesIds);
+  const liveSeriesIds = new Set(query.data?.liveSeriesIds);
   const isAdmin = role === 'admin';
   return {
     /** Until both are known, pages show nothing that could flip (Buy ↔ Start). */
-    isPending: seriesQuery.isPending || (role === 'student' && query.isPending),
-    isSuccess: seriesQuery.isSuccess && (role !== 'student' || query.isSuccess),
+    isPending: seriesQuery.isPending || liveQuery.isPending || (role === 'student' && query.isPending),
+    isSuccess: seriesQuery.isSuccess && liveQuery.isSuccess && (role !== 'student' || query.isSuccess),
     /** In a published series and not a free preview: only the series' owners can take it. */
     isLocked: (testId: string) => locked.has(testId),
     /** Whether the user can start the test now. */
@@ -104,6 +107,7 @@ export function useMockTestAccess() {
     /** A locked test the student has through a series. */
     owns: (testId: string) => testIds.has(testId),
     ownsSeries: (seriesId: string) => isAdmin || seriesIds.has(seriesId),
+    ownsLiveSeries: (liveSeriesId: string) => isAdmin || liveSeriesIds.has(liveSeriesId),
   };
 }
 
@@ -127,3 +131,72 @@ export const useUpdateTestSeries = () =>
 
 export const useDeleteTestSeries = () => useApiMutation((id: string) => service.deleteTestSeries(id), [...SERIES_AFFECTED, keys.bin.all]);
 
+
+// ---- Live mock tests ------------------------------------------------------------
+
+export function useLiveTests() {
+  const { role } = useAuth();
+  return useQuery({ queryKey: keys.liveTests.list(role), queryFn: service.listLiveTests });
+}
+
+export function useLiveTest(id: string) {
+  const { role } = useAuth();
+  return useQuery({ queryKey: keys.liveTests.detail(id, role), queryFn: () => service.getLiveTest(id) });
+}
+
+/** The live rank list (empty until the live test ends); idle when signed out. */
+export function useLiveLeaderboard(id: string, enabled = true) {
+  const { user } = useAuth();
+  return useQuery({ queryKey: keys.liveTests.leaderboard(id, user?._id), queryFn: () => service.getLiveLeaderboard(id), enabled: enabled && Boolean(user) });
+}
+
+/** Which live tests the signed-in student asked to be reminded about. */
+export function useMyLiveRegistrations() {
+  const { user } = useAuth();
+  const query = useQuery({ queryKey: keys.liveTests.mine(user?._id), queryFn: service.listMyLiveRegistrations, enabled: Boolean(user) });
+  const ids = new Set(query.data);
+  return { ...query, isRegistered: (id: string) => ids.has(id) };
+}
+
+export const useRegisterForLiveTest = () =>
+  useApiMutation(({ id, on }: { id: string; on: boolean }) => (on ? service.registerForLiveTest(id) : service.unregisterFromLiveTest(id)), [keys.liveTests.all]);
+
+// A schedule change shows on the mock tests page and reserves (or frees) the test.
+const LIVE_AFFECTED = [keys.liveTests.all, keys.liveSeries.all, keys.mockTests.all, keys.bin.all];
+
+export const useCreateLiveTest = () => useApiMutation((input: LiveTestInput) => service.createLiveTest(input), LIVE_AFFECTED);
+
+export const useUpdateLiveTest = () =>
+  useApiMutation(({ id, input }: { id: string; input: Partial<LiveTestInput> }) => service.updateLiveTest(id, input), LIVE_AFFECTED);
+
+export const useDeleteLiveTest = () => useApiMutation((id: string) => service.deleteLiveTest(id), LIVE_AFFECTED);
+
+export const useCreateLiveTestsBulk = () => useApiMutation((input: LiveTestBulkInput) => service.createLiveTestsBulk(input), LIVE_AFFECTED);
+
+/** A series' overall live rank; idle when signed out or before any of its live tests has ended. */
+export function useSeriesLiveRank(seriesId: string, enabled = true) {
+  const { user } = useAuth();
+  return useQuery({ queryKey: keys.liveTests.seriesRank(seriesId, user?._id), queryFn: () => service.getSeriesLiveRank(seriesId), enabled: enabled && Boolean(user) });
+}
+
+// ---- Live test series ---------------------------------------------------------------
+
+export function useLiveSeriesList() {
+  const { role } = useAuth();
+  return useQuery({ queryKey: keys.liveSeries.list(role), queryFn: service.listLiveSeries });
+}
+
+export function useLiveSeries(idOrSlug: string) {
+  const { role } = useAuth();
+  return useQuery({ queryKey: keys.liveSeries.detail(idOrSlug, role), queryFn: () => service.getLiveSeries(idOrSlug), enabled: Boolean(idOrSlug) });
+}
+
+// Live tests show their live series' name, and coupons can name a live series.
+const LIVE_SERIES_AFFECTED = [keys.liveSeries.all, keys.liveTests.all, keys.coupons.all];
+
+export const useCreateLiveSeries = () => useApiMutation((input: LiveSeriesInput) => service.createLiveSeries(input), LIVE_SERIES_AFFECTED);
+
+export const useUpdateLiveSeries = () =>
+  useApiMutation(({ id, input }: { id: string; input: Partial<LiveSeriesInput> }) => service.updateLiveSeries(id, input), LIVE_SERIES_AFFECTED);
+
+export const useDeleteLiveSeries = () => useApiMutation((id: string) => service.deleteLiveSeries(id), [...LIVE_SERIES_AFFECTED, keys.bin.all]);

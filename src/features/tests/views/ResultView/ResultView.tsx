@@ -132,6 +132,8 @@ function HowYouCompare({ attempt }: { attempt: SubmittedAttempt }) {
 }
 
 function Result({ attempt }: { attempt: SubmittedAttempt }) {
+  // A live attempt before its live test ends: the time its rank opens.
+  const rankAt = attempt.rankAt && new Date(attempt.rankAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
   const [filter, setFilter] = useState<Filter>('all');
   const { test } = attempt;
   const sectionTitle = (id: string) => test.sections.find((s) => s.id === id)?.title ?? '';
@@ -156,7 +158,7 @@ function Result({ attempt }: { attempt: SubmittedAttempt }) {
         <dl className={styles.stats}>
           <div>
             <dt>Rank</dt>
-            <dd>{attempt.rank ? `#${attempt.rank} of ${attempt.rankedCount}` : '—'}</dd>
+            <dd>{attempt.rank ? `#${attempt.rank} of ${attempt.rankedCount}` : rankAt ? `At ${rankAt}` : '—'}</dd>
           </div>
           <div>
             <dt>Percentile</dt>
@@ -183,7 +185,11 @@ function Result({ attempt }: { attempt: SubmittedAttempt }) {
             <dd>{attempt.timeTakenSeconds !== null ? formatTimeTaken(attempt.timeTakenSeconds) : '—'}</dd>
           </div>
         </dl>
-        {!attempt.isRanked && <p className={styles.rankNote}>This was a retake. Only your first attempt counts for the leaderboard.</p>}
+        {rankAt ? (
+          <p className={styles.rankNote}>{`This was a live test: your rank and the rank list open at ${rankAt}, when it ends for everyone.`}</p>
+        ) : (
+          !attempt.isRanked && <p className={styles.rankNote}>This was a retake. Only your first attempt counts for the leaderboard.</p>
+        )}
       </section>
 
       <HowYouCompare attempt={attempt} />
@@ -239,7 +245,8 @@ function Result({ attempt }: { attempt: SubmittedAttempt }) {
       </section>
 
       <div className={styles.cta}>
-        <Button href={`/mock-tests/${test.slug}`}>Take it again</Button>
+        {/* Practice on a live test's paper reopens only after the live test ends. */}
+        {!rankAt && <Button href={`/mock-tests/${test.slug}`}>Take it again</Button>}
         {(attempt.wrong ?? 0) > 0 && (
           <Button variant="secondary" href="/my-mistakes">
             Revise your mistakes
@@ -251,7 +258,8 @@ function Result({ attempt }: { attempt: SubmittedAttempt }) {
         <ShareScore attempt={attempt} />
       </div>
 
-      <Leaderboard testId={test._id} />
+      {/* A live test's own rank list once it ends (the rank stat above says when); otherwise the test's leaderboard. */}
+      {!attempt.rankAt && <Leaderboard testId={test._id} liveTestId={attempt.liveTestId ?? undefined} />}
 
       <section>
         <h2 className={styles.heading}>Answer review</h2>

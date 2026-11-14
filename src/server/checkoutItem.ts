@@ -5,22 +5,23 @@ import { seriesPrice } from '@/features/tests/lib/series';
 import { buyableBundle, priceBundle } from './bundles';
 import { courseItem, type PricedItem } from './coupons';
 import { prisma } from './db';
-import { ownedSeriesIds } from './mockTestAccess';
+import { ownedLiveSeriesIds, ownedSeriesIds } from './mockTestAccess';
 
-// What can be bought: a course, a bundle or a test series. Checkout and
+// What can be bought: a course, a bundle, a test series or a live test series. Checkout and
 // the coupon preview read the same body and price it the same way (server prices only).
 
 export const productFields = {
   courseId: z.string().optional(),
   bundleId: z.string().optional(),
   testSeriesId: z.string().optional(),
+  liveSeriesId: z.string().optional(),
 };
-export type ProductInput = { courseId?: string; bundleId?: string; testSeriesId?: string };
-export const oneProduct = (b: ProductInput) => [b.courseId, b.bundleId, b.testSeriesId].filter(Boolean).length === 1;
+export type ProductInput = { courseId?: string; bundleId?: string; testSeriesId?: string; liveSeriesId?: string };
+export const oneProduct = (b: ProductInput) => [b.courseId, b.bundleId, b.testSeriesId, b.liveSeriesId].filter(Boolean).length === 1;
 
 /** The payment columns saying what was bought. */
-export type Grants = { courseId: string | null; bundleId: string | null; testSeriesId: string | null; bundleCourseIds?: string[] };
-const NONE: Grants = { courseId: null, bundleId: null, testSeriesId: null };
+export type Grants = { courseId: string | null; bundleId: string | null; testSeriesId: string | null; liveSeriesId: string | null; bundleCourseIds?: string[] };
+const NONE: Grants = { courseId: null, bundleId: null, testSeriesId: null, liveSeriesId: null };
 
 /**
  * Prices a product. With a student and `forCheckout`, also refuses what they can't buy
@@ -43,6 +44,13 @@ export async function pricedProduct(input: ProductInput, studentId: string | nul
     if (!series) throw new ApiError(404, 'Test series not found');
     if (forCheckout && studentId && (await ownedSeriesIds(studentId, [series])).size) throw new ApiError(409, 'You already have this test series');
     return { item: { kind: 'test series', id: series.id, listPrice: seriesPrice(series) }, title: series.title, grants: { ...NONE, testSeriesId: series.id } };
+  }
+
+  if (input.liveSeriesId) {
+    const series = await prisma.liveSeries.findUnique({ where: { id: input.liveSeriesId, isPublished: true } });
+    if (!series) throw new ApiError(404, 'Live test series not found');
+    if (forCheckout && studentId && (await ownedLiveSeriesIds(studentId, [series])).size) throw new ApiError(409, 'You already have this live test series');
+    return { item: { kind: 'live test series', id: series.id, listPrice: seriesPrice(series) }, title: series.title, grants: { ...NONE, liveSeriesId: series.id } };
   }
 
   const course = await prisma.course.findUnique({ where: { id: input.courseId, isPublished: true } });

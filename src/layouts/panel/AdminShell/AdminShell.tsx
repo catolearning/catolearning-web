@@ -2,6 +2,7 @@
 
 import {
   IconAdmins,
+  IconClock,
   IconDashboard,
   IconCourses,
   IconStudents,
@@ -34,6 +35,8 @@ const NAV_ITEMS: NavItem[] = [
   { group: 'Content', name: 'File Library', path: '/admin/files', icon: IconFile, hint: 'PDF notes and slides that lessons attach.' },
   { group: 'Mock tests', name: 'Mock Tests', path: '/admin/mock-tests', icon: IconTests, hint: 'Write tests and their questions, or import them from a paper.' },
   { group: 'Mock tests', name: 'Test Series', path: '/admin/test-series', icon: IconBundle, hint: 'Group tests into series that students buy, like a course.' },
+  { group: 'Mock tests', name: 'Live Mock Tests', path: '/admin/live-tests', icon: IconClock, hint: 'Hold a test at a set time for everyone, like the real exam.' },
+  { group: 'Mock tests', name: 'Live Test Series', path: '/admin/live-series', icon: IconBundle, hint: 'Sell a run of live tests (e.g. every Sunday) as one product.' },
   { group: 'People', name: 'Students', path: '/admin/students', icon: IconStudents, hint: 'Everyone who signed in, and what they bought.' },
   { group: 'People', name: 'Enrollments', path: '/admin/enrollments', icon: IconEnrollments, hint: 'Who has access to which course, and their progress.' },
   { group: 'People', name: 'Educators', path: '/admin/educators', icon: IconEducators, hint: 'Teacher profiles shown on courses.' },

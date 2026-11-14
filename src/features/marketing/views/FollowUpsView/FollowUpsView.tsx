@@ -12,7 +12,7 @@ import Select from '@/shared/ui/Select';
 import { useToast } from '@/shared/ui/Toast';
 import styles from './FollowUpsView.module.css';
 
-const KIND_NOTE = { course: '', bundle: ' (bundle)', testSeries: ' (test series)' } as const;
+const KIND_NOTE = { course: '', bundle: ' (bundle)', testSeries: ' (test series)', liveSeries: ' (live test series)' } as const;
 const productLabel = (p: FollowUp['product']) => `${p.title}${KIND_NOTE[p.kind]}`;
 
 const PERIODS = [
@@ -120,7 +120,7 @@ export default function FollowUpsView() {
     <div className={styles.page}>
       <div className={styles.toolbar}>
         <p className={styles.intro}>
-          Students who started paying for a course, bundle or test series and didn&apos;t finish. Students who opted in to updates also get one reminder automatically, an hour after leaving.
+          Students who started paying for a course, bundle or series and didn&apos;t finish. Students who opted in to updates also get one reminder automatically, an hour after leaving.
         </p>
         <label htmlFor="follow-up-period" className="sr-only">
           Period

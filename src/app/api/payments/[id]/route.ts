@@ -10,8 +10,8 @@ type Params = { id: string };
 // Changing the status to paid or refunded grants or removes course access.
 export const PATCH = route<Params>(
   async (req, { params }) => {
-    const { courseId, bundleId, testSeriesId, ...input } = await parseBody(req, paymentPatch);
-    const product = await paymentProduct({ courseId, bundleId, testSeriesId });
+    const { courseId, bundleId, testSeriesId, liveSeriesId, ...input } = await parseBody(req, paymentPatch);
+    const product = await paymentProduct({ courseId, bundleId, testSeriesId, liveSeriesId });
     const row = await prisma.$transaction(async (tx) => {
       const before = await tx.payment.findUniqueOrThrow({ where: { id: params.id }, select: { status: true } });
       const payment = await tx.payment.update({ where: { id: params.id }, data: { ...input, ...product }, include: paymentInclude });

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useBundles, useCourses, type Bundle, type Course } from '@/features/courses';
-import { useTestSeriesList, type TestSeries } from '@/features/tests';
+import { useLiveSeriesList, useTestSeriesList, type LiveSeries, type TestSeries } from '@/features/tests';
 import { useUndoDelete } from '@/features/bin';
 import { useCoupons, useCreateCoupon, useDeleteCoupon, useUpdateCoupon } from '@/features/marketing/queries/coupons';
 import type { Coupon, CouponInput, CouponType } from '@/features/marketing/types';
@@ -53,11 +53,12 @@ const USED_FILTER: ListFilter<Coupon> = {
 
 type Product = { value: string; label: string };
 
-// Everything a coupon can be limited to: courses, bundles and test series.
-const productsOf = (courses: Course[], bundles: Bundle[], series: TestSeries[]): Product[] => [
+// Everything a coupon can be limited to: courses, bundles, test series and live test series.
+const productsOf = (courses: Course[], bundles: Bundle[], series: TestSeries[], liveSeries: LiveSeries[]): Product[] => [
   ...courses.map((c) => ({ value: c._id, label: c.courseTitle })),
   ...bundles.map((b) => ({ value: b._id, label: `${b.title} (bundle)` })),
   ...series.map((s) => ({ value: s._id, label: `${s.title} (test series)` })),
+  ...liveSeries.map((s) => ({ value: s._id, label: `${s.title} (live test series)` })),
 ];
 
 // A coupon's list can name any of them by id, shown by title.
@@ -112,7 +113,7 @@ const fieldsFor = (products: Product[]): FieldSchema[] => [
     key: 'courseId',
     label: 'Works for',
     type: 'select',
-    options: [{ value: ALL_COURSES, label: 'Every course, bundle and test series' }, ...products],
+    options: [{ value: ALL_COURSES, label: 'Every course, bundle and series' }, ...products],
   },
   // A text field so blank can mean unlimited (number fields start at 0).
   { key: 'maxUses', label: 'Total uses allowed (blank for unlimited)', type: 'text' },
@@ -261,15 +262,16 @@ function CampaignCoupons() {
   const coursesQuery = useCourses();
   const bundlesQuery = useBundles();
   const seriesQuery = useTestSeriesList();
+  const liveSeriesQuery = useLiveSeriesList();
   const createCoupon = useCreateCoupon();
   const updateCoupon = useUpdateCoupon();
   const deleteCoupon = useDeleteCoupon();
   const undoDelete = useUndoDelete();
 
   return (
-    <QueryState queries={[couponsQuery, coursesQuery, bundlesQuery, seriesQuery]}>
-      {(coupons, courses, bundles, series) => {
-        const products = productsOf(courses, bundles, series);
+    <QueryState queries={[couponsQuery, coursesQuery, bundlesQuery, seriesQuery, liveSeriesQuery]}>
+      {(coupons, courses, bundles, series, liveSeries) => {
+        const products = productsOf(courses, bundles, series, liveSeries);
         return (
           <>
             <p className={styles.intro}>

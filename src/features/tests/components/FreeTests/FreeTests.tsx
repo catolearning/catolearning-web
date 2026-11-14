@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { lockedTests, seriesWithTest } from '@/features/tests/lib/series';
-import type { MockTestSummary, TestSeries } from '@/features/tests/types';
+import type { LiveTest, MockTestSummary, TestSeries } from '@/features/tests/types';
 import { formatDurationShort } from '@/shared/lib/format';
 import { IconArrowRight, IconClock } from '@/shared/ui/icons';
 import styles from './FreeTests.module.css';
@@ -8,21 +8,23 @@ import styles from './FreeTests.module.css';
 interface FreeTestsProps {
   tests: MockTestSummary[];
   series: TestSeries[];
+  /** Published live tests: a live test series' papers are its buyers', so they aren't offered free. */
+  lives?: LiveTest[];
   /** At most this many. */
   limit?: number;
   headingLevel?: 'h2' | 'h3';
 }
 
 /** Tests anyone signed in can take: free previews in a published series, and tests in no series. */
-export function freeTests(tests: MockTestSummary[], series: TestSeries[]) {
-  const locked = lockedTests(series);
+export function freeTests(tests: MockTestSummary[], series: TestSeries[], lives: LiveTest[] = []) {
+  const locked = lockedTests(series, lives);
   return tests.filter((t) => t.isPublished && t.questionCount > 0 && !locked.has(t._id));
 }
 
 // "Try a free test": the way in for new students. Each card starts the test, and a test from a
 // series also links on to the full series, which is what's for sale.
-export default function FreeTests({ tests, series, limit = 6, headingLevel = 'h3' }: FreeTestsProps) {
-  const free = freeTests(tests, series).slice(0, limit);
+export default function FreeTests({ tests, series, lives = [], limit = 6, headingLevel = 'h3' }: FreeTestsProps) {
+  const free = freeTests(tests, series, lives).slice(0, limit);
   const Title = headingLevel;
   if (!free.length) return null;
   return (

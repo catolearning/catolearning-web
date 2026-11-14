@@ -1,6 +1,6 @@
 // Public API of the tests feature (UGC NET mock tests) — other code imports from '@/features/tests' only.
 export type * from './types';
-export { useMockTest, useMockTestAccess, useMockTests, useTestSeries, useTestSeriesList } from './queries/mockTests';
+export { useMockTest, useMockTestAccess, useMockTests, useTestSeries, useTestSeriesList, useLiveTests, useLiveSeries, useLiveSeriesList } from './queries/mockTests';
 export { seriesPrice, seriesItems } from './lib/series';
 export { default as MyTests, useMyTests } from './components/MyTests';
 export { default as FreeTests, freeTests } from './components/FreeTests';

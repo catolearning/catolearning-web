@@ -4,6 +4,7 @@ import { route } from '@/server/guard';
 import { cachedMockTest } from '@/server/mockTestCache';
 import { percentileOf, rankings, sectionList, totalMarks } from '@/server/mockTests';
 import { toLeaderboardEntries } from '@/server/serializers';
+import { liveReserving } from '@/server/liveTests';
 
 type Params = { id: string };
 
@@ -13,6 +14,8 @@ const TOP = 10;
 export const GET = route<Params>(async (_req, { params, caller }) => {
   const test = await cachedMockTest(params.id);
   if (!test || (!test.isPublished && caller!.role !== 'admin')) throw new ApiError(404, 'Mock test not found');
+  // While a live run of this test is on, its scores stay hidden until results open for everyone.
+  if (await liveReserving(test.id)) return { top: [], me: null, rankedCount: 0, totalMarks: totalMarks(sectionList(test.sections), test.questions) };
   const ranked = await rankings(test.id);
   const mine = ranked.find((r) => r.userId === caller!.id);
   const shown = [...ranked.slice(0, TOP), ...(mine && mine.rank > TOP ? [mine] : [])];

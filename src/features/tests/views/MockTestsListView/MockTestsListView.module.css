@@ -543,3 +543,29 @@
   line-height: var(--leading-sm);
   color: var(--color-gray-600);
 }
+
+.liveGrid {
+  display: grid;
+  gap: 20px;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .liveGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .liveGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.nextLive {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 600;
+  color: var(--color-danger);
+}

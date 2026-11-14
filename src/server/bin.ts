@@ -17,7 +17,7 @@ import type { Caller } from './guard';
 export const BIN_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export type BinKind = 'course' | 'mockTest' | 'mockSection' | 'mockQuestion' | 'video' | 'videoCollection' | 'file' | 'fileCollection' | 'educator' | 'testimonial' | 'coupon' | 'campaign' | 'bundle' | 'testSeries';
+export type BinKind = 'course' | 'mockTest' | 'mockSection' | 'mockQuestion' | 'video' | 'videoCollection' | 'file' | 'fileCollection' | 'educator' | 'testimonial' | 'coupon' | 'campaign' | 'bundle' | 'testSeries' | 'liveTest' | 'liveSeries';
 
 type Tx = Prisma.TransactionClient;
 type Row = Record<string, unknown>;
@@ -72,6 +72,8 @@ export async function binCourse(id: string, caller: Caller | null) {
 
 export async function binMockTest(id: string, caller: Caller | null) {
   const test = await prisma.mockTest.findUniqueOrThrow({ where: { id } });
+  const lives = await prisma.liveTest.count({ where: { testId: id } });
+  if (lives) throw new ApiError(409, `This test is held live (${plural(lives, 'live test')}). Delete those from Live Mock Tests first`);
   const [questions, attempts] = await Promise.all([prisma.mockQuestion.findMany({ where: { testId: id } }), prisma.testAttempt.findMany({ where: { testId: id } })]);
   return prisma.$transaction(async (tx) => {
     await tx.testAttempt.deleteMany({ where: { testId: id } });
@@ -210,6 +212,24 @@ export async function binBundle(id: string, caller: Caller | null) {
   });
 }
 
+/** A live mock test with its "Remind me" registrations. Its attempts stay with their students and link back on restore. */
+export async function binLiveTest(id: string, caller: Caller | null) {
+  const live = await prisma.liveTest.findUniqueOrThrow({ where: { id } });
+  const [registrations, attempts] = await Promise.all([
+    prisma.liveRegistration.findMany({ where: { liveTestId: id } }),
+    prisma.testAttempt.findMany({ where: { liveTestId: id }, select: { id: true } }),
+  ]);
+  return prisma.$transaction(async (tx) => {
+    await tx.liveTest.delete({ where: { id } }); // registrations cascade; attempts keep their results
+    return putInBin(tx, caller, {
+      kind: 'liveTest',
+      label: live.title,
+      detail: `Live mock test${attempts.length ? `, ${plural(attempts.length, 'attempt')}` : ''}`,
+      snapshot: { live, registrations, attemptIds: attempts.map((a) => a.id) },
+    });
+  });
+}
+
 /** A test series. Its buyers lose the tests it gave until it's restored (their payments link back then). */
 export async function binTestSeries(id: string, caller: Caller | null) {
   const series = await prisma.testSeries.findUniqueOrThrow({ where: { id } });
@@ -217,6 +237,27 @@ export async function binTestSeries(id: string, caller: Caller | null) {
   return prisma.$transaction(async (tx) => {
     await tx.testSeries.delete({ where: { id } });
     return putInBin(tx, caller, { kind: 'testSeries', label: series.title, detail: 'Test series', snapshot: { series, paymentIds: payments.map((p) => p.id) } });
+  });
+}
+
+/**
+ * A live test series. Its live tests stay (as one-offs, so a scheduled exam still runs) and link back
+ * on restore, as do its payments; meanwhile its buyers lose what it gave.
+ */
+export async function binLiveSeries(id: string, caller: Caller | null) {
+  const series = await prisma.liveSeries.findUniqueOrThrow({ where: { id } });
+  const [payments, lives] = await Promise.all([
+    prisma.payment.findMany({ where: { liveSeriesId: id }, select: { id: true } }),
+    prisma.liveTest.findMany({ where: { liveSeriesId: id }, select: { id: true } }),
+  ]);
+  return prisma.$transaction(async (tx) => {
+    await tx.liveSeries.delete({ where: { id } });
+    return putInBin(tx, caller, {
+      kind: 'liveSeries',
+      label: series.title,
+      detail: `Live test series${lives.length ? `, ${plural(lives.length, 'live test')}` : ''}`,
+      snapshot: { series, paymentIds: payments.map((p) => p.id), liveTestIds: lives.map((l) => l.id) },
+    });
   });
 }
 
@@ -351,11 +392,30 @@ const restorers: Record<BinKind, (s: Snapshot, tx: Tx) => Promise<void>> = {
     await tx.bundle.create({ data: bundle as unknown as Prisma.BundleCreateInput });
     await tx.payment.updateMany({ where: { id: { in: s.paymentIds as string[] }, bundleId: null }, data: { bundleId: bundle.id } });
   },
+  async liveTest(s, tx) {
+    const live = s.live as Row & { id: string; testId: string; liveSeriesId?: string | null; seriesId?: unknown };
+    if (!(await tx.mockTest.findUnique({ where: { id: live.testId }, select: { id: true } }))) throw new ApiError(409, 'Its mock test was deleted. Restore the test from the Bin first');
+    delete live.seriesId; // from before live series were their own product
+    // The live series it was part of may have gone since; it comes back as a one-off then.
+    if (live.liveSeriesId && !(await tx.liveSeries.findUnique({ where: { id: live.liveSeriesId }, select: { id: true } }))) live.liveSeriesId = null;
+    await tx.liveTest.create({ data: fromSnapshot(live) as unknown as Prisma.LiveTestUncheckedCreateInput });
+    const users = await existingUserIds((s.registrations as { userId: string }[]).map((r) => r.userId));
+    const registrations = (s.registrations as (Row & { userId: string })[]).filter((r) => users.has(r.userId));
+    if (registrations.length) await tx.liveRegistration.createMany({ data: registrations as unknown as Prisma.LiveRegistrationCreateManyInput[] });
+    await tx.testAttempt.updateMany({ where: { id: { in: s.attemptIds as string[] }, liveTestId: null }, data: { liveTestId: live.id } });
+  },
   async testSeries(s, tx) {
     const series = s.series as Row & { id: string; slug: string };
     if (await tx.testSeries.findUnique({ where: { slug: series.slug }, select: { id: true } })) throw new ApiError(409, `Another test series now uses the URL ${series.slug}`);
     await tx.testSeries.create({ data: fromSnapshot(series) as unknown as Prisma.TestSeriesUncheckedCreateInput });
     await tx.payment.updateMany({ where: { id: { in: s.paymentIds as string[] }, testSeriesId: null }, data: { testSeriesId: series.id } });
+  },
+  async liveSeries(s, tx) {
+    const series = s.series as Row & { id: string; slug: string };
+    if (await tx.liveSeries.findUnique({ where: { slug: series.slug }, select: { id: true } })) throw new ApiError(409, `Another live test series now uses the URL ${series.slug}`);
+    await tx.liveSeries.create({ data: fromSnapshot(series) as unknown as Prisma.LiveSeriesUncheckedCreateInput });
+    await tx.payment.updateMany({ where: { id: { in: s.paymentIds as string[] }, liveSeriesId: null }, data: { liveSeriesId: series.id } });
+    await tx.liveTest.updateMany({ where: { id: { in: s.liveTestIds as string[] }, liveSeriesId: null }, data: { liveSeriesId: series.id } });
   },
   async campaign(s, tx) {
     const campaign = s.campaign as Row & { id: string; slug: string; couponId: string | null };

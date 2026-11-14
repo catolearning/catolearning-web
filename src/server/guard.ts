@@ -7,7 +7,7 @@ import type { Role } from '@/shared/types';
 import { auth } from './auth';
 import { purgeBinSoon } from './bin';
 import { recordRequest } from './logs';
-import { sendRemindersSoon } from './messaging';
+import { sendLiveRemindersSoon, sendRemindersSoon } from './messaging';
 import { forgetMockTestCaches } from './mockTestCache';
 import { forgetPublicCaches } from './publicCache';
 import { cachedCaller, forgetCallers, rememberCaller } from './sessionCache';
@@ -79,6 +79,8 @@ export function route<P = Record<string, never>>(
     purgeBinSoon();
     // Opted-in students with a checkout left unpaid get one reminder, checked at most every 10 minutes.
     sendRemindersSoon();
+    // Students who tapped "Remind me" hear from us in the hour before a live mock test.
+    sendLiveRemindersSoon();
     return response;
   };
 }

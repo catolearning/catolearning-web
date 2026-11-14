@@ -1,15 +1,16 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { notFound, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useAuth, useSignInModal } from '@/features/auth';
 import NtaFrame from '@/features/tests/components/NtaFrame';
 import StatusChip from '@/features/tests/components/StatusChip';
 import { PALETTE_MEANINGS, STATUS_ORDER } from '@/features/tests/lib/examState';
 import { useMyAttempts, useStartAttempt } from '@/features/tests/queries/attempts';
-import { useMockTest, useMockTestAccess } from '@/features/tests/queries/mockTests';
+import { useLiveTest, useMockTest, useMockTestAccess } from '@/features/tests/queries/mockTests';
+import { useNow } from '@/features/tests/lib/live';
 import { ApiError } from '@/api/errors';
-import type { MockTestSummary } from '@/features/tests/types';
+import type { LiveTest, MockTestSummary } from '@/features/tests/types';
 import QueryState from '@/shared/ui/QueryState';
 import { useToast } from '@/shared/ui/Toast';
 import styles from './ExamInstructionsView.module.css';
@@ -20,7 +21,9 @@ const Arrow = ({ up = false }: { up?: boolean }) => (
   </span>
 );
 
-function Instructions({ test }: { test: MockTestSummary }) {
+type InstructionsTest = Pick<MockTestSummary, '_id' | 'slug' | 'title' | 'instructions' | 'sections' | 'durationMinutes'>;
+
+function Instructions({ test, live, retakeOf }: { test: InstructionsTest; live?: LiveTest; retakeOf?: string }) {
   const router = useRouter();
   const toast = useToast();
   const { user } = useAuth();
@@ -30,16 +33,29 @@ function Instructions({ test }: { test: MockTestSummary }) {
   const access = useMockTestAccess();
   const [agreed, setAgreed] = useState(false);
   const running = attemptsQuery.data?.find((a) => a.testId === test._id && !a.submittedAt);
+  const now = useNow(30_000);
   const ownLines = test.instructions.split('\n').map((l) => l.replace(/^\s*[-•*\d.)]+\s*/, '').trim()).filter(Boolean);
   const multiSection = test.sections.length > 1;
 
   const proceed = async () => {
     if (!user) return openSignIn();
     if (running) return router.replace(`/test/${running._id}`);
+    // A live test: the server checks its window and who may join, and sets the shared deadline.
+    if (live) {
+      if (!agreed) return toast.warn('Please accept the declaration before you proceed.');
+      try {
+        const attempt = await start.mutateAsync({ testId: test._id, liveTestId: live._id });
+        router.replace(`/test/${attempt._id}`);
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "Couldn't join the live test");
+        if (error instanceof ApiError && (error.status === 409 || error.status === 402)) router.replace(`/mock-tests/live/${live._id}`);
+      }
+      return;
+    }
     // A test in a series the student doesn't have: to its page, which offers the series.
     const toBuy = () => {
-      toast.info('This test is part of a test series. Get the series to take it.');
-      router.replace(`/mock-tests/${test.slug}`);
+      toast.info('This test is part of a series. Get the series to take it.');
+      router.replace(retakeOf ? `/mock-tests/live/${retakeOf}` : `/mock-tests/${test.slug}`);
     };
     if (access.isSuccess && !access.canTake(test._id)) return toBuy();
     if (!agreed) return toast.warn('Please accept the declaration before you proceed.');
@@ -74,6 +90,11 @@ function Instructions({ test }: { test: MockTestSummary }) {
           <li>
             Total duration of {test.title} is {test.durationMinutes} min.
           </li>
+          {live && (
+            <li>
+              {`This is a live test: it ends for everyone at ${new Date(live.endsAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}, so if you start now you have about ${Math.max(0, Math.floor((Date.parse(live.endsAt) - now) / 60_000))} min. Your score and answers show when you submit; your rank opens when it ends.`}
+            </li>
+          )}
           <li>
             The clock will be set at the server. The countdown timer in the top right corner of screen will display the remaining time available for you to
             complete the examination. When the timer reaches zero, the examination will end by itself. You will not be required to end or submit your
@@ -189,7 +210,24 @@ function Instructions({ test }: { test: MockTestSummary }) {
 // The page before the exam, copied from the NTA mock test: general
 // instructions, the palette symbols, and the declaration to tick before
 // the clock starts.
-export default function ExamInstructionsView({ testId }: { testId: string }) {
+// With `liveTestId`, the instructions for joining that live mock test (its test may not be public).
+export default function ExamInstructionsView({ testId, liveTestId }: { testId: string; liveTestId?: string }) {
+  return liveTestId ? <LiveInstructions liveTestId={liveTestId} /> : <TestInstructions testId={testId} />;
+}
+
+function TestInstructions({ testId }: { testId: string }) {
   const testQuery = useMockTest(testId);
   return <QueryState queries={[testQuery]}>{(test) => <Instructions test={test} />}</QueryState>;
+}
+
+// After the live test has ended, the same link retakes its paper as practice (for its live series'
+// buyers; the server checks), so the test needn't be public.
+function LiveInstructions({ liveTestId }: { liveTestId: string }) {
+  const liveQuery = useLiveTest(liveTestId);
+  const now = useNow(30_000);
+  return (
+    <QueryState queries={[liveQuery]}>
+      {(live) => (live ? now < Date.parse(live.endsAt) ? <Instructions test={live.test} live={live} /> : <Instructions test={live.test} retakeOf={live._id} /> : notFound())}
+    </QueryState>
+  );
 }

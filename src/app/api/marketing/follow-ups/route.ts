@@ -17,7 +17,7 @@ export const GET = route(
         status: { in: ['pending', 'failed'] },
         createdAt: { gte: new Date(Date.now() - days * DAY_MS) },
         studentId: { not: null },
-        OR: [{ courseId: { not: null } }, { bundleId: { not: null } }, { testSeriesId: { not: null } }],
+        OR: [{ courseId: { not: null } }, { bundleId: { not: null } }, { testSeriesId: { not: null } }, { liveSeriesId: { not: null } }],
       },
       orderBy: { createdAt: 'desc' },
       include: {
@@ -25,10 +25,11 @@ export const GET = route(
         course: { select: { id: true, courseTitle: true, slug: true } },
         bundle: { select: { id: true, title: true, slug: true, courseIds: true } },
         testSeries: { select: { id: true, title: true, slug: true } },
+        liveSeries: { select: { id: true, title: true, slug: true } },
       },
     });
     // The series students who tried to buy one already have (bought since, or with a course).
-    const testBuyers = [...new Set(unpaid.filter((p) => p.testSeries).map((p) => p.studentId!))];
+    const testBuyers = [...new Set(unpaid.filter((p) => p.testSeries || p.liveSeries).map((p) => p.studentId!))];
     const testsOwned = new Map(await Promise.all(testBuyers.map(async (id) => [id, await testsOwnedBy(id)] as const)));
     // A phone number from an earlier Razorpay payment helps when the student never gave one.
     const studentIds = [...new Set(unpaid.map((p) => p.studentId!))];
@@ -48,11 +49,14 @@ export const GET = route(
           ? { kind: 'bundle', _id: p.bundle.id, title: p.bundle.title, path: `/bundles/${p.bundle.slug}` }
           : p.testSeries
             ? { kind: 'testSeries', _id: p.testSeries.id, title: p.testSeries.title, path: `/mock-tests/series/${p.testSeries.slug}` }
-            : null;
+            : p.liveSeries
+              ? { kind: 'liveSeries', _id: p.liveSeries.id, title: p.liveSeries.title, path: `/mock-tests/live-series/${p.liveSeries.slug}` }
+              : null;
       if (!p.student || !product) continue;
       // Gone from the list once they have it: the course, every course in the bundle, or the series.
       const tests = testsOwned.get(p.student.id);
       if (p.testSeries && tests?.seriesIds.includes(p.testSeries.id)) continue;
+      if (p.liveSeries && tests?.liveSeriesIds.includes(p.liveSeries.id)) continue;
       const owned = new Set(p.student.enrollments.map((e) => e.courseId));
       const needs = p.course ? [p.course.id] : p.bundle ? idList(p.bundle.courseIds) : [];
       if (needs.length && needs.every((id) => owned.has(id))) continue;

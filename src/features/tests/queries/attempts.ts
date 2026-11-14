@@ -29,7 +29,9 @@ export const useAttempt = (id: string) =>
 export function useStartAttempt() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: service.startAttempt,
+    // A test id, or a test inside a live mock test.
+    mutationFn: (start: string | { testId: string; liveTestId: string }) =>
+      typeof start === 'string' ? service.startAttempt(start) : service.startAttempt(start.testId, start.liveTestId),
     onSuccess: async (attempt) => {
       await queryClient.invalidateQueries({ queryKey: keys.attempts.all });
       // After the invalidation, which would otherwise mark it stale.

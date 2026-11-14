@@ -4,7 +4,8 @@ import { http } from '@/api/http';
 export const listMyAttempts = () => http.get<AttemptSummary[]>('/me/attempts');
 
 /** Starts the test, or returns the attempt already running: the whole exam, like getAttempt. */
-export const startAttempt = (testId: string) => http.post<AttemptDetail>('/me/attempts', { testId });
+/** `liveTestId` starts it inside a live mock test. */
+export const startAttempt = (testId: string, liveTestId?: string) => http.post<AttemptDetail>('/me/attempts', { testId, liveTestId });
 
 export const getAttempt = (id: string) => http.get<AttemptDetail>(`/me/attempts/${id}`);
 
