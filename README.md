@@ -69,6 +69,8 @@ On the server:
 - nginx: `deploy/nginx/catolearning.com.conf` (site, TLS by Certbot) and
   `deploy/nginx/catolearning-limits.conf` (rate limits, gzip). Run
   `nginx -t && systemctl reload nginx` after editing.
+  `deploy/nginx/catolearning-www.conf` redirects `www.catolearning.com` (DNS A record
+  in Namecheap) to `catolearning.com`; one certificate covers both names.
 - Firewall: ufw allows only SSH, 80 and 443.
 - Backups: `deploy/backup.sh` is `/usr/local/bin/catolearning-backup`, run
   nightly by `/etc/cron.d/catolearning-backup`, into

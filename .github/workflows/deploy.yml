@@ -61,6 +61,12 @@ jobs:
           NEXT_PUBLIC_BUNNY_CDN_HOSTNAME: ${{ vars.NEXT_PUBLIC_BUNNY_CDN_HOSTNAME }}
           NEXT_PUBLIC_BUNNY_LIBRARY_NAME: ${{ vars.NEXT_PUBLIC_BUNNY_LIBRARY_NAME }}
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://catolearning.com' }}
+          # Ad and analytics tags (each off while empty; none load before cookie consent).
+          NEXT_PUBLIC_GA_ID: ${{ vars.NEXT_PUBLIC_GA_ID }}
+          NEXT_PUBLIC_GOOGLE_ADS_ID: ${{ vars.NEXT_PUBLIC_GOOGLE_ADS_ID }}
+          NEXT_PUBLIC_GOOGLE_ADS_PURCHASE_LABEL: ${{ vars.NEXT_PUBLIC_GOOGLE_ADS_PURCHASE_LABEL }}
+          NEXT_PUBLIC_GOOGLE_ADS_SIGNUP_LABEL: ${{ vars.NEXT_PUBLIC_GOOGLE_ADS_SIGNUP_LABEL }}
+          NEXT_PUBLIC_META_PIXEL_ID: ${{ vars.NEXT_PUBLIC_META_PIXEL_ID }}
         run: npm run build
 
       - name: Package release
