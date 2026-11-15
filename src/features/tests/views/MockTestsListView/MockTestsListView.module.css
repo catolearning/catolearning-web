@@ -1,4 +1,4 @@
-/* Laid out like the course list (CoursesListView): same padding, cyan wash, breadcrumb and serif heading. */
+/* Laid out like the course list (CoursesListView): same padding, cyan wash, breadcrumb and heading. */
 .page {
   position: relative;
   padding: 24px 16px 80px;
@@ -33,10 +33,11 @@
 
 .title {
   margin-top: 12px;
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
+  letter-spacing: -0.01em;
   font-size: var(--text-h1-sm);
   line-height: var(--leading-h1-sm);
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-gray-900);
 }
 
@@ -222,7 +223,8 @@
 
 .coverStat strong {
   margin-right: 4px;
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
+  letter-spacing: -0.01em;
   font-size: 32px;
   line-height: 1;
   font-weight: 700;

@@ -21,8 +21,9 @@ const STILL = '(prefers-reduced-motion: reduce)';
 const SCREENS = [
   { title: 'Shony Dominic, live', video: '/assets/hero-shony-hd.mp4', poster: '/assets/hero-shony-hd-poster.webp', alt: 'Shony Dominic teaching a hall of students' },
   { title: 'Find your course', video: '/assets/how-it-works/find.mp4', poster: '/assets/how-it-works/find.webp', alt: 'Browsing the course list on CatoLearning' },
-  { title: 'Try it, then enroll', video: '/assets/how-it-works/enroll.mp4', poster: '/assets/how-it-works/enroll.webp', alt: 'Opening a course page and enrolling' },
-  { title: 'Learn at your pace', video: '/assets/how-it-works/learn.mp4', poster: '/assets/how-it-works/learn.webp', alt: 'Watching a lesson in the course player' },
+  { title: 'Look inside, then enroll', video: '/assets/how-it-works/enroll.mp4', poster: '/assets/how-it-works/enroll.webp', alt: 'Opening a course page and enrolling' },
+  { title: 'Learn at your pace', video: '/assets/how-it-works/learn.mp4', poster: '/assets/how-it-works/learn.webp', alt: 'Watching the Finance Commission lesson in the course player' },
+  { title: 'Practice mock tests', video: '/assets/how-it-works/practise.mp4', poster: '/assets/how-it-works/practise.webp', alt: 'Opening a test series and answering questions on the exam screen' },
 ];
 // A horizontal drag this far across the screen counts as a swipe to the next or previous screen.
 const SWIPE_PX = 40;

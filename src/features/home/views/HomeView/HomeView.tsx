@@ -2,6 +2,7 @@ import Hero from '@/features/home/components/Hero';
 import TrustedByColleges from '@/features/home/components/TrustedByColleges';
 import PlatformFlow from '@/features/home/components/PlatformFlow';
 import CoursesSection from '@/features/home/components/CoursesSection';
+import PaidTestsSection from '@/features/home/components/PaidTestsSection';
 import FreeTestsSection from '@/features/home/components/FreeTestsSection';
 import YouTubeSection from '@/features/home/components/YouTubeSection';
 import TestimonialsSection from '@/features/home/components/TestimonialsSection';
@@ -16,6 +17,7 @@ export default function HomeView() {
       <TrustedByColleges />
       <PlatformFlow />
       <CoursesSection />
+      <PaidTestsSection />
       <FreeTestsSection />
       <YouTubeSection />
       <TestimonialsSection />

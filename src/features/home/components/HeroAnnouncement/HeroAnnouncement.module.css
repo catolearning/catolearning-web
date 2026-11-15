@@ -16,7 +16,7 @@
   border-radius: var(--radius-full);
   background: color-mix(in srgb, var(--color-hero-wall-deep) 60%, transparent);
   color: var(--color-white);
-  font-family: var(--font-hero-body), var(--font-sans);
+  font-family: var(--font-outfit), sans-serif;
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
   animation: drop-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;

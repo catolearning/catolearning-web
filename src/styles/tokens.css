@@ -36,6 +36,8 @@
   /* The home hero's retro TV photo: its wall at the top, and a deeper shade of it behind text. */
   --color-hero-wall-top: #006cb4;
   --color-hero-wall-deep: #003a66;
+  /* The hero heading's accent word: a pale warm gold, nearly as crisp as white on the blue. */
+  --color-hero-accent: #fde68a;
 
   --color-blue-50: #eff6ff;
   --color-blue-100: #dbeafe;
@@ -130,7 +132,6 @@
 
   /* Fonts (variables themselves are injected by next/font in app/layout.tsx) */
   --font-sans: var(--font-outfit), sans-serif;
-  --font-serif: var(--font-lora), serif;
 
   /* Type scale — pairs of size / line-height */
   --text-xs: 12px;        --leading-xs: 16px;

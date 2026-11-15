@@ -1,7 +1,7 @@
 .greeting {
   min-height: 22px;
   margin-bottom: 10px;
-  font-family: var(--font-hero-body), var(--font-sans);
+  font-family: var(--font-outfit), sans-serif;
   font-size: 15px;
   line-height: 22px;
   font-weight: 500;

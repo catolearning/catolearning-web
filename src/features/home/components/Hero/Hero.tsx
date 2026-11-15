@@ -1,5 +1,3 @@
-import { heroBodyFont, heroFont } from '@/features/home/lib/heroFont';
-import cx from '@/shared/lib/cx';
 import HeroActions from '../HeroActions';
 import HeroAnnouncement from '../HeroAnnouncement';
 import HeroBackdrop from '../HeroBackdrop';
@@ -12,7 +10,7 @@ import styles from './Hero.module.css';
 // the page opens. The navbar floats over it on the home page.
 const Hero = () => {
   return (
-    <section id="hero" className={cx(styles.hero, heroFont.variable, heroBodyFont.variable)}>
+    <section id="hero" className={styles.hero}>
       <HeroBackdrop />
       <div className={styles.shade} />
       <div className={styles.content}>
@@ -23,9 +21,9 @@ const Hero = () => {
           <HeroGreeting />
         </div>
         <h1 className={styles.title}>
-          Economics, taught for the exams that <em className={styles.accent}>matter</em>
+          Crack Your Competitive Exam With <em className={styles.accent}>Confidence</em>
         </h1>
-        <p className={styles.intro}>Video lessons and free mock tests, mapped to your exam&apos;s syllabus.</p>
+        <p className={styles.intro}>Video courses, mock tests and live exams for UGC NET, Kerala SET, PSC and more.</p>
         <HeroActions />
       </div>
       <ScrollHint />

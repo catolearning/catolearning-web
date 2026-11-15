@@ -40,10 +40,11 @@
 
 .title {
   margin-top: 12px;
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
+  letter-spacing: -0.01em;
   font-size: var(--text-h1-sm);
   line-height: var(--leading-h1-sm);
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-gray-900);
 }
 

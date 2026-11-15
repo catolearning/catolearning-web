@@ -1,8 +1,9 @@
 .title {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
+  letter-spacing: -0.01em;
   font-size: var(--text-h2);
   line-height: var(--leading-h2);
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-slate-800);
 }
 
