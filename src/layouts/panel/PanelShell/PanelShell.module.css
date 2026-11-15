@@ -1,6 +1,8 @@
 .shell {
   display: flex;
   height: 100vh;
+  /* Phones: the height that excludes the browser's own bars, so there's no gap to scroll into. */
+  height: 100dvh;
   overflow: hidden;
   background: var(--color-gray-50);
 }
@@ -14,6 +16,9 @@
 }
 
 .main {
+  /* The positioning box for everything in a page: hidden labels (.sr-only) and other absolute
+     elements stay inside the scroll area instead of stretching the page below or beside the panel. */
+  position: relative;
   flex: 1;
   overflow-y: auto;
   padding: 16px;

@@ -23,6 +23,8 @@ interface TableEditorProps {
 // Rendered on <body> because the question form is a <form>: Enter in a cell mustn't submit it.
 export default function TableEditor({ rows: initial, isNew, onSave, onClose, onRemove }: TableEditorProps) {
   const [rows, setRows] = useState<TableRows>(() => initial.map((r) => [...r]));
+  // On phones the preview starts folded, so the grid gets the screen.
+  const [showPreview, setShowPreview] = useState(() => typeof window === 'undefined' || window.matchMedia('(min-width: 768px)').matches);
   const columns = rows[0]?.length ?? 0;
   const cellId = (r: number, c: number) => `table-cell-${r}-${c}`;
   // The cell to focus once it exists (a row or column just added renders on the next pass).
@@ -116,8 +118,10 @@ export default function TableEditor({ rows: initial, isNew, onSave, onClose, onR
           </Button>
         </div>
         <div className={styles.preview}>
-          <span className={styles.previewLabel}>Preview</span>
-          <RichText text={tableToMarkdown(rows)} />
+          <button type="button" className={styles.previewToggle} aria-expanded={showPreview} onClick={() => setShowPreview((v) => !v)}>
+            {showPreview ? 'Hide preview' : 'Show preview'}
+          </button>
+          {showPreview && <RichText text={tableToMarkdown(rows)} />}
         </div>
       </div>
       <div className={styles.footer}>

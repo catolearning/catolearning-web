@@ -1,14 +1,35 @@
 .modal {
+  display: flex;
+  flex-direction: column;
   width: min(52rem, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+}
+
+/* Phones: the window fills the screen, with the grid scrolling between the title and the buttons. */
+@media (max-width: 767px) {
+  .modal {
+    width: 100vw;
+    height: 100dvh;
+    max-height: none;
+    margin: 0 -16px;
+    border-radius: 0;
+  }
 }
 
 .body {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 12px;
-  max-height: 70vh;
+  min-height: 0;
   padding: 16px 20px;
   overflow-y: auto;
+}
+
+@media (max-width: 767px) {
+  .body {
+    padding: 12px;
+  }
 }
 
 .hint {
@@ -42,7 +63,7 @@
 
 .cell {
   width: 100%;
-  min-width: 10rem;
+  min-width: 7.5rem;
   padding: 8px 10px;
   border: 0;
   background: var(--color-surface);
@@ -101,17 +122,24 @@
   font-size: var(--text-sm);
 }
 
-.previewLabel {
+.previewToggle {
   display: block;
   margin-bottom: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
   font-size: var(--text-xs);
   font-weight: 600;
   text-transform: uppercase;
-  color: var(--color-text-muted);
+  color: var(--color-blue-600);
+  cursor: pointer;
 }
 
 .footer {
   display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
   padding: 12px 20px;
@@ -121,4 +149,10 @@
 .delete {
   margin-right: auto;
   color: var(--color-danger);
+}
+
+@media (min-width: 768px) {
+  .cell {
+    min-width: 10rem;
+  }
 }

@@ -1,4 +1,6 @@
 .wrap {
+  /* Hidden column labels stay inside this scrolling box. */
+  position: relative;
   overflow-x: auto;
 }
 
