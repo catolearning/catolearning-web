@@ -25,7 +25,7 @@ const Hero = () => {
           <span className={styles.line}>Crack Your</span>{' '}
           <span className={styles.line}>Competitive Exam</span>{' '}
           <span className={styles.line}>
-            With <em className={styles.accent}>Confidence</em>
+            with <em className={styles.accent}>Confidence</em>
           </span>
         </h1>
         <p className={styles.intro}>Video lessons and mock tests, mapped to your exam&apos;s syllabus.</p>
