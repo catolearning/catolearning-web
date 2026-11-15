@@ -15,22 +15,15 @@
 
 /* Wide screens only: deepens the wall behind the navbar and behind the text. It's only a tint,
    so clicks pass through to the TV's channel buttons under it. */
-/* Phones and tablets: a gentle darkening at the top, behind the text, so the white heading keeps its
-   contrast over the bright glow above the laptop. Wide screens darken the wall beside it instead. */
-.shade {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-hero-wall-deep) 55%, transparent) 0%,
-    color-mix(in srgb, var(--color-hero-wall-deep) 35%, transparent) 38%,
-    transparent 58%
-  );
-}
-
 /* Layout follows offloop.org's hero (a small line under the headline, 36px pills),
    with the site's own Outfit bold headline. */
+/* Phones and tablets show the photo as it is. Wide screens lightly darken the wall behind the text
+   (right of the laptop), just enough to keep the subheading and the gold word crisp. */
+.shade {
+  display: none;
+  pointer-events: none;
+}
+
 .content {
   position: relative;
   order: 0;
@@ -63,7 +56,8 @@
 /* The site's own font (Outfit, already loaded), bold and slightly tightened for a large heading. */
 .title {
   font-family: var(--font-outfit), sans-serif;
-  font-size: 32px;
+  /* Scales down on the narrowest phones so "Competitive Exam" stays on one line. */
+  font-size: clamp(28px, 10.5vw, 36px);
   line-height: 1.2;
   font-weight: 700;
   /* Only just tightened: tighter crowds letters on phones. */
@@ -74,6 +68,11 @@
     0 4px 24px rgb(2 20 45 / 0.35);
   color: var(--color-white);
   text-wrap: balance;
+}
+
+/* Phones: each part of the heading on its own line ("Crack Your / Competitive Exam / With Confidence"). */
+.line {
+  display: block;
 }
 
 /* The heading's one accent: "Confidence" in gold, underlined by a soft hand-drawn-looking stroke. */
@@ -159,6 +158,10 @@
 }
 
 @media (min-width: 768px) {
+  .line {
+    display: inline;
+  }
+
   .hero {
     min-height: 100svh;
   }
@@ -179,23 +182,21 @@
 }
 
 @media (min-width: 1024px) and (min-aspect-ratio: 5/4) {
-  .hero {
-    justify-content: center;
-    min-height: 100svh;
-  }
-
   .shade {
     display: block;
     position: absolute;
     inset: 0;
-    background:
-      linear-gradient(180deg, color-mix(in srgb, var(--color-hero-wall-deep) 45%, transparent) 0%, transparent 16%),
-      linear-gradient(
-        90deg,
-        transparent 46%,
-        color-mix(in srgb, var(--color-hero-wall-deep) 50%, transparent) 62%,
-        color-mix(in srgb, var(--color-hero-wall-deep) 60%, transparent) 100%
-      );
+    background: linear-gradient(
+      90deg,
+      transparent 46%,
+      color-mix(in srgb, var(--color-hero-wall-deep) 24%, transparent) 60%,
+      color-mix(in srgb, var(--color-hero-wall-deep) 28%, transparent) 100%
+    );
+  }
+
+  .hero {
+    justify-content: center;
+    min-height: 100svh;
   }
 
   /* On the wall right of the TV (which the wide photo keeps left of centre). */

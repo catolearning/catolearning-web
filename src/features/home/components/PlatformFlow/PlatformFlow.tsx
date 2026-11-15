@@ -1,3 +1,4 @@
+import { clip } from '@/features/home/lib/clips';
 import cx from '@/shared/lib/cx';
 import { IconCheck } from '@/shared/ui/icons';
 import LoopVideo from './LoopVideo';
@@ -8,10 +9,6 @@ import styles from './PlatformFlow.module.css';
 // browser (and a phone for the player), alternating sides on wide screens.
 // The clips (MP4 plus a WebP poster) live in /public/assets/how-it-works and
 // need re-recording whenever those pages change.
-const clip = (name: string) => ({
-  video: `/assets/how-it-works/${name}.mp4`,
-  poster: `/assets/how-it-works/${name}.webp`,
-});
 
 const STEPS = [
   {

@@ -20,10 +20,15 @@ const Hero = () => {
           <HeroAnnouncement />
           <HeroGreeting />
         </div>
+        {/* Three set lines on phones; one flowing heading on wider screens. */}
         <h1 className={styles.title}>
-          Crack Your Competitive Exam With <em className={styles.accent}>Confidence</em>
+          <span className={styles.line}>Crack Your</span>{' '}
+          <span className={styles.line}>Competitive Exam</span>{' '}
+          <span className={styles.line}>
+            With <em className={styles.accent}>Confidence</em>
+          </span>
         </h1>
-        <p className={styles.intro}>Video courses, mock tests and live exams for UGC NET, Kerala SET, PSC and more.</p>
+        <p className={styles.intro}>Video lessons and mock tests, mapped to your exam&apos;s syllabus.</p>
         <HeroActions />
       </div>
       <ScrollHint />
