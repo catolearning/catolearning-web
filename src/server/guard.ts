@@ -5,7 +5,9 @@ import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { ApiError } from '@/api/errors';
 import { Prisma } from '@/generated/prisma/client';
+import type { Permissions } from '@/shared/permissions';
 import type { Role } from '@/shared/types';
+import { assertStaffAccess } from './permissions';
 import { auth } from './auth';
 import { purgeBinSoon } from './bin';
 import { recordRequest } from './logs';
@@ -17,6 +19,8 @@ import { cachedCaller, forgetCallers, rememberCaller } from './sessionCache';
 export interface Caller {
   id: string;
   role: Role;
+  /** A staff role's pages; null for full admins and students. */
+  permissions: Permissions | null;
 }
 
 interface RouteContext<P> {
@@ -40,7 +44,7 @@ export async function getCaller(): Promise<Caller | null> {
   const known = token ? cachedCaller(token) : undefined;
   if (known) return known;
   const session = await auth();
-  const caller = session?.user ? { id: session.user.id, role: session.user.role } : null;
+  const caller = session?.user ? { id: session.user.id, role: session.user.role, permissions: session.user.permissions ?? null } : null;
   if (token && caller) rememberCaller(token, caller);
   return caller;
 }
@@ -62,6 +66,8 @@ export function route<P = Record<string, never>>(
       caller = await getCaller();
       if (!caller && !options.public) throw new ApiError(401, 'Not signed in');
       if (caller && options.roles && !options.roles.includes(caller.role)) throw new ApiError(403, 'Forbidden');
+      // A limited admin: the page this call belongs to must be theirs (view for reading, manage for changes).
+      if (caller?.permissions && options.roles?.includes('admin')) assertStaffAccess(caller.permissions, req.method, new URL(req.url).pathname);
       const result = await handler(req, { params: (await params) as P, caller });
       response = result instanceof Response ? result : result === undefined ? new Response(null, { status: 204 }) : Response.json(result);
     } catch (error) {

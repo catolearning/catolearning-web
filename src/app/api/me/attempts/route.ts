@@ -1,4 +1,5 @@
 import { ApiError } from '@/api/errors';
+import { isContentAdmin, TEST_PAGES } from '@/server/permissions';
 import { prisma } from '@/server/db';
 import { parseBody, route } from '@/server/guard';
 import { assertCanTakeTest } from '@/server/mockTestAccess';
@@ -40,7 +41,7 @@ export const POST = route(async (req, { caller }) => {
   // A live series' paper can be retaken by its buyers once its live test has ended, published or not.
   if (!test || (!test.isPublished && !(await isEndedLivePaper(test.id)))) throw new ApiError(404, 'Mock test not found');
   // A test scheduled for a live run is kept for it, so its answers can't get out beforehand.
-  const reserved = caller!.role === 'admin' ? null : await liveReserving(test.id);
+  const reserved = isContentAdmin(caller, TEST_PAGES) ? null : await liveReserving(test.id);
   if (reserved) throw new ApiError(409, `This test is held live (${reserved.title}). Join it from the live mock tests`);
   // A test in a published series needs that series (bought, or with a course). Only new attempts
   // are checked: a running one carries on (refunded or not) and saves never query this.

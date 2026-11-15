@@ -1,4 +1,5 @@
 import 'server-only';
+import { isContentAdmin, TEST_PAGES } from './permissions';
 import { ApiError } from '@/api/errors';
 import { seriesItems } from '@/features/tests/lib/series';
 import { idList, prisma } from './db';
@@ -12,7 +13,7 @@ export const publishedSeries = () => cachedPublic('testSeries', () => prisma.tes
 // Test series as the API returns them, with their tests filled in. The public sees published
 // series and only their published tests. `onlyId` returns just that series.
 export async function listTestSeries(caller: Caller | null, onlyId?: string) {
-  const admin = caller?.role === 'admin';
+  const admin = isContentAdmin(caller, TEST_PAGES);
   let rows = admin ? await prisma.testSeries.findMany({ orderBy: { createdAt: 'asc' } }) : await publishedSeries();
   if (onlyId) rows = rows.filter((s) => s.id === onlyId);
   if (!rows.length) return [];

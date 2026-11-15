@@ -1,4 +1,5 @@
 import { ApiError } from '@/api/errors';
+import { isContentAdmin, TEST_PAGES } from '@/server/permissions';
 import type { Prisma } from '@/generated/prisma/client';
 import { prisma } from '@/server/db';
 import { parseBody, route, searchParams } from '@/server/guard';
@@ -14,7 +15,8 @@ type Params = { id: string };
 // ask for ?full=1 to edit the questions with their answers.
 export const GET = route<Params>(
   async (req, { params, caller }) => {
-    const isAdmin = caller?.role === 'admin';
+    // Drafts and the questions with answers: full admins and test staff only.
+    const isAdmin = isContentAdmin(caller, TEST_PAGES);
     const load = async () => prisma.mockTest.findFirst({ where: await mockTestWhere(params.id), include: mockTestInclude });
     const row = isAdmin ? await load() : await cachedPublic(`mockTest:${params.id}`, load);
     if (!row || (!row.isPublished && !isAdmin)) throw new ApiError(404, 'Mock test not found');

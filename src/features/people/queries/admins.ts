@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import * as adminsService from '@/features/people/services/admins';
+import type { StaffRoleInput } from '@/features/people/types';
 import { keys } from '@/shared/query/keys';
 import { useApiMutation } from '@/shared/query/useApiMutation';
 
@@ -11,3 +12,15 @@ export const useAdmins = () => useQuery({ queryKey: keys.admins.list, queryFn: a
 export const useAddAdmin = () => useApiMutation(adminsService.addAdmin, AFFECTED);
 
 export const useRemoveAdmin = () => useApiMutation(adminsService.removeAdmin, AFFECTED);
+
+export const useSetAdminRole = () => useApiMutation(({ id, staffRoleId }: { id: string; staffRoleId: string | null }) => adminsService.setAdminRole(id, staffRoleId), [keys.admins.all]);
+
+export const useStaffRoles = () => useQuery({ queryKey: keys.admins.roles, queryFn: adminsService.listStaffRoles });
+
+// Admins show their role's name, and roles count their people.
+export const useCreateStaffRole = () => useApiMutation((input: StaffRoleInput) => adminsService.createStaffRole(input), [keys.admins.all]);
+
+export const useUpdateStaffRole = () =>
+  useApiMutation(({ id, input }: { id: string; input: StaffRoleInput }) => adminsService.updateStaffRole(id, input), [keys.admins.all]);
+
+export const useDeleteStaffRole = () => useApiMutation((id: string) => adminsService.deleteStaffRole(id), [keys.admins.all]);

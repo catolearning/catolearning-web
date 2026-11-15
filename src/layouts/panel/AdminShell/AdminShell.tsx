@@ -40,7 +40,7 @@ const NAV_ITEMS: NavItem[] = [
   { group: 'People', name: 'Students', path: '/admin/students', icon: IconStudents, hint: 'Everyone who signed in, and what they bought.' },
   { group: 'People', name: 'Enrollments', path: '/admin/enrollments', icon: IconEnrollments, hint: 'Who has access to which course, and their progress.' },
   { group: 'People', name: 'Educators', path: '/admin/educators', icon: IconEducators, hint: 'Teacher profiles shown on courses.' },
-  { group: 'People', name: 'Admins', path: '/admin/admins', icon: IconAdmins, hint: 'Who can open this panel.' },
+  { group: 'People', name: 'Staff & roles', path: '/admin/admins', icon: IconAdmins, hint: 'Who can open this panel, and which pages each role can use.' },
   { group: 'Sales', name: 'Payments', path: '/admin/payments', icon: IconPayments, hint: 'Every payment. Setting one to paid or refunded changes access.' },
   { group: 'Sales', name: 'Coupons', path: '/admin/coupons', icon: IconTag, hint: 'Discount codes and referral rewards.' },
   { group: 'Sales', name: 'Follow-ups', path: '/admin/follow-ups', icon: IconFollowUp, hint: 'Students who started a checkout but didn’t pay.' },

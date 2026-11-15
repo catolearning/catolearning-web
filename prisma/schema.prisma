@@ -42,20 +42,24 @@ enum VideoStatus {
 
 // Everyone who signs in: students, and admins who run the platform.
 model User {
-  id               String    @id @default(cuid())
+  id               String     @id @default(cuid())
   name             String?
-  email            String    @unique
+  email            String     @unique
   emailVerified    DateTime?
   image            String?
-  role             Role      @default(student)
+  role             Role       @default(student)
+  /// An admin limited to some pages (src/shared/permissions.ts). Null for a full admin, and ignored
+  /// for anyone in ADMIN_EMAILS. A role that's in use can't be deleted (it would make them full admins).
+  staffRoleId      String?
+  staffRole        StaffRole? @relation(fields: [staffRoleId], references: [id], onDelete: Restrict)
   /// Where they came from before signing up ({ source, medium, campaign, ... } from the cl_src cookie).
   signupSource     Json?
   /// Mobile number for WhatsApp updates, as the student typed it (digits, optional +country code).
   phone            String?
   /// Opted in to reminders and new-course updates by email and WhatsApp (receipts are always sent).
-  marketingOptIn   Boolean   @default(false)
+  marketingOptIn   Boolean    @default(false)
   marketingOptInAt DateTime?
-  createdAt        DateTime  @default(now())
+  createdAt        DateTime   @default(now())
 
   accounts          Account[]
   sessions          Session[]
@@ -739,4 +743,15 @@ model Expense {
 model ExpenseImport {
   externalId String   @id
   importedAt DateTime @default(now())
+}
+
+/// What a limited admin may use: admin page key → "view" or "manage" (pages left out are closed).
+model StaffRole {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String   @default("")
+  permissions Json     @default("{}")
+  createdAt   DateTime @default(now())
+
+  users User[]
 }

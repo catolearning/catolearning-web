@@ -1,4 +1,5 @@
 import { ApiError } from '@/api/errors';
+import { isContentAdmin, TEST_PAGES } from '@/server/permissions';
 import type { Leaderboard } from '@/features/tests/types';
 import { prisma } from '@/server/db';
 import { route } from '@/server/guard';
@@ -15,7 +16,7 @@ const TOP = 10;
 export const GET = route<Params>(async (_req, { params, caller }): Promise<Leaderboard> => {
   const live = await prisma.liveTest.findUnique({ where: { id: params.id } });
   const test = live && (await cachedMockTest(live.testId));
-  if (!live || !test || (!live.isPublished && caller!.role !== 'admin')) throw new ApiError(404, 'Live test not found');
+  if (!live || !test || (!live.isPublished && !isContentAdmin(caller, TEST_PAGES))) throw new ApiError(404, 'Live test not found');
   const marks = totalMarks(sectionList(test.sections), test.questions);
   if (Date.now() < liveTimes(live, test.durationMinutes).endsAt) return { top: [], me: null, rankedCount: 0, totalMarks: marks };
   const ranked = await liveRankings(live.id);

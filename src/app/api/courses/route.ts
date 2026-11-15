@@ -1,4 +1,5 @@
 import type { Prisma } from '@/generated/prisma/client';
+import { COURSE_PAGES, isContentAdmin } from '@/server/permissions';
 import { courseSlug } from '@/server/courseSlug';
 import { prisma } from '@/server/db';
 import { withCurrentFileSettings } from '@/server/fileLibrary';
@@ -15,7 +16,7 @@ export const GET = route(
     const params = searchParams(req);
     const educatorId = params.get('educatorId') || undefined;
     const search = params.get('search')?.trim();
-    const listedOnly = params.get('published') === 'true' || caller?.role !== 'admin';
+    const listedOnly = params.get('published') === 'true' || !isContentAdmin(caller, COURSE_PAGES);
     const load = () => prisma.course.findMany({
       where: {
         AND: [

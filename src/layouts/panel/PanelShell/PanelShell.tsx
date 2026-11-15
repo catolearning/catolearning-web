@@ -1,8 +1,10 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { usePathname } from 'next/navigation';
-import { RequireRole } from '@/features/auth';
+import { usePathname, useRouter } from 'next/navigation';
+import { RequireRole, useAuth } from '@/features/auth';
+import { PageAccessProvider } from '@/shared/lib/pageAccess';
+import { accessTo, pageForPath, type Permissions } from '@/shared/permissions';
 import type { Role } from '@/shared/types';
 import PanelSidebar, { type NavItem } from '../PanelSidebar';
 import QuickJump from '../QuickJump';
@@ -22,8 +24,26 @@ interface PanelShellProps {
   children: ReactNode;
 }
 
-export default function PanelShell({ role, navItems, titleFor, hintFor, sidebarFooter, children }: PanelShellProps) {
+/** What the signed-in admin may do at a panel path: null when it's closed to them. */
+function accessAt(permissions: Permissions | null, path: string) {
+  const page = pageForPath(path);
+  if (permissions === null) return 'manage' as const;
+  if (page === 'staff') return null;
+  return page ? accessTo(permissions, page) : null;
+}
+
+export default function PanelShell({ role, navItems: allNavItems, titleFor, hintFor, sidebarFooter, children }: PanelShellProps) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { permissions } = useAuth();
+  // A staff role sees only its pages; the server refuses the rest anyway.
+  const navItems = allNavItems.filter((item) => accessAt(permissions, item.path) != null);
+  const access = accessAt(permissions, pathname);
+  // Staff without the Dashboard start on their first page instead.
+  const landing = pathname === '/admin' && access == null ? navItems[0]?.path : undefined;
+  useEffect(() => {
+    if (landing) router.replace(landing);
+  }, [landing, router]);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [jumpOpen, setJumpOpen] = useState(false);
   const title = titleFor(pathname);
@@ -66,7 +86,18 @@ export default function PanelShell({ role, navItems, titleFor, hintFor, sidebarF
         />
         <div className={styles.column}>
           <Topbar title={title} hint={hintFor?.(pathname)} onMenuClick={() => setMobileNavOpen(true)} onJumpClick={() => setJumpOpen(true)} />
-          <main className={styles.main}>{children}</main>
+          <main className={styles.main}>
+            {access == null ? (
+              landing ? null : (
+                <p className={styles.noAccess}>Your role doesn&apos;t include this page. Ask a full admin if you need it.</p>
+              )
+            ) : (
+              <PageAccessProvider value={access}>
+                {access === 'view' && <p className={styles.viewOnly}>View only: your role can look at this page but not change anything.</p>}
+                {children}
+              </PageAccessProvider>
+            )}
+          </main>
         </div>
       </div>
       {jumpOpen && <QuickJump navItems={navItems} onClose={() => setJumpOpen(false)} />}

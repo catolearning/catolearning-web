@@ -7,6 +7,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import { useQueryClient } from '@tanstack/react-query';
 import { SessionProvider, useSession } from 'next-auth/react';
 import * as authService from '@/features/auth/services/auth';
+import type { Permissions } from '@/shared/permissions';
 import type { Role, User } from '@/shared/types';
 import { useToast } from '@/shared/ui/Toast';
 import { track } from '@/shared/lib/analytics';
@@ -16,6 +17,8 @@ interface AuthContextValue {
   isReady: boolean;
   user: User | null;
   role: Role | null;
+  /** A limited admin's pages; null for full admins (and students). */
+  permissions: Permissions | null;
   isSignedIn: boolean;
   signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -115,6 +118,7 @@ function AuthStateProvider({ children }: { children: ReactNode }) {
       isReady: status !== 'loading',
       user,
       role: session?.user?.role ?? null,
+      permissions: session?.user?.permissions ?? null,
       isSignedIn: Boolean(user),
       signInWithGoogle: authService.signInWithGoogle,
       signOut: async () => {

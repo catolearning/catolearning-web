@@ -1,7 +1,8 @@
 // Educator and student types as the frontend receives them from the API —
 // part of the contract the backend must satisfy.
 
-import type { ISODate, PersonSummary, User } from '@/shared/types';
+import type { Permissions } from '@/shared/permissions';
+import type { Id, ISODate, PersonSummary, User } from '@/shared/types';
 
 // A profile shown on courses; educators don't sign in.
 export interface Educator extends PersonSummary {
@@ -22,7 +23,21 @@ export interface Admin extends User {
   isYou: boolean;
   /** Added by email but hasn't signed in with Google yet. */
   hasSignedIn: boolean;
+  /** A limited admin's role; null for a full admin. */
+  staffRole: { _id: Id; name: string } | null;
 }
+
+/** A staff role: which admin pages its people may view or manage. */
+export interface StaffRole {
+  _id: Id;
+  name: string;
+  description: string;
+  permissions: Permissions;
+  /** How many people have it. */
+  memberCount: number;
+}
+
+export type StaffRoleInput = Pick<StaffRole, 'name' | 'description' | 'permissions'>;
 
 export type EducatorInput = Omit<Educator, '_id' | 'courseCount'>;
 export type StudentInput = Omit<Student, '_id' | 'joinedAt' | 'enrollmentCount'>;

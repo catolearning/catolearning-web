@@ -2,6 +2,7 @@ import 'server-only';
 import NextAuth from 'next-auth';
 import Google from 'next-auth/providers/google';
 import { PrismaAdapter } from '@auth/prisma-adapter';
+import { cleanPermissions, type Permissions } from '@/shared/permissions';
 import type { Role } from '@/shared/types';
 import { prisma } from './db';
 import { readAttribution } from './attribution';
@@ -11,9 +12,19 @@ import { forgetCallers } from './sessionCache';
 declare module 'next-auth' {
   interface User {
     role?: Role;
+    staffRoleId?: string | null;
   }
   interface Session {
-    user: { id: string; name: string; email: string; image: string; role: Role; createdAt: string };
+    user: {
+      id: string;
+      name: string;
+      email: string;
+      image: string;
+      role: Role;
+      createdAt: string;
+      /** A staff role's pages; null for full admins and students (src/shared/permissions.ts). */
+      permissions: Permissions | null;
+    };
   }
 }
 
@@ -24,6 +35,17 @@ export const adminEmails = () =>
     .map((email) => email.trim().toLowerCase())
     .filter(Boolean);
 
+/**
+ * A limited admin's pages, or null for a full admin (no staff role, or listed in ADMIN_EMAILS,
+ * which can never be limited) and for students.
+ */
+async function permissionsOf(user: { role?: Role; staffRoleId?: string | null; email?: string | null }): Promise<Permissions | null> {
+  if (user.role !== 'admin' || !user.staffRoleId) return null;
+  if (user.email && adminEmails().includes(user.email.toLowerCase())) return null;
+  const role = await prisma.staffRole.findUnique({ where: { id: user.staffRoleId }, select: { permissions: true } });
+  return cleanPermissions(role?.permissions);
+}
+
 // Google sign-in with database sessions (httpOnly cookie). New accounts are
 // students; emails in ADMIN_EMAILS are promoted to admin on sign-in. Admins
 // can pre-create a student by email — Google verifies emails, so
@@ -33,7 +55,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: 'database' },
   providers: [Google({ allowDangerousEmailAccountLinking: true })],
   callbacks: {
-    session({ session, user }) {
+    async session({ session, user }) {
       return {
         expires: session.expires,
         user: {
@@ -42,6 +64,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           email: user.email,
           image: avatarOf(user.image),
           role: user.role ?? 'student',
+          permissions: await permissionsOf(user),
           // For the sign-up conversion: the browser reports a new account once.
           createdAt: ((user as { createdAt?: Date }).createdAt ?? new Date(0)).toISOString(),
         },
@@ -57,8 +80,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async signIn({ user, profile }) {
       if (!user.email) return;
       const isConfigAdmin = adminEmails().includes(user.email.toLowerCase());
-      if (isConfigAdmin && user.role !== 'admin') {
-        await prisma.user.update({ where: { email: user.email }, data: { role: 'admin' } });
+      if (isConfigAdmin && (user.role !== 'admin' || user.staffRoleId)) {
+        await prisma.user.update({ where: { email: user.email }, data: { role: 'admin', staffRoleId: null } });
       }
       // One device per student account, so accounts can't be shared: signing in ends every other session.
       // The session for this sign-in already exists (Auth.js creates it before this event) and is the newest.

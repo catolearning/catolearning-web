@@ -1,4 +1,5 @@
 import { ApiError } from '@/api/errors';
+import { COURSE_PAGES, isContentAdmin } from '@/server/permissions';
 import type { Prisma } from '@/generated/prisma/client';
 import { courseSlug, courseWhere } from '@/server/courseSlug';
 import { prisma } from '@/server/db';
@@ -19,8 +20,8 @@ export const GET = route<Params>(
   async (_req, { params, caller }) => {
     const load = async () => prisma.course.findUnique({ where: await courseWhere(params.id), include: courseInclude });
     // Admins edit drafts, so they read fresh; everyone else shares the row (links are still signed per caller below).
-    const row = caller?.role === 'admin' ? await load() : await cachedPublic(`course:${params.id}`, load);
-    if (!row || (!row.isPublished && !row.isComingSoon && caller?.role !== 'admin')) return null;
+    const row = isContentAdmin(caller, COURSE_PAGES) ? await load() : await cachedPublic(`course:${params.id}`, load);
+    if (!row || (!row.isPublished && !row.isComingSoon && !isContentAdmin(caller, COURSE_PAGES))) return null;
     // The published test series this course comes with, for "This course includes" (public data, cached).
     const series = (await listTestSeries(null)).filter((s) => s.courseIds.includes(row.id) && s.tests.length);
     const [course] = await toCourses([row], caller);

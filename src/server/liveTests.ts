@@ -1,4 +1,5 @@
 import 'server-only';
+import { isContentAdmin, TEST_PAGES } from './permissions';
 import { ApiError } from '@/api/errors';
 import type { LiveTest } from '@/generated/prisma/client';
 import { prisma } from './db';
@@ -48,7 +49,7 @@ export async function liveEndOf(liveTestId: string | null) {
  */
 export async function startLiveAttempt(caller: Caller, liveTestId: string) {
   const live = await prisma.liveTest.findUnique({ where: { id: liveTestId } });
-  if (!live || (!live.isPublished && caller.role !== 'admin')) throw new ApiError(404, 'Live test not found');
+  if (!live || (!live.isPublished && !isContentAdmin(caller, TEST_PAGES))) throw new ApiError(404, 'Live test not found');
   const test = await cachedMockTest(live.testId);
   if (!test) throw new ApiError(404, 'Mock test not found');
   const existing = await prisma.testAttempt.findFirst({ where: { liveTestId, userId: caller.id }, select: { id: true, submittedAt: true } });
@@ -61,7 +62,7 @@ export async function startLiveAttempt(caller: Caller, liveTestId: string) {
   if (now > times.entryClosesAt) throw new ApiError(409, 'Entry to this live test has closed');
   if (!orderQuestions(test.questions, sectionList(test.sections)).length) throw new ApiError(409, 'This test has no questions yet');
   // Not free: a live test of a live series is for that live series' owners; a one-off follows its test's series.
-  if (!live.isFree && caller.role !== 'admin') {
+  if (!live.isFree && !isContentAdmin(caller, TEST_PAGES)) {
     const liveSeries = live.liveSeriesId ? await prisma.liveSeries.findUnique({ where: { id: live.liveSeriesId } }) : null;
     if (liveSeries) {
       if (!(await ownedLiveSeriesIds(caller.id, [liveSeries])).size) throw new ApiError(402, `This live test is for students who have ${liveSeries.title}`);
@@ -103,7 +104,7 @@ export function liveRankings(liveTestId: string): Promise<RankedAttempt[]> {
 
 /** Live tests as the API returns them, soonest first. The public sees published ones; admins all, with counts. */
 export async function listLiveTests(caller: Caller | null, onlyId?: string) {
-  const admin = caller?.role === 'admin';
+  const admin = isContentAdmin(caller, TEST_PAGES);
   let rows = admin ? await prisma.liveTest.findMany({ orderBy: { startsAt: 'asc' } }) : await publicLiveTests();
   if (onlyId) rows = rows.filter((r) => r.id === onlyId);
   const counts = admin && rows.length
@@ -212,7 +213,7 @@ export const publishedLiveSeries = () => cachedPublic('liveSeries', () => prisma
 
 /** Live series as the API returns them: the public sees published ones; admins all, with counts. */
 export async function listLiveSeries(caller: Caller | null, onlyId?: string) {
-  const admin = caller?.role === 'admin';
+  const admin = isContentAdmin(caller, TEST_PAGES);
   let rows = admin ? await prisma.liveSeries.findMany({ orderBy: { createdAt: 'asc' } }) : await publishedLiveSeries();
   if (onlyId) rows = rows.filter((r) => r.id === onlyId);
   if (!rows.length) return [];

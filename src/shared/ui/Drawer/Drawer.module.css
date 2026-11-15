@@ -75,3 +75,9 @@
   flex-direction: column;
   padding: 20px 24px;
 }
+
+/* The body scrolls as a whole: its parts keep their size. Without this, a part that clips its own
+   content (a grouped box, a scrolling table) is squeezed first and hides what's inside. */
+.body > * {
+  flex-shrink: 0;
+}

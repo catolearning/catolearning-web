@@ -24,6 +24,7 @@ export const keys = {
   admins: {
     all: ['admins'] as const,
     list: ['admins', 'list'] as const,
+    roles: ['admins', 'roles'] as const,
   },
   enrollments: {
     all: ['enrollments'] as const,

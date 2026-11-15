@@ -1,4 +1,5 @@
 import 'server-only';
+import { isContentAdmin, TEST_PAGES } from './permissions';
 import { ApiError } from '@/api/errors';
 import type { LiveSeries, TestSeries } from '@/generated/prisma/client';
 import type { Caller } from './guard';
@@ -50,7 +51,7 @@ export async function ownedLiveSeriesIds(studentId: string, series: Pick<LiveSer
 // A paper held live in a published live test series is kept for that live series' buyers, who can
 // retake it as practice once it has ended (a test series it's also in, or a free preview there, opens it too).
 export async function canTakeTest(caller: Caller, testId: string) {
-  if (caller.role === 'admin') return true;
+  if (isContentAdmin(caller, TEST_PAGES)) return true;
   const placements = (await publishedSeries()).flatMap((s) =>
     seriesContentOf(s.content)
       .flatMap((sec) => sec.subsections.flatMap((sub) => sub.items))

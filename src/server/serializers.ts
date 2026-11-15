@@ -1,4 +1,6 @@
 import 'server-only';
+import { COURSE_PAGES, isContentAdmin } from './permissions';
+import { cleanPermissions } from '@/shared/permissions';
 import { coursesGrantedBy } from './bundles';
 import { ApiError } from '@/api/errors';
 import { assets } from '@/assets/assets';
@@ -11,7 +13,7 @@ import type { BinEntry, BinKind } from '@/features/bin/types';
 import type { FileCollection, LibraryFile } from '@/features/files/types';
 import type { AdminAttempt, AdminQuestion, AttemptDetail, AttemptSummary, ExamQuestion, LeaderboardEntry, MockTestSummary, ReviewQuestion, SeriesContentInput, SeriesLiveEntry, SeriesSection, TestSeries, LiveTest, LiveSeries, ImagePosition } from '@/features/tests/types';
 import type { LogEntry } from '@/features/logs/types';
-import type { Admin, Educator, Student } from '@/features/people/types';
+import type { Admin, Educator, Student, StaffRole } from '@/features/people/types';
 import type { PersonSummary } from '@/shared/types';
 import type { Prisma } from '@/generated/prisma/client';
 import { embedUrl } from './bunny';
@@ -99,7 +101,8 @@ export const toCourse = (row: CourseRow, canWatch: boolean): Course => ({
 /** Ids of the given courses the caller may watch in full. */
 export async function watchableCourseIds(caller: Caller | null, courses: { id: string }[]): Promise<Set<string>> {
   if (!caller) return new Set();
-  if (caller.role === 'admin') return new Set(courses.map((c) => c.id));
+  // Watching every lesson (videos and PDFs) without buying: full admins and course staff only.
+  if (isContentAdmin(caller, COURSE_PAGES)) return new Set(courses.map((c) => c.id));
   const enrolled = await prisma.enrollment.findMany({
     where: { studentId: caller.id, courseId: { in: courses.map((c) => c.id) } },
     select: { courseId: true },
@@ -125,7 +128,7 @@ export const toEducator = (row: Prisma.EducatorGetPayload<{ include: typeof educ
   courseCount: row._count.courses,
 });
 
-export const adminInclude = { _count: { select: { accounts: true } } } satisfies Prisma.UserInclude;
+export const adminInclude = { _count: { select: { accounts: true } }, staffRole: { select: { id: true, name: true } } } satisfies Prisma.UserInclude;
 
 export const toAdmin = (row: Prisma.UserGetPayload<{ include: typeof adminInclude }>, caller: Caller, configEmails: string[]): Admin => ({
   ...user(row),
@@ -133,6 +136,16 @@ export const toAdmin = (row: Prisma.UserGetPayload<{ include: typeof adminInclud
   fromServerConfig: configEmails.includes(row.email.toLowerCase()),
   isYou: row.id === caller.id,
   hasSignedIn: row._count.accounts > 0,
+  // People in ADMIN_EMAILS are always full admins, whatever their row says.
+  staffRole: row.staffRole && !configEmails.includes(row.email.toLowerCase()) ? { _id: row.staffRole.id, name: row.staffRole.name } : null,
+});
+
+export const toStaffRole = (row: Prisma.StaffRoleGetPayload<{ include: { _count: { select: { users: true } } } }>): StaffRole => ({
+  _id: row.id,
+  name: row.name,
+  description: row.description,
+  permissions: cleanPermissions(row.permissions),
+  memberCount: row._count.users,
 });
 
 export const toStudent = (row: Prisma.UserGetPayload<{ include: typeof studentInclude }>): Student => ({

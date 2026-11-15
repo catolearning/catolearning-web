@@ -14,16 +14,19 @@ export const GET = route(
   { roles: ['admin'] }
 );
 
-// Promotes the account with this email, or creates it ahead of time: Google
-// verifies emails, so that person's first sign-in links to it.
+// Promotes the account with this email (as a full admin, or limited to a staff role), or creates it
+// ahead of time: Google verifies emails, so that person's first sign-in links to it.
+// Staff and roles are for full admins only (src/server/permissions.ts).
 export const POST = route(
   async (req, { caller }) => {
-    const { email } = await parseBody(req, adminInput);
+    const { email, staffRoleId } = await parseBody(req, adminInput);
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing?.role === 'admin') throw new ApiError(409, `${email} is already an admin`);
+    if (staffRoleId && adminEmails().includes(email.toLowerCase())) throw new ApiError(409, `${email} is in ADMIN_EMAILS on the server, so it's always a full admin`);
+    const data = { role: 'admin' as const, staffRoleId };
     const row = existing
-      ? await prisma.user.update({ where: { id: existing.id }, data: { role: 'admin' }, include: adminInclude })
-      : await prisma.user.create({ data: { email, role: 'admin' }, include: adminInclude });
+      ? await prisma.user.update({ where: { id: existing.id }, data, include: adminInclude })
+      : await prisma.user.create({ data: { email, ...data }, include: adminInclude });
     return toAdmin(row, caller!, adminEmails());
   },
   { roles: ['admin'] }

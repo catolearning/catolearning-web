@@ -1,4 +1,5 @@
 import type { Prisma } from '@/generated/prisma/client';
+import { isContentAdmin, TEST_PAGES } from '@/server/permissions';
 import { prisma } from '@/server/db';
 import { parseBody, route } from '@/server/guard';
 import { cachedPublic } from '@/server/publicCache';
@@ -9,7 +10,7 @@ import { mockTestInclude, toMockTestSummary } from '@/server/serializers';
 // UGC NET mock tests. Anyone can browse the published ones; admins see drafts too.
 export const GET = route(
   async (_req, { caller }) => {
-    const isAdmin = caller?.role === 'admin';
+    const isAdmin = isContentAdmin(caller, TEST_PAGES);
     const load = () =>
       prisma.mockTest.findMany({
         where: isAdmin ? {} : { isPublished: true },

@@ -1,4 +1,5 @@
 import 'server-only';
+import type { Permissions } from '@/shared/permissions';
 import type { Role } from '@/shared/types';
 
 // Who a session cookie belongs to, remembered for a few seconds: during an
@@ -15,6 +16,7 @@ const MAX_ENTRIES = 20_000;
 interface CachedCaller {
   id: string;
   role: Role;
+  permissions: Permissions | null;
 }
 
 const callers = new Map<string, { caller: CachedCaller; until: number }>();

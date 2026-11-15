@@ -2,6 +2,7 @@ import 'server-only';
 import { z } from 'zod';
 import sanitizeHtml from 'sanitize-html';
 import { slugify } from '@/shared/lib/slug';
+import { cleanPermissions } from '@/shared/permissions';
 import { normalizePhone } from './whatsapp';
 
 // Request bodies. The server owns ids, timestamps, counts and prices; these
@@ -121,7 +122,16 @@ const personInput = {
 
 export const educatorInput = z.object({ name: personInput.name, imageUrl: personInput.imageUrl, bio: z.string().optional() });
 export const studentInput = z.object(personInput);
-export const adminInput = z.object({ email: personInput.email });
+export const adminInput = z.object({ email: personInput.email, staffRoleId: z.string().min(1).nullable().default(null) });
+// A staff member's role; null makes them a full admin.
+export const adminPatch = z.object({ staffRoleId: z.string().min(1).nullable() });
+
+// A staff role: a name and, per admin page, "view" or "manage" (pages left out are closed).
+export const staffRoleInput = z.object({
+  name: z.string().trim().min(1, 'Give the role a name').max(60),
+  description: z.string().trim().max(300).default(''),
+  permissions: z.record(z.string(), z.enum(['view', 'manage'])).transform(cleanPermissions),
+});
 
 // Shown on the landing page. Without a position, a new one goes last.
 const testimonialFields = {

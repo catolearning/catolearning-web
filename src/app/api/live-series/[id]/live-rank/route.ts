@@ -1,4 +1,5 @@
 import { ApiError } from '@/api/errors';
+import { isContentAdmin, TEST_PAGES } from '@/server/permissions';
 import type { SeriesLiveRank } from '@/features/tests/types';
 import { prisma } from '@/server/db';
 import { route } from '@/server/guard';
@@ -13,7 +14,7 @@ const TOP = 10;
 // up, with the caller's own row. Names show as "First L." like the other rank lists.
 export const GET = route<Params>(async (_req, { params, caller }): Promise<SeriesLiveRank> => {
   const series = await prisma.liveSeries.findUnique({ where: { id: params.id }, select: { id: true, isPublished: true } });
-  if (!series || (!series.isPublished && caller!.role !== 'admin')) throw new ApiError(404, 'Live test series not found');
+  if (!series || (!series.isPublished && !isContentAdmin(caller, TEST_PAGES))) throw new ApiError(404, 'Live test series not found');
   const { rows, ended, totalMarks } = await seriesLiveRankings(series.id);
   const mine = rows.find((r) => r.userId === caller!.id);
   const shown = [...rows.slice(0, TOP), ...(mine && mine.rank > TOP ? [mine] : [])];

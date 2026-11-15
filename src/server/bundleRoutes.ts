@@ -1,4 +1,5 @@
 import 'server-only';
+import { COURSE_PAGES, isContentAdmin } from './permissions';
 import { ApiError } from '@/api/errors';
 import { bundlePricing, ownedCourses } from './bundles';
 import { idList, prisma } from './db';
@@ -6,7 +7,7 @@ import type { Caller } from './guard';
 import { cachedPublic } from './publicCache';
 import { courseInclude, toBundle, toCourses } from './serializers';
 
-const isAdmin = (caller: Caller | null) => caller?.role === 'admin';
+const isAdmin = (caller: Caller | null) => isContentAdmin(caller, COURSE_PAGES);
 
 // Bundles as the API returns them, with their courses and, for a student, the
 // price with courses they own taken off. The public rows are cached like the

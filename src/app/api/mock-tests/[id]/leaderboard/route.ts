@@ -1,4 +1,5 @@
 import { ApiError } from '@/api/errors';
+import { isContentAdmin, TEST_PAGES } from '@/server/permissions';
 import { prisma } from '@/server/db';
 import { route } from '@/server/guard';
 import { cachedMockTest } from '@/server/mockTestCache';
@@ -13,7 +14,7 @@ const TOP = 10;
 // Top students by their first attempt, plus where the caller stands.
 export const GET = route<Params>(async (_req, { params, caller }) => {
   const test = await cachedMockTest(params.id);
-  if (!test || (!test.isPublished && caller!.role !== 'admin')) throw new ApiError(404, 'Mock test not found');
+  if (!test || (!test.isPublished && !isContentAdmin(caller, TEST_PAGES))) throw new ApiError(404, 'Mock test not found');
   // While a live run of this test is on, its scores stay hidden until results open for everyone.
   if (await liveReserving(test.id)) return { top: [], me: null, rankedCount: 0, totalMarks: totalMarks(sectionList(test.sections), test.questions) };
   const ranked = await rankings(test.id);

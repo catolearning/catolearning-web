@@ -1,5 +1,6 @@
 'use client';
 
+import { usePageAccess } from '@/shared/lib/pageAccess';
 import { useState, type MouseEvent, type ReactNode } from 'react';
 import Button from '@/shared/ui/Button';
 import FilterBar, { useListSearch, type ListFilter } from '@/shared/data-table/FilterBar';
@@ -85,15 +86,21 @@ export default function CollectionTable<T extends Row>({
   searchText,
   filters,
   searchPlaceholder,
-  onNew,
-  newHref,
+  onNew: onNewProp,
+  newHref: newHrefProp,
   newLabel = 'New',
-  onEdit,
-  onDelete,
+  onEdit: onEditProp,
+  onDelete: onDeleteProp,
   canDelete,
   deleteText,
   emptyLabel = 'No records yet.',
 }: CollectionTableProps<T>) {
+  // A view-only role sees the list without Add, Edit or Delete.
+  const canChange = usePageAccess() === 'manage';
+  const onNew = canChange ? onNewProp : undefined;
+  const newHref = canChange ? newHrefProp : undefined;
+  const onEdit = canChange ? onEditProp : undefined;
+  const onDelete = canChange ? onDeleteProp : undefined;
   const [pendingDelete, setPendingDelete] = useState<T | null>(null);
   const list = useListSearch(rows, { searchKeys, searchText, filters });
   const { filtered } = list;
