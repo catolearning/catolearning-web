@@ -33,7 +33,7 @@ const CourseCard = ({ course, headingLevel = 3, priority = false }: CourseCardPr
       headingLevel={headingLevel}
       kind="Video course"
       image={{ src: course.courseThumbnail, priority }}
-      tag={course.isComingSoon ? { label: 'Coming soon', tone: 'soon' } : hasPreview ? { label: 'Free preview', tone: 'free' } : undefined}
+      tag={course.isComingSoon ? { label: 'Coming soon', tone: 'soon', side: 'left' } : hasPreview ? { label: 'Free preview', tone: 'free' } : undefined}
       byline={course.educator ? { text: course.educator.name, imageUrl: course.educator.imageUrl || undefined } : undefined}
       facts={facts}
       rating={course.isComingSoon ? undefined : course.courseRatings.length ? { value: calculateRating(course), count: course.courseRatings.length } : null}

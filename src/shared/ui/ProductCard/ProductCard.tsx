@@ -28,8 +28,8 @@ export interface ProductCardProps {
   /** ...or a cover drawn in CSS (a test's length, a live countdown). Given both, phones show the cover
       (a small thumbnail's own text is unreadable there) and wider screens the image. */
   cover?: ReactNode;
-  /** A pill on the picture's top right: New, Free, Yours, Coming soon, Live now. */
-  tag?: { label: string; tone: ProductTagTone };
+  /** A pill on the picture's top corner (right unless `side` says left): New, Free, Yours, Coming soon. */
+  tag?: { label: string; tone: ProductTagTone; side?: 'left' | 'right' };
   /** Who teaches it, or where it comes from. */
   byline?: { text: string; imageUrl?: string };
   /** The numbers that matter, each with an icon: lessons and hours, tests, questions and time. */
@@ -113,7 +113,7 @@ export default function ProductCard({
         )}
         {cover && (both ? <div className={styles.coverPhone}>{cover}</div> : cover)}
         {/* On the picture from 640px; on phones the picture is too small, so it sits in the line above the title. */}
-        {tag && <span className={cx(styles.tag, styles[`tag_${tag.tone}`])}>{tag.label}</span>}
+        {tag && <span className={cx(styles.tag, styles[`tag_${tag.tone}`], tag.side === 'left' && styles.tagLeft)}>{tag.label}</span>}
       </div>
 
       <div className={styles.body}>

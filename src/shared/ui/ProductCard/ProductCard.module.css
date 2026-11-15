@@ -473,6 +473,11 @@
     display: none;
   }
 
+  .tag.tagLeft {
+    right: auto;
+    left: 12px;
+  }
+
   .tag {
     top: 12px;
     right: 12px;
