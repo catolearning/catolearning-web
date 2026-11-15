@@ -50,6 +50,7 @@ const NAV_ITEMS: NavItem[] = [
   { group: 'Marketing', name: 'Messages', path: '/admin/messages', icon: IconMail, hint: 'Announcements to students, and every email and WhatsApp sent.' },
   { group: 'Marketing', name: 'Email Templates', path: '/admin/email-templates', icon: IconMail, hint: 'The wording of every email the site sends, with a live preview.' },
   { group: 'Marketing', name: 'Testimonials', path: '/admin/testimonials', icon: IconTestimonials, hint: 'Student quotes shown on the home page.' },
+  { group: 'System', name: 'Server', path: '/admin/server', icon: IconChart, hint: 'The VPS: memory, CPU, disk, backups and DigitalOcean graphs.' },
   { group: 'System', name: 'Logs', path: '/admin/logs', icon: IconLogs, hint: 'Recent requests and errors, kept for 7 days.' },
   { group: 'System', name: 'Bin', path: '/admin/bin', icon: IconTrash, hint: 'Deleted items, restorable for 7 days.' },
 ];
