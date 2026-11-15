@@ -19,6 +19,7 @@ npx prisma studio    # browse the DB
 ```
 
 - There is **no test suite**. To verify a change, run `npm run lint`, then `npm run build`. For UI or flow changes, also run the app.
+- `npm run test:security` checks staff roles end to end (about 10 minutes): on a throwaway copy of `prisma/dev.db`, with its own dev server (port 3199, build folder `.next-security`) and outside services switched off, it finds every API route, and checks that staff with no pages are refused every admin-only call, that a view-only role for each page can't make any admin write, that Staff & roles is closed to staff, and that answers, drafts and paid lessons follow the role. Run it after adding admin routes or changing `src/server/permissions.ts`.
 - The database is SQLite: locally the git-ignored file `prisma/dev.db` (`DATABASE_URL="file:./prisma/dev.db"`), opened through `@prisma/adapter-better-sqlite3`. There is no database service to start. Production is one DigitalOcean VPS with the file outside the app folder (see README "Deploying").
 - `prisma migrate diff` writes SQLite JSON defaults unquoted (`DEFAULT []`), which SQLite rejects. Check new migrations and quote them (`DEFAULT '[]'`).
 - `.env` holds real keys. Never print, commit or copy its values. `.env.example` lists the variables.

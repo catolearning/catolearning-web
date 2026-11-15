@@ -41,6 +41,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // The security test runs its own server alongside `npm run dev`, so it builds into its own folder.
+  ...(process.env.NEXT_DIST_DIR && { distDir: process.env.NEXT_DIST_DIR }),
   output: 'standalone',
   reactStrictMode: true,
   // Reuses compiled modules across builds (.next/cache, kept between deploys
