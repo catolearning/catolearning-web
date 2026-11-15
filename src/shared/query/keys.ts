@@ -10,6 +10,8 @@ export const keys = {
     list: (filters: object = {}) => ['courses', 'list', filters] as const,
     detail: (id: string) => ['courses', 'detail', id] as const,
     platformStats: ['courses', 'platformStats'] as const,
+    /** Admins: each lesson's views, retention and completions. */
+    analytics: (id: string) => ['courses', 'analytics', id] as const,
   },
   educators: {
     all: ['educators'] as const,
@@ -141,6 +143,8 @@ export const keys = {
     health: ['system', 'health'] as const,
     history: (range: string) => ['system', 'history', range] as const,
     bunny: (range: string) => ['system', 'bunny', range] as const,
+    billing: ['system', 'billing'] as const,
+    alerts: ['system', 'alerts'] as const,
   },
   expenses: {
     all: ['expenses'] as const,

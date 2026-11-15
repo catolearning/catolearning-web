@@ -16,3 +16,5 @@ export const useCreateExpense = () => useApiMutation((input: ExpenseInput) => se
 export const useUpdateExpense = () => useApiMutation(({ id, input }: { id: string; input: Partial<ExpenseInput> }) => service.updateExpense(id, input), AFFECTED);
 
 export const useDeleteExpense = () => useApiMutation((id: string) => service.deleteExpense(id), [...AFFECTED, keys.bin.all]);
+
+export const useImportProviderBills = () => useApiMutation(() => service.importProviderBills(), AFFECTED);

@@ -127,3 +127,36 @@ export type BundleInput = Pick<Bundle, 'title' | 'description' | 'price' | 'cour
   /** Empty or missing: made from the title. */
   slug?: string;
 };
+
+// ---- Lesson analytics (admin) ---------------------------------------------------------------
+
+export interface LessonAnalytics {
+  lessonId: string;
+  moduleTitle: string;
+  submoduleTitle: string;
+  lessonTitle: string;
+  /** Null for a lesson without a Bunny video. */
+  videoId: string | null;
+  lengthSeconds: number;
+  /** Bunny's view count for the video since it was uploaded (it counts every viewer, admins included). */
+  views: number;
+  /** Students of this course who ticked the lesson off (90% watched, or marked). */
+  completed: number;
+  /** completed out of the course's students, 0–100. */
+  completionRate: number;
+  /** Bunny's retention: percent still watching at evenly spaced points through the video. */
+  retention: number[];
+  /** The average of `retention`: roughly how much of the video a viewer watches, 0–100. */
+  averageRetention: number | null;
+  /** Where (0–1 through the video) under half the viewers are left; null if most watch to the end. */
+  dropOffAt: number | null;
+}
+
+export interface CourseAnalytics {
+  courseId: string;
+  courseTitle: string;
+  students: number;
+  lessons: LessonAnalytics[];
+  /** Set when Bunny couldn't be reached (the course's own numbers still show). */
+  error: string | null;
+}

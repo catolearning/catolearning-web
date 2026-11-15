@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCourse, useSaveCourse } from '@/features/courses/queries/courses';
@@ -198,6 +199,11 @@ function Editor({ educators, course, isEdit = false }: EditorProps) {
           <button type="button" className={styles.discard} onClick={discard}>
             Discard changes
           </button>
+        )}
+        {course && (
+          <Link href={`/admin/courses/${course._id}/analytics`} className={styles.analytics}>
+            Lesson analytics
+          </Link>
         )}
       </div>
       <CourseForm

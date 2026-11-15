@@ -13,3 +13,9 @@ export const useServerHistory = (range: HistoryRange) =>
 // Bunny's numbers change slowly, and the server caches them for five minutes.
 export const useBunnyStats = (range: BunnyRange) =>
   useQuery({ queryKey: keys.system.bunny(range), queryFn: () => service.getBunnyStats(range), placeholderData: keepPreviousData, staleTime: 5 * 60_000 });
+
+// The bill changes slowly; the server caches it ten minutes.
+export const useServerBilling = () => useQuery({ queryKey: keys.system.billing, queryFn: service.getServerBilling, staleTime: 10 * 60_000 });
+
+// Checked when the Dashboard opens, then every 10 minutes.
+export const useAdminAlerts = () => useQuery({ queryKey: keys.system.alerts, queryFn: service.getAdminAlerts, refetchInterval: 10 * 60_000 });

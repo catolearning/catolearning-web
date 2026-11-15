@@ -85,4 +85,49 @@ export interface BunnyAccountStats {
   cacheHitRate: number | null;
   /** The lesson-PDF storage zone (and its backups folder). */
   storage: { name: string; bytes: number; files: number } | null;
+  /** This month's charges by kind, in dollars. */
+  chargesByKind: { label: string; amount: number }[];
+  /** Usage per month, newest first; past months are worked out from the daily balance. */
+  months: { month: string; usage: number; estimated: boolean }[];
+  /** Money paid in (top-ups), newest first. */
+  payments: { day: string; amount: number; method: string }[];
+  autoRecharge: { enabled: boolean; threshold: number; amount: number };
+  /** Average spend a day over the last 30 days, and how long the balance lasts at that rate. */
+  dailySpend: number | null;
+  daysLeft: number | null;
+  lowBalance: boolean;
+  /** Bandwidth by region for the period, most first, and the busiest Bunny locations. */
+  regions: { region: string; bytes: number }[];
+  locations: { name: string; bytes: number }[];
+}
+
+/** Something on the admin Dashboard that needs attention. */
+export interface AdminAlert {
+  level: 'warn' | 'danger';
+  message: string;
+  href: string;
+}
+
+// ---- DigitalOcean plan and billing ------------------------------------------------------
+
+export interface DropletPlan {
+  slug: string;
+  memoryMb: number;
+  vcpus: number;
+  diskGb: number;
+  /** US dollars a month. */
+  priceMonthly: number;
+}
+
+export interface ServerBilling {
+  configured: boolean;
+  error: string | null;
+  droplet: (DropletPlan & { name: string; region: string; backups: boolean }) | null;
+  /** The next plans up with more memory, cheapest first (in the same region). */
+  upgrades: DropletPlan[];
+  /** US dollars. */
+  monthToDate: number | null;
+  balanceDue: number | null;
+  /** Past monthly invoices, newest first. */
+  invoices: { period: string; amount: number }[];
 }

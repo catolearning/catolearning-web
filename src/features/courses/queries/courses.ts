@@ -37,3 +37,6 @@ export const useDeleteCourse = () => useApiMutation(coursesService.deleteCourse,
 
 export const useRateCourse = () =>
   useApiMutation(({ courseId, rating }: { courseId: string; rating: number }) => coursesService.rateCourse(courseId, rating), [keys.courses.all, keys.dashboard.all]);
+
+// Bunny's numbers are cached on the server (an hour for retention), so this needn't refetch often.
+export const useCourseAnalytics = (id: string) => useQuery({ queryKey: keys.courses.analytics(id), queryFn: () => coursesService.getCourseAnalytics(id), staleTime: 5 * 60_000 });

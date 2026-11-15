@@ -3,7 +3,9 @@
 import { useMemo, useState } from 'react';
 import { useUndoDelete } from '@/features/bin';
 import { EXPENSE_CATEGORIES, PAYMENT_METHODS, financialYearOf, todayInIndia } from '@/features/expenses/lib/categories';
-import { useCreateExpense, useDeleteExpense, useExpenseSummary, useExpenses, useUpdateExpense } from '@/features/expenses/queries/expenses';
+import { useCreateExpense, useDeleteExpense, useExpenseSummary, useExpenses, useImportProviderBills, useUpdateExpense } from '@/features/expenses/queries/expenses';
+import Badge from '@/shared/ui/Badge';
+import { useToast } from '@/shared/ui/Toast';
 import type { Expense, ExpenseInput, MonthTotals } from '@/features/expenses/types';
 import type { Column } from '@/shared/data-table/CollectionTable';
 import CrudCollection from '@/shared/data-table/CrudCollection';
@@ -28,7 +30,10 @@ const COLUMNS: Column<Expense>[] = [
     label: 'Paid to',
     render: (row) => (
       <span className={styles.stack}>
-        <span>{row.vendor || '—'}</span>
+        <span className={styles.vendor}>
+          {row.vendor || '—'}
+          {row.source && <Badge tone="info">Added automatically</Badge>}
+        </span>
         {row.note && <span className={styles.secondary}>{row.note}</span>}
       </span>
     ),
@@ -44,7 +49,16 @@ const COLUMNS: Column<Expense>[] = [
       </span>
     ),
   },
-  { key: 'amount', label: 'Amount', render: (row) => <strong className={styles.nowrap}>{formatCurrency(row.amount)}</strong> },
+  {
+    key: 'amount',
+    label: 'Amount',
+    render: (row) => (
+      <span className={styles.stack}>
+        <strong className={styles.nowrap}>{formatCurrency(row.amount)}</strong>
+        {row.original && <span className={styles.secondary}>{`${row.original.currency} ${row.original.amount.toFixed(2)}`}</span>}
+      </span>
+    ),
+  },
 ];
 
 const FIELDS: FieldSchema[] = [
@@ -226,6 +240,16 @@ export default function ExpensesView() {
   const update = useUpdateExpense();
   const remove = useDeleteExpense();
   const undoDelete = useUndoDelete();
+  const importBills = useImportProviderBills();
+  const toast = useToast();
+  const checkBills = () =>
+    importBills.mutate(undefined, {
+      onSuccess: ({ added, problems }) => {
+        if (problems.length) toast.error(problems.join(' · '));
+        else toast.success(added ? `Added ${added} new bill${added === 1 ? '' : 's'}` : 'No new bills');
+      },
+      onError: (e) => toast.error(e.message),
+    });
 
   return (
     <QueryState queries={[expensesQuery, summaryQuery]}>
@@ -237,7 +261,8 @@ export default function ExpensesView() {
           <div className={styles.page}>
             <p className={styles.intro}>
               Record what the platform spends: server, Bunny, tools, staff and so on. Money in is every paid payment (refunds left out). Ad spend you enter on
-              Campaigns is counted here too, so don&apos;t add it again.
+              Campaigns is counted here too, so don&apos;t add it again. DigitalOcean invoices and bunny.net top-ups are added by themselves (a few hours after they
+              appear), converted to rupees at that day&apos;s rate.
             </p>
             <div className={styles.cards}>
               <Totals title={monthName(current, true)} months={months.slice(-1)} />
@@ -253,9 +278,14 @@ export default function ExpensesView() {
                 <h2 id="all-expenses" className={styles.panelTitle}>
                   All expenses
                 </h2>
-                <Button variant="secondary" size="sm" onClick={() => downloadCsv(expenses)} disabled={!expenses.length}>
-                  Download CSV
-                </Button>
+                <div className={styles.listActions}>
+                  <Button variant="secondary" size="sm" onClick={checkBills} disabled={importBills.isPending}>
+                    {importBills.isPending ? 'Checking…' : 'Check for new bills'}
+                  </Button>
+                  <Button variant="secondary" size="sm" onClick={() => downloadCsv(expenses)} disabled={!expenses.length}>
+                    Download CSV
+                  </Button>
+                </div>
               </div>
               <CrudCollection
                 noun="Expense"

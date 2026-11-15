@@ -1,4 +1,4 @@
-import type { Course, CourseInput, PlatformStats } from '@/features/courses/types';
+import type { Course, CourseInput, PlatformStats, CourseAnalytics } from '@/features/courses/types';
 import { http } from '@/api/http';
 
 export interface CourseFilters {
@@ -25,3 +25,5 @@ export const getPlatformStats = () => http.get<PlatformStats>('/stats/platform')
 
 /** The signed-in student's 1–5 star rating for a course they're enrolled in. */
 export const rateCourse = (courseId: string, rating: number) => http.post<{ courseId: string; rating: number }>(`/me/ratings/${courseId}`, { rating });
+
+export const getCourseAnalytics = (id: string) => http.get<CourseAnalytics>(`/courses/${id}/analytics`);

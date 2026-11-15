@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import LineChart from '@/features/system/components/LineChart';
-import { useServerHealth, useServerHistory } from '@/features/system/queries/system';
-import type { HistoryRange, ServerHealth } from '@/features/system/types';
+import { useServerBilling, useServerHealth, useServerHistory } from '@/features/system/queries/system';
+import type { HistoryRange, ServerBilling, ServerHealth } from '@/features/system/types';
 import cx from '@/shared/lib/cx';
 import { formatDateTime } from '@/shared/lib/format';
 import QueryState from '@/shared/ui/QueryState';
@@ -183,9 +183,70 @@ function History() {
   );
 }
 
+const usd = (n: number | null) => (n == null ? '—' : `$${n.toFixed(2)}`);
+const ram = (mb: number) => (mb >= 1024 ? `${mb / 1024} GB` : `${mb} MB`);
+const monthLabel = (period: string) => new Date(`${period}-01T00:00:00`).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+
+// The droplet's plan and DigitalOcean's bill (in US dollars, as DigitalOcean bills).
+function Billing({ b }: { b: ServerBilling }) {
+  if (!b.configured) return <p className={styles.setup}>Add the DigitalOcean API token (see History below) to see the plan and bill here.</p>;
+  if (b.error) return <p className={styles.historyError}>{b.error}</p>;
+  const d = b.droplet;
+  const next = b.upgrades[0];
+  return (
+    <div className={styles.billing}>
+      <section className={styles.fact}>
+        <h3 className={styles.factTitle}>Your plan</h3>
+        {d && (
+          <>
+            <p className={styles.bigLine}>{`${usd(d.priceMonthly)} / month`}</p>
+            <p className={styles.smallLine}>{`${d.vcpus} CPU · ${ram(d.memoryMb)} memory · ${d.diskGb} GB disk · ${d.region}`}</p>
+            <p className={styles.smallLine}>{d.backups ? 'DigitalOcean backups: on' : 'DigitalOcean backups: off (your nightly backups go to Bunny)'}</p>
+          </>
+        )}
+      </section>
+      <section className={styles.fact}>
+        <h3 className={styles.factTitle}>This month so far</h3>
+        <p className={styles.bigLine}>{usd(b.monthToDate)}</p>
+        <p className={styles.smallLine}>{b.balanceDue ? `Due now: ${usd(b.balanceDue)}` : 'Nothing due right now'}. Add the month’s invoice to Expenses when it arrives.</p>
+      </section>
+      <section className={styles.fact}>
+        <h3 className={styles.factTitle}>Past invoices</h3>
+        {b.invoices.length ? (
+          <dl className={styles.list}>
+            {b.invoices.map((i) => (
+              <div key={i.period} className={styles.row}>
+                <dt>{monthLabel(i.period)}</dt>
+                <dd>{usd(i.amount)}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <p className={styles.smallLine}>No invoices yet.</p>
+        )}
+      </section>
+      {next && d && (
+        <section className={cx(styles.fact, styles.upgrade)}>
+          <h3 className={styles.factTitle}>More memory, if you need it</h3>
+          <ul className={styles.plans}>
+            {b.upgrades.map((u) => (
+              <li key={u.slug}>
+                <strong>{`${ram(u.memoryMb)} · ${u.vcpus} CPU`}</strong>
+                {` · ${u.diskGb} GB disk · ${usd(u.priceMonthly)}/month (+${usd(u.priceMonthly - d.priceMonthly)})`}
+              </li>
+            ))}
+          </ul>
+          <p className={styles.smallLine}>Resized from DigitalOcean → Droplets → Resize (a minute or two offline). The 2 GB plan is the one to take before a big live test.</p>
+        </section>
+      )}
+    </div>
+  );
+}
+
 // Admin page: the VPS's health, live from the machine, and DigitalOcean's history graphs.
 export default function ServerView() {
   const health = useServerHealth();
+  const billing = useServerBilling();
   return (
     <div className={styles.page}>
       <section aria-labelledby="live">
@@ -193,6 +254,12 @@ export default function ServerView() {
           Right now
         </h2>
         <QueryState queries={[health]}>{(h) => <Live h={h} />}</QueryState>
+      </section>
+      <section aria-labelledby="billing">
+        <h2 id="billing" className={styles.sectionTitle}>
+          Plan and billing
+        </h2>
+        <QueryState queries={[billing]}>{(b) => <Billing b={b} />}</QueryState>
       </section>
       <History />
     </div>

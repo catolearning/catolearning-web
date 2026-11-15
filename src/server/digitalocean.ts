@@ -1,5 +1,5 @@
 import 'server-only';
-import type { HistoryRange, Series, ServerHistory } from '@/features/system/types';
+import type { DropletPlan, HistoryRange, Series, ServerBilling, ServerHistory } from '@/features/system/types';
 
 // The droplet's history from DigitalOcean's monitoring API (recorded by its do-agent), for the
 // admin Server page's graphs. Needs a read-only DIGITALOCEAN_TOKEN; the droplet's id is read from
@@ -96,5 +96,57 @@ export async function serverHistory(range: HistoryRange): Promise<ServerHistory>
     return value;
   } catch (error) {
     return { ...empty, error: error instanceof Error ? error.message : 'Couldn’t load DigitalOcean’s graphs' };
+  }
+}
+
+// ---- Plan and billing ----------------------------------------------------------------
+
+type Size = { slug: string; memory: number; vcpus: number; disk: number; price_monthly: number; available: boolean; regions: string[] };
+const plan = (s: Size): DropletPlan => ({ slug: s.slug, memoryMb: s.memory, vcpus: s.vcpus, diskGb: s.disk, priceMonthly: s.price_monthly });
+
+export async function get<T>(path: string): Promise<T> {
+  const res = await fetch(`https://api.digitalocean.com/v2${path}`, {
+    headers: { Authorization: `Bearer ${process.env.DIGITALOCEAN_TOKEN}` },
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (res.status === 401 || res.status === 403) throw new Error('DigitalOcean refused the API token for billing. It needs read access to billing and droplets.');
+  if (!res.ok) throw new Error(`DigitalOcean answered ${res.status}`);
+  return res.json() as Promise<T>;
+}
+
+let billingCache: { at: number; value: ServerBilling } | null = null;
+const BILLING_CACHE_MS = 10 * 60_000;
+
+/** The droplet's plan and price, the plans above it, and the account's bill (DigitalOcean bills in US dollars). */
+export async function serverBilling(): Promise<ServerBilling> {
+  const empty: ServerBilling = { configured: Boolean(process.env.DIGITALOCEAN_TOKEN), error: null, droplet: null, upgrades: [], monthToDate: null, balanceDue: null, invoices: [] };
+  if (!empty.configured) return empty;
+  if (billingCache && Date.now() - billingCache.at < BILLING_CACHE_MS) return billingCache.value;
+  try {
+    const id = await ownDropletId();
+    const [{ droplet }, balance, invoices, { sizes }] = await Promise.all([
+      get<{ droplet: { name: string; size: Size; region: { slug: string; name: string }; features?: string[] } }>(`/droplets/${id}`),
+      get<{ month_to_date_usage?: string; balance_due?: string }>('/customers/my/balance'),
+      get<{ invoices?: { invoice_period: string; amount: string }[] }>('/customers/my/invoices?per_page=6'),
+      get<{ sizes: Size[] }>('/sizes?per_page=200'),
+    ]);
+    const current = droplet.size;
+    const value: ServerBilling = {
+      ...empty,
+      droplet: { ...plan(current), name: droplet.name, region: droplet.region.name, backups: Boolean(droplet.features?.includes('backups')) },
+      // Same family of plans (e.g. "s-" basic droplets), more memory, offered where this droplet is.
+      upgrades: sizes
+        .filter((s) => s.available && s.regions.includes(droplet.region.slug) && s.slug.split('-')[0] === current.slug.split('-')[0] && s.memory > current.memory)
+        .sort((a, b) => a.price_monthly - b.price_monthly)
+        .slice(0, 3)
+        .map(plan),
+      monthToDate: balance.month_to_date_usage == null ? null : Number(balance.month_to_date_usage),
+      balanceDue: balance.balance_due == null ? null : Number(balance.balance_due),
+      invoices: (invoices.invoices ?? []).map((i) => ({ period: i.invoice_period, amount: Number(i.amount) })),
+    };
+    billingCache = { at: Date.now(), value };
+    return value;
+  } catch (error) {
+    return { ...empty, error: error instanceof Error ? error.message : 'Couldn’t load DigitalOcean billing' };
   }
 }

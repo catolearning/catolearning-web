@@ -93,6 +93,12 @@ export interface BunnyStreamStatistics {
   countryWatchTime: Record<string, number>;
 }
 
+/**
+ * A video's retention heatmap: for evenly spaced points through it (index → percent), how many of
+ * its viewers were still watching, relative to the most-watched point.
+ */
+export const bunnyHeatmap = (guid: string) => bunny<{ heatmap?: Record<string, number> }>('GET', `/videos/${guid}/heatmap`);
+
 export const bunnyStatistics = (from: string, to: string) =>
   bunny<BunnyStreamStatistics>('GET', `/statistics?${new URLSearchParams({ dateFrom: `${from}T00:00:00Z`, dateTo: `${to}T23:59:59Z` })}`);
 

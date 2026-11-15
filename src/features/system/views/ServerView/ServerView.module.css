@@ -244,3 +244,46 @@
   font-family: var(--font-mono, monospace);
   font-weight: 600;
 }
+
+.billing {
+  display: grid;
+  gap: 12px;
+}
+
+@media (min-width: 1024px) {
+  .billing {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.upgrade {
+  grid-column: 1 / -1;
+  border-color: var(--color-blue-200);
+  background: var(--color-blue-50);
+}
+
+.bigLine {
+  font-size: 1.75rem;
+  line-height: 1.15;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.smallLine {
+  margin-top: 6px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-gray-500);
+}
+
+.row {
+  display: contents;
+}
+
+.plans {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}

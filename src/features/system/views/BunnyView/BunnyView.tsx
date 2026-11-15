@@ -110,15 +110,109 @@ function Account({ a }: { a: BunnyAccountStats }) {
       </div>
     );
   if (a.error) return <p className={styles.error}>{a.error}</p>;
+  const monthLabel = (m: string) => new Date(`${m}-01T00:00:00`).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+  const dayLabel = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  const totalRegion = a.regions.reduce((s, r) => s + r.bytes, 0);
+  const balanceNote = a.autoRecharge.enabled
+    ? `Auto-recharge on: ${usd(a.autoRecharge.amount)} when it falls under ${usd(a.autoRecharge.threshold)}`
+    : a.daysLeft != null
+      ? `About ${a.daysLeft} days left at ${usd(a.dailySpend ?? 0)} a day · auto-recharge off`
+      : 'Auto-recharge off';
   return (
     <>
+      {a.lowBalance && (
+        <p className={styles.lowBalance}>
+          {`Credit is low: ${usd(a.balance)} left${a.daysLeft != null ? `, about ${a.daysLeft} days at your current use` : ''}. Videos and PDFs stop when it reaches $0. `}
+          <a href="https://dash.bunny.net/account/billing" target="_blank" rel="noreferrer" className={styles.inlineLink}>
+            Top up on bunny.net
+          </a>
+          {' or turn on auto-recharge there.'}
+        </p>
+      )}
       <div className={styles.stats}>
-        <Stat label="Balance" value={usd(a.balance)} note="Prepaid credit left on bunny.net" />
+        <Stat label="Balance" value={usd(a.balance)} note={balanceNote} />
         <Stat label="This month so far" value={usd(a.thisMonthCharges)} note="Add it to Expenses when the month ends" />
         <Stat label="Bandwidth" value={size(a.totalBandwidthBytes)} note={a.cacheHitRate == null ? undefined : `${a.cacheHitRate}% served from Bunny’s cache`} />
         <Stat label="File storage" value={a.storage ? size(a.storage.bytes) : '—'} note={a.storage ? `${a.storage.files.toLocaleString('en-IN')} files in ${a.storage.name}` : undefined} />
       </div>
       <LineChart daily title="Bandwidth per day" lines={[{ label: 'Bandwidth', series: a.bandwidth, tone: 'primary' }]} format={size} />
+      <div className={styles.split}>
+        <section className={styles.panel} aria-labelledby="bill-history">
+          <h3 id="bill-history" className={styles.panelTitle}>
+            Monthly bill
+          </h3>
+          <p className={styles.panelNote}>What each month used from your credit. Earlier months are worked out from the daily balance.</p>
+          <ul className={styles.rank}>
+            {a.months.map((m) => (
+              <li key={m.month} className={styles.rankRow}>
+                <span className={styles.rankTitle}>{monthLabel(m.month)}</span>
+                <span className={styles.rankMeta}>{m.estimated ? 'worked out' : 'so far'}</span>
+                <span className={styles.rankValue}>{usd(m.usage)}</span>
+              </li>
+            ))}
+          </ul>
+          {a.chargesByKind.length > 0 && (
+            <>
+              <h4 className={styles.subTitle}>This month by kind</h4>
+              <ul className={styles.rank}>
+                {a.chargesByKind.map((c) => (
+                  <li key={c.label} className={styles.rankRow}>
+                    <span className={styles.rankTitle}>{c.label}</span>
+                    <span className={styles.rankValue}>{usd(c.amount)}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <h4 className={styles.subTitle}>Payments (top-ups)</h4>
+          {a.payments.length ? (
+            <ul className={styles.rank}>
+              {a.payments.map((p) => (
+                <li key={`${p.day}-${p.amount}`} className={styles.rankRow}>
+                  <span className={styles.rankTitle}>{dayLabel(p.day)}</span>
+                  <span className={styles.rankMeta}>{p.method}</span>
+                  <span className={styles.rankValue}>{usd(p.amount)}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={styles.panelNote}>No payments yet.</p>
+          )}
+          <p className={styles.panelNote}>Each top-up is added to Expenses by itself, in rupees.</p>
+        </section>
+        <section className={styles.panel} aria-labelledby="regions">
+          <h3 id="regions" className={styles.panelTitle}>
+            Bandwidth by region
+          </h3>
+          <p className={styles.panelNote}>Where Bunny delivered your videos and files from, in this period.</p>
+          {a.regions.length ? (
+            <>
+              <ul className={styles.bars}>
+                {a.regions.map((r) => (
+                  <li key={r.region} className={styles.barRow}>
+                    <span className={styles.barLabel}>{r.region}</span>
+                    <span className={styles.barTrack}>
+                      <span className={styles.barFill} style={{ transform: `scaleX(${totalRegion ? r.bytes / totalRegion : 0})` }} />
+                    </span>
+                    <span className={styles.rankValue}>{`${size(r.bytes)} · ${Math.round((r.bytes / (totalRegion || 1)) * 100)}%`}</span>
+                  </li>
+                ))}
+              </ul>
+              <h4 className={styles.subTitle}>Busiest Bunny locations</h4>
+              <ul className={styles.rank}>
+                {a.locations.map((l) => (
+                  <li key={l.name} className={styles.rankRow}>
+                    <span className={styles.rankTitle}>{l.name}</span>
+                    <span className={styles.rankValue}>{size(l.bytes)}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className={styles.panelNote}>No traffic in this period.</p>
+          )}
+        </section>
+      </div>
     </>
   );
 }

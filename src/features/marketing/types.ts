@@ -118,7 +118,7 @@ export interface FollowUpList {
   followUps: FollowUp[];
 }
 
-export type MessageKind = 'receipt' | 'checkout_reminder' | 'announcement' | 'live_reminder';
+export type MessageKind = 'receipt' | 'checkout_reminder' | 'announcement' | 'live_reminder' | 'admin_alert';
 
 export interface OutboundMessage {
   _id: Id;

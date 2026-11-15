@@ -710,19 +710,33 @@ model LiveSeries {
 /// Money the platform spent (server, Bunny, salaries, tools…), typed in by an admin on the Expenses
 /// page. Ad spend is entered per campaign (CampaignSpend) and added to the totals there, not here.
 model Expense {
-  id            String   @id @default(cuid())
+  id               String   @id @default(cuid())
   /// The day it was paid (midnight in India).
-  day           DateTime
-  amount        Float
-  category      String
+  day              DateTime
+  amount           Float
+  category         String
   /// Who was paid, e.g. DigitalOcean.
-  vendor        String   @default("")
+  vendor           String   @default("")
   /// upi | card | bank | cash | other
-  paymentMethod String   @default("")
+  paymentMethod    String   @default("")
   /// Bill or invoice number, for the accounts.
-  reference     String   @default("")
-  note          String   @default("")
-  createdAt     DateTime @default(now())
+  reference        String   @default("")
+  note             String   @default("")
+  /// "digitalocean" or "bunny" when added automatically from that provider's bill; "" when typed in.
+  source           String   @default("")
+  /// The bill it came from (e.g. "do:invoice:562199095"), so it's never added twice.
+  externalId       String?  @unique
+  /// What the provider billed, before conversion to rupees (e.g. 6.00 USD at 94.95).
+  originalAmount   Float?
+  originalCurrency String?
+  exchangeRate     Float?
+  createdAt        DateTime @default(now())
 
   @@index([day])
+}
+
+/// Every provider bill the expense import has handled, so one an admin deletes isn't added again.
+model ExpenseImport {
+  externalId String   @id
+  importedAt DateTime @default(now())
 }

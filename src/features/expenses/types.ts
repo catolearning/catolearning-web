@@ -12,10 +12,19 @@ export interface Expense {
   paymentMethod: PaymentMethodKind | '';
   reference: string;
   note: string;
+  /** Added automatically from a provider's bill ("digitalocean", "bunny"); "" when typed in. */
+  source: '' | 'digitalocean' | 'bunny';
+  /** What the provider billed before conversion, e.g. 6 USD at 94.95. */
+  original: { amount: number; currency: string; rate: number } | null;
   createdAt: string;
 }
 
-export type ExpenseInput = Omit<Expense, '_id' | 'createdAt'>;
+export type ExpenseInput = Omit<Expense, '_id' | 'createdAt' | 'source' | 'original'>;
+
+export interface ImportResult {
+  added: number;
+  problems: string[];
+}
 
 /** One month's money in and out (India's calendar month). */
 export interface MonthTotals {

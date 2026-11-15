@@ -23,6 +23,7 @@ const KIND_LABEL: Record<MessageKind, string> = {
   checkout_reminder: 'Checkout reminder',
   announcement: 'Announcement',
   live_reminder: 'Live test reminder',
+  admin_alert: 'Alert to admins',
 };
 const STATUS_TONE = { sent: 'success', failed: 'danger', skipped: 'neutral' } as const;
 

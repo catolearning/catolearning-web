@@ -18,6 +18,11 @@ export const toExpense = (row: Prisma.ExpenseGetPayload<object>): Expense => ({
   paymentMethod: row.paymentMethod as Expense['paymentMethod'],
   reference: row.reference,
   note: row.note,
+  source: row.source as Expense['source'],
+  original:
+    row.originalAmount != null && row.originalCurrency && row.exchangeRate
+      ? { amount: row.originalAmount, currency: row.originalCurrency, rate: row.exchangeRate }
+      : null,
   createdAt: row.createdAt.toISOString(),
 });
 

@@ -18,3 +18,11 @@
   color: var(--color-primary);
   text-decoration: underline;
 }
+
+.analytics {
+  margin-left: auto;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-blue-600);
+  text-decoration: underline;
+}

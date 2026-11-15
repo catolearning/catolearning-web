@@ -1,3 +1,5 @@
+import { checkBunnyBalanceSoon } from './adminAlerts';
+import { importProviderExpensesSoon } from './providerExpenses';
 import 'server-only';
 import { cookies } from 'next/headers';
 import { z } from 'zod';
@@ -81,6 +83,8 @@ export function route<P = Record<string, never>>(
     sendRemindersSoon();
     // Students who tapped "Remind me" hear from us in the hour before a live mock test.
     sendLiveRemindersSoon();
+    importProviderExpensesSoon();
+    checkBunnyBalanceSoon();
     return response;
   };
 }

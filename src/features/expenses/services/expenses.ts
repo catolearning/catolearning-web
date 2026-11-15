@@ -1,4 +1,4 @@
-import type { Expense, ExpenseInput, ExpenseSummary } from '@/features/expenses/types';
+import type { Expense, ExpenseInput, ExpenseSummary, ImportResult } from '@/features/expenses/types';
 import type { BinReceipt } from '@/features/bin';
 import { http } from '@/api/http';
 
@@ -11,3 +11,5 @@ export const createExpense = (input: ExpenseInput) => http.post<Expense>('/expen
 export const updateExpense = (id: string, input: Partial<ExpenseInput>) => http.patch<Expense>(`/expenses/${id}`, input);
 
 export const deleteExpense = (id: string) => http.delete<BinReceipt>(`/expenses/${id}`);
+
+export const importProviderBills = () => http.post<ImportResult>('/expenses/import', {});

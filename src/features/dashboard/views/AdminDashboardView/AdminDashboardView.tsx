@@ -9,6 +9,7 @@ import PersonCell from '@/shared/data-table/PersonCell';
 import { IconCourses, IconStudents, IconPayments, IconEnrollments } from '@/shared/ui/icons';
 import type { Enrollment, Payment } from '@/features/enrollments';
 import { AnnouncementEditor } from '@/features/home';
+import { AdminAlerts } from '@/features/system';
 import styles from './AdminDashboardView.module.css';
 
 const enrollmentColumns: DashboardColumn<Enrollment>[] = [
@@ -29,6 +30,7 @@ export default function AdminDashboardView() {
     <QueryState queries={[dashboardQuery]}>
       {(dashboard) => (
         <div className={styles.page}>
+          <AdminAlerts />
           <StatGrid>
             <StatCard icon={IconCourses} label="Total Courses" value={dashboard.totalCourses} />
             <StatCard icon={IconStudents} label="Total Students" value={dashboard.totalStudents} />
