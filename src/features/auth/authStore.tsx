@@ -19,6 +19,8 @@ interface AuthContextValue {
   role: Role | null;
   /** A limited admin's pages; null for full admins (and students). */
   permissions: Permissions | null;
+  /** A limited admin's role name; null for full admins (and students). */
+  staffRoleName: string | null;
   isSignedIn: boolean;
   signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -119,6 +121,7 @@ function AuthStateProvider({ children }: { children: ReactNode }) {
       user,
       role: session?.user?.role ?? null,
       permissions: session?.user?.permissions ?? null,
+      staffRoleName: session?.user?.staffRoleName ?? null,
       isSignedIn: Boolean(user),
       signInWithGoogle: authService.signInWithGoogle,
       signOut: async () => {

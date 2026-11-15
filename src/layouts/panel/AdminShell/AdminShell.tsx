@@ -24,6 +24,7 @@ import {
 } from '@/shared/ui/icons';
 import type { ReactNode } from 'react';
 import PanelShell from '../PanelShell';
+import YourRole from '../YourRole';
 import type { NavItem } from '../PanelSidebar';
 
 // Grouped by job, so the 20 pages read as a few short lists. `hint` is the line under each page's title.
@@ -76,7 +77,7 @@ const hintFor = (pathname: string) => NAV_ITEMS.find((n) => n.path === pathname)
 // /admin page.
 export default function AdminShell({ children }: { children: ReactNode }) {
   return (
-    <PanelShell role="admin" navItems={NAV_ITEMS} titleFor={titleFor} hintFor={hintFor}>
+    <PanelShell role="admin" navItems={NAV_ITEMS} titleFor={titleFor} hintFor={hintFor} sidebarFooter={<YourRole />}>
       {children}
     </PanelShell>
   );

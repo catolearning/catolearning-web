@@ -24,6 +24,8 @@ declare module 'next-auth' {
       createdAt: string;
       /** A staff role's pages; null for full admins and students (src/shared/permissions.ts). */
       permissions: Permissions | null;
+      /** That role's name, shown in the panel ("Your role"); null for full admins and students. */
+      staffRoleName: string | null;
     };
   }
 }
@@ -39,11 +41,12 @@ export const adminEmails = () =>
  * A limited admin's pages, or null for a full admin (no staff role, or listed in ADMIN_EMAILS,
  * which can never be limited) and for students.
  */
-async function permissionsOf(user: { role?: Role; staffRoleId?: string | null; email?: string | null }): Promise<Permissions | null> {
-  if (user.role !== 'admin' || !user.staffRoleId) return null;
-  if (user.email && adminEmails().includes(user.email.toLowerCase())) return null;
-  const role = await prisma.staffRole.findUnique({ where: { id: user.staffRoleId }, select: { permissions: true } });
-  return cleanPermissions(role?.permissions);
+async function staffAccessOf(user: { role?: Role; staffRoleId?: string | null; email?: string | null }) {
+  const full = { permissions: null, staffRoleName: null };
+  if (user.role !== 'admin' || !user.staffRoleId) return full;
+  if (user.email && adminEmails().includes(user.email.toLowerCase())) return full;
+  const role = await prisma.staffRole.findUnique({ where: { id: user.staffRoleId }, select: { name: true, permissions: true } });
+  return { permissions: cleanPermissions(role?.permissions) as Permissions, staffRoleName: role?.name ?? null };
 }
 
 // Google sign-in with database sessions (httpOnly cookie). New accounts are
@@ -64,7 +67,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           email: user.email,
           image: avatarOf(user.image),
           role: user.role ?? 'student',
-          permissions: await permissionsOf(user),
+          ...(await staffAccessOf(user)),
           // For the sign-up conversion: the browser reports a new account once.
           createdAt: ((user as { createdAt?: Date }).createdAt ?? new Date(0)).toISOString(),
         },
