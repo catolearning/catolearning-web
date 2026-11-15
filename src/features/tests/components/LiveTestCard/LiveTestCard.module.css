@@ -1,39 +1,14 @@
-.card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
-  transition: var(--transition);
-}
-
-.card:hover {
-  border-color: var(--color-blue-200);
-  box-shadow: var(--shadow-md);
-}
-
-/* The time block: navy, red-tinted while entry is open. */
-.top {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 16px 18px;
-  background: linear-gradient(135deg, var(--color-hero-wall-deep) 0%, var(--color-slate-900) 100%);
-  color: var(--color-white);
-}
-
-.topLive {
-  background: linear-gradient(135deg, var(--color-red-700) 0%, var(--color-slate-900) 100%);
-}
+/* The live cards are the shared ProductCard; these are the live parts: the countdown cover, the
+   series' progress dots and the Remind me / Join now buttons. */
 
 .state {
+  position: relative;
   display: inline-flex;
   align-self: flex-start;
   align-items: center;
   gap: 6px;
-  padding: 2px 10px;
+  margin-bottom: auto;
+  padding: 2px 8px;
   border-radius: var(--radius-full);
   background: var(--color-white);
   color: var(--color-slate-900);
@@ -61,63 +36,19 @@
 }
 
 .when {
+  position: relative;
   margin-top: 6px;
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
   opacity: 0.9;
 }
 
 .count {
-  font-size: var(--text-lg);
-  line-height: var(--leading-lg);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 8px;
-  padding: 16px 18px;
-}
-
-.title {
-  font-size: var(--text-lg);
-  line-height: var(--leading-lg);
-  font-weight: 600;
-  color: var(--color-gray-900);
-}
-
-.link::after {
-  position: absolute;
-  inset: 0;
-  content: '';
-}
-
-.meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
+  position: relative;
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
-  color: var(--color-gray-600);
-}
-
-.icon {
-  width: 14px;
-  height: 14px;
-}
-
-.footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: auto;
-  padding-top: 10px;
-  border-top: 1px solid var(--color-border);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Above the card-wide link. */
@@ -128,10 +59,10 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 6px 16px;
+  min-height: 32px;
+  padding: 4px 12px;
   border-radius: var(--radius-full);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   font-weight: 600;
   cursor: pointer;
 }
@@ -157,25 +88,6 @@
 .arrow {
   width: 15px;
   height: 15px;
-}
-
-.more {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-primary-text);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dot {
-    animation: none;
-  }
-}
-
-.series {
-  font-size: var(--text-xs);
-  line-height: var(--leading-xs);
-  font-weight: 600;
-  color: var(--color-primary-text);
 }
 
 /* A live series' progress: one dot per live test. */
@@ -205,9 +117,31 @@
   box-shadow: 0 0 0 3px var(--color-red-50);
 }
 
-.price {
-  font-size: var(--text-lg);
-  line-height: var(--leading-lg);
-  font-weight: 700;
-  color: var(--color-text);
+@media (min-width: 640px) {
+  .state {
+    padding: 2px 10px;
+  }
+
+  .when {
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+  }
+
+  .count {
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+  }
+
+  .remind,
+  .join {
+    min-height: 36px;
+    padding: 6px 16px;
+    font-size: var(--text-sm);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    animation: none;
+  }
 }

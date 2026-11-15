@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { lockedTests, seriesWithTest } from '@/features/tests/lib/series';
 import type { LiveTest, MockTestSummary, TestSeries } from '@/features/tests/types';
 import { formatDurationShort } from '@/shared/lib/format';
-import { IconArrowRight, IconClock } from '@/shared/ui/icons';
+import { IconChart, IconClock, IconFile } from '@/shared/ui/icons';
+import ProductCard, { ProductCover } from '@/shared/ui/ProductCard';
 import styles from './FreeTests.module.css';
 
 interface FreeTestsProps {
@@ -32,45 +33,32 @@ export default function FreeTests({ tests, series, lives = [], limit = 6, headin
       {free.map((test) => {
         const from = seriesWithTest(series, test)[0];
         return (
-          <li key={test._id} className={styles.card}>
-            {/* A cover drawn in CSS, like the test series cards: a question palette behind the test's length. */}
-            <div className={styles.cover} aria-hidden="true">
-              <span className={styles.palette} />
-              <span className={styles.badge}>Free</span>
-              <span className={styles.coverStat}>
-                <strong>{test.questionCount}</strong> questions
-              </span>
-              <span className={styles.coverTime}>
-                <IconClock className={styles.coverIcon} /> {formatDurationShort(test.durationMinutes)}
-              </span>
-            </div>
-            <div className={styles.body}>
-              <Title className={styles.title}>
-                {/* The whole card starts the test through this link's ::after. */}
-                <Link href={`/mock-tests/${test.slug}`} className={styles.link}>
-                  {test.title}
-                </Link>
-              </Title>
-              <ul className={styles.facts}>
-                <li>{test.questionCount} questions</li>
-                <li>{test.totalMarks} marks</li>
-                <li>{formatDurationShort(test.durationMinutes)}</li>
-              </ul>
-              {from && <p className={styles.from}>{`A free preview from ${from.title}`}</p>}
-              <div className={styles.footer}>
-                {from ? (
+          <li key={test._id}>
+            <ProductCard
+              href={`/mock-tests/${test.slug}`}
+              title={test.title}
+              headingLevel={Title === 'h2' ? 2 : 3}
+              kind="Free mock test"
+              eyebrow={test.exam || undefined}
+              cover={<ProductCover stat={test.questionCount} unit="questions" line={<><IconClock /> {formatDurationShort(test.durationMinutes)}</>} />}
+              tag={{ label: 'Free', tone: 'free' }}
+              byline={from ? { text: `A free preview from ${from.title}` } : undefined}
+              // The cover already shows the questions and time.
+              facts={[
+                { icon: <IconChart />, label: `${test.totalMarks} marks` },
+                ...(test.sections.length > 1 ? [{ icon: <IconFile />, label: `${test.sections.length} sections` }] : []),
+              ]}
+              extra={
+                from && (
+                  // Above the card-wide link, so it opens the series rather than the test.
                   <Link href={`/mock-tests/series/${from.slug}`} className={styles.series}>
-                    {`See all ${from.tests.length} tests`}
+                    {`See all ${from.tests.length} tests in the series`}
                   </Link>
-                ) : (
-                  <span className={styles.note}>Free for signed-in students</span>
-                )}
-                <span className={styles.cta} aria-hidden="true">
-                  Start free test
-                  <IconArrowRight className={styles.ctaArrow} />
-                </span>
-              </div>
-            </div>
+                )
+              }
+              status={{ text: 'Free', tone: 'success' }}
+              cta="Start free test"
+            />
           </li>
         );
       })}

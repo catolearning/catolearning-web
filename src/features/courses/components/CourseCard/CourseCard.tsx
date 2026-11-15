@@ -1,19 +1,8 @@
-import Image from 'next/image';
-import Link from 'next/link';
 import { calculateRating, discountedPrice } from '@/features/courses/lib/courseStats';
-import { formatDurationShort, formatPrice } from '@/shared/lib/format';
+import { formatDurationShort } from '@/shared/lib/format';
 import type { Course } from '@/features/courses/types';
-import Badge from '@/shared/ui/Badge';
-import StarRating from '@/shared/ui/StarRating';
-import styles from './CourseCard.module.css';
-
-// Mobile (single-column grid) gets the compact horizontal row from the
-// checkout order summary — thumbnail on the left, details stacked on the
-// right — since a full-width stacked card feels oversized at one-per-row.
-// From 640px up, where the grid goes multi-column, it reverts to a normal
-// stacked card.
-// Matches the grid: a 144px thumbnail in the mobile row, then 2-4 columns.
-const THUMB_SIZES = '(min-width: 1024px) 25vw, (min-width: 768px) 33vw, (min-width: 640px) 50vw, 144px';
+import { IconClock, IconFile, IconVideo } from '@/shared/ui/icons';
+import ProductCard, { type ProductFact } from '@/shared/ui/ProductCard';
 
 interface CourseCardProps {
   course: Course;
@@ -23,61 +12,34 @@ interface CourseCardProps {
   priority?: boolean;
 }
 
+// A course in the shared ProductCard: who teaches it, how much there is (lessons, hours, PDFs), its
+// rating ("New" rather than zero stars) and the price. Everything shown is computed from the course.
 const CourseCard = ({ course, headingLevel = 3, priority = false }: CourseCardProps) => {
-  const rating = calculateRating(course);
   const lessons = course.courseContent.flatMap((m) => m.moduleContent.flatMap((s) => s.submoduleContent));
   const minutes = lessons.reduce((total, lesson) => total + lesson.lessonDuration, 0);
+  const pdfs = lessons.reduce((total, lesson) => total + (lesson.attachments?.length ?? 0), 0);
   // Coming-soon courses keep their previews closed until launch.
   const hasPreview = !course.isComingSoon && lessons.some((lesson) => lesson.isPreviewFree);
-  const Title = headingLevel === 2 ? 'h2' : 'h3';
+
+  const facts: ProductFact[] = [];
+  if (lessons.length) facts.push({ icon: <IconVideo />, label: `${lessons.length} lesson${lessons.length === 1 ? '' : 's'}` });
+  if (minutes) facts.push({ icon: <IconClock />, label: formatDurationShort(minutes) });
+  if (pdfs) facts.push({ icon: <IconFile />, label: `${pdfs} PDF${pdfs === 1 ? '' : 's'}` });
 
   return (
-    <Link href={`/course/${course.slug}`} className={styles.card}>
-      <Image
-        className={styles.thumbnail}
-        src={course.courseThumbnail}
-        alt=""
-        width={1056}
-        height={594}
-        sizes={THUMB_SIZES}
-        loading={priority ? 'eager' : 'lazy'}
-        fetchPriority={priority ? 'high' : 'auto'}
-      />
-      <div className={styles.body}>
-        <Title className={styles.title}>{course.courseTitle}</Title>
-        <p className={styles.educator}>{course.educator?.name}</p>
-        {lessons.length > 0 && (
-          <p className={styles.facts}>
-            {lessons.length} lesson{lessons.length === 1 ? '' : 's'} · <span className={styles.nowrap}>{formatDurationShort(minutes)}</span>
-            {hasPreview && <span className={styles.preview}> · Free preview</span>}
-          </p>
-        )}
-        {/* Same height whichever shows, so a grid of mixed cards stays aligned. A
-            course without ratings says "New" rather than showing zero stars. */}
-        <div className={styles.rating}>
-          {course.isComingSoon ? (
-            <Badge tone="info">Coming soon</Badge>
-          ) : course.courseRatings.length ? (
-            <>
-              <p className={styles.ratingValue}>{rating.toFixed(1)}</p>
-              <StarRating rating={rating} />
-              <p className={styles.ratingCount}>({course.courseRatings.length})</p>
-            </>
-          ) : (
-            <Badge tone="success">New</Badge>
-          )}
-        </div>
-        <p className={styles.price}>
-          {formatPrice(discountedPrice(course))}
-          {course.discount > 0 && (
-            <span className={styles.originalPrice}>
-              <span className="sr-only">, was </span>
-              {formatPrice(course.coursePrice)}
-            </span>
-          )}
-        </p>
-      </div>
-    </Link>
+    <ProductCard
+      href={`/course/${course.slug}`}
+      title={course.courseTitle}
+      headingLevel={headingLevel}
+      kind="Video course"
+      image={{ src: course.courseThumbnail, priority }}
+      tag={course.isComingSoon ? { label: 'Coming soon', tone: 'soon' } : hasPreview ? { label: 'Free preview', tone: 'free' } : undefined}
+      byline={course.educator ? { text: course.educator.name, imageUrl: course.educator.imageUrl || undefined } : undefined}
+      facts={facts}
+      rating={course.isComingSoon ? undefined : course.courseRatings.length ? { value: calculateRating(course), count: course.courseRatings.length } : null}
+      price={{ now: discountedPrice(course), was: course.discount > 0 ? course.coursePrice : undefined }}
+      cta={course.isComingSoon ? 'See what’s coming' : 'View course'}
+    />
   );
 };
 

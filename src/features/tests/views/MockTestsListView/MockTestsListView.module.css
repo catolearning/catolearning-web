@@ -133,11 +133,6 @@
   background: var(--color-primary-hover);
 }
 
-.statusDate {
-  font-weight: 400;
-  color: var(--color-gray-500);
-}
-
 .count {
   margin-top: 32px;
   font-size: var(--text-sm);
@@ -147,252 +142,16 @@
 
 .grid {
   display: grid;
-  gap: 20px;
+  /* minmax(0, …): a long unbroken line inside a card can't widen the column past the screen. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
   margin-top: 12px;
   padding: 0;
   list-style: none;
 }
 
-/* The whole card is clickable through the title link's ::after. */
-.card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
-  transition: var(--transition);
-}
-
-.card:hover {
-  border-color: var(--color-blue-200);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
-}
-
-.card:focus-within {
-  box-shadow: var(--focus-ring);
-}
-
-/* A cover drawn in CSS: the brand's deep blue with a faint question palette (rows of small squares)
-   and the test's length. No image to load. */
-.cover {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 4px;
-  height: 132px;
-  padding: 16px 18px;
-  overflow: hidden;
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-hero-wall-deep) 100%);
-  color: var(--color-white);
-}
-
-.palette {
-  position: absolute;
-  top: 14px;
-  right: -8px;
-  width: 58%;
-  height: 120%;
-  background-image: radial-gradient(circle at center, rgb(255 255 255 / 0.22) 0 4px, transparent 5px);
-  background-size: 18px 18px;
-  transform: rotate(-8deg);
-  mask-image: linear-gradient(to left, #000 30%, transparent);
-}
-
-.free {
-  position: absolute;
-  top: 14px;
-  left: 18px;
-  padding: 2px 10px;
-  border-radius: var(--radius-full);
-  background: var(--color-white);
-  color: var(--color-slate-900);
-  font-size: var(--text-xs);
-  line-height: var(--leading-xs);
-  font-weight: 700;
-}
-
-.coverStat {
-  position: relative;
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-}
-
-.coverStat strong {
-  margin-right: 4px;
-  font-family: var(--font-sans);
-  letter-spacing: -0.01em;
-  font-size: 32px;
-  line-height: 1;
-  font-weight: 700;
-}
-
-.coverTime {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-}
-
-.coverIcon {
-  width: 16px;
-  height: 16px;
-}
-
-.body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 10px;
-  padding: 18px;
-}
-
-.cardTitle {
-  font-size: var(--text-lg);
-  line-height: var(--leading-lg);
-  font-weight: 600;
-  color: var(--color-gray-900);
-}
-
-.cardLink::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-
-.cardLink:focus-visible {
-  outline: none;
-}
-
-/* Three lines at most; the test's own page has the rest. */
-.description {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  color: var(--color-gray-600);
-}
-
-.facts,
-.sections {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 0;
-  list-style: none;
-}
-
-.facts li {
-  padding: 2px 10px;
-  border-radius: var(--radius-full);
-  background: var(--color-gray-100);
-  font-size: var(--text-xs);
-  line-height: var(--leading-xs);
-  font-weight: 500;
-  color: var(--color-gray-700);
-}
-
-.sections li {
-  padding: 2px 10px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  font-size: var(--text-xs);
-  line-height: var(--leading-xs);
-  color: var(--color-gray-700);
-}
-
-.sections span {
-  color: var(--color-gray-500);
-}
-
-/* The student's standing on the left, the way in on the right. Pushed to the card's foot. */
-.footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid var(--color-border);
-}
-
-.statusNew,
-.statusWarn,
-.statusDone {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  font-weight: 500;
-}
-
-.statusNew {
-  color: var(--color-gray-500);
-}
-
-.statusWarn {
-  color: var(--color-orange-700);
-}
-
-.statusDone {
-  color: var(--color-green-700);
-}
-
-.statusIcon {
-  width: 16px;
-  height: 16px;
-}
-
-.cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  border-radius: var(--radius-full);
-  background: var(--color-primary);
-  color: var(--color-white);
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  font-weight: 600;
-}
-
-.card:hover .cta {
-  background: var(--color-primary-hover);
-}
-
-.ctaArrow {
-  width: 15px;
-  height: 15px;
-  stroke-width: 2.3;
-  transition: transform 0.2s var(--ease);
-}
-
-.card:hover .ctaArrow {
-  transform: translateX(3px);
-}
-
 .empty {
   margin-top: 32px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card,
-  .ctaArrow {
-    transition: none;
-  }
-
-  .card:hover {
-    transform: none;
-  }
 }
 
 @media (min-width: 640px) {
@@ -402,6 +161,7 @@
 
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
   }
 }
 
@@ -425,14 +185,6 @@
   .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-}
-
-/* A series stands apart from single tests: a deeper cover. */
-.seriesCover {
-  /* 16:9 like a series thumbnail, so cards with and without one line up. */
-  height: auto;
-  aspect-ratio: 16 / 9;
-  background: linear-gradient(135deg, var(--color-hero-wall-deep) 0%, var(--color-slate-900) 100%);
 }
 
 /* Exam tabs: one per exam, plus All. They wrap on phones. */
@@ -478,59 +230,6 @@
   color: var(--color-text);
 }
 
-/* A series with an uploaded image shows it like a course card. */
-.thumbWrap {
-  position: relative;
-  /* The whole 16:9 thumbnail, like a course card's. */
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  background: var(--color-surface-muted);
-}
-
-.thumb {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* The series' price: the first thing read in the footer, as on course pages. */
-.price {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 8px;
-}
-
-.priceNow {
-  font-size: var(--text-xl);
-  line-height: var(--leading-xl);
-  font-weight: 700;
-  color: var(--color-gray-900);
-}
-
-.priceWas {
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  color: var(--color-gray-600);
-}
-
-.priceOff {
-  padding: 1px 8px;
-  border-radius: var(--radius-full);
-  background: var(--color-success-soft);
-  color: var(--color-success);
-  font-size: var(--text-xs);
-  line-height: var(--leading-xs);
-  font-weight: 600;
-}
-
-/* A series' tag sits top right, clear of the pill its thumbnail carries top left. */
-.freeRight {
-  right: 18px;
-  left: auto;
-}
-
 /* "Try a free test", above the series. */
 .freeSection {
   display: flex;
@@ -548,7 +247,8 @@
 
 .liveGrid {
   display: grid;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
   padding: 0;
   list-style: none;
 }
@@ -556,6 +256,7 @@
 @media (min-width: 640px) {
   .liveGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
   }
 }
 
@@ -565,9 +266,12 @@
   }
 }
 
-.nextLive {
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  font-weight: 600;
-  color: var(--color-danger);
+/* Four to a row from 1280px, like the course list, so a test card is the size of a course card.
+   The free tests' grid is FreeTests' own (three on the home page), widened here. */
+@media (min-width: 1280px) {
+  .grid,
+  .liveGrid,
+  .freeSection > ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
