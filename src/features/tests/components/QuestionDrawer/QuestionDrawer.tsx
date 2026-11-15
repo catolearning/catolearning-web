@@ -3,7 +3,9 @@
 import { useState, type FormEvent } from 'react';
 import { useImageUpload } from '@/features/media';
 import RichText, { hasMarkup } from '@/features/tests/components/RichText';
+import EquationEditor from '@/features/tests/components/EquationEditor';
 import TableEditor from '@/features/tests/components/TableEditor';
+import { findEquations, replaceEquation, type FoundEquation } from '@/features/tests/lib/latex';
 import { blankTable, findTables, replaceTable, type FoundTable } from '@/features/tests/lib/markdownTable';
 import { OPTION_LETTERS } from '@/features/tests/lib/sections';
 import type { AdminQuestion, ImagePosition, QuestionInput, TestSection } from '@/features/tests/types';
@@ -58,11 +60,84 @@ function PlaceSketch({ at }: { at: ImagePosition }) {
 }
 
 // Buttons under a text box: edit each table in it in a grid, or add one.
-function TableTools({ text, onChange }: { text: string; onChange: (text: string) => void }) {
+// The cursor's place in a text box (kept after the box loses focus), so a new equation goes there.
+const cursorIn = (id: string) => {
+  const el = document.getElementById(id) as HTMLTextAreaElement | null;
+  return el && document.activeElement !== el && el.selectionStart === 0 && el.selectionEnd === 0 && el.value ? null : (el?.selectionStart ?? null);
+};
+
+type EquationEdit = { at: FoundEquation | null; cursor: number | null };
+
+// Equation buttons for one text box: edit each equation in it, or add one where the cursor was.
+function EquationTools({
+  text,
+  onChange,
+  targetId,
+  inlineOnly = false,
+  compact = false,
+  name = 'this option',
+}: {
+  text: string;
+  onChange: (text: string) => void;
+  targetId: string;
+  inlineOnly?: boolean;
+  compact?: boolean;
+  /** What the compact button's label names, e.g. "option A". */
+  name?: string;
+}) {
+  const [editing, setEditing] = useState<EquationEdit | null>(null);
+  const equations = findEquations(text);
+  return (
+    <>
+      {!compact &&
+        equations.map((eq, i) => (
+          <Button key={eq.start} size="sm" variant="secondary" onClick={() => setEditing({ at: eq, cursor: null })}>
+            {equations.length > 1 ? `Edit equation ${i + 1}` : 'Edit equation'}
+          </Button>
+        ))}
+      {compact ? (
+        <button
+          type="button"
+          className={styles.equationButton}
+          title={equations.length ? 'Edit the equation' : 'Add an equation'}
+          aria-label={equations.length ? `Edit the equation in ${name}` : `Add an equation to ${name}`}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => setEditing(equations.length ? { at: equations[0], cursor: null } : { at: null, cursor: cursorIn(targetId) })}
+        >
+          ∑
+        </button>
+      ) : (
+        <Button size="sm" variant="ghost" onMouseDown={(e) => e.preventDefault()} onClick={() => setEditing({ at: null, cursor: cursorIn(targetId) })}>
+          + Add equation
+        </Button>
+      )}
+      {editing && (
+        <EquationEditor
+          latex={editing.at?.latex ?? ''}
+          display={editing.at?.display ?? false}
+          isNew={!editing.at}
+          inlineOnly={inlineOnly}
+          onSave={(latex, display) => {
+            onChange(replaceEquation(text, editing.at, latex, display, editing.cursor));
+            setEditing(null);
+          }}
+          onRemove={() => {
+            if (editing.at) onChange(replaceEquation(text, editing.at, null, false));
+            setEditing(null);
+          }}
+          onClose={() => setEditing(null)}
+        />
+      )}
+    </>
+  );
+}
+
+function TableTools({ text, onChange, targetId }: { text: string; onChange: (text: string) => void; targetId: string }) {
   const [editing, setEditing] = useState<FoundTable | 'new' | null>(null);
   const tables = findTables(text);
   return (
     <div className={styles.tableTools}>
+      <EquationTools text={text} onChange={onChange} targetId={targetId} />
       {tables.map((t, i) => (
         <Button key={t.start} size="sm" variant="secondary" onClick={() => setEditing(t)}>
           {tables.length > 1 ? `Edit table ${i + 1}` : 'Edit table'}
@@ -131,11 +206,11 @@ export default function QuestionDrawer({ sections, question, defaultSectionId, i
         <FormField
           label={hasImage ? 'Question (optional with an image)' : 'Question'}
           htmlFor="q-text"
-          hint="Line breaks are kept. Tables: use Add table / Edit table below (they're stored as | a | b | lines). Maths goes between $ signs ($\frac{a}{b}$)."
+          hint="Line breaks are kept. Use the buttons below for equations and tables. A money sign is written \$."
         >
           <Textarea id="q-text" value={form.text} onChange={(e) => set({ text: e.target.value })} rows={6} required={!hasImage} />
         </FormField>
-        <TableTools text={form.text} onChange={(text) => set({ text })} />
+        <TableTools text={form.text} onChange={(text) => set({ text })} targetId="q-text" />
         <Preview text={form.text} />
         <FormField label="Image" hint="Optional. An image can show the whole question with its options, as on NTA's papers.">
           <ImageField value={form.imageUrl ?? ''} onChange={(imageUrl) => set({ imageUrl })} upload={upload} />
@@ -159,6 +234,7 @@ export default function QuestionDrawer({ sections, question, defaultSectionId, i
               <input type="radio" name="correct" checked={form.correctIndex === i} onChange={() => set({ correctIndex: i })} aria-label={`Option ${OPTION_LETTERS[i]} is correct`} />
               <span className={styles.letter}>{OPTION_LETTERS[i]}</span>
               <Textarea
+                id={`q-option-${i}`}
                 value={option}
                 onChange={(e) => set({ options: form.options.map((o, j) => (j === i ? e.target.value : o)) })}
                 rows={1}
@@ -166,13 +242,22 @@ export default function QuestionDrawer({ sections, question, defaultSectionId, i
                 aria-label={`Option ${OPTION_LETTERS[i]}`}
                 className={styles.optionText}
               />
+              <EquationTools
+                compact
+                inlineOnly
+                name={`option ${OPTION_LETTERS[i]}`}
+                text={option}
+                targetId={`q-option-${i}`}
+                onChange={(next) => set({ options: form.options.map((o, j) => (j === i ? next : o)) })}
+              />
             </label>
           ))}
         </fieldset>
+        {form.options.some(hasMarkup) && <Preview text={form.options.map((o, i) => `${OPTION_LETTERS[i]}. ${o}`).join('\n\n')} />}
         <FormField label="Explanation (shown after the test)" htmlFor="q-explanation">
           <Textarea id="q-explanation" value={form.explanation} onChange={(e) => set({ explanation: e.target.value })} rows={4} />
         </FormField>
-        <TableTools text={form.explanation ?? ''} onChange={(explanation) => set({ explanation })} />
+        <TableTools text={form.explanation ?? ''} onChange={(explanation) => set({ explanation })} targetId="q-explanation" />
         <Preview text={form.explanation ?? ''} />
       </DrawerBody>
       <DrawerFooter>

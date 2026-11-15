@@ -143,3 +143,22 @@
   background: var(--color-primary);
   opacity: 0.6;
 }
+
+.equationButton {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  margin-top: 2px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 1.1rem;
+  color: var(--color-blue-600);
+  cursor: pointer;
+}
+
+.equationButton:hover {
+  border-color: var(--color-primary);
+  background: var(--color-blue-50);
+}
