@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import * as service from '@/features/system/services/system';
-import type { HistoryRange } from '@/features/system/types';
+import type { BunnyRange, HistoryRange } from '@/features/system/types';
 import { keys } from '@/shared/query/keys';
 
 // Live numbers refresh every 15s while the page is open and visible (not in a background tab).
@@ -9,3 +9,7 @@ export const useServerHealth = () => useQuery({ queryKey: keys.system.health, qu
 // DigitalOcean records a point a minute; the server caches its answer for a minute too.
 export const useServerHistory = (range: HistoryRange) =>
   useQuery({ queryKey: keys.system.history(range), queryFn: () => service.getServerHistory(range), refetchInterval: 60_000, placeholderData: keepPreviousData });
+
+// Bunny's numbers change slowly, and the server caches them for five minutes.
+export const useBunnyStats = (range: BunnyRange) =>
+  useQuery({ queryKey: keys.system.bunny(range), queryFn: () => service.getBunnyStats(range), placeholderData: keepPreviousData, staleTime: 5 * 60_000 });

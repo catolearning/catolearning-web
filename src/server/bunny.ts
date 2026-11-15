@@ -85,6 +85,17 @@ export const listBunnyVideos = () => listAll<BunnyVideo>('/videos');
 
 export const listBunnyCollections = () => listAll<BunnyCollection>('/collections');
 
+/** Daily views and watch time (seconds) by date, and per country, between two days (YYYY-MM-DD). */
+export interface BunnyStreamStatistics {
+  viewsChart: Record<string, number>;
+  watchTimeChart: Record<string, number>;
+  countryViewCounts: Record<string, number>;
+  countryWatchTime: Record<string, number>;
+}
+
+export const bunnyStatistics = (from: string, to: string) =>
+  bunny<BunnyStreamStatistics>('GET', `/statistics?${new URLSearchParams({ dateFrom: `${from}T00:00:00Z`, dateTo: `${to}T23:59:59Z` })}`);
+
 export const createBunnyCollection = (name: string) => bunny<BunnyCollection>('POST', '/collections', { name });
 
 export const renameBunnyCollection = (guid: string, name: string) => bunny<void>('POST', `/collections/${guid}`, { name });

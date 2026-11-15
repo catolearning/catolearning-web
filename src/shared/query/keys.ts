@@ -140,6 +140,7 @@ export const keys = {
     all: ['system'] as const,
     health: ['system', 'health'] as const,
     history: (range: string) => ['system', 'history', range] as const,
+    bunny: (range: string) => ['system', 'bunny', range] as const,
   },
   expenses: {
     all: ['expenses'] as const,

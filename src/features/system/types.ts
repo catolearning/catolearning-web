@@ -42,3 +42,47 @@ export interface ServerHistory {
   outbound: Series;
   load: Series;
 }
+
+// ---- Bunny.net ------------------------------------------------------------------------
+
+export type BunnyRange = '7d' | '30d' | '90d';
+
+export interface BunnyVideoStat {
+  guid: string;
+  title: string;
+  views: number;
+  lengthSeconds: number;
+}
+
+/** Bunny Stream: how students watch the course videos. */
+export interface BunnyStreamStats {
+  configured: boolean;
+  error: string | null;
+  range: BunnyRange;
+  /** [unix seconds of the day, views] */
+  views: Series;
+  /** [unix seconds of the day, watch time in seconds] */
+  watchSeconds: Series;
+  totalViews: number;
+  totalWatchSeconds: number;
+  /** Two-letter country code → views, most first. */
+  countries: { code: string; views: number; watchSeconds: number }[];
+  /** All-time views per video (Bunny counts them since upload). */
+  topVideos: BunnyVideoStat[];
+  library: { videos: number; storageBytes: number; hoursOfVideo: number };
+}
+
+/** The bunny.net account: needs the account API key (BUNNY_ACCOUNT_API_KEY). */
+export interface BunnyAccountStats {
+  configured: boolean;
+  error: string | null;
+  range: BunnyRange;
+  balance: number | null;
+  thisMonthCharges: number | null;
+  /** [unix seconds of the day, bytes] */
+  bandwidth: Series;
+  totalBandwidthBytes: number;
+  cacheHitRate: number | null;
+  /** The lesson-PDF storage zone (and its backups folder). */
+  storage: { name: string; bytes: number; files: number } | null;
+}

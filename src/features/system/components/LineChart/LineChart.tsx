@@ -13,15 +13,19 @@ interface LineChartProps {
   max?: number;
   /** A dashed line, e.g. the warning level. */
   threshold?: number;
+  /** One point per day (Bunny's charts): label dates, not times. */
+  daily?: boolean;
 }
 
 const W = 600;
 const H = 160;
-const time = (t: number, long: boolean) =>
-  new Date(t * 1000).toLocaleString('en-IN', long ? { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' } : { hour: 'numeric', minute: '2-digit' });
+const time = (t: number, long: boolean, daily = false) =>
+  daily
+    ? new Date(t * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+    : new Date(t * 1000).toLocaleString('en-IN', long ? { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' } : { hour: 'numeric', minute: '2-digit' });
 
 // A small area chart drawn in SVG (no chart library): hover or tap shows the value at that time.
-export default function LineChart({ title, lines, format, max, threshold }: LineChartProps) {
+export default function LineChart({ title, lines, format, max, threshold, daily = false }: LineChartProps) {
   const id = useId();
   const [hover, setHover] = useState<number | null>(null);
   const all = lines.flatMap((l) => l.series);
@@ -63,7 +67,7 @@ export default function LineChart({ title, lines, format, max, threshold }: Line
               {`${lines.length > 1 ? `${l.label} ` : ''}${format(latest(l.series)?.[1] ?? 0)}`}
             </span>
           ))}
-          <span className={styles.when}>{point ? (hover != null ? time(point[0], long) : 'now') : ''}</span>
+          <span className={styles.when}>{point ? (hover != null || daily ? time(point[0], long, daily) : 'now') : ''}</span>
         </span>
       </figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className={styles.svg} onPointerMove={onMove} onPointerLeave={() => setHover(null)} role="img" aria-label={`${title} over time`}>
@@ -83,8 +87,8 @@ export default function LineChart({ title, lines, format, max, threshold }: Line
         {hover != null && point && <line x1={x(point[0])} x2={x(point[0])} y1="0" y2={H} className={styles.cursor} />}
       </svg>
       <div className={styles.axis}>
-        <span>{time(t0, long)}</span>
-        <span>{time(t1, long)}</span>
+        <span>{time(t0, long, daily)}</span>
+        <span>{time(t1, long, daily)}</span>
       </div>
     </figure>
   );
