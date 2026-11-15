@@ -260,7 +260,8 @@
 
 .footer {
   display: flex;
-  flex-wrap: wrap;
+  /* Phones: the price wraps inside its own box, so the arrow stays beside it. */
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -269,6 +270,7 @@
 }
 
 .price {
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -507,6 +509,7 @@
   }
 
   .footer {
+    flex-wrap: wrap;
     padding-top: 12px;
     border-top: 1px solid var(--color-border);
   }
