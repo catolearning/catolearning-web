@@ -10,7 +10,13 @@ export const GET = route(
     const [optedInCount, optedInWithPhone, rows] = await Promise.all([
       prisma.user.count({ where: optedIn }),
       prisma.user.count({ where: { ...optedIn, phone: { not: null } } }),
-      prisma.outboundMessage.findMany({ orderBy: { createdAt: 'desc' }, take: 200, include: { user: { select: { id: true, name: true } } } }),
+      // Without the email bodies: one is fetched when the admin opens it.
+      prisma.outboundMessage.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 200,
+        omit: { html: true },
+        include: { user: { select: { id: true, name: true } } },
+      }),
     ]);
     const idsOf = (key: 'courseId' | 'bundleId') => [...new Set(rows.map((r) => r[key]).filter((id): id is string => Boolean(id)))];
     const [courseRows, bundleRows] = await Promise.all([
@@ -25,6 +31,7 @@ export const GET = route(
       status: r.status as OutboundMessage['status'],
       to: r.to,
       error: r.error,
+      subject: r.subject,
       student: r.user ? { _id: r.user.id, name: r.user.name ?? '' } : null,
       courseTitle: titles.get(r.courseId ?? r.bundleId ?? '') ?? null,
       createdAt: r.createdAt.toISOString(),

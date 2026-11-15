@@ -440,6 +440,7 @@ const questionFields = z.object({
   sectionId: z.string().min(1),
   text: z.string().trim().max(10_000),
   imageUrl: imageSrc.optional(),
+  imagePosition: z.enum(['aboveText', 'belowText', 'belowOptions']).optional(),
   options: z.array(z.string().trim().max(2000)).length(4, 'A question has 4 options'),
   correctIndex: z.number().int().min(0).max(3),
   explanation: z.string().trim().max(10_000),
@@ -540,3 +541,31 @@ export const liveSeriesInput = z.object({
   isPublished: liveSeriesFields.isPublished.default(false),
 });
 export const liveSeriesPatch = z.object(liveSeriesFields).partial();
+
+// An email's wording on the Email Templates page (placeholders are checked against the kind on save).
+export const templateFields = z.object({
+  subject: z.string().trim().min(1, 'Write a subject').max(150),
+  preheader: z.string().trim().max(200),
+  heading: z.string().trim().max(150),
+  body: z.string().trim().min(1, 'Write the message').max(5000),
+  buttonLabel: z.string().trim().min(1, 'Write the button text').max(40),
+});
+
+// An expense on the admin Expenses page.
+const expenseFields = {
+  day: z.iso.date('Pick the date it was paid'),
+  amount: z.number().positive('Enter the amount').max(1e9),
+  category: z.string().trim().min(1, 'Pick a category').max(60),
+  vendor: z.string().trim().max(120),
+  paymentMethod: z.enum(['upi', 'card', 'bank', 'cash', 'other', '']),
+  reference: z.string().trim().max(80),
+  note: z.string().trim().max(1000),
+};
+export const expenseInput = z.object({
+  ...expenseFields,
+  vendor: expenseFields.vendor.default(''),
+  paymentMethod: expenseFields.paymentMethod.default(''),
+  reference: expenseFields.reference.default(''),
+  note: expenseFields.note.default(''),
+});
+export const expensePatch = z.object(expenseFields).partial();

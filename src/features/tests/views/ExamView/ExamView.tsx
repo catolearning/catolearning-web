@@ -11,7 +11,7 @@ import StatusChip from '@/features/tests/components/StatusChip';
 import { clearMemory, formatCountdown, paletteStatus, PALETTE_LABELS, readMemory, writeMemory, type PaletteStatus } from '@/features/tests/lib/examState';
 import { OPTION_LETTERS } from '@/features/tests/lib/sections';
 import { useAttempt, useSaveAttempt, useSubmitAttempt } from '@/features/tests/queries/attempts';
-import type { AttemptSave, OpenAttempt } from '@/features/tests/types';
+import type { AttemptSave, ImagePosition, OpenAttempt } from '@/features/tests/types';
 import QueryState from '@/shared/ui/QueryState';
 import Spinner from '@/shared/ui/Spinner';
 import { useToast } from '@/shared/ui/Toast';
@@ -154,6 +154,18 @@ function Exam({ attempt, receivedAt }: { attempt: OpenAttempt; receivedAt: numbe
   const question = questions[current];
   const section = test.sections.find((s) => s.id === question.sectionId)!;
   const isLast = current === questions.length - 1;
+  const figureAt = (at: ImagePosition) =>
+    question.imageUrl &&
+    (question.imagePosition ?? 'belowText') === at && (
+      <Image
+        src={question.imageUrl}
+        alt={question.text ? 'Figure for this question' : `Question ${current + 1} with its options`}
+        width={950}
+        height={350}
+        sizes="(min-width: 1024px) 730px, 100vw"
+        className={styles.figure}
+      />
+    );
 
   // Moving to a question drops an unsaved pick, exactly as the NTA screen does.
   const goTo = (index: number, from: AttemptSave = save) => {
@@ -341,17 +353,10 @@ function Exam({ attempt, receivedAt }: { attempt: OpenAttempt; receivedAt: numbe
               </button>
             </h2>
             <div className={styles.questionContent}>
+              {/* The image goes where the admin placed it: above the question, between it and the options, or below them. */}
+              {figureAt('aboveText')}
               {question.text && <RichText text={question.text} className={styles.questionText} />}
-              {question.imageUrl && (
-                <Image
-                  src={question.imageUrl}
-                  alt={question.text ? 'Figure for this question' : `Question ${current + 1} with its options`}
-                  width={950}
-                  height={350}
-                  sizes="(min-width: 1024px) 730px, 100vw"
-                  className={styles.figure}
-                />
-              )}
+              {figureAt('belowText')}
               {/* Image questions (like NTA's papers) show their options in the image; only the answer buttons follow. */}
               {question.options.some(Boolean) && (
                 <ol className={styles.optionList}>
@@ -363,6 +368,7 @@ function Exam({ attempt, receivedAt }: { attempt: OpenAttempt; receivedAt: numbe
                   ))}
                 </ol>
               )}
+              {figureAt('belowOptions')}
             </div>
             <div className={styles.toTop}>
               <button type="button" className={styles.arrow} onClick={() => questionArea.current?.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="Go to the top of the question">

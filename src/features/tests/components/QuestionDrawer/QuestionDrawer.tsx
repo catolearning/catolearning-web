@@ -3,8 +3,10 @@
 import { useState, type FormEvent } from 'react';
 import { useImageUpload } from '@/features/media';
 import RichText, { hasMarkup } from '@/features/tests/components/RichText';
+import TableEditor from '@/features/tests/components/TableEditor';
+import { blankTable, findTables, replaceTable, type FoundTable } from '@/features/tests/lib/markdownTable';
 import { OPTION_LETTERS } from '@/features/tests/lib/sections';
-import type { AdminQuestion, QuestionInput, TestSection } from '@/features/tests/types';
+import type { AdminQuestion, ImagePosition, QuestionInput, TestSection } from '@/features/tests/types';
 import Button from '@/shared/ui/Button';
 import Drawer, { DrawerBody, DrawerFooter, DrawerHeader, DrawerTitle } from '@/shared/ui/Drawer';
 import FormField from '@/shared/ui/FormField';
@@ -35,6 +37,59 @@ function Preview({ text }: { text: string }) {
   );
 }
 
+const IMAGE_PLACES: { value: ImagePosition; label: string }[] = [
+  { value: 'aboveText', label: 'Above the question' },
+  { value: 'belowText', label: 'Between the question and options' },
+  { value: 'belowOptions', label: 'Below the options' },
+];
+
+// A tiny picture of the layout: lines for the question, a box for the image, dots for the options.
+function PlaceSketch({ at }: { at: ImagePosition }) {
+  const image = <span className={styles.sketchImage} />;
+  return (
+    <span className={styles.sketch} aria-hidden="true">
+      {at === 'aboveText' && image}
+      <span className={styles.sketchText} />
+      {at === 'belowText' && image}
+      <span className={styles.sketchOptions} />
+      {at === 'belowOptions' && image}
+    </span>
+  );
+}
+
+// Buttons under a text box: edit each table in it in a grid, or add one.
+function TableTools({ text, onChange }: { text: string; onChange: (text: string) => void }) {
+  const [editing, setEditing] = useState<FoundTable | 'new' | null>(null);
+  const tables = findTables(text);
+  return (
+    <div className={styles.tableTools}>
+      {tables.map((t, i) => (
+        <Button key={t.start} size="sm" variant="secondary" onClick={() => setEditing(t)}>
+          {tables.length > 1 ? `Edit table ${i + 1}` : 'Edit table'}
+        </Button>
+      ))}
+      <Button size="sm" variant="ghost" onClick={() => setEditing('new')}>
+        + Add table
+      </Button>
+      {editing && (
+        <TableEditor
+          rows={editing === 'new' ? blankTable() : editing.rows}
+          isNew={editing === 'new'}
+          onSave={(rows) => {
+            onChange(replaceTable(text, editing === 'new' ? null : editing, rows));
+            setEditing(null);
+          }}
+          onRemove={() => {
+            if (editing !== 'new') onChange(replaceTable(text, editing, null));
+            setEditing(null);
+          }}
+          onClose={() => setEditing(null)}
+        />
+      )}
+    </div>
+  );
+}
+
 // One MCQ: text (line breaks kept, for List I / List II questions), an
 // optional diagram, four options with the correct one picked, and the
 // explanation students see after submitting.
@@ -43,6 +98,7 @@ export default function QuestionDrawer({ sections, question, defaultSectionId, i
     sectionId: question?.sectionId ?? defaultSectionId,
     text: question?.text ?? '',
     imageUrl: question?.imageUrl ?? '',
+    imagePosition: question?.imagePosition ?? 'belowText',
     options: question?.options ?? ['', '', '', ''],
     correctIndex: question?.correctIndex ?? 0,
     explanation: question?.explanation ?? '',
@@ -75,14 +131,27 @@ export default function QuestionDrawer({ sections, question, defaultSectionId, i
         <FormField
           label={hasImage ? 'Question (optional with an image)' : 'Question'}
           htmlFor="q-text"
-          hint="Line breaks are kept. Markdown tables (| a | b |) and LaTeX between $ signs ($\frac{a}{b}$) show as tables and equations."
+          hint="Line breaks are kept. Tables: use Add table / Edit table below (they're stored as | a | b | lines). Maths goes between $ signs ($\frac{a}{b}$)."
         >
           <Textarea id="q-text" value={form.text} onChange={(e) => set({ text: e.target.value })} rows={6} required={!hasImage} />
         </FormField>
+        <TableTools text={form.text} onChange={(text) => set({ text })} />
         <Preview text={form.text} />
         <FormField label="Image" hint="Optional. An image can show the whole question with its options, as on NTA's papers.">
           <ImageField value={form.imageUrl ?? ''} onChange={(imageUrl) => set({ imageUrl })} upload={upload} />
         </FormField>
+        {hasImage && (
+          <fieldset className={styles.placement}>
+            <legend className={styles.legend}>Where the image goes</legend>
+            {IMAGE_PLACES.map(({ value, label }) => (
+              <label key={value} className={cx(styles.place, form.imagePosition === value && styles.placeOn)}>
+                <input type="radio" name="image-position" checked={form.imagePosition === value} onChange={() => set({ imagePosition: value })} />
+                <PlaceSketch at={value} />
+                <span>{label}</span>
+              </label>
+            ))}
+          </fieldset>
+        )}
         <fieldset className={styles.options}>
           <legend className={styles.legend}>{hasImage ? 'Options (tick the correct one; text optional when the image shows them)' : 'Options (tick the correct one)'}</legend>
           {form.options.map((option, i) => (
@@ -103,6 +172,7 @@ export default function QuestionDrawer({ sections, question, defaultSectionId, i
         <FormField label="Explanation (shown after the test)" htmlFor="q-explanation">
           <Textarea id="q-explanation" value={form.explanation} onChange={(e) => set({ explanation: e.target.value })} rows={4} />
         </FormField>
+        <TableTools text={form.explanation ?? ''} onChange={(explanation) => set({ explanation })} />
         <Preview text={form.explanation ?? ''} />
       </DrawerBody>
       <DrawerFooter>

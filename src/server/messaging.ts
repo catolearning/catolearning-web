@@ -6,6 +6,7 @@ import type { MessageChannel, Prisma } from '@/generated/prisma/client';
 import { idList, prisma } from './db';
 import { ownedLiveSeriesIds, ownedSeriesIds } from './mockTestAccess';
 import { emailReady, sendEmail, sendEmails, type Email } from './email';
+import { renderEmail, siteUrl, templateFor } from './emailTemplates';
 import { sendWhatsApp, whatsappReady } from './whatsapp';
 
 // Messages to students. Receipts go to every buyer (they're part of the sale).
@@ -19,11 +20,8 @@ const HOUR_MS = 60 * 60 * 1000;
 const REMIND_AFTER = 1 * HOUR_MS;
 const REMIND_WITHIN = 48 * HOUR_MS;
 const REMINDER_CHECK_MS = 10 * 60 * 1000;
-const BRAND = 'CatoLearning';
 
-const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
 const firstName = (name: string | null) => name?.trim().split(/\s+/)[0] || 'there';
-const esc = (text: string) => text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 // Tagged so the Marketing report shows what each channel and message sold.
 function pageLink(path: string, channel: MessageChannel, medium: string, extra: Record<string, string> = {}) {
@@ -88,32 +86,10 @@ const unsubscribeLinks = (userId: string) => {
   return { page: `${siteUrl()}/unsubscribe?${query}`, oneClick: `${siteUrl()}/api/unsubscribe?${query}` };
 };
 
-// ---- Email layout -----------------------------------------------------------
+// ---- Email ---------------------------------------------------------------------
 
-function emailHtml(paragraphs: string[], button?: { label: string; href: string }, unsubscribe?: string) {
-  const p = (html: string) => `<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#1f2937">${html}</p>`;
-  return `<!doctype html><html><body style="margin:0;background:#f3f4f6;font-family:Arial,Helvetica,sans-serif">
-<div style="max-width:560px;margin:0 auto;padding:24px 16px">
-<div style="background:#ffffff;border-radius:12px;padding:28px 24px">
-<p style="margin:0 0 20px;font-size:20px;font-weight:700;color:#1d4ed8">${BRAND}</p>
-${paragraphs.map(p).join('\n')}
-${button ? `<p style="margin:24px 0"><a href="${esc(button.href)}" style="display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:600">${esc(button.label)}</a></p>` : ''}
-</div>
-${unsubscribe ? `<p style="margin:16px 0 0;font-size:12px;color:#6b7280;text-align:center">You get these because you asked for course updates. <a href="${esc(unsubscribe)}" style="color:#6b7280">Unsubscribe</a></p>` : ''}
-</div></body></html>`;
-}
-
-/** Marketing emails carry the one-click unsubscribe headers Gmail and Yahoo require of bulk senders. */
-function marketingEmail(userId: string, to: string, subject: string, paragraphs: string[], button: { label: string; href: string }): Email {
-  const links = unsubscribeLinks(userId);
-  return {
-    to,
-    subject,
-    html: emailHtml(paragraphs.map(esc), button, links.page),
-    text: `${paragraphs.join('\n\n')}\n\n${button.label}: ${button.href}\n\nUnsubscribe: ${links.page}`,
-    headers: { 'List-Unsubscribe': `<${links.oneClick}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
-  };
-}
+/** A marketing email's unsubscribe links (the page, and the one-click address Gmail and Yahoo require). */
+const marketingLinks = (userId: string) => unsubscribeLinks(userId);
 
 type LogRow = {
   channel: MessageChannel;
@@ -125,7 +101,11 @@ type LogRow = {
   paymentId?: string | null;
   courseId?: string | null;
   bundleId?: string | null;
+  /** The email as sent, for the admin's Messages page. */
+  subject?: string;
+  html?: string;
 };
+const sentAs = (email: Email) => ({ subject: email.subject, html: email.html });
 const log = (rows: LogRow[]) => (rows.length ? prisma.outboundMessage.createMany({ data: rows }).catch((e) => console.error('message log failed', e)) : undefined);
 const outcome = (result: { ok: true } | { ok: false; error: string }) => (result.ok ? { status: 'sent' as const } : { status: 'failed' as const, error: result.error });
 
@@ -142,26 +122,31 @@ export async function sendReceipt(paymentId: string) {
     const product = payment && (await productOf(payment));
     if (!payment?.student || !product) return;
     const { student } = payment;
-    const lines = [
-      `Hi ${firstName(student.name)},`,
-      product.series
-        ? `Thank you for buying ${product.title}. Your payment went through and every test in the series is ready to take.`
+    const access = product.liveSeries
+      ? 'You can join its live tests from the live series page.'
+      : product.series
+        ? 'Every test in the series is ready for you to take.'
         : product.bundleId
-          ? `Thank you for enrolling in ${product.title}. Your payment went through and its ${product.courseIds.length} courses are ready in My Enrollments.`
-          : `Thank you for enrolling in ${product.title}. Your payment went through and the course is ready in My Enrollments.`,
-      `Amount paid: ${formatCurrency(payment.amount)}${payment.couponCode ? ` (coupon ${payment.couponCode})` : ''}`,
-      `Payment ID: ${payment.razorpayPaymentId ?? payment.id}`,
-      `Date: ${payment.createdAt.toLocaleDateString('en-IN')}`,
-    ];
-    const href = isTest(product) ? `${siteUrl()}${product.path}` : `${siteUrl()}/my-enrollments`;
-    const label = isTest(product) ? 'Start practising' : 'Start learning';
-    const result = await sendEmail({
-      to: student.email,
-      subject: `Your receipt for ${product.title}`,
-      html: emailHtml(lines.map(esc), { label, href }),
-      text: `${lines.join('\n')}\n\n${label}: ${href}`,
+          ? `Its ${product.courseIds.length} courses are ready for you in My Enrollments.`
+          : 'The course is ready for you in My Enrollments.';
+    const amount = `${formatCurrency(payment.amount)}${payment.couponCode ? ` (coupon ${payment.couponCode})` : ''}`;
+    const paymentRef = payment.razorpayPaymentId ?? payment.id;
+    const date = payment.createdAt.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' });
+    const kindLabel = product.liveSeries ? 'Live test series' : product.series ? 'Test series' : product.bundleId ? 'Bundle' : 'Course';
+    const email = renderEmail(student.email, {
+      kind: 'receipt',
+      fields: await templateFor('receipt'),
+      vars: { name: firstName(student.name), product: product.title, access, amount, paymentId: paymentRef, date },
+      button: { href: isTest(product) ? `${siteUrl()}${product.path}` : `${siteUrl()}/my-enrollments` },
+      details: [
+        [kindLabel, product.title],
+        ['Amount paid', amount],
+        ['Payment ID', paymentRef],
+        ['Date', date],
+      ],
     });
-    await log([{ channel: 'email', kind: 'receipt', to: student.email, userId: student.id, paymentId, courseId: product.courseId, bundleId: product.bundleId, ...outcome(result) }]);
+    const result = await sendEmail(email);
+    await log([{ channel: 'email', kind: 'receipt', to: student.email, userId: student.id, paymentId, courseId: product.courseId, bundleId: product.bundleId, ...sentAs(email), ...outcome(result) }]);
   } catch (error) {
     console.error('receipt failed', error);
   }
@@ -179,18 +164,14 @@ async function remind(payment: Unpaid) {
   const base = { kind: 'checkout_reminder', userId: student.id, paymentId: payment.id, courseId: product.courseId, bundleId: product.bundleId };
 
   if (emailReady()) {
-    const email = marketingEmail(
-      student.id,
-      student.email,
-      `Still thinking about ${product.title}?`,
-      [
-        `Hi ${firstName(student.name)},`,
-        `You started ${isTest(product) ? 'buying' : 'enrolling in'} ${product.title} but the payment wasn't completed. If something went wrong at checkout, you can pick up where you left off.`,
-        `If you have a question about the ${product.liveSeries ? 'live test series' : product.series ? 'test series' : product.bundleId ? 'courses' : 'course'}, just reply to this email.`,
-      ],
-      { label: isTest(product) ? 'Finish checkout' : 'Finish enrolling', href: link('email') }
-    );
-    rows.push({ channel: 'email', to: student.email, ...base, ...outcome(await sendEmail(email)) });
+    const email = renderEmail(student.email, {
+      kind: 'checkout_reminder',
+      fields: await templateFor('checkout_reminder'),
+      vars: { name: firstName(student.name), product: product.title },
+      button: { href: link('email') },
+      unsubscribe: marketingLinks(student.id),
+    });
+    rows.push({ channel: 'email', to: student.email, ...base, ...sentAs(email), ...outcome(await sendEmail(email)) });
   }
   if (whatsappReady('reminder')) {
     rows.push(
@@ -299,23 +280,24 @@ export async function announceCourse({ courseId, couponCode, email, whatsapp }: 
   if (!students.length) throw new ApiError(400, 'No opted-in students without this course yet');
 
   const link = (channel: MessageChannel) => courseLink(course.slug, channel, 'announcement', { utm_campaign: course.slug, ...(couponCode && { coupon: couponCode }) });
-  const offer = couponCode ? ` Use code ${couponCode} at checkout for a discount.` : '';
+  const offer = couponCode ? `Use code ${couponCode} at checkout for a discount.` : '';
   const base = { kind: 'announcement', courseId };
 
   announcing.add(courseId);
   void (async () => {
     if (useEmail) {
+      const fields = await templateFor('announcement');
       const emails = students.map((s) =>
-        marketingEmail(
-          s.id,
-          s.email,
-          course.isComingSoon ? `Coming soon: ${course.courseTitle}` : `New course: ${course.courseTitle}`,
-          [`Hi ${firstName(s.name)},`, `${course.courseTitle} is ${course.isComingSoon ? 'coming soon' : 'now open'} on ${BRAND}.${offer}`],
-          { label: 'See the course', href: link('email') }
-        )
+        renderEmail(s.email, {
+          kind: 'announcement',
+          fields,
+          vars: { name: firstName(s.name), course: course.courseTitle, status: course.isComingSoon ? 'is coming soon' : 'is now open', offer },
+          button: { href: link('email') },
+          unsubscribe: marketingLinks(s.id),
+        })
       );
       const results = await sendEmails(emails);
-      await log(students.map((s, i) => ({ channel: 'email', to: s.email, userId: s.id, ...base, ...outcome(results[i]) })));
+      await log(students.map((s, i) => ({ channel: 'email', to: s.email, userId: s.id, ...base, ...sentAs(emails[i]), ...outcome(results[i]) })));
     }
     if (useWhatsApp) {
       const rows: LogRow[] = [];
@@ -363,19 +345,20 @@ export function sendLiveRemindersSoon() {
       const when = live.startsAt.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
       const href = pageLink(`/mock-tests/live/${live.id}`, 'email', 'live-reminder');
       const rows: LogRow[] = [];
+      const fields = await templateFor('live_reminder');
       for (const { user } of due) {
-        const lines = [
-          `Hi ${firstName(user.name)},`,
-          `${live.title} starts at ${when} today. Join from the link below when it begins; entry closes ${live.entryMinutes} minutes after the start, and everyone finishes at the same time.`,
-          'You see your score and answers when you submit; your rank opens for everyone when the live test ends.',
-        ];
-        const result = await sendEmail({
-          to: user.email,
-          subject: `Starting soon: ${live.title}`,
-          html: emailHtml(lines.map(esc), { label: 'Open the live test', href }),
-          text: `${lines.join('\n')}\n\nOpen the live test: ${href}`,
+        const email = renderEmail(user.email, {
+          kind: 'live_reminder',
+          fields,
+          vars: { name: firstName(user.name), liveTest: live.title, time: when, entryMinutes: String(live.entryMinutes) },
+          button: { href },
+          details: [
+            ['Starts', `Today, ${when}`],
+            ['Entry closes', `${live.entryMinutes} minutes after the start`],
+          ],
         });
-        rows.push({ channel: 'email', kind: 'live_reminder', to: user.email, userId: user.id, ...outcome(result) });
+        const result = await sendEmail(email);
+        rows.push({ channel: 'email', kind: 'live_reminder', to: user.email, userId: user.id, ...sentAs(email), ...outcome(result) });
       }
       await log(rows);
     }

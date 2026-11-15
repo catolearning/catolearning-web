@@ -11,7 +11,7 @@ import ShareScore from '@/features/tests/components/ShareScore';
 import { formatTimeTaken } from '@/features/tests/lib/examState';
 import { OPTION_LETTERS } from '@/features/tests/lib/sections';
 import { useAttempt } from '@/features/tests/queries/attempts';
-import type { ReviewQuestion, SubmittedAttempt } from '@/features/tests/types';
+import type { ImagePosition, ReviewQuestion, SubmittedAttempt } from '@/features/tests/types';
 import Button from '@/shared/ui/Button';
 import QueryState from '@/shared/ui/QueryState';
 import Spinner from '@/shared/ui/Spinner';
@@ -27,23 +27,28 @@ const OUTCOME_LABELS = { correct: 'Correct', wrong: 'Wrong', skipped: 'Not answe
 
 function ReviewItem({ question, number }: { question: ReviewQuestion; number: number }) {
   const outcome = outcomeOf(question);
+  // The image where the admin placed it: above the question, between it and the options, or below them.
+  const figureAt = (at: ImagePosition) =>
+    question.imageUrl &&
+    (question.imagePosition ?? 'belowText') === at && (
+      <Image
+        src={question.imageUrl}
+        alt={question.text ? 'Figure for this question' : `Question ${number} with its options`}
+        width={950}
+        height={350}
+        sizes="(min-width: 1024px) 800px, 100vw"
+        className={styles.figure}
+      />
+    );
   return (
     <li className={styles.reviewItem}>
       <div className={styles.reviewHead}>
         <h3 className={styles.reviewNumber}>Question {number}</h3>
         <span className={cx(styles.outcome, styles[outcome])}>{OUTCOME_LABELS[outcome]}</span>
       </div>
+      {figureAt('aboveText')}
       {question.text && <RichText text={question.text} className={styles.questionText} />}
-      {question.imageUrl && (
-        <Image
-          src={question.imageUrl}
-          alt={question.text ? 'Figure for this question' : `Question ${number} with its options`}
-          width={950}
-          height={350}
-          sizes="(min-width: 1024px) 800px, 100vw"
-          className={styles.figure}
-        />
-      )}
+      {figureAt('belowText')}
       <ul className={styles.options}>
         {question.options.map((option, i) => {
           const isCorrect = i === question.correctIndex;
@@ -61,6 +66,7 @@ function ReviewItem({ question, number }: { question: ReviewQuestion; number: nu
           );
         })}
       </ul>
+      {figureAt('belowOptions')}
       {question.explanation && (
         <div className={styles.explanation}>
           <strong>Explanation</strong>

@@ -383,15 +383,17 @@ model MockTest {
 }
 
 model MockQuestion {
-  id           String  @id @default(cuid())
-  sectionId    String
-  position     Int
-  text         String
-  imageUrl     String?
+  id            String  @id @default(cuid())
+  sectionId     String
+  position      Int
+  text          String
+  imageUrl      String?
+  /// Where the image goes: "aboveText", "belowText" (between the question and its options) or "belowOptions".
+  imagePosition String  @default("belowText")
   // string[4]
-  options      Json
-  correctIndex Int
-  explanation  String  @default("")
+  options       Json
+  correctIndex  Int
+  explanation   String  @default("")
 
   testId String
   test   MockTest @relation(fields: [testId], references: [id], onDelete: Cascade)
@@ -537,7 +539,7 @@ enum MessageChannel {
 model OutboundMessage {
   id        String         @id @default(cuid())
   channel   MessageChannel
-  /// receipt | checkout_reminder | announcement
+  /// receipt | checkout_reminder | announcement | live_reminder
   kind      String
   /// sent | failed | skipped (the channel isn't configured, or no phone number)
   status    String
@@ -546,6 +548,9 @@ model OutboundMessage {
   paymentId String?
   courseId  String?
   bundleId  String?
+  /// The email as it was sent (subject and HTML), for the admin's Messages page. Null for WhatsApp and older rows.
+  subject   String?
+  html      String?
   createdAt DateTime       @default(now())
 
   userId String?
@@ -553,6 +558,20 @@ model OutboundMessage {
 
   @@index([createdAt])
   @@index([kind, courseId])
+}
+
+/// An admin's wording for one kind of email (receipt, checkout_reminder, announcement, live_reminder).
+/// No row means the default wording in src/server/emailTemplates.ts.
+model MessageTemplate {
+  kind        String   @id
+  subject     String
+  /// The grey line inboxes show after the subject.
+  preheader   String   @default("")
+  heading     String   @default("")
+  /// Paragraphs separated by blank lines; {{name}}-style placeholders are filled in per student.
+  body        String
+  buttonLabel String
+  updatedAt   DateTime @updatedAt
 }
 
 /// A marketing campaign: its tracking link (utm_campaign = slug), an optional
@@ -686,4 +705,24 @@ model LiveSeries {
 
   liveTests LiveTest[]
   payments  Payment[]
+}
+
+/// Money the platform spent (server, Bunny, salaries, tools…), typed in by an admin on the Expenses
+/// page. Ad spend is entered per campaign (CampaignSpend) and added to the totals there, not here.
+model Expense {
+  id            String   @id @default(cuid())
+  /// The day it was paid (midnight in India).
+  day           DateTime
+  amount        Float
+  category      String
+  /// Who was paid, e.g. DigitalOcean.
+  vendor        String   @default("")
+  /// upi | card | bank | cash | other
+  paymentMethod String   @default("")
+  /// Bill or invoice number, for the accounts.
+  reference     String   @default("")
+  note          String   @default("")
+  createdAt     DateTime @default(now())
+
+  @@index([day])
 }

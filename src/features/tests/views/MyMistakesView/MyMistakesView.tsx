@@ -7,7 +7,7 @@ import { RequireRole } from '@/features/auth';
 import RichText from '@/features/tests/components/RichText';
 import { OPTION_LETTERS } from '@/features/tests/lib/sections';
 import { useMyMistakes } from '@/features/tests/queries/attempts';
-import type { Mistake } from '@/features/tests/types';
+import type { ImagePosition, Mistake } from '@/features/tests/types';
 import cx from '@/shared/lib/cx';
 import { formatDate } from '@/shared/lib/format';
 import QueryState from '@/shared/ui/QueryState';
@@ -29,6 +29,13 @@ function MistakeCard({ mistake, number, onAnswer }: { mistake: Mistake; number: 
     onAnswer(i === question.correctIndex);
   };
 
+  // The image where the admin placed it: above the question, between it and the options, or below them.
+  const figureAt = (at: ImagePosition) =>
+    question.imageUrl &&
+    (question.imagePosition ?? 'belowText') === at && (
+      <Image src={question.imageUrl} alt={question.text ? 'Figure for this question' : 'The question with its options'} width={950} height={350} sizes="(min-width: 1024px) 760px, 100vw" className={styles.figure} />
+    );
+
   return (
     <li className={styles.card}>
       <p className={styles.where}>
@@ -39,10 +46,9 @@ function MistakeCard({ mistake, number, onAnswer }: { mistake: Mistake; number: 
         {mistake.sectionTitle && <span>{` · ${mistake.sectionTitle}`}</span>}
         <span>{` · wrong on ${formatDate(mistake.answeredAt)}`}</span>
       </p>
+      {figureAt('aboveText')}
       {question.text && <RichText text={question.text} className={styles.question} />}
-      {question.imageUrl && (
-        <Image src={question.imageUrl} alt="The question with its options" width={950} height={350} sizes="(min-width: 1024px) 760px, 100vw" className={styles.figure} />
-      )}
+      {figureAt('belowText')}
       <ul className={styles.options} aria-label="Options">
         {question.options.map((option, i) => {
           const isRight = i === question.correctIndex;
@@ -65,6 +71,7 @@ function MistakeCard({ mistake, number, onAnswer }: { mistake: Mistake; number: 
           );
         })}
       </ul>
+      {figureAt('belowOptions')}
       {done ? (
         <div className={styles.after}>
           <p className={picked === question.correctIndex ? styles.verdictRight : styles.verdictWrong}>

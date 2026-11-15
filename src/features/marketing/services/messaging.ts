@@ -1,4 +1,13 @@
-import type { AnnouncementInput, ContactPrefs, FollowUpList, MessagesOverview } from '@/features/marketing/types';
+import type {
+  AnnouncementInput,
+  ContactPrefs,
+  FollowUpList,
+  MessagesOverview,
+  MessageTemplate,
+  RenderedEmail,
+  TemplateFields,
+  TemplateKind,
+} from '@/features/marketing/types';
 import { http } from '@/api/http';
 
 export const getMyContact = () => http.get<ContactPrefs>('/me/contact');
@@ -15,3 +24,16 @@ export const sendReminder = (paymentId: string) => http.post<void>(`/marketing/f
 export const getMessages = () => http.get<MessagesOverview>('/marketing/messages');
 
 export const announceCourse = (input: AnnouncementInput) => http.post<{ recipients: number }>('/marketing/announcements', input);
+
+export const getSentEmail = (id: string) => http.get<RenderedEmail>(`/marketing/messages/${id}`);
+
+export const listTemplates = () => http.get<MessageTemplate[]>('/message-templates');
+
+export const saveTemplate = (kind: TemplateKind, fields: TemplateFields) => http.put<MessageTemplate>(`/message-templates/${kind}`, fields);
+
+export const resetTemplate = (kind: TemplateKind) => http.delete<MessageTemplate>(`/message-templates/${kind}`);
+
+export const previewTemplate = (kind: TemplateKind, fields: TemplateFields) =>
+  http.post<RenderedEmail & { problem: string | null }>(`/message-templates/${kind}/preview`, fields);
+
+export const sendTestTemplate = (kind: TemplateKind, fields: TemplateFields) => http.post<{ sentTo: string }>(`/message-templates/${kind}/test`, fields);

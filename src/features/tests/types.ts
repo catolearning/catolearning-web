@@ -39,6 +39,8 @@ export interface AdminQuestion {
   position: number;
   text: string;
   imageUrl?: string;
+  /** Where the image sits; between the question and its options when not set. */
+  imagePosition?: ImagePosition;
   options: string[];
   correctIndex: number;
   explanation: string;
@@ -119,6 +121,8 @@ export interface QuestionInput {
   sectionId: string;
   text: string;
   imageUrl?: string;
+  /** Where the image sits; between the question and its options when not set. */
+  imagePosition?: ImagePosition;
   options: string[];
   correctIndex: number;
   explanation?: string;
@@ -136,6 +140,8 @@ export interface ExamQuestion {
   sectionId: string;
   text: string;
   imageUrl?: string;
+  /** Where the image sits; between the question and its options when not set. */
+  imagePosition?: ImagePosition;
   options: string[];
 }
 
@@ -345,3 +351,6 @@ export interface LiveSeries {
 }
 
 export type LiveSeriesInput = Pick<LiveSeries, 'title' | 'description' | 'exam' | 'thumbnail' | 'price' | 'discount' | 'courseIds' | 'isPublished'> & { slug?: string };
+
+/** Where a question's image goes: above its text, between the text and the options, or below the options. */
+export type ImagePosition = 'aboveText' | 'belowText' | 'belowOptions';

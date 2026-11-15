@@ -118,7 +118,7 @@ export interface FollowUpList {
   followUps: FollowUp[];
 }
 
-export type MessageKind = 'receipt' | 'checkout_reminder' | 'announcement';
+export type MessageKind = 'receipt' | 'checkout_reminder' | 'announcement' | 'live_reminder';
 
 export interface OutboundMessage {
   _id: Id;
@@ -128,6 +128,8 @@ export interface OutboundMessage {
   status: 'sent' | 'failed' | 'skipped';
   to: string;
   error: string | null;
+  /** Emails sent since their content was saved; open one with GET /marketing/messages/[id]. */
+  subject: string | null;
   student: { _id: Id; name: string } | null;
   /** The course or bundle it was about. */
   courseTitle: string | null;
@@ -213,3 +215,45 @@ export interface CampaignDetail extends Campaign {
 /** Something that can be bought (and priced with a coupon): one id of the three kinds. */
 export type ProductRef = { courseId: string } | { bundleId: string } | { testSeriesId: string } | { liveSeriesId: string };
 export type ProductKind = 'course' | 'bundle' | 'testSeries' | 'liveSeries';
+
+// ---- Email templates -------------------------------------------------------------
+
+/** The emails the site sends. */
+export type TemplateKind = 'receipt' | 'checkout_reminder' | 'announcement' | 'live_reminder';
+
+/** The parts of an email an admin can word. `{{name}}`-style placeholders are filled in per student. */
+export interface TemplateFields {
+  subject: string;
+  /** The grey preview line inboxes show after the subject. */
+  preheader: string;
+  heading: string;
+  /** Paragraphs separated by a blank line. */
+  body: string;
+  buttonLabel: string;
+}
+
+export interface TemplateVariable {
+  key: string;
+  label: string;
+  /** What the preview fills in. */
+  sample: string;
+}
+
+export interface MessageTemplate {
+  kind: TemplateKind;
+  label: string;
+  /** When it's sent and to whom. */
+  sentWhen: string;
+  /** Marketing emails go only to opted-in students and carry an unsubscribe link. */
+  isMarketing: boolean;
+  variables: TemplateVariable[];
+  fields: TemplateFields;
+  defaults: TemplateFields;
+  /** Null while it uses the default wording. */
+  updatedAt: ISODate | null;
+}
+
+export interface RenderedEmail {
+  subject: string;
+  html: string;
+}

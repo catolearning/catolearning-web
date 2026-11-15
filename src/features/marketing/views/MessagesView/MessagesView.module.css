@@ -123,3 +123,20 @@
 .nowrap {
   white-space: nowrap;
 }
+
+.emailModal {
+  width: min(48rem, calc(100vw - 32px));
+}
+
+.emailFrame {
+  display: block;
+  width: 100%;
+  height: min(75vh, 760px);
+  border: 0;
+  background: #eef2f7;
+}
+
+.link {
+  color: var(--color-blue-600);
+  text-decoration: underline;
+}

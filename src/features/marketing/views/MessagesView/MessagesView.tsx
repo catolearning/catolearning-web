@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import { useCourses, type Course } from '@/features/courses';
-import { useAnnounceCourse, useMessages } from '@/features/marketing/queries/messaging';
+import { useAnnounceCourse, useMessages, useSentEmail } from '@/features/marketing/queries/messaging';
+import Link from 'next/link';
+import Modal, { ModalHeader } from '@/shared/ui/Modal';
 import type { MessageKind, MessagesOverview, OutboundMessage } from '@/features/marketing/types';
 import CollectionTable, { type Column } from '@/shared/data-table/CollectionTable';
 import { optionsFrom } from '@/shared/data-table/FilterBar';
@@ -16,10 +18,42 @@ import Select from '@/shared/ui/Select';
 import { useToast } from '@/shared/ui/Toast';
 import styles from './MessagesView.module.css';
 
-const KIND_LABEL: Record<MessageKind, string> = { receipt: 'Receipt', checkout_reminder: 'Checkout reminder', announcement: 'Announcement' };
+const KIND_LABEL: Record<MessageKind, string> = {
+  receipt: 'Receipt',
+  checkout_reminder: 'Checkout reminder',
+  announcement: 'Announcement',
+  live_reminder: 'Live test reminder',
+};
 const STATUS_TONE = { sent: 'success', failed: 'danger', skipped: 'neutral' } as const;
 
 type Row = OutboundMessage & { studentName: string; kindLabel: string };
+
+// One sent email, as the student got it, in a sandboxed frame (no scripts run).
+function SentEmail({ id, onClose }: { id: string; onClose: () => void }) {
+  const query = useSentEmail(id);
+  return (
+    <Modal onClose={onClose} className={styles.emailModal}>
+      <ModalHeader title={query.data?.subject ?? 'Email'} onClose={onClose} />
+      <QueryState queries={[query]}>{(email) => <iframe title="The email as sent" sandbox="" srcDoc={email.html} className={styles.emailFrame} />}</QueryState>
+    </Modal>
+  );
+}
+
+const columnsFor = (open: (id: string) => void): Column<Row>[] => [
+  ...COLUMNS,
+  {
+    key: 'view',
+    label: 'Email',
+    render: (row) =>
+      row.channel === 'email' && row.subject !== null ? (
+        <Button size="sm" variant="secondary" onClick={() => open(row._id)}>
+          View
+        </Button>
+      ) : (
+        <span className={styles.secondary}>{row.channel === 'email' ? 'Not saved' : '—'}</span>
+      ),
+  },
+];
 
 const COLUMNS: Column<Row>[] = [
   { key: 'createdAt', label: 'Sent', render: (row) => <span className={styles.nowrap}>{formatDateTime(row.createdAt)}</span> },
@@ -166,6 +200,7 @@ function Announce({ overview, courses }: { overview: MessagesOverview; courses: 
 
 // Email and WhatsApp: which channels are set up, a course announcement, and every message sent.
 export default function MessagesView() {
+  const [viewing, setViewing] = useState<string | null>(null);
   const messagesQuery = useMessages();
   const coursesQuery = useCourses();
 
@@ -181,10 +216,17 @@ export default function MessagesView() {
             <h2 id="sent" className={styles.sectionTitle}>
               Sent messages
             </h2>
+            <p className={styles.secondary}>
+              Open any email to see exactly what the student got (emails sent before this was added weren&apos;t saved). Change the wording on{' '}
+              <Link href="/admin/email-templates" className={styles.link}>
+                Email Templates
+              </Link>
+              .
+            </p>
             <CollectionTable
-              columns={COLUMNS}
+              columns={columnsFor(setViewing)}
               rows={overview.messages.map((m) => ({ ...m, studentName: m.student?.name ?? '', kindLabel: KIND_LABEL[m.kind] ?? m.kind }))}
-              searchKeys={['studentName', 'to', 'kindLabel', 'courseTitle', 'error']}
+              searchKeys={['studentName', 'to', 'kindLabel', 'courseTitle', 'error', 'subject']}
               filters={[
                 { id: 'kind', label: 'Any kind', options: Object.entries(KIND_LABEL).map(([value, label]) => ({ value, label })), test: (row, v) => row.kind === v },
                 {
@@ -212,6 +254,7 @@ export default function MessagesView() {
               emptyLabel="Nothing sent yet."
             />
           </section>
+          {viewing && <SentEmail id={viewing} onClose={() => setViewing(null)} />}
         </div>
       )}
     </QueryState>

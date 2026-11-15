@@ -136,9 +136,17 @@ export const keys = {
     all: ['followUps'] as const,
     list: (days: string) => ['followUps', 'list', days] as const,
   },
+  expenses: {
+    all: ['expenses'] as const,
+    list: ['expenses', 'list'] as const,
+    summary: ['expenses', 'summary'] as const,
+  },
   messages: {
     all: ['messages'] as const,
     overview: ['messages', 'overview'] as const,
+    /** One sent email's content. */
+    email: (id: string) => ['messages', 'email', id] as const,
+    templates: ['messages', 'templates'] as const,
   },
   bin: {
     all: ['bin'] as const,

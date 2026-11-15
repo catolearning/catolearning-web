@@ -9,7 +9,7 @@ import type { Announcement, Testimonial } from '@/features/home/types';
 import type { Campaign, CampaignStats, Coupon } from '@/features/marketing/types';
 import type { BinEntry, BinKind } from '@/features/bin/types';
 import type { FileCollection, LibraryFile } from '@/features/files/types';
-import type { AdminAttempt, AdminQuestion, AttemptDetail, AttemptSummary, ExamQuestion, LeaderboardEntry, MockTestSummary, ReviewQuestion, SeriesContentInput, SeriesLiveEntry, SeriesSection, TestSeries, LiveTest, LiveSeries } from '@/features/tests/types';
+import type { AdminAttempt, AdminQuestion, AttemptDetail, AttemptSummary, ExamQuestion, LeaderboardEntry, MockTestSummary, ReviewQuestion, SeriesContentInput, SeriesLiveEntry, SeriesSection, TestSeries, LiveTest, LiveSeries, ImagePosition } from '@/features/tests/types';
 import type { LogEntry } from '@/features/logs/types';
 import type { Admin, Educator, Student } from '@/features/people/types';
 import type { PersonSummary } from '@/shared/types';
@@ -355,6 +355,7 @@ export const toAdminQuestion = (row: QuestionRow): AdminQuestion => ({
   position: row.position,
   text: row.text,
   imageUrl: row.imageUrl ?? undefined,
+  imagePosition: row.imagePosition as ImagePosition,
   options: optionList(row.options),
   correctIndex: row.correctIndex,
   explanation: row.explanation,
@@ -366,6 +367,7 @@ export const toExamQuestion = (row: QuestionRow): ExamQuestion => ({
   sectionId: row.sectionId,
   text: row.text,
   imageUrl: row.imageUrl ?? undefined,
+  imagePosition: row.imagePosition as ImagePosition,
   options: optionList(row.options),
 });
 

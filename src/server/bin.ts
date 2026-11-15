@@ -17,7 +17,7 @@ import type { Caller } from './guard';
 export const BIN_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export type BinKind = 'course' | 'mockTest' | 'mockSection' | 'mockQuestion' | 'video' | 'videoCollection' | 'file' | 'fileCollection' | 'educator' | 'testimonial' | 'coupon' | 'campaign' | 'bundle' | 'testSeries' | 'liveTest' | 'liveSeries';
+export type BinKind = 'course' | 'mockTest' | 'mockSection' | 'mockQuestion' | 'video' | 'videoCollection' | 'file' | 'fileCollection' | 'educator' | 'testimonial' | 'coupon' | 'campaign' | 'bundle' | 'testSeries' | 'liveTest' | 'liveSeries' | 'expense';
 
 type Tx = Prisma.TransactionClient;
 type Row = Record<string, unknown>;
@@ -261,6 +261,16 @@ export async function binLiveSeries(id: string, caller: Caller | null) {
   });
 }
 
+/** An expense the admin recorded. */
+export async function binExpense(id: string, caller: Caller | null) {
+  const expense = await prisma.expense.findUniqueOrThrow({ where: { id } });
+  return prisma.$transaction(async (tx) => {
+    await tx.expense.delete({ where: { id } });
+    const label = `${expense.vendor || expense.category} · ₹${expense.amount.toLocaleString('en-IN')}`;
+    return putInBin(tx, caller, { kind: 'expense', label, detail: 'Expense', snapshot: { expense } });
+  });
+}
+
 /** A campaign with its spend entries and visit counts. */
 export async function binCampaign(id: string, caller: Caller | null) {
   const campaign = await prisma.campaign.findUniqueOrThrow({ where: { id } });
@@ -372,6 +382,9 @@ const restorers: Record<BinKind, (s: Snapshot, tx: Tx) => Promise<void>> = {
   },
   async educator(s, tx) {
     await tx.educator.create({ data: s.educator as unknown as Prisma.EducatorCreateInput });
+  },
+  async expense(s, tx) {
+    await tx.expense.create({ data: fromSnapshot(s.expense as Row) as unknown as Prisma.ExpenseUncheckedCreateInput });
   },
   async testimonial(s, tx) {
     await tx.testimonial.create({ data: s.testimonial as unknown as Prisma.TestimonialCreateInput });
