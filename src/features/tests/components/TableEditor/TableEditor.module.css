@@ -32,6 +32,12 @@
   }
 }
 
+/* On short screens the window scrolls as a whole: its parts keep their size, so the grid never
+   shrinks behind the preview (a box with its own scrolling would otherwise be squeezed first). */
+.body > * {
+  flex-shrink: 0;
+}
+
 .hint {
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
