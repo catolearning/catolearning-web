@@ -22,6 +22,7 @@ export const ADMIN_PAGES = [
   { key: 'students', label: 'Students', group: 'People', path: '/admin/students' },
   { key: 'enrollments', label: 'Enrollments', group: 'People', path: '/admin/enrollments' },
   { key: 'educators', label: 'Educators', group: 'People', path: '/admin/educators' },
+  { key: 'colleges', label: 'Colleges', group: 'People', path: '/admin/colleges' },
   { key: 'payments', label: 'Payments', group: 'Sales', path: '/admin/payments' },
   { key: 'coupons', label: 'Coupons', group: 'Sales', path: '/admin/coupons' },
   { key: 'follow-ups', label: 'Follow-ups', group: 'Sales', path: '/admin/follow-ups' },

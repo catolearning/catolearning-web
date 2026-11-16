@@ -1,0 +1,36 @@
+.name {
+  display: flex;
+  flex-direction: column;
+}
+
+.place {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-gray-600);
+}
+
+.code {
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--color-gray-100);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+}
+
+.count {
+  font-weight: 600;
+  color: var(--color-blue-700);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.none {
+  color: var(--color-gray-600);
+}
+
+.share {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

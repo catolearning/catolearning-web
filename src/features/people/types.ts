@@ -13,6 +13,31 @@ export interface Educator extends PersonSummary {
 export interface Student extends User {
   joinedAt: ISODate;
   enrollmentCount: number;
+  /** The college they joined through its link, if any. */
+  college: { _id: Id; name: string } | null;
+  collegeJoinedAt: ISODate | null;
+}
+
+/** A college whose students are grouped together (they join through /join/<code>). */
+export interface College {
+  _id: Id;
+  name: string;
+  place: string;
+  /** The join code in its link. */
+  code: string;
+  /** Off: its link stops adding students. */
+  isOpen: boolean;
+  studentCount: number;
+  createdAt: ISODate;
+}
+
+export type CollegeInput = Pick<College, 'name' | 'place' | 'code' | 'isOpen'>;
+
+/** What a join link shows before signing in. */
+export interface CollegeInvite {
+  name: string;
+  place: string;
+  isOpen: boolean;
 }
 
 // Someone who can open the admin panel.
@@ -40,4 +65,4 @@ export interface StaffRole {
 export type StaffRoleInput = Pick<StaffRole, 'name' | 'description' | 'permissions'>;
 
 export type EducatorInput = Omit<Educator, '_id' | 'courseCount'>;
-export type StudentInput = Omit<Student, '_id' | 'joinedAt' | 'enrollmentCount'>;
+export type StudentInput = Omit<Student, '_id' | 'joinedAt' | 'enrollmentCount' | 'college' | 'collegeJoinedAt'> & { collegeId?: Id | null };

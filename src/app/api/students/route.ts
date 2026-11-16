@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { prisma } from '@/server/db';
 import { parseBody, route } from '@/server/guard';
 import { studentInput } from '@/server/schemas';
@@ -13,8 +14,9 @@ export const GET = route(
 
 export const POST = route(
   async (req) => {
-    const { imageUrl, ...input } = await parseBody(req, studentInput);
-    const row = await prisma.user.create({ data: { ...input, image: imageUrl, role: 'student' }, include: studentInclude });
+    const { imageUrl, collegeId, ...input } = await parseBody(req, studentInput.extend({ collegeId: z.string().min(1).nullable().optional() }));
+    const college = collegeId ? { collegeId, collegeJoinedAt: new Date() } : {};
+    const row = await prisma.user.create({ data: { ...input, image: imageUrl, role: 'student', ...college }, include: studentInclude });
     return toStudent(row);
   },
   { roles: ['admin'] }

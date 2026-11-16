@@ -42,6 +42,7 @@ const NOUNS: Record<string, string> = {
   students: 'student',
   enrollments: 'enrollment',
   educators: 'educator',
+  colleges: 'college',
   admins: 'admin',
   'staff-roles': 'staff role',
   payments: 'payment',

@@ -53,6 +53,7 @@ const RULES: Rule[] = [
   r('/api/students', ['students', 'enrollments', 'payments', 'follow-ups'], 'students'),
   r('/api/enrollments', ['enrollments', 'students'], 'enrollments'),
   r('/api/educators', 'any', 'educators'),
+  r('/api/colleges', ['colleges', 'students'], 'colleges'),
 
   r('/api/payments', ['payments', 'enrollments', 'students'], 'payments'),
   r('/api/coupons', ['coupons', 'campaigns', 'messages', 'payments'], 'coupons'),

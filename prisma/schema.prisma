@@ -59,6 +59,10 @@ model User {
   /// Opted in to reminders and new-course updates by email and WhatsApp (receipts are always sent).
   marketingOptIn   Boolean    @default(false)
   marketingOptInAt DateTime?
+  /// The college the student joined through its link (/join/<code>), for grouping in the admin panel.
+  collegeId        String?
+  college          College?   @relation(fields: [collegeId], references: [id], onDelete: SetNull)
+  collegeJoinedAt  DateTime?
   createdAt        DateTime   @default(now())
 
   accounts          Account[]
@@ -75,6 +79,23 @@ model User {
 
   // The Students and Admins pages list one role, newest or oldest first.
   @@index([role, createdAt])
+  @@index([collegeId])
+}
+
+/// A college whose students are grouped together in the admin panel. Students join it through its
+/// link (/join/<code>) after signing in with Google; it grants nothing, it only groups them.
+model College {
+  id        String   @id @default(cuid())
+  name      String
+  /// Where it is ("Kottayam"), to tell colleges with the same name apart.
+  place     String   @default("")
+  /// The join code in its link: capital letters and digits.
+  code      String   @unique
+  /// Off: its link stops adding students (those already in it stay).
+  isOpen    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  students User[]
 }
 
 // ---- Auth.js ------------------------------------------------------------

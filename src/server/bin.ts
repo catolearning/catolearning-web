@@ -17,7 +17,7 @@ import type { Caller } from './guard';
 export const BIN_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export type BinKind = 'course' | 'mockTest' | 'mockSection' | 'mockQuestion' | 'video' | 'videoCollection' | 'file' | 'fileCollection' | 'educator' | 'testimonial' | 'coupon' | 'campaign' | 'bundle' | 'testSeries' | 'liveTest' | 'liveSeries' | 'expense';
+export type BinKind = 'course' | 'mockTest' | 'mockSection' | 'mockQuestion' | 'video' | 'videoCollection' | 'file' | 'fileCollection' | 'educator' | 'testimonial' | 'coupon' | 'campaign' | 'bundle' | 'testSeries' | 'liveTest' | 'liveSeries' | 'expense' | 'college';
 
 type Tx = Prisma.TransactionClient;
 type Row = Record<string, unknown>;
@@ -202,6 +202,16 @@ export async function binCoupon(id: string, caller: Caller | null) {
   });
 }
 
+/** A college. Its students stay, no longer grouped under it; they're grouped again on restore. */
+export async function binCollege(id: string, caller: Caller | null) {
+  const college = await prisma.college.findUniqueOrThrow({ where: { id } });
+  const students = await prisma.user.findMany({ where: { collegeId: id }, select: { id: true, collegeJoinedAt: true } });
+  return prisma.$transaction(async (tx) => {
+    await tx.college.delete({ where: { id } });
+    return putInBin(tx, caller, { kind: 'college', label: college.name, detail: plural(students.length, 'student'), snapshot: { college, students } });
+  });
+}
+
 /** A bundle. Its payments keep the courses they gave; their link to it is restored with it. */
 export async function binBundle(id: string, caller: Caller | null) {
   const bundle = await prisma.bundle.findUniqueOrThrow({ where: { id } });
@@ -379,6 +389,15 @@ const restorers: Record<BinKind, (s: Snapshot, tx: Tx) => Promise<void>> = {
     // Entries binned before collections took their files along have none.
     const files = (s.files as Row[] | undefined) ?? [];
     if (files.length) await tx.libraryFile.createMany({ data: files as unknown as Prisma.LibraryFileCreateManyInput[] });
+  },
+  async college(s, tx) {
+    const college = s.college as Row & { id: string; code: string };
+    if (await tx.college.findUnique({ where: { code: college.code }, select: { id: true } })) throw new ApiError(409, `Another college now uses the code ${college.code}`);
+    await tx.college.create({ data: fromSnapshot(college) as unknown as Prisma.CollegeCreateInput });
+    // Students who joined another college meanwhile stay there.
+    for (const student of s.students as { id: string; collegeJoinedAt: string | null }[]) {
+      await tx.user.updateMany({ where: { id: student.id, collegeId: null }, data: { collegeId: college.id, collegeJoinedAt: student.collegeJoinedAt } });
+    }
   },
   async educator(s, tx) {
     await tx.educator.create({ data: s.educator as unknown as Prisma.EducatorCreateInput });

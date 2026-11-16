@@ -5,7 +5,8 @@ import { keys } from '@/shared/query/keys';
 import { useApiMutation } from '@/shared/query/useApiMutation';
 
 // Student names/avatars are embedded on enrollment, payment and dashboard rows.
-const AFFECTED = [keys.students.all, keys.enrollments.all, keys.payments.all, keys.dashboard.all];
+// A student's college changes the Colleges page's counts.
+const AFFECTED = [keys.students.all, keys.enrollments.all, keys.payments.all, keys.dashboard.all, keys.colleges.all];
 
 export const useStudents = () => useQuery({ queryKey: keys.students.list, queryFn: studentsService.listStudents });
 

@@ -122,6 +122,25 @@ const personInput = {
 
 export const educatorInput = z.object({ name: personInput.name, imageUrl: personInput.imageUrl, bio: z.string().optional() });
 export const studentInput = z.object(personInput);
+// An admin's edit of a student: their details, and the college they're grouped under (null: none).
+export const studentPatch = studentInput.partial().extend({ collegeId: z.string().min(1).nullable().optional() });
+
+// A college's join code: capital letters and digits, as typed (lowercase is raised).
+const collegeCode = z
+  .string()
+  .trim()
+  .transform((c) => c.toUpperCase())
+  .pipe(z.string().regex(/^[A-Z0-9]{4,20}$/, 'The join code takes 4 to 20 letters and digits, no spaces'));
+export const collegeInput = z.object({
+  name: z.string().trim().min(1, 'Give the college a name').max(160),
+  place: z.string().trim().max(120).default(''),
+  // Empty: one is made from the name.
+  code: z.union([z.literal(''), collegeCode]).default(''),
+  isOpen: z.boolean().default(true),
+});
+// No defaults: zod would apply them to omitted fields in a partial update.
+export const collegePatch = z.object({ name: collegeInput.shape.name, place: z.string().trim().max(120), code: collegeCode, isOpen: z.boolean() }).partial();
+export const joinCollegeInput = z.object({ code: z.string().trim().min(1).max(40) });
 export const adminInput = z.object({ email: personInput.email, staffRoleId: z.string().min(1).nullable().default(null) });
 // A staff member's role; null makes them a full admin.
 export const adminPatch = z.object({ staffRoleId: z.string().min(1).nullable() });

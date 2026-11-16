@@ -14,7 +14,7 @@ import type { FileCollection, LibraryFile } from '@/features/files/types';
 import type { AdminAttempt, AdminQuestion, AttemptDetail, AttemptSummary, ExamQuestion, LeaderboardEntry, MockTestSummary, ReviewQuestion, SeriesContentInput, SeriesLiveEntry, SeriesSection, TestSeries, LiveTest, LiveSeries, ImagePosition } from '@/features/tests/types';
 import type { LogEntry } from '@/features/logs/types';
 import type { ActivityChange, ActivityEntry } from '@/features/activity/types';
-import type { Admin, Educator, Student, StaffRole } from '@/features/people/types';
+import type { Admin, College, Educator, Student, StaffRole } from '@/features/people/types';
 import type { PersonSummary } from '@/shared/types';
 import type { Prisma } from '@/generated/prisma/client';
 import { embedUrl } from './bunny';
@@ -119,7 +119,8 @@ export async function toCourses(rows: CourseRow[], caller: Caller | null): Promi
 // ---- People ---------------------------------------------------------------
 
 export const educatorInclude = { _count: { select: { courses: true } } } satisfies Prisma.EducatorInclude;
-export const studentInclude = { _count: { select: { enrollments: true } } } satisfies Prisma.UserInclude;
+export const studentInclude = { _count: { select: { enrollments: true } }, college: { select: { id: true, name: true } } } satisfies Prisma.UserInclude;
+export const collegeInclude = { _count: { select: { students: true } } } satisfies Prisma.CollegeInclude;
 
 export const toEducator = (row: Prisma.EducatorGetPayload<{ include: typeof educatorInclude }>): Educator => ({
   _id: row.id,
@@ -153,6 +154,18 @@ export const toStudent = (row: Prisma.UserGetPayload<{ include: typeof studentIn
   ...user(row),
   joinedAt: row.createdAt.toISOString(),
   enrollmentCount: row._count.enrollments,
+  college: row.college ? { _id: row.college.id, name: row.college.name } : null,
+  collegeJoinedAt: row.collegeJoinedAt?.toISOString() ?? null,
+});
+
+export const toCollege = (row: Prisma.CollegeGetPayload<{ include: typeof collegeInclude }>): College => ({
+  _id: row.id,
+  name: row.name,
+  place: row.place,
+  code: row.code,
+  isOpen: row.isOpen,
+  studentCount: row._count.students,
+  createdAt: row.createdAt.toISOString(),
 });
 
 // ---- Enrollments & payments ----------------------------------------------
