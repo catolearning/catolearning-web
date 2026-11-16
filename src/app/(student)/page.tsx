@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { jsonLdHtml } from '@/features/courses';
+import { SOCIAL, isFilledIn } from '@/features/legal';
 import HomeView from '@/features/home/views/HomeView';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
@@ -18,7 +19,8 @@ const STRUCTURED_DATA = {
       name: 'catolearning',
       url: `${SITE_URL}/`,
       logo: `${SITE_URL}/icon.png`,
-      sameAs: ['https://www.youtube.com/@CATOLearning'],
+      // Every social profile that's filled in, so Google ties them to the site.
+      sameAs: Object.values(SOCIAL).filter(isFilledIn),
     },
   ],
 };

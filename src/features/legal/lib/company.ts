@@ -19,7 +19,7 @@ export const COMPANY = {
 // Social profiles shown as icons in the footer and on the contact page; ones still marked TODO are left out.
 export const SOCIAL = {
   youtube: 'https://www.youtube.com/@CATOLearning',
-  instagram: 'TODO: https://www.instagram.com/your-handle',
+  instagram: 'https://www.instagram.com/catolearning/',
   telegram: 'TODO: https://t.me/your-channel',
   facebook: 'TODO: https://www.facebook.com/your-page',
 };
