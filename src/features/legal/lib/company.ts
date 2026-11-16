@@ -3,7 +3,7 @@
 // the registered business exactly. Replace every value before going live.
 export const COMPANY = {
   brand: 'catolearning',
-  legalName: 'CatoLearning',
+  legalName: 'catolearning',
   address: 'Kottayam, Kerala, India',
   email: 'catolearning@gmail.com',
   phone: '+91 62383 89813',

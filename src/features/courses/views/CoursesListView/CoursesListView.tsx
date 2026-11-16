@@ -63,7 +63,7 @@ const CoursesListView = ({ input }: { input?: string }) => {
           <span aria-current="page">Courses</span>
         </nav>
         <h1 className={styles.title}>Explore courses</h1>
-        <p className={styles.lead}>Economics courses for IES, UPSC, UGC NET/SET and HSST, mapped to the exam syllabus. Every course with a free preview can be tried first.</p>
+        <p className={styles.lead}>Video courses for competitive exams like UGC NET, Kerala SET and PSC, each mapped to the exam syllabus.</p>
 
         <form className={styles.search} role="search" onSubmit={(e) => e.preventDefault()}>
           <IconSearch className={styles.searchIcon} />

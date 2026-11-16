@@ -14,7 +14,7 @@ const Footer = () => {
         <div className={styles.brand}>
           <Logo variant="light" />
           <p className={styles.about}>
-            catolearning helps aspirants prepare for India&apos;s toughest economics competitive exams — IES, UPSC, UGC NET/SET, and HSST — with structured courses built around the exact syllabus.
+            catolearning helps aspirants prepare for India&apos;s competitive exams, with video courses and mock tests built around each exam&apos;s syllabus.
           </p>
           {(showEmail || showPhone) && (
             <p className={styles.contact}>

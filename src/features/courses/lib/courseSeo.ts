@@ -46,7 +46,7 @@ const absolute = (path: string) => new URL(path, SITE_URL).toString();
 
 const describe = (course: Course) =>
   plainText(course.courseDescription) ||
-  `${course.courseTitle}${course.educator ? ` with ${course.educator.name}` : ''}: an online economics course on catolearning.`;
+  `${course.courseTitle}${course.educator ? ` with ${course.educator.name}` : ''}: an online course on catolearning.`;
 
 export function courseMetadata(course: Course | null): Metadata {
   if (!course) return { title: 'Course not found', robots: { index: false } };
@@ -117,7 +117,7 @@ export async function fetchPublicBundle(idOrSlug: string): Promise<Bundle | null
 export function bundleMetadata(bundle: Bundle | null): Metadata {
   if (!bundle) return { title: 'Bundle not found', robots: { index: false } };
   const description =
-    plainText(bundle.description) || `${bundle.courses.map((c) => c.courseTitle).join(', ')}: ${bundle.courses.length} economics courses together on catolearning.`;
+    plainText(bundle.description) || `${bundle.courses.map((c) => c.courseTitle).join(', ')}: ${bundle.courses.length} courses together on catolearning.`;
   const url = `/bundles/${bundle.slug}`;
   const image = bundle.courses[0] && { url: bundle.courses[0].courseThumbnail, alt: bundle.title };
   return {

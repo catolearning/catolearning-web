@@ -8,7 +8,7 @@ const CallToAction = () => {
     <div className={styles.section}>
       <h2 className={styles.title}>Prepare smarter, wherever you are</h2>
       <p className={styles.lead}>
-        Structured economics courses for IES, UPSC, UGC NET/SET, and HSST — study on your schedule, at your pace.
+        Video courses and mock tests for competitive exams, mapped to the syllabus. Study on your schedule, at your pace.
       </p>
       <div className={styles.actions}>
         <Link href="/course-list" className={styles.primary}>

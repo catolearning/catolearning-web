@@ -11,8 +11,8 @@ const outfit = Outfit({
   variable: '--font-outfit',
 });
 
-const TITLE = 'catolearning — Economics courses for IES, UPSC, NET, SET & HSST';
-const DESCRIPTION = 'catolearning helps aspirants prepare for India’s toughest economics competitive exams with structured, syllabus-focused courses.';
+const TITLE = 'catolearning — Competitive exam prep: video courses and mock tests';
+const DESCRIPTION = 'catolearning helps aspirants prepare for India’s competitive exams with video courses and mock tests mapped to each exam’s syllabus.';
 
 // metadataBase turns relative OpenGraph/canonical URLs into absolute ones.
 // NEXT_PUBLIC_ so it's inlined at build time (set it in the deploy workflow's variables).

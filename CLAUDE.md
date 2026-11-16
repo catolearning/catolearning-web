@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-catolearning is a course marketplace (an LMS). **The brand is written "catolearning": one word, all lowercase, everywhere** (titles, text, emails, structured data, Razorpay's checkout name), never "CatoLearning" or "Cato Learning"; the home page's WebSite structured data gives Google that site name. Only `COMPANY.legalName` keeps the registered business's spelling, because Razorpay checks it against KYC. Students buy and watch video courses; admins run everything else (courses, the video library, educator profiles, enrollments, payments).
+catolearning is a course marketplace (an LMS). **The brand is written "catolearning": one word, all lowercase, everywhere** (titles, text, emails, structured data, Razorpay's checkout name), never "CatoLearning" or "Cato Learning"; the home page's WebSite structured data gives Google that site name. `COMPANY.legalName` is "catolearning" too (it must match Razorpay's KYC, so change both together); content saved before (test descriptions, email templates) was respelled by the `write_brand_as_catolearning` migration. **It's a prep platform for competitive exams in general** (UGC NET, Kerala SET, PSC and more), not an economics site: site-wide copy (titles, meta descriptions, footer, About, calls to action) names exams as examples ("like UGC NET, Kerala SET and PSC") and never says economics only; a course's own subject belongs in its own title and text. Students buy and watch video courses; admins run everything else (courses, the video library, educator profiles, enrollments, payments).
 It is one Next.js 16 app (App Router, React 19, TS) with the frontend in `src/features` and the backend in `src/app/api` (Prisma 7 on SQLite).
 Auth is Auth.js v5 with Google only. Payments go through Razorpay and video through Bunny Stream.
 `README.md` covers setup and the architecture in prose. This file covers what you need to change code safely.
@@ -34,7 +34,7 @@ view/component → queries/ (TanStack hooks) → services/ (http) → src/api/ht
 
 Every feature in `src/features/<name>/` has the same shape:
 `index.ts` (public API), `types.ts`, `services/`, `queries/`, `components/`, `views/`, `lib/`, `hooks/`. Only the parts the feature needs exist.
-The features are auth, courses, library, enrollments, people, dashboard, home and tests (UGC NET mock tests).
+The features are auth, courses, library, enrollments, people, dashboard, home and tests (mock tests).
 
 ### Import boundaries (enforced by `npm run lint`; don't disable the rule, restructure instead)
 
