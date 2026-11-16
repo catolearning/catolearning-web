@@ -1,0 +1,313 @@
+.page {
+  background: var(--color-white);
+  color: var(--color-gray-700);
+  text-align: left;
+}
+
+.inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 16px 72px;
+}
+
+/* ---- Ways to reach us: cards rising over the band's bottom edge ---- */
+.channels {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 16px;
+  margin-top: -72px;
+  list-style: none;
+}
+
+.channel {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 22px;
+  border: 1px solid var(--color-gray-200);
+  border-radius: 24px;
+  background: var(--color-white);
+  box-shadow: 0 24px 48px -24px rgb(0 58 102 / 0.35);
+}
+
+.channelTile {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 16px;
+  border-radius: 14px;
+}
+
+.channelIcon {
+  width: 24px;
+  height: 24px;
+}
+
+.toneGreen {
+  background: var(--color-green-50);
+  color: var(--color-green-700);
+}
+
+.toneBlue {
+  background: var(--color-blue-50);
+  color: var(--color-blue-700);
+}
+
+.toneAmber {
+  background: var(--color-yellow-50);
+  color: var(--color-yellow-700);
+}
+
+.channelTitle {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-gray-500);
+}
+
+.channelValue {
+  margin-top: 4px;
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: 700;
+  color: var(--color-gray-900);
+  overflow-wrap: anywhere;
+}
+
+.channelNote {
+  flex: 1;
+  margin-top: 6px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-600);
+}
+
+.channelAction {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  margin-top: 18px;
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
+  background: var(--color-blue-600);
+  color: var(--color-white);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition: var(--transition);
+}
+
+.channelAction:hover {
+  background: var(--color-blue-700);
+}
+
+.actionIcon {
+  width: 16px;
+  height: 16px;
+  transition: transform 150ms var(--ease);
+}
+
+.channelAction:hover .actionIcon {
+  transform: translateX(2px);
+}
+
+/* ---- Before you write ---- */
+.section {
+  padding-top: 56px;
+}
+
+.kicker {
+  margin-bottom: 6px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-blue-700);
+}
+
+.sectionTitle {
+  margin-bottom: 20px;
+  font-size: var(--text-h2);
+  line-height: var(--leading-h2);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--color-gray-900);
+}
+
+.shortcuts {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+}
+
+.shortcut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 100%;
+  padding: 18px 20px;
+  border: 1px solid var(--color-gray-200);
+  border-radius: 18px;
+  background: var(--color-gray-50);
+  transition: var(--transition);
+}
+
+.shortcut:hover {
+  border-color: var(--color-blue-200);
+  background: var(--color-blue-50);
+}
+
+.shortcutLabel {
+  display: block;
+  font-weight: 700;
+  color: var(--color-gray-900);
+}
+
+.shortcutNote {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-600);
+}
+
+.shortcutArrow {
+  flex-shrink: 0;
+  color: var(--color-blue-700);
+  transition: transform 150ms var(--ease);
+}
+
+.shortcut:hover .shortcutArrow {
+  transform: translateX(3px);
+}
+
+/* ---- Follow us and the business details ---- */
+.lower {
+  display: grid;
+  gap: 16px;
+  margin-top: 40px;
+}
+
+.follow,
+.details {
+  padding: 24px 22px;
+  border: 1px solid var(--color-gray-200);
+  border-radius: 24px;
+}
+
+.follow {
+  background:
+    radial-gradient(circle at 100% 0%, rgb(255 255 255 / 0.14) 0, transparent 45%),
+    linear-gradient(135deg, var(--color-hero-wall-top), var(--color-hero-wall-deep));
+  border-color: transparent;
+  color: var(--color-white);
+}
+
+.cardTitle {
+  font-size: 1.375rem;
+  line-height: 1.3;
+  font-weight: 700;
+  color: inherit;
+}
+
+.details .cardTitle {
+  color: var(--color-gray-900);
+}
+
+.cardText {
+  margin-top: 6px;
+  color: rgb(255 255 255 / 0.92);
+}
+
+/* White logos on the blue card. */
+.social {
+  margin-top: 16px;
+  --color-primary: var(--color-yellow-300);
+}
+
+.follow :global(a) {
+  color: var(--color-white);
+}
+
+.facts {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.facts dt {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-gray-500);
+}
+
+.facts dd {
+  margin-top: 4px;
+  line-height: 1.6;
+  color: var(--color-gray-800);
+}
+
+.facts a {
+  color: var(--color-blue-600);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.address {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pin {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: var(--color-blue-700);
+}
+
+@media (min-width: 640px) {
+  .channel,
+  .follow,
+  .details {
+    padding: 28px;
+  }
+
+  .shortcuts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  .channels {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: -88px;
+  }
+
+  .channelsTwo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lower {
+    grid-template-columns: 2fr 3fr;
+    align-items: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actionIcon,
+  .shortcutArrow {
+    transition: none;
+  }
+
+  .channelAction:hover .actionIcon,
+  .shortcut:hover .shortcutArrow {
+    transform: none;
+  }
+}

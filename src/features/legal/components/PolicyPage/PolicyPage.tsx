@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { COMPANY } from '@/features/legal/lib/company';
 import { IconCheck, IconMail } from '@/shared/ui/icons';
 import cx from '@/shared/lib/cx';
+import PageHero from '@/features/legal/components/PageHero';
 import styles from './PolicyPage.module.css';
 
 export interface PolicySection {
@@ -47,15 +48,9 @@ export default function PolicyPage({ title, intro, summary, sections, path }: Po
 
   return (
     <article className={styles.page}>
-      <header className={styles.hero}>
-        <div className={styles.glow} aria-hidden="true" />
-        <div className={cx(styles.inner, styles.heroInner)}>
-          <p className={styles.eyebrow}>Legal</p>
-          <h1 className={styles.title}>{title}</h1>
-          <p className={styles.intro}>{intro}</p>
-          <p className={styles.updated}>Last updated {COMPANY.updated}</p>
-        </div>
-      </header>
+      <PageHero eyebrow="Legal" title={title} intro={intro}>
+        <p className={styles.updated}>Last updated {COMPANY.updated}</p>
+      </PageHero>
 
       <div className={cx(styles.inner, styles.layout)}>
         <aside className={styles.aside} aria-label="On this page">

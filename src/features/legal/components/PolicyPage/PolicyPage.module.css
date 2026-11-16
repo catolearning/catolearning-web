@@ -11,59 +11,6 @@
   padding: 0 16px;
 }
 
-/* ---- Heading band: About's wall blues; the navbar floats over its top ---- */
-.hero {
-  --nav: 66px;
-  position: relative;
-  overflow: hidden;
-  padding: calc(var(--nav) + 40px) 0 48px;
-  background: linear-gradient(135deg, var(--color-hero-wall-top) 0%, var(--color-hero-wall-deep) 100%);
-  color: var(--color-white);
-}
-
-.glow {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 85% 15%, rgb(255 255 255 / 0.16) 0, transparent 38%),
-    radial-gradient(circle at 10% 110%, rgb(253 230 138 / 0.18) 0, transparent 40%);
-  pointer-events: none;
-}
-
-.heroInner {
-  z-index: 1;
-}
-
-.eyebrow {
-  display: inline-block;
-  margin-bottom: 16px;
-  padding: 4px 12px;
-  border: 1px solid rgb(255 255 255 / 0.35);
-  border-radius: var(--radius-full);
-  background: rgb(255 255 255 / 0.1);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.title {
-  max-width: 18ch;
-  font-size: var(--text-display-sm);
-  line-height: var(--leading-display-sm);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-
-.intro {
-  max-width: 60ch;
-  margin-top: 16px;
-  font-size: var(--text-body-lg);
-  line-height: var(--leading-body-lg);
-  color: rgb(255 255 255 / 0.92);
-}
-
 .updated {
   display: inline-block;
   margin-top: 24px;
@@ -347,10 +294,6 @@
 }
 
 @media (min-width: 768px) {
-  .hero {
-    padding: calc(var(--nav) + 56px) 0 64px;
-  }
-
   .contact {
     flex-direction: row;
     align-items: center;
@@ -366,11 +309,6 @@
 }
 
 @media (min-width: 1024px) {
-  .title {
-    font-size: 44px;
-    line-height: 52px;
-  }
-
   .layout {
     grid-template-columns: 220px minmax(0, 1fr);
     gap: 48px;

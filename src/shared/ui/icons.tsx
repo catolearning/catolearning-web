@@ -143,6 +143,19 @@ export const IconMail = (props: IconProps) => (
   </Svg>
 );
 
+export const IconPhone = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5L16 14l4 1.5V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" />
+  </Svg>
+);
+
+export const IconMapPin = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" />
+    <circle cx="12" cy="9.5" r="2.5" />
+  </Svg>
+);
+
 export const IconFollowUp = (props: IconProps) => (
   <Svg {...props}>
     <path d="M4 6.5h1.5l2 9h10l2-6.5H7" />
