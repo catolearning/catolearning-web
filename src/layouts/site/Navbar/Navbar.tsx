@@ -28,6 +28,9 @@ const NAV_LINKS = [
 
 // Pages that get a plain white bar instead of the tinted home/course one.
 // The mock test pages have the course list's cyan wash, so they keep the tinted bar.
+// Pages that open with the blue heading band (AboutView, PolicyPage).
+const BLUE_BAND_PATHS = ['/about', '/terms', '/privacy', '/refund-policy'];
+
 const PLAIN_NAVBAR_PATHS = ['/my-enrollments', '/checkout', '/test-results'];
 
 const Navbar = () => {
@@ -35,9 +38,9 @@ const Navbar = () => {
   const router = useRouter();
   const { user, role, isReady, signOut } = useAuth();
   const { open: openSignIn } = useSignInModal();
-  // On the home page the bar floats, transparent, over the hero's video; on About, over its blue band.
-  const onAbout = pathname === '/about';
-  const overHero = pathname === '/' || onAbout;
+  // On the home page the bar floats, transparent, over the hero's video; on About and the policy pages, over their blue band.
+  const onBlue = BLUE_BAND_PATHS.includes(pathname);
+  const overHero = pathname === '/' || onBlue;
   const isPlainNavbarPage = PLAIN_NAVBAR_PATHS.some((path) => pathname.includes(path));
   const roleLink = role ? ROLE_LINKS[role] : null;
 
@@ -47,7 +50,7 @@ const Navbar = () => {
   };
 
   return (
-    <div className={cx(styles.navbar, isPlainNavbarPage && styles.plain, overHero && styles.overHero, onAbout && styles.onBlue)}>
+    <div className={cx(styles.navbar, isPlainNavbarPage && styles.plain, overHero && styles.overHero, onBlue && styles.onBlue)}>
       <Logo variant={overHero ? 'inverse' : 'light'} />
       {/* flex: 1 splits the remaining space evenly on either side of the
           links, so they center within the Logo/account gap rather than
