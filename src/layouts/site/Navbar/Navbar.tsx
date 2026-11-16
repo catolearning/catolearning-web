@@ -17,7 +17,7 @@ const ROLE_LINKS: Record<Role, { href: string; label: string }> = {
 };
 
 // Primary site nav on wide screens — "Courses" goes to the full catalog
-// page. Phones keep only About us here (Home is in the bottom tab bar too); Courses and Tests are in the bottom tab bar. Anchors into home page sections (e.g. '/#testimonials') work from
+// page. Phones keep only About us and Contact us here (MOBILE_LINKS; the rest are in the bottom tab bar); Courses and Tests are in the bottom tab bar. Anchors into home page sections (e.g. '/#testimonials') work from
 // any page since Link still navigates there first; Testimonials is left
 // out while there are none to show.
 const NAV_LINKS = [
@@ -25,6 +25,13 @@ const NAV_LINKS = [
   { href: '/course-list', label: 'Courses' },
   { href: '/mock-tests', label: 'Mock Tests' },
   { href: '/about', label: 'About us' },
+  { href: '/contact', label: 'Contact us' },
+];
+
+// Phones: only these sit in the top bar, centred (Home, Courses and Tests are in the bottom tab bar).
+const MOBILE_LINKS = [
+  { href: '/about', label: 'About us' },
+  { href: '/contact', label: 'Contact us' },
 ];
 
 // Pages that get a plain white bar instead of the tinted home/course one.
@@ -52,7 +59,7 @@ const Navbar = () => {
 
   return (
     <div className={cx(styles.navbar, isPlainNavbarPage && styles.plain, overHero && styles.overHero, onBlue && styles.onBlue)}>
-      <Logo variant={overHero ? 'inverse' : 'light'} />
+      <Logo variant={overHero ? 'inverse' : 'light'} className={styles.brand} />
       {/* flex: 1 splits the remaining space evenly on either side of the
           links, so they center within the Logo/account gap rather than
           needing (fragile) absolute positioning against the whole bar. */}
@@ -77,11 +84,15 @@ const Navbar = () => {
           </button>
         )}
       </div>
-      {/* For Phone Screens — the primary links live in the bottom tab bar instead; About us has no tab, so it stays here */}
+      {/* For Phone Screens — the primary links live in the bottom tab bar instead; About and Contact have no tab, so they sit here, centred */}
+      <nav className={styles.linksMobile} aria-label="More pages">
+        {MOBILE_LINKS.map((link) => (
+          <Link key={link.href} href={link.href} className={cx(styles.linkMobile, pathname === link.href && styles.current)} aria-current={pathname === link.href ? 'page' : undefined}>
+            {link.label}
+          </Link>
+        ))}
+      </nav>
       <div className={styles.accountMobile}>
-        <Link href="/about" className={cx(styles.aboutMobile, pathname === '/about' && styles.current)} aria-current={pathname === '/about' ? 'page' : undefined}>
-          About us
-        </Link>
         {!isReady ? (
           <span className={cx(styles.accountPending, styles.accountPendingMobile)} aria-hidden="true" />
         ) : user && role ? (

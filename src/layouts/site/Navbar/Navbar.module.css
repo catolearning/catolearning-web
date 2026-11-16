@@ -123,19 +123,48 @@
   min-height: 32px;
 }
 
-/* Phones: the one link up here (Courses and Tests are in the bottom tab bar). */
-.aboutMobile {
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
+/* Phones: About and Contact, centred between the logo and the account (the other pages are in the bottom tab bar). */
+.linksMobile {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* Phones: room between the logo, the links and the account. */
+@media (max-width: 767px) {
+  .navbar {
+    gap: 12px;
+  }
+}
+
+/* Narrow phones: a smaller wordmark, so About and Contact fit beside it without touching. */
+@media (max-width: 399px) {
+  .brand > span {
+    font-size: var(--text-xl);
+    line-height: var(--leading-xl);
+  }
+
+  .linksMobile {
+    gap: 10px;
+  }
+}
+
+
+.linkMobile {
+  font-size: 13px;
+  line-height: 18px;
   font-weight: 500;
+  white-space: nowrap;
   color: var(--color-gray-600);
 }
 
-.aboutMobile:hover {
+.linkMobile:hover {
   color: var(--color-primary);
 }
 
-.overHero .aboutMobile {
+.overHero .linkMobile {
   color: var(--color-white);
 }
 
@@ -155,7 +184,8 @@
     display: flex;
   }
 
-  .accountMobile {
+  .accountMobile,
+  .linksMobile {
     display: none;
   }
 }
