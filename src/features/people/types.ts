@@ -33,6 +33,25 @@ export interface College {
 
 export type CollegeInput = Pick<College, 'name' | 'place' | 'code' | 'isOpen'>;
 
+/** What adding students to a college did (`name` is the college's). */
+export interface CollegeStudentsAdded {
+  name: string;
+  /** Put in it from no college. */
+  added: number;
+  /** Moved from another college. */
+  moved: number;
+  /** New student accounts made from emails. */
+  created: number;
+  alreadyIn: number;
+  skipped: { email: string; reason: string }[];
+}
+
+/** Students to add: accounts picked from the list, and people by email. */
+export interface CollegeStudentsInput {
+  studentIds: string[];
+  people: { name: string; email: string }[];
+}
+
 /** What a join link shows before signing in. */
 export interface CollegeInvite {
   name: string;

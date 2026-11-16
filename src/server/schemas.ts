@@ -598,3 +598,14 @@ export const expenseInput = z.object({
   note: expenseFields.note.default(''),
 });
 export const expensePatch = z.object(expenseFields).partial();
+
+// An admin adding students to a college: accounts picked from the list, and/or people by email
+// (pasted from a spreadsheet); unknown emails become student accounts.
+export const collegeStudentsAdd = z.object({
+  studentIds: z.array(z.string().min(1)).max(2000).default([]),
+  people: z
+    .array(z.object({ name: z.string().trim().max(120).default(''), email: z.email().transform((e) => e.toLowerCase()) }))
+    .max(2000)
+    .default([]),
+});
+export const collegeStudentsRemove = z.object({ studentIds: z.array(z.string().min(1)).min(1).max(2000) });

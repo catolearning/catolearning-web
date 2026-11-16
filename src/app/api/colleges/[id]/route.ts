@@ -6,6 +6,11 @@ import { collegeInclude, toCollege } from '@/server/serializers';
 
 type Params = { id: string };
 
+export const GET = route<Params>(
+  async (_req, { params }) => toCollege(await prisma.college.findUniqueOrThrow({ where: { id: params.id }, include: collegeInclude })),
+  { roles: ['admin'] }
+);
+
 // Changing the code changes the join link: links already shared stop working.
 export const PATCH = route<Params>(
   async (req, { params }) => {

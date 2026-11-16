@@ -24,6 +24,8 @@ export const keys = {
   colleges: {
     all: ['colleges'] as const,
     list: ['colleges', 'list'] as const,
+    detail: (id: string) => ['colleges', 'detail', id] as const,
+    students: (id: string) => ['colleges', 'students', id] as const,
     /** What a join link shows (public). */
     invite: (code: string) => ['colleges', 'invite', code] as const,
     /** The signed-in student's own college. */

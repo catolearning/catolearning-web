@@ -3,6 +3,19 @@
   flex-direction: column;
 }
 
+.nameLink {
+  font-weight: 600;
+  color: var(--color-gray-900);
+  text-decoration: underline;
+  text-decoration-color: var(--color-gray-300);
+  text-underline-offset: 3px;
+}
+
+.nameLink:hover {
+  color: var(--color-blue-700);
+  text-decoration-color: currentColor;
+}
+
 .place {
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
@@ -23,14 +36,4 @@
   color: var(--color-blue-700);
   text-decoration: underline;
   text-underline-offset: 2px;
-}
-
-.none {
-  color: var(--color-gray-600);
-}
-
-.share {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
 }

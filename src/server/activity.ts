@@ -73,6 +73,8 @@ const VERBS: Record<string, string> = {
   remind: 'sent a reminder for',
   sync: 'synced',
   thumbnail: 'changed the thumbnail of',
+  'add-students': 'added students to',
+  'remove-students': 'removed students from',
   upload: 'uploaded',
 };
 
