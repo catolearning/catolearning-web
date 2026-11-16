@@ -17,10 +17,11 @@ const ROLE_LINKS: Record<Role, { href: string; label: string }> = {
 };
 
 // Primary site nav on wide screens — "Courses" goes to the full catalog
-// page. Phones keep only About us here; Courses and Tests are in the bottom tab bar. Anchors into home page sections (e.g. '/#testimonials') work from
+// page. Phones keep only About us here (Home is in the bottom tab bar too); Courses and Tests are in the bottom tab bar. Anchors into home page sections (e.g. '/#testimonials') work from
 // any page since Link still navigates there first; Testimonials is left
 // out while there are none to show.
 const NAV_LINKS = [
+  { href: '/', label: 'Home' },
   { href: '/course-list', label: 'Courses' },
   { href: '/mock-tests', label: 'Mock Tests' },
   { href: '/about', label: 'About us' },
