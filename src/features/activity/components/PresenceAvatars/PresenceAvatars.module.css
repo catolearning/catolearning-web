@@ -5,6 +5,8 @@
 .stack {
   display: flex;
   align-items: center;
+  /* Side by side, not overlapping, so each face and its dot shows whole. */
+  gap: 6px;
   padding: 2px 4px;
   border: 0;
   border-radius: var(--radius-full);
@@ -24,11 +26,6 @@
 .face {
   position: relative;
   display: inline-flex;
-}
-
-.face + .face,
-.face + .more {
-  margin-left: -8px;
 }
 
 .avatar {
@@ -52,7 +49,6 @@
 }
 
 .more {
-  margin-left: -8px;
   background: var(--color-gray-200);
   color: var(--color-gray-700);
 }
