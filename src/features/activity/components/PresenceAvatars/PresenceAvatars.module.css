@@ -146,3 +146,15 @@
 .stateEditing {
   color: var(--color-yellow-700);
 }
+
+.you {
+  font-weight: 400;
+  color: var(--color-gray-600);
+}
+
+.alone {
+  margin-top: 8px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-gray-600);
+}
