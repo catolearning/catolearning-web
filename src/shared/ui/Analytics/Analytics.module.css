@@ -1,41 +1,118 @@
 /* Fixed, so showing it never moves the page (CLS stays 0). Above the phone tab bar. */
 .banner {
   position: fixed;
-  left: 16px;
-  right: 16px;
+  left: 12px;
+  right: 12px;
   bottom: 72px;
   z-index: var(--z-dialog);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-width: 560px;
-  padding: 16px;
+  display: grid;
+  gap: 16px;
+  max-width: 440px;
+  padding: 18px;
+  overflow: hidden;
   border: 1px solid var(--color-gray-200);
-  border-radius: var(--radius-lg);
+  border-radius: 20px;
   background: var(--color-white);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+  box-shadow: 0 24px 48px -20px rgb(0 58 102 / 0.35), 0 2px 6px rgb(15 23 42 / 0.06);
+  animation: rise 360ms var(--ease) both;
+}
+
+/* A thin band of the site's hero blues along the top edge. */
+.banner::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--color-hero-wall-top), var(--color-hero-wall-deep));
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+.head {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--color-blue-50);
+  color: var(--color-blue-700);
+}
+
+.title {
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: 700;
+  color: var(--color-gray-900);
+}
+
+.text {
+  margin-top: 4px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-600);
+}
+
+.link {
+  font-weight: 600;
+  color: var(--color-blue-600);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* Both answers share one look, so neither is pushed. */
+.choice {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-full);
+  background: var(--color-white);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-gray-900);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.choice:hover {
+  border-color: var(--color-blue-600);
+  background: var(--color-blue-50);
+  color: var(--color-blue-700);
+}
+
+.choice:focus-visible {
+  outline: 2px solid var(--color-blue-600);
+  outline-offset: 2px;
 }
 
 @media (min-width: 768px) {
   .banner {
+    left: 24px;
     right: auto;
-    bottom: 16px;
+    bottom: 24px;
+    padding: 20px 22px;
   }
 }
 
-.text {
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  color: var(--color-gray-800);
-}
-
-.link {
-  color: var(--color-blue-600);
-  text-decoration: underline;
-}
-
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
+@media (prefers-reduced-motion: reduce) {
+  .banner {
+    animation: none;
+  }
 }
