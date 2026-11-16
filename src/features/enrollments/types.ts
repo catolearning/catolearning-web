@@ -9,6 +9,8 @@ export interface Enrollment {
   studentId: Id;
   courseId: Id;
   enrolledAt: ISODate;
+  /** When access ends (the course's validity at purchase, or set by an admin); null means never. */
+  expiresAt: ISODate | null;
   student: PersonSummary | null;
   course: CourseSummary | null;
   /** Status of the payment for this student + course, if any. */
@@ -25,7 +27,7 @@ export interface Enrollment {
 }
 
 /** An admin enrolling a student: a course or a test series, recorded as a paid payment of `amount` (0 = free). */
-export type EnrollmentInput = { studentId: Id; courseId?: Id; testSeriesId?: Id; amount: number; method: PaymentMethod };
+export type EnrollmentInput = { studentId: Id; courseId?: Id; testSeriesId?: Id; amount: number; method: PaymentMethod; expiresAt?: ISODate | null };
 
 export const PAYMENT_STATUSES = ['paid', 'pending', 'refunded', 'failed'] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];

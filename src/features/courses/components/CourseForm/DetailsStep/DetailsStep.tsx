@@ -10,6 +10,7 @@ import Select from '@/shared/ui/Select';
 import { slugify } from '@/shared/lib/slug';
 import type { Course } from '@/features/courses/types';
 import { courseStatus } from '@/features/courses/lib/courseStats';
+import { validityLabel } from '@/features/courses/lib/validity';
 import { useImageUpload } from '@/features/media';
 import type { Educator } from '@/features/people';
 import { THUMBNAIL_PICKS } from '../courseFormUtils';
@@ -32,6 +33,8 @@ export interface CourseDetails {
   thumbnail: string;
   price: string;
   discount: string;
+  /** Months of access from purchase; empty means no end date. */
+  validity: string;
   educatorId: string;
 }
 
@@ -42,6 +45,13 @@ interface DetailsStepProps {
   educators: Educator[];
   onCancel: () => void;
 }
+
+// Says what the validity field means for buyers, since an empty field is a choice too.
+const validityHint = (value: string) => {
+  const months = Number(value);
+  if (!value || !months) return 'Leave empty for no end date.';
+  return `Buyers can watch for ${validityLabel(months)} from the day they pay. Changing it later doesn’t change past buyers’ access.`;
+};
 
 // Step 1 of the course wizard: title, description, thumbnail, pricing and
 // educator. `values` / `onChange(field, value)` are owned by CourseForm.
@@ -135,6 +145,9 @@ export default function DetailsStep({ values, onChange, initialCourse, educators
           </FormField>
           <FormField label="Discount %">
             <Input type="number" min="0" max="100" {...field('discount')} />
+          </FormField>
+          <FormField label="Validity (months)" hint={validityHint(values.validity)}>
+            <Input type="number" min="1" max="120" step="1" placeholder="No end date" {...field('validity')} />
           </FormField>
           <FormField label="Educator">
             <Select {...field('educatorId')}>

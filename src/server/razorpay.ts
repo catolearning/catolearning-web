@@ -7,6 +7,7 @@ import type { PaymentMethod } from '@/features/enrollments/types';
 import { prisma } from './db';
 import { coursesGrantedBy, paymentGrantsSomething } from './bundles';
 import { syncReferralReward } from './coupons';
+import { grantCourses } from './validity';
 import { sendReceipt } from './messaging';
 
 function config() {
@@ -126,9 +127,8 @@ async function fulfilOrder(orderId: string, paymentId: string, payer?: ReturnTyp
     }
     // A bundle enrolls the student in each of its courses. A test series needs no row:
     // access to its tests follows the paid payment itself (mockTestAccess.ts).
-    for (const courseId of courseIds) {
-      await tx.enrollment.upsert({ where: { studentId_courseId: { studentId, courseId } }, create: { studentId, courseId }, update: {} });
-    }
+    // Each course runs for its validity from now; buying an ended course again renews it.
+    if (payment.status !== 'paid') await grantCourses(tx, studentId, courseIds, new Date());
     return { paymentId: payment.id };
   });
 }

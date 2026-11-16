@@ -3,7 +3,8 @@ import type { CouponPreview } from '@/features/marketing';
 import Image from 'next/image';
 import Link from 'next/link';
 import { discountedPrice } from '@/features/courses/lib/courseStats';
-import { formatDurationShort, formatPrice } from '@/shared/lib/format';
+import { validityLabel } from '@/features/courses/lib/validity';
+import { formatDate, formatDurationShort, formatPrice } from '@/shared/lib/format';
 import LessonEmbed from '@/shared/ui/LessonEmbed';
 import { IconCheck, IconLock, IconPlay } from '@/shared/ui/icons';
 import type { Course } from '@/features/courses/types';
@@ -14,6 +15,10 @@ interface PurchaseCardProps {
   /** Free-preview lesson playing in place of the thumbnail. */
   previewUrl: string | null;
   isEnrolled: boolean;
+  /** The student's end of access to this course, when it has one. */
+  accessUntil?: string | null;
+  /** When the student's earlier access ran out (buying again renews it). */
+  accessEnded?: string | null;
   onEnroll: () => void;
   /** Plays the course's first free preview; absent when it has none. */
   onPreview?: () => void;
@@ -30,7 +35,7 @@ interface PurchaseCardProps {
 // The buying side of a course's page: the thumbnail (or the free preview
 // playing), the price, one button that fits the student's situation, and
 // what the course honestly includes, all computed from the course itself.
-export default function PurchaseCard({ course, previewUrl, isEnrolled, onEnroll, onPreview, ref, ctaRef, coupon, couponField }: PurchaseCardProps) {
+export default function PurchaseCard({ course, previewUrl, isEnrolled, accessUntil, accessEnded, onEnroll, onPreview, ref, ctaRef, coupon, couponField }: PurchaseCardProps) {
   const price = coupon ? coupon.amount : discountedPrice(course);
   const percentOff = Math.round((1 - price / course.coursePrice) * 100);
   const lessons = course.courseContent.flatMap((m) => m.moduleContent.flatMap((s) => s.submoduleContent));
@@ -44,7 +49,8 @@ export default function PurchaseCard({ course, previewUrl, isEnrolled, onEnroll,
     previews > 0 && !course.isComingSoon && `${previews} free preview${previews === 1 ? '' : 's'} to try first`,
     documents > 0 && `${documents} PDF${documents === 1 ? '' : 's'} of notes and slides to read in the course`,
     ...(course.includedSeries ?? []).map((s) => `The ${s.title} (${s.testCount} mock test${s.testCount === 1 ? '' : 's'})`),
-    'Lifetime access',
+    // Only a real limit is stated; with none set the card says nothing about it.
+    course.validityMonths && `${validityLabel(course.validityMonths)} of access from the day you enroll`,
     'Watch on phone, tablet or laptop',
     'Picks up where you left off',
   ].filter(Boolean) as string[];
@@ -83,7 +89,7 @@ export default function PurchaseCard({ course, previewUrl, isEnrolled, onEnroll,
         {isEnrolled ? (
           <p className={styles.owned}>
             <IconCheck className={styles.ownedIcon} />
-            You own this course. Lifetime access.
+            {accessUntil ? `You own this course. Access until ${formatDate(accessUntil)}.` : 'You own this course.'}
           </p>
         ) : (
           <div className={styles.pricing}>
@@ -99,6 +105,7 @@ export default function PurchaseCard({ course, previewUrl, isEnrolled, onEnroll,
             )}
           </div>
         )}
+        {!isEnrolled && accessEnded && <p className={styles.ended}>Your access ended on {formatDate(accessEnded)}. Enroll again to keep learning.</p>}
         {!isEnrolled && !course.isComingSoon && couponField && <div className={styles.coupon}>{couponField}</div>}
 
         {course.isComingSoon ? (

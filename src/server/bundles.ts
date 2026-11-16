@@ -3,6 +3,7 @@ import { ApiError } from '@/api/errors';
 import { discountedPrice } from '@/features/courses/lib/courseStats';
 import { Prisma, type Bundle } from '@/generated/prisma/client';
 import { idList, prisma } from './db';
+import { activeEnrollment } from './validity';
 
 // Bundles sell several courses at one price. A bundle payment keeps the
 // courses it grants (Payment.bundleCourseIds), so access follows payments the
@@ -40,7 +41,7 @@ export function bundlePricing(price: number, courses: { id: string; coursePrice:
 }
 
 export const ownedCourses = async (studentId: string | null) =>
-  new Set(studentId ? (await prisma.enrollment.findMany({ where: { studentId }, select: { courseId: true } })).map((e) => e.courseId) : []);
+  new Set(studentId ? (await prisma.enrollment.findMany({ where: { studentId, ...activeEnrollment() }, select: { courseId: true } })).map((e) => e.courseId) : []);
 
 export async function priceBundle(bundle: Pick<Bundle, 'id' | 'price' | 'courseIds'>, studentId: string | null) {
   const courses = await bundleCourses(bundle);

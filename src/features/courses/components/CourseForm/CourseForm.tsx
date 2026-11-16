@@ -48,7 +48,7 @@ export default function CourseForm({
   const [details, setDetails] = useState<CourseDetails>(() => {
     // A slug that is just the title's is left empty (automatic); a hand-picked one shows. Older backups have no slug.
     const slug = initialCourse && initialCourse.slug !== slugify(initialCourse.courseTitle) ? initialCourse.slug : '';
-    if (initialDraft) return { ...initialDraft.details, slug: initialDraft.details.slug ?? slug };
+    if (initialDraft) return { ...initialDraft.details, slug: initialDraft.details.slug ?? slug, validity: initialDraft.details.validity ?? '' };
     return {
       title: initialCourse?.courseTitle ?? '',
       slug,
@@ -56,6 +56,7 @@ export default function CourseForm({
       thumbnail: initialCourse?.courseThumbnail ?? THUMBNAIL_PICKS[0],
       price: String(initialCourse?.coursePrice ?? 0),
       discount: String(initialCourse?.discount ?? 0),
+      validity: initialCourse?.validityMonths ? String(initialCourse.validityMonths) : '',
       educatorId: initialCourse?.educatorId ?? educators[0]?._id ?? '',
     };
   });

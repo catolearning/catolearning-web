@@ -103,6 +103,8 @@ const courseFields = z.object({
   courseThumbnail: imageSrc.refine(Boolean, 'Choose a thumbnail'),
   coursePrice: z.number().nonnegative(),
   discount: z.number().min(0).max(100),
+  // Months of access from the purchase; null means no end date.
+  validityMonths: z.number().int().min(1, 'Validity is at least 1 month').max(120, 'Validity is at most 120 months').nullable().default(null),
   isPublished: z.boolean(),
   isComingSoon: z.boolean().default(false),
   educatorId: z.string(),
@@ -314,6 +316,9 @@ const enrollmentFields = {
   testSeriesId: z.string().min(1).optional(),
   amount: z.number().min(0).max(1e7),
   method: z.enum(['card', 'upi', 'netbanking']),
+  // A course enrollment's end of access set by hand (null: no end date). Left out, a new
+  // enrollment follows the course's validity and an edit keeps the current end.
+  expiresAt: z.iso.datetime({ offset: true }).nullable().optional(),
 };
 export const enrollmentInput = z
   .object(enrollmentFields)

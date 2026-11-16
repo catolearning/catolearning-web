@@ -46,7 +46,7 @@ function CourseDetails({ course }: { course: Course }) {
   const router = useRouter();
   const { isSignedIn, role } = useAuth();
   const { open: openSignIn } = useSignInModal();
-  const { isEnrolledIn } = useMyEnrollments();
+  const { isEnrolledIn, enrollmentIn } = useMyEnrollments();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
   const purchaseRef = useRef<HTMLDivElement>(null);
@@ -56,6 +56,7 @@ function CourseDetails({ course }: { course: Course }) {
   // Enrollment only means anything for a signed-in student; a signed-out
   // visitor (or an admin previewing this page) was never enrolled.
   const isEnrolled = isEnrolledIn(course._id);
+  const expiresAt = enrollmentIn(course._id)?.expiresAt ?? null;
   // A code from the link (?coupon=, or a friend's referral link) is checked on arrival; a typed one on Apply.
   const couponState = useCouponFromLink(course._id, { enabled: course.isPublished && !isEnrolled });
   const { coupon } = couponState;
@@ -114,6 +115,8 @@ function CourseDetails({ course }: { course: Course }) {
             course={course}
             previewUrl={previewUrl}
             isEnrolled={isEnrolled}
+            accessUntil={isEnrolled ? expiresAt : null}
+            accessEnded={isEnrolled ? null : expiresAt}
             onEnroll={handleEnroll}
             onPreview={firstPreview ? () => playPreview(firstPreview.lessonUrl) : undefined}
             coupon={coupon}

@@ -2,6 +2,7 @@ import 'server-only';
 import type { PaymentStatus, Prisma } from '@/generated/prisma/client';
 import { coursesGrantedBy } from './bundles';
 import { syncReferralReward } from './coupons';
+import { grantCourses } from './validity';
 
 // Course access follows the admin's payment records: a payment marked paid
 // enrolls the student, one marked refunded takes the course away again
@@ -15,6 +16,7 @@ export async function syncAccessForPayment(
     bundleCourseIds?: Prisma.JsonValue | null;
     couponId: string | null;
     status: PaymentStatus;
+    createdAt: Date;
   }
 ) {
   // A referred sale marked paid (or refunded) by an admin rewards the referrer the same way checkout does.
@@ -23,7 +25,8 @@ export async function syncAccessForPayment(
   const courseIds = coursesGrantedBy(payment);
   if (!studentId || !courseIds.length) return;
   if (status === 'paid') {
-    for (const courseId of courseIds) await tx.enrollment.upsert({ where: { studentId_courseId: { studentId, courseId } }, create: { studentId, courseId }, update: {} });
+    // Access runs for each course's validity from the payment's date.
+    await grantCourses(tx, studentId, courseIds, payment.createdAt);
   } else if (status === 'refunded') {
     // A course stays if another paid payment covers it: its own, or another bundle that includes it.
     const otherPaid = await tx.payment.findMany({ where: { studentId, status: 'paid', id: { not: payment.id } }, select: { courseId: true, bundleCourseIds: true } });

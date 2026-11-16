@@ -2,6 +2,7 @@ import 'server-only';
 import { COURSE_PAGES, isContentAdmin } from './permissions';
 import { cleanPermissions } from '@/shared/permissions';
 import { coursesGrantedBy } from './bundles';
+import { activeEnrollment } from './validity';
 import { ApiError } from '@/api/errors';
 import { assets } from '@/assets/assets';
 import type { Bundle, Course, Lesson, Module } from '@/features/courses/types';
@@ -89,6 +90,7 @@ export const toCourse = (row: CourseRow, canWatch: boolean): Course => ({
   courseThumbnail: row.courseThumbnail,
   coursePrice: row.coursePrice,
   discount: row.discount,
+  validityMonths: row.validityMonths,
   isPublished: row.isPublished,
   isComingSoon: row.isComingSoon,
   educatorId: row.educatorId,
@@ -105,7 +107,8 @@ export async function watchableCourseIds(caller: Caller | null, courses: { id: s
   // Watching every lesson (videos and PDFs) without buying: full admins and course staff only.
   if (isContentAdmin(caller, COURSE_PAGES)) return new Set(courses.map((c) => c.id));
   const enrolled = await prisma.enrollment.findMany({
-    where: { studentId: caller.id, courseId: { in: courses.map((c) => c.id) } },
+    // An enrollment whose validity has ended opens nothing until it's renewed.
+    where: { studentId: caller.id, courseId: { in: courses.map((c) => c.id) }, ...activeEnrollment() },
     select: { courseId: true },
   });
   return new Set(enrolled.map((e) => e.courseId));
@@ -197,6 +200,7 @@ export async function toEnrollments(rows: EnrollmentRow[]): Promise<Enrollment[]
     studentId: row.studentId,
     courseId: row.courseId,
     enrolledAt: row.enrolledAt.toISOString(),
+    expiresAt: row.expiresAt?.toISOString() ?? null,
     student: person(row.student),
     course: courseSummary(row.course),
     paymentStatus: statusOf.get(`${row.studentId}:${row.courseId}`) ?? null,
@@ -214,6 +218,7 @@ export const toSeriesEnrollment = (row: Prisma.PaymentGetPayload<{ include: type
   studentId: row.studentId ?? '',
   courseId: '',
   enrolledAt: row.createdAt.toISOString(),
+  expiresAt: null,
   student: person(row.student),
   course: null,
   paymentStatus: row.status as PaymentStatus,

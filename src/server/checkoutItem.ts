@@ -5,6 +5,7 @@ import { seriesPrice } from '@/features/tests/lib/series';
 import { buyableBundle, priceBundle } from './bundles';
 import { courseItem, type PricedItem } from './coupons';
 import { prisma } from './db';
+import { activeEnrollment } from './validity';
 import { ownedLiveSeriesIds, ownedSeriesIds } from './mockTestAccess';
 
 // What can be bought: a course, a bundle, a test series or a live test series. Checkout and
@@ -56,7 +57,7 @@ export async function pricedProduct(input: ProductInput, studentId: string | nul
 
   const course = await prisma.course.findUnique({ where: { id: input.courseId, isPublished: true } });
   if (!course) throw new ApiError(404, 'course not found');
-  if (forCheckout && studentId && (await prisma.enrollment.findUnique({ where: { studentId_courseId: { studentId, courseId: course.id } } }))) {
+  if (forCheckout && studentId && (await prisma.enrollment.findFirst({ where: { studentId, courseId: course.id, ...activeEnrollment() } }))) {
     throw new ApiError(409, 'Already enrolled');
   }
   return { item: courseItem(course), title: course.courseTitle, grants: { ...NONE, courseId: course.id } };

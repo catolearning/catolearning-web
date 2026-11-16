@@ -4,6 +4,7 @@ import { idList, prisma } from '@/server/db';
 import { route, searchParams } from '@/server/guard';
 import { channelStatus } from '@/server/messaging';
 import { testsOwnedBy } from '@/server/mockTestAccess';
+import { activeEnrollment } from '@/server/validity';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -21,7 +22,7 @@ export const GET = route(
       },
       orderBy: { createdAt: 'desc' },
       include: {
-        student: { select: { id: true, name: true, email: true, phone: true, marketingOptIn: true, enrollments: { select: { courseId: true } } } },
+        student: { select: { id: true, name: true, email: true, phone: true, marketingOptIn: true, enrollments: { where: activeEnrollment(), select: { courseId: true } } } },
         course: { select: { id: true, courseTitle: true, slug: true } },
         bundle: { select: { id: true, title: true, slug: true, courseIds: true } },
         testSeries: { select: { id: true, title: true, slug: true } },

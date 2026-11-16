@@ -7,6 +7,7 @@ import { prisma } from './db';
 import { seriesContentOf } from './serializers';
 import { liveSeriesTests } from './liveTests';
 import { publishedSeries, seriesCourseIds } from './testSeries';
+import { activeEnrollment } from './validity';
 
 // Who may start a mock test. Nothing is stored for it: access is worked out from published
 // series, payments and enrollments, so refunds and course changes apply at once.
@@ -21,7 +22,7 @@ export async function ownedSeriesIds(studentId: string, series: Pick<TestSeries,
   const courseIds = [...new Set(series.flatMap(seriesCourseIds))];
   const [paid, enrolled] = await Promise.all([
     prisma.payment.findMany({ where: { studentId, status: 'paid', testSeriesId: { in: series.map((s) => s.id) } }, select: { testSeriesId: true } }),
-    courseIds.length ? prisma.enrollment.findMany({ where: { studentId, courseId: { in: courseIds } }, select: { courseId: true } }) : [],
+    courseIds.length ? prisma.enrollment.findMany({ where: { studentId, courseId: { in: courseIds }, ...activeEnrollment() }, select: { courseId: true } }) : [],
   ]);
   const courses = new Set(enrolled.map((e) => e.courseId));
   const owned = new Set(paid.map((p) => p.testSeriesId!));
@@ -40,7 +41,7 @@ export async function ownedLiveSeriesIds(studentId: string, series: Pick<LiveSer
   const courseIds = [...new Set(series.flatMap(seriesCourseIds))];
   const [paid, enrolled] = await Promise.all([
     prisma.payment.findMany({ where: { studentId, status: 'paid', liveSeriesId: { in: series.map((s) => s.id) } }, select: { liveSeriesId: true } }),
-    courseIds.length ? prisma.enrollment.findMany({ where: { studentId, courseId: { in: courseIds } }, select: { courseId: true } }) : [],
+    courseIds.length ? prisma.enrollment.findMany({ where: { studentId, courseId: { in: courseIds }, ...activeEnrollment() }, select: { courseId: true } }) : [],
   ]);
   const courses = new Set(enrolled.map((e) => e.courseId));
   const owned = new Set([...free, ...paid.map((p) => p.liveSeriesId!)]);

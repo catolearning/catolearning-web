@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useAuth } from '@/features/auth';
-import { useCourses } from '@/features/courses';
+import { hasEnded, useCourses } from '@/features/courses';
 import { useMyEnrollments } from '@/features/enrollments/queries/enrollments';
 import { useMyProgress } from '@/features/enrollments/queries/progress';
 import { pickContinue } from '@/features/enrollments/lib/continueLearning';
@@ -31,7 +31,7 @@ export default function ContinueLearning({ className }: { className?: string }) 
   const progressQuery = useMyProgress();
   if (role !== 'student' || !enrollmentsQuery.data || !coursesQuery.data || !progressQuery.data) return null;
 
-  const enrolled = new Set(enrollmentsQuery.data.map((e) => e.courseId));
+  const enrolled = new Set(enrollmentsQuery.data.filter((e) => !hasEnded(e.expiresAt)).map((e) => e.courseId));
   const pick = pickContinue(
     coursesQuery.data.filter((c) => enrolled.has(c._id)),
     progressQuery.data

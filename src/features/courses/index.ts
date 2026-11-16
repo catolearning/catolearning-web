@@ -9,3 +9,4 @@ export { default as BundleCard } from './components/BundleCard';
 export { useBundle, useBundles } from './queries/bundles';
 export { default as BuyBar } from './components/BuyBar';
 export { plainText, teaserOf } from './lib/courseText';
+export { hasEnded, validityLabel } from './lib/validity';

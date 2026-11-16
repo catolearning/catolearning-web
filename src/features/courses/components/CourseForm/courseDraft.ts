@@ -19,6 +19,8 @@ export function draftToInput({ details, modules }: CourseDraft, saveAs: SaveAs):
     courseThumbnail: details.thumbnail,
     coursePrice: Number(details.price) || 0,
     discount: Number(details.discount) || 0,
+    // Empty (or older drafts without the field) means no end date.
+    validityMonths: Number(details.validity) || null,
     isPublished: saveAs === 'publish',
     isComingSoon: saveAs === 'coming-soon',
     educatorId: details.educatorId,

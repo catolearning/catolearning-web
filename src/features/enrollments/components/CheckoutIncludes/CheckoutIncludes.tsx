@@ -1,4 +1,4 @@
-import { calculateCourseDuration, calculateNoOfLessons, type Course } from '@/features/courses';
+import { calculateCourseDuration, calculateNoOfLessons, validityLabel, type Course } from '@/features/courses';
 import styles from './CheckoutIncludes.module.css';
 
 // What the buyer gets, from the course's own numbers, so it can't drift from the syllabus.
@@ -9,6 +9,8 @@ export default function CheckoutIncludes({ course }: { course: Course }) {
     `${calculateCourseDuration(course)} of content`,
     ...(course.educator ? [`Taught by ${course.educator.name}`] : []),
     'Instant access as soon as your payment goes through',
+    // Stated before paying whenever the course has a limit.
+    ...(course.validityMonths ? [`Access for ${validityLabel(course.validityMonths)} from the day you pay`] : []),
     'Watch on your phone, tablet or computer',
     'Your progress is saved, so you can pick up where you left off',
   ];

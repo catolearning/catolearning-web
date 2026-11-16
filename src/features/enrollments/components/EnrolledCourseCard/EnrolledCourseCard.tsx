@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import type { Course } from '@/features/courses';
-import { formatDurationShort } from '@/shared/lib/format';
+import { hasEnded, type Course } from '@/features/courses';
+import { formatDate, formatDurationShort } from '@/shared/lib/format';
 import { IconPlay } from '@/shared/ui/icons';
 import cx from '@/shared/lib/cx';
 import styles from './EnrolledCourseCard.module.css';
@@ -17,15 +17,20 @@ interface EnrolledCourseCardProps {
   status: CourseStatus;
   doneCount: number;
   lessonCount: number;
+  /** When the student's access ends (null: never). */
+  expiresAt: string | null;
 }
 
 // One of the student's courses: where they are in it and the one thing to
 // do next. The thumbnail and main button open the player (which resumes the
 // last lesson); "Course details" opens the course's page.
-export default function EnrolledCourseCard({ course, status, doneCount, lessonCount }: EnrolledCourseCardProps) {
+// Once the course's validity has run out, the card says so and leads to the course page to renew.
+export default function EnrolledCourseCard({ course, status, doneCount, lessonCount, expiresAt }: EnrolledCourseCardProps) {
   const percent = lessonCount ? Math.round((doneCount / lessonCount) * 100) : 0;
   const minutes = course.courseContent.flatMap((m) => m.moduleContent.flatMap((s) => s.submoduleContent)).reduce((t, l) => t + l.lessonDuration, 0);
-  const playerHref = `/player/${course._id}`;
+  const ended = hasEnded(expiresAt);
+  const coursePage = `/course/${course.slug}`;
+  const playerHref = ended ? coursePage : `/player/${course._id}`;
 
   return (
     <article className={styles.card}>
@@ -37,12 +42,13 @@ export default function EnrolledCourseCard({ course, status, doneCount, lessonCo
       </Link>
 
       <div className={styles.body}>
-        <p className={cx(styles.status, STATUS_CLASS[status])}>{STATUS_LABEL[status]}</p>
+        <p className={cx(styles.status, ended ? styles.statusNew : STATUS_CLASS[status])}>{ended ? 'Access ended' : STATUS_LABEL[status]}</p>
         <h3 className={styles.title}>{course.courseTitle}</h3>
         <p className={styles.meta}>
           {course.educator?.name}
           {course.educator && ' · '}
           {formatDurationShort(minutes)}
+          {expiresAt && (ended ? ` · Ended ${formatDate(expiresAt)}` : ` · Access until ${formatDate(expiresAt)}`)}
         </p>
 
         <div className={styles.progress}>
@@ -56,11 +62,11 @@ export default function EnrolledCourseCard({ course, status, doneCount, lessonCo
 
         <div className={styles.actions}>
           <Link href={playerHref} className={styles.primary}>
-            <IconPlay className={styles.actionIcon} />
-            {ACTION[status]}
+            {!ended && <IconPlay className={styles.actionIcon} />}
+            {ended ? 'Renew access' : ACTION[status]}
             <span className="sr-only">: {course.courseTitle}</span>
           </Link>
-          <Link href={`/course/${course.slug}`} className={styles.secondary}>
+          <Link href={coursePage} className={styles.secondary}>
             Course details
             <span className="sr-only"> for {course.courseTitle}</span>
           </Link>

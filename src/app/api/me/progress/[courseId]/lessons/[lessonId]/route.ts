@@ -1,12 +1,13 @@
 import { ApiError } from '@/api/errors';
 import { idList, prisma } from '@/server/db';
 import { route } from '@/server/guard';
+import { activeEnrollment } from '@/server/validity';
 
 type Params = { courseId: string; lessonId: string };
 
 async function requireEnrollment(studentId: string, courseId: string) {
-  if (!(await prisma.enrollment.findUnique({ where: { studentId_courseId: { studentId, courseId } } }))) {
-    throw new ApiError(403, 'Not enrolled in this course');
+  if (!(await prisma.enrollment.findFirst({ where: { studentId, courseId, ...activeEnrollment() } }))) {
+    throw new ApiError(403, 'Your access to this course has ended or you are not enrolled');
   }
 }
 

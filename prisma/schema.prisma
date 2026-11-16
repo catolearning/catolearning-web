@@ -166,6 +166,9 @@ model Course {
   isPublished       Boolean  @default(false)
   /// Listed on the storefront ahead of launch, but not buyable or playable. Never true alongside isPublished.
   isComingSoon      Boolean  @default(false)
+  /// How long a purchase gives access, in months from the payment; null means no end date.
+  /// Each enrollment keeps its own end (Enrollment.expiresAt), so changing this never touches past buyers.
+  validityMonths    Int?
   /// Module[] tree (see features/courses/types.ts). Bunny lessons keep only
   /// videoMeta; their lessonUrl is built per request.
   courseContent     Json     @default("[]")
@@ -199,6 +202,9 @@ model CourseRating {
 model Enrollment {
   id         String   @id @default(cuid())
   enrolledAt DateTime @default(now())
+  /// When access ends (from the course's validity at purchase); null means never. An ended
+  /// enrollment stays as a record but opens nothing until it's renewed (src/server/validity.ts).
+  expiresAt  DateTime?
 
   studentId String
   student   User   @relation(fields: [studentId], references: [id], onDelete: Cascade)

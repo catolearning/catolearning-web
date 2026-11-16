@@ -58,9 +58,11 @@
   box-shadow: none;
 }
 
+/* Price and discount, then validity and educator: two to a row leaves room for the validity hint. */
 @media (min-width: 640px) {
   .pricing {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
   }
 }
 

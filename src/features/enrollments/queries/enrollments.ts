@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import * as enrollmentsService from '@/features/enrollments/services/enrollments';
 import type { EnrollmentInput, PaymentMethod } from '@/features/enrollments/types';
 import { useAuth } from '@/features/auth';
+import { hasEnded } from '@/features/courses';
 import type { ProductRef } from '@/features/marketing';
 import { keys } from '@/shared/query/keys';
 import { useApiMutation } from '@/shared/query/useApiMutation';
@@ -31,8 +32,13 @@ export function useMyEnrollments() {
     queryFn: enrollmentsService.listMyEnrollments,
     enabled: role === 'student',
   });
-  const courseIds = new Set(query.data?.map((e) => e.courseId));
-  return { ...query, isEnrolledIn: (courseId: string) => courseIds.has(courseId) };
+  // An enrollment whose validity has ended doesn't count: the course is locked until it's bought again.
+  const byCourse = new Map(query.data?.map((e) => [e.courseId, e]));
+  const isEnrolledIn = (courseId: string) => {
+    const e = byCourse.get(courseId);
+    return Boolean(e && !hasEnded(e.expiresAt));
+  };
+  return { ...query, isEnrolledIn, enrollmentIn: (courseId: string) => byCourse.get(courseId) ?? null };
 }
 
 // Buying changes bundle prices too (owned courses come off), coupon uses, and which tests

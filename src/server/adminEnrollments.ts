@@ -6,6 +6,7 @@ import { seriesPrice } from '@/features/tests/lib/series';
 import { syncAccessForPayment } from './access';
 import { prisma } from './db';
 import { ownedSeriesIds } from './mockTestAccess';
+import { activeEnrollment } from './validity';
 import { enrollmentInclude, seriesEnrollmentInclude, toEnrollment, toEnrollments, toSeriesEnrollment } from './serializers';
 
 // Admins enroll students in courses and test series from one list. Each one is recorded as a
@@ -16,7 +17,7 @@ import { enrollmentInclude, seriesEnrollmentInclude, toEnrollment, toEnrollments
 const SERIES_PREFIX = 'series_';
 export const seriesPaymentId = (id: string) => (id.startsWith(SERIES_PREFIX) ? id.slice(SERIES_PREFIX.length) : null);
 
-type Input = { studentId: string; courseId?: string; testSeriesId?: string; amount: number; method: PaymentMethod };
+type Input = { studentId: string; courseId?: string; testSeriesId?: string; amount: number; method: PaymentMethod; expiresAt?: string | null };
 
 /** Course enrollments and paid test series, oldest first. */
 export async function listEnrollments() {
@@ -34,6 +35,7 @@ export async function createEnrollment(input: Input) {
   if (input.testSeriesId) {
     const series = await prisma.testSeries.findUnique({ where: { id: input.testSeriesId } });
     if (!series) throw new ApiError(400, 'That test series no longer exists');
+    if (input.expiresAt) throw new ApiError(400, 'A test series place has no end date');
     if ((await ownedSeriesIds(studentId, [series])).size) throw new ApiError(409, 'This student already has this test series');
     const payment = await prisma.payment.create({
       data: { studentId, testSeriesId: series.id, amount, method, status: 'paid', listPrice: seriesPrice(series) },
@@ -44,10 +46,14 @@ export async function createEnrollment(input: Input) {
 
   const course = await prisma.course.findUnique({ where: { id: input.courseId } });
   if (!course) throw new ApiError(400, 'That course no longer exists');
-  if (await prisma.enrollment.findUnique({ where: { studentId_courseId: { studentId, courseId: course.id } } })) throw new ApiError(409, 'This student is already enrolled');
+  // An ended enrollment can be renewed this way; an active one can't be added twice.
+  if (await prisma.enrollment.findFirst({ where: { studentId, courseId: course.id, ...activeEnrollment() } })) throw new ApiError(409, 'This student is already enrolled');
   await prisma.$transaction(async (tx) => {
     const payment = await tx.payment.create({ data: { studentId, courseId: course.id, amount, method, status: 'paid', listPrice: discountedPrice(course) } });
     await syncAccessForPayment(tx, payment);
+    if (input.expiresAt !== undefined) {
+      await tx.enrollment.update({ where: { studentId_courseId: { studentId, courseId: course.id } }, data: { expiresAt: input.expiresAt && new Date(input.expiresAt) } });
+    }
   });
   return toEnrollment(await prisma.enrollment.findUniqueOrThrow({ where: { studentId_courseId: { studentId, courseId: course.id } }, include: enrollmentInclude }));
 }
@@ -60,6 +66,7 @@ export async function updateEnrollment(id: string, input: Partial<Input>) {
   const paymentId = seriesPaymentId(id);
   if (paymentId) {
     if (input.courseId) throw new ApiError(400, 'Remove this test series and enroll the student in the course instead');
+    if (input.expiresAt) throw new ApiError(400, 'A test series place has no end date');
     const payment = await prisma.payment.update({
       where: { id: paymentId },
       data: { studentId: input.studentId, testSeriesId: input.testSeriesId, amount: input.amount, method: input.method },
@@ -74,7 +81,9 @@ export async function updateEnrollment(id: string, input: Partial<Input>) {
   const courseId = input.courseId ?? current.courseId;
   const linked = await directPayment(current.studentId, current.courseId);
   await prisma.$transaction(async (tx) => {
-    await tx.enrollment.update({ where: { id }, data: { studentId, courseId } });
+    // An admin can extend or end access by hand (undefined leaves it as it is).
+    const expiresAt = input.expiresAt === undefined ? undefined : input.expiresAt && new Date(input.expiresAt);
+    await tx.enrollment.update({ where: { id }, data: { studentId, courseId, expiresAt } });
     // The payment moves with the enrollment and takes the edited amount and method; one added by
     // hand before payments were recorded gets its payment now.
     if (linked) await tx.payment.update({ where: { id: linked.id }, data: { studentId, courseId, amount: input.amount, method: input.method } });

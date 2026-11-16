@@ -8,6 +8,7 @@ import { ownedLiveSeriesIds, ownedSeriesIds } from './mockTestAccess';
 import { emailReady, sendEmail, sendEmails, type Email } from './email';
 import { renderEmail, siteUrl, templateFor } from './emailTemplates';
 import { sendWhatsApp, whatsappReady } from './whatsapp';
+import { activeEnrollment } from './validity';
 
 // Messages to students. Receipts go to every buyer (they're part of the sale).
 // Everything else, the unfinished-checkout reminder and course announcements,
@@ -66,7 +67,7 @@ async function productOf(payment: ProductRef & { bundleCourseIds?: Prisma.JsonVa
 async function hasAll(studentId: string, product: Product) {
   if (product.series) return (await ownedSeriesIds(studentId, [product.series])).size > 0;
   if (product.liveSeries) return (await ownedLiveSeriesIds(studentId, [product.liveSeries])).size > 0;
-  return (await prisma.enrollment.count({ where: { studentId, courseId: { in: product.courseIds } } })) === product.courseIds.length;
+  return (await prisma.enrollment.count({ where: { studentId, courseId: { in: product.courseIds }, ...activeEnrollment() } })) === product.courseIds.length;
 }
 const isTest = (product: Product) => Boolean(product.series || product.liveSeries);
 
@@ -274,7 +275,7 @@ export async function announceCourse({ courseId, couponCode, email, whatsapp }: 
   if (recent || announcing.has(courseId)) throw new ApiError(409, 'This course was announced a few minutes ago');
 
   const students = await prisma.user.findMany({
-    where: { role: 'student', marketingOptIn: true, enrollments: { none: { courseId } } },
+    where: { role: 'student', marketingOptIn: true, enrollments: { none: { courseId, ...activeEnrollment() } } },
     select: { id: true, name: true, email: true, phone: true },
   });
   if (!students.length) throw new ApiError(400, 'No opted-in students without this course yet');

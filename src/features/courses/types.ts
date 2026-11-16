@@ -57,6 +57,8 @@ export interface Course {
   coursePrice: number;
   /** Percentage off coursePrice. */
   discount: number;
+  /** Months of access a purchase gives; null means no end date. */
+  validityMonths: number | null;
   isPublished: boolean;
   /** Listed ahead of launch: visible, but not buyable and with no previews. Never true alongside isPublished. */
   isComingSoon: boolean;
@@ -79,6 +81,7 @@ export type CourseInput = Pick<
   | 'courseThumbnail'
   | 'coursePrice'
   | 'discount'
+  | 'validityMonths'
   | 'isPublished'
   | 'isComingSoon'
   | 'educatorId'

@@ -210,6 +210,13 @@
 }
 
 /* In place of the price for a student who already has the course. */
+.ended {
+  margin-top: 8px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-700);
+}
+
 .owned {
   display: flex;
   align-items: center;

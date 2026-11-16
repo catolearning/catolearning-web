@@ -1,7 +1,7 @@
 'use client';
 
 import { useAuth } from '@/features/auth';
-import { useCourses } from '@/features/courses';
+import { hasEnded, useCourses } from '@/features/courses';
 import { pickContinue } from '@/features/enrollments/lib/continueLearning';
 import { useMyEnrollments } from '@/features/enrollments/queries/enrollments';
 import { useMyProgress } from '@/features/enrollments/queries/progress';
@@ -16,7 +16,7 @@ export function useContinueLesson(): { href: string; courseTitle: string } | nul
   const coursesQuery = useCourses();
   const progressQuery = useMyProgress();
   if (role !== 'student' || !enrollmentsQuery.data || !coursesQuery.data || !progressQuery.data) return null;
-  const enrolled = new Set(enrollmentsQuery.data.map((e) => e.courseId));
+  const enrolled = new Set(enrollmentsQuery.data.filter((e) => !hasEnded(e.expiresAt)).map((e) => e.courseId));
   const pick = pickContinue(
     coursesQuery.data.filter((c) => enrolled.has(c._id)),
     progressQuery.data,

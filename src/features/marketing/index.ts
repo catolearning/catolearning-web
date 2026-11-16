@@ -6,3 +6,4 @@ export { default as ReferralCard } from './components/ReferralCard';
 export { useCouponFromLink } from './hooks/useCouponFromLink';
 export { default as UpdatesOptIn } from './components/UpdatesOptIn';
 export { default as CampaignVisitTracker } from './components/CampaignVisitTracker';
+export { fromDay, toDay } from './lib/days';

@@ -69,6 +69,7 @@ function MyEnrollments() {
     <QueryState queries={[enrollmentsQuery, coursesQuery, progressQuery, myTestsQuery]}>
       {(enrollments, courses, progress, myTests) => {
         const enrolledIds = new Set(enrollments.map((e) => e.courseId));
+        const expiresOf = new Map(enrollments.map((e) => [e.courseId, e.expiresAt]));
         const rows = rowsFor(
           courses.filter((c) => enrolledIds.has(c._id)),
           progress
@@ -132,7 +133,7 @@ function MyEnrollments() {
                   </div>
                   <div className={styles.grid}>
                     {shown.map((row) => (
-                      <EnrolledCourseCard key={row.course._id} {...row} />
+                      <EnrolledCourseCard key={row.course._id} {...row} expiresAt={expiresOf.get(row.course._id) ?? null} />
                     ))}
                   </div>
                 </section>
