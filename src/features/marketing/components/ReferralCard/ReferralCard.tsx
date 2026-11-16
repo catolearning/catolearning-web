@@ -18,7 +18,7 @@ export default function ReferralCard({ className }: { className?: string }) {
     url.search = new URLSearchParams({ ref: referral.code, coupon: referral.code, utm_source: 'referral', utm_medium: 'student' }).toString();
     return url.toString();
   };
-  const message = () => `I'm preparing on CatoLearning. Use my code ${referral.code} for ${referral.friendDiscount}% off your first course: ${link()}`;
+  const message = () => `I'm preparing on catolearning. Use my code ${referral.code} for ${referral.friendDiscount}% off your first course: ${link()}`;
 
   const copy = async () => {
     try {

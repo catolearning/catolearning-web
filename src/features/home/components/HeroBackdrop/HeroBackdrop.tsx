@@ -21,7 +21,7 @@ const STILL = '(prefers-reduced-motion: reduce)';
 // re-record them when those pages change.
 const SCREENS = [
   { title: 'Shony Dominic, live', video: '/assets/hero-shony-hd.mp4', poster: '/assets/hero-shony-hd-poster.webp', alt: 'Shony Dominic teaching a hall of students' },
-  { title: 'Find your course', ...clip('find'), alt: 'Browsing the course list on CatoLearning' },
+  { title: 'Find your course', ...clip('find'), alt: 'Browsing the course list on catolearning' },
   { title: 'Look inside, then enroll', ...clip('enroll'), alt: 'Opening a course page and enrolling' },
   { title: 'Learn at your pace', ...clip('learn'), alt: 'Watching the Finance Commission lesson in the course player' },
   { title: 'Practice mock tests', ...clip('practise'), alt: 'Opening a test series and answering questions on the exam screen' },

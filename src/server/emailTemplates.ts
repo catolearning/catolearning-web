@@ -9,7 +9,7 @@ import type { Email } from './email';
 // layout they all share. Admins reword them on the Email Templates page (MessageTemplate rows);
 // the details boxes (order summary, start time) and links stay in code, so a typo can't break them.
 
-const BRAND = 'CatoLearning';
+const BRAND = 'catolearning';
 export const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
 
 interface KindInfo {
@@ -67,10 +67,10 @@ export const TEMPLATE_KINDS: Record<TemplateKind, KindInfo> = {
       { key: 'offer', label: 'Coupon sentence (empty without a coupon)', sample: 'Use code SET500 at checkout for a discount.' },
     ],
     defaults: {
-      subject: '{{course}} {{status}} on CatoLearning',
+      subject: '{{course}} {{status}} on catolearning',
       preheader: 'See the syllabus, lessons and price on the course page.',
       heading: '{{course}} {{status}}',
-      body: 'Hi {{name}},\n\n{{course}} {{status}} on CatoLearning. {{offer}}\n\nSee everything it covers, lesson by lesson, on the course page.',
+      body: 'Hi {{name}},\n\n{{course}} {{status}} on catolearning. {{offer}}\n\nSee everything it covers, lesson by lesson, on the course page.',
       buttonLabel: 'See the course',
     },
   },

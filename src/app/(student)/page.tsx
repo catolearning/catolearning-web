@@ -6,19 +6,27 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
 
 export const metadata: Metadata = { alternates: { canonical: '/' } };
 
-// Tells Google who runs the site and links it to the YouTube channel.
-const ORGANIZATION = {
+// Tells Google who runs the site and links it to the YouTube channel. The WebSite entry is what Google
+// reads for the site name in results: the brand is "catolearning", one word in lowercase, everywhere.
+const STRUCTURED_DATA = {
   '@context': 'https://schema.org',
-  '@type': 'EducationalOrganization',
-  name: 'CatoLearning',
-  url: SITE_URL,
-  sameAs: ['https://www.youtube.com/@CATOLearning'],
+  '@graph': [
+    { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, name: 'catolearning', alternateName: ['catolearning.com'], url: `${SITE_URL}/` },
+    {
+      '@type': 'EducationalOrganization',
+      '@id': `${SITE_URL}/#organization`,
+      name: 'catolearning',
+      url: `${SITE_URL}/`,
+      logo: `${SITE_URL}/icon.png`,
+      sameAs: ['https://www.youtube.com/@CATOLearning'],
+    },
+  ],
 };
 
 export default function Page() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(ORGANIZATION) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(STRUCTURED_DATA) }} />
       <HomeView />
     </>
   );

@@ -44,7 +44,7 @@ function Preview({ kind, fields }: { kind: TemplateKind; fields: TemplateFields 
       </div>
       {query.data?.problem && <p className={styles.problem}>{query.data.problem}</p>}
       <div className={styles.inbox}>
-        <span className={styles.inboxFrom}>CatoLearning</span>
+        <span className={styles.inboxFrom}>catolearning</span>
         <span className={styles.inboxSubject}>{query.data?.subject ?? '…'}</span>
       </div>
       <div className={styles.frameWrap}>

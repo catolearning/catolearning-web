@@ -14,7 +14,7 @@ const Footer = () => {
         <div className={styles.brand}>
           <Logo variant="light" />
           <p className={styles.about}>
-            CatoLearning helps aspirants prepare for India&apos;s toughest economics competitive exams — IES, UPSC, UGC NET/SET, and HSST — with structured courses built around the exact syllabus.
+            catolearning helps aspirants prepare for India&apos;s toughest economics competitive exams — IES, UPSC, UGC NET/SET, and HSST — with structured courses built around the exact syllabus.
           </p>
           {(showEmail || showPhone) && (
             <p className={styles.contact}>
@@ -40,7 +40,7 @@ const Footer = () => {
         ))}
       </div>
       <p className={styles.copyright}>
-        Copyright {new Date().getFullYear()} © CatoLearning. All rights reserved. <CookieSettingsButton className={styles.cookies} />
+        Copyright {new Date().getFullYear()} © catolearning. All rights reserved. <CookieSettingsButton className={styles.cookies} />
       </p>
     </footer>
   );

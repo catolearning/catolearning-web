@@ -24,7 +24,7 @@ const QUESTIONS: { question: string; answer: ReactNode }[] = [
   },
   {
     question: 'How long can I watch the course?',
-    answer: 'There’s no time limit: watch at your own pace, as often as you like, for as long as the course is offered on CatoLearning.',
+    answer: 'There’s no time limit: watch at your own pace, as often as you like, for as long as the course is offered on catolearning.',
   },
   {
     question: 'Which payment methods can I use?',

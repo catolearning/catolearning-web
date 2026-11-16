@@ -25,7 +25,7 @@ export default function NtaFrame({ band, children }: NtaFrameProps) {
         <div className={styles.bandInner}>{band}</div>
       </div>
       <div className={styles.page}>{children}</div>
-      <footer className={styles.footer}>© All Rights Reserved - CatoLearning</footer>
+      <footer className={styles.footer}>© All Rights Reserved - catolearning</footer>
     </div>
   );
 }

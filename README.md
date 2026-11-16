@@ -1,4 +1,4 @@
-# CatoLearning
+# catolearning
 
 Next.js (App Router) + TypeScript + TanStack Query on the frontend; the
 backend is Next.js route handlers (`src/app/api`) over SQLite with

@@ -62,7 +62,7 @@ export default function PanelShell({ role, navItems: allNavItems, titleFor, hint
 
   // The tab says which admin page it is, so several open tabs can be told apart.
   useEffect(() => {
-    document.title = `${title} · Admin · CatoLearning`;
+    document.title = `${title} · Admin · catolearning`;
   }, [title]);
 
   // Catches programmatic navigations (e.g. router.push after a save) that

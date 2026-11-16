@@ -5,7 +5,7 @@ export default function AboutView() {
   return (
     <LegalPage title="About us" showUpdated={false}>
       <p>
-        CatoLearning helps aspirants prepare for India&apos;s toughest economics competitive exams — IES, UPSC, UGC NET/SET and HSST — with structured video courses built
+        catolearning helps aspirants prepare for India&apos;s toughest economics competitive exams — IES, UPSC, UGC NET/SET and HSST — with structured video courses built
         around the exact syllabus.
       </p>
       <p>

@@ -10,7 +10,7 @@ export default function ContactView() {
         {isFilledIn(COMPANY.whatsapp) && (
           <li>
             WhatsApp:{' '}
-            <a href={whatsappLink('Hi CatoLearning, I have a question.')} target="_blank" rel="noopener noreferrer">
+            <a href={whatsappLink('Hi catolearning, I have a question.')} target="_blank" rel="noopener noreferrer">
               Chat with us
             </a>
           </li>

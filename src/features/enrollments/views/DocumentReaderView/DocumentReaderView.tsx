@@ -23,7 +23,7 @@ export default function DocumentReaderView({ courseId, lessonId, documentId }: D
   const lessonHref = `/player/${courseId}?lesson=${encodeURIComponent(lessonId)}`;
 
   useEffect(() => {
-    if (doc) document.title = `${doc.title} · CatoLearning`;
+    if (doc) document.title = `${doc.title} · catolearning`;
   }, [doc]);
 
   // A tab opened from a link may close itself; if the browser refuses, go to the lesson instead.

@@ -133,7 +133,7 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
   // The tab shows what's playing.
   const currentTitle = current?.lessonTitle;
   useEffect(() => {
-    document.title = currentTitle ? `${currentTitle} · ${course.courseTitle} — CatoLearning` : `${course.courseTitle} — CatoLearning`;
+    document.title = currentTitle ? `${currentTitle} · ${course.courseTitle} — catolearning` : `${course.courseTitle} — catolearning`;
   }, [currentTitle, course.courseTitle]);
 
   const play = useCallback(

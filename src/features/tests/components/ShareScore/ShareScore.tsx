@@ -12,7 +12,7 @@ export default function ShareScore({ attempt }: { attempt: SubmittedAttempt }) {
     const url = new URL(`/mock-tests/${test.slug}`, window.location.origin);
     url.search = new URLSearchParams({ utm_source: 'share', utm_medium: 'score', utm_campaign: test.slug }).toString();
     const rank = attempt.rank ? ` (rank #${attempt.rank} of ${attempt.rankedCount})` : '';
-    const text = `I scored ${attempt.score}/${attempt.totalMarks}${rank} in the free "${test.title}" mock test on CatoLearning. Try it:`;
+    const text = `I scored ${attempt.score}/${attempt.totalMarks}${rank} in the free "${test.title}" mock test on catolearning. Try it:`;
     if (navigator.share) {
       try {
         await navigator.share({ text, url: url.toString() });

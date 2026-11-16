@@ -179,7 +179,7 @@ const YouTubeSection = () => {
               <YouTubeMark />
             </span>
             <div className={styles.channelText}>
-              <p className={styles.channelName}>{channel?.name ?? 'CATO Learning'}</p>
+              <p className={styles.channelName}>{channel?.name ?? 'catolearning'}</p>
               {facts && <p className={styles.channelFacts}>{facts}</p>}
             </div>
             <a href={`${channelUrl}?sub_confirmation=1`} target="_blank" rel="noopener noreferrer" className={styles.subscribe}>

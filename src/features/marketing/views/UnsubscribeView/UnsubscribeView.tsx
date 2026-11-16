@@ -26,7 +26,7 @@ export default function UnsubscribeView({ u, t }: { u?: string; t?: string }) {
           <h1 className={styles.title}>You&apos;re unsubscribed</h1>
           <p className={styles.text}>We won&apos;t send you reminders or course news by email or WhatsApp. Receipts for courses you buy are still emailed.</p>
           <Link href="/" className={styles.link}>
-            Back to CatoLearning
+            Back to catolearning
           </Link>
         </>
       ) : (

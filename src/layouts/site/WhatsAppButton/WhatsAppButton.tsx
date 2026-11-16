@@ -7,7 +7,7 @@ import { IconWhatsApp } from '@/shared/ui/brandIcons';
 import styles from './WhatsAppButton.module.css';
 
 // The page's name without the site suffix ("Microeconomics for UGC NET").
-const pageName = () => document.title.replace(/\s+[—-]\s+CatoLearning.*$/, '').trim();
+const pageName = () => document.title.replace(/\s+[—-]\s+catolearning.*$/, '').trim();
 
 // "Chat with us" on every student page: opens WhatsApp (the app on phones,
 // WhatsApp Web on computers) with a message naming the page the student was
@@ -22,7 +22,7 @@ export default function WhatsAppButton() {
     const name = pageName();
     const onHome = window.location.pathname === '/';
     const page = `${window.location.origin}${window.location.pathname}`;
-    e.currentTarget.href = whatsappLink(onHome || !name ? 'Hi CatoLearning, I have a question.' : `Hi CatoLearning, I have a question about ${name}.\n${page}`);
+    e.currentTarget.href = whatsappLink(onHome || !name ? 'Hi catolearning, I have a question.' : `Hi catolearning, I have a question about ${name}.\n${page}`);
     track({ name: 'contact', method: 'whatsapp' });
   };
 

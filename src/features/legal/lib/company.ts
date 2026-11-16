@@ -2,7 +2,7 @@
 // these against your KYC when activating live payments, so they must match
 // the registered business exactly. Replace every value before going live.
 export const COMPANY = {
-  brand: 'CatoLearning',
+  brand: 'catolearning',
   legalName: 'CatoLearning',
   address: 'Kottayam, Kerala, India',
   email: 'catolearning@gmail.com',

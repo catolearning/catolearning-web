@@ -28,7 +28,7 @@ type Row = FollowUp & { studentName: string; studentEmail: string; courseTitle: 
 const firstName = (name: string) => name.trim().split(/\s+/)[0] || 'there';
 const productUrl = (row: FollowUp) => `${window.location.origin}${row.product.path}`;
 const personalNote = (row: FollowUp) =>
-  `Hi ${firstName(row.student.name)}, this is the CatoLearning team. You started enrolling in ${row.product.title} but the payment didn't go through. Did something go wrong, or can I answer any questions? ${productUrl(row)}`;
+  `Hi ${firstName(row.student.name)}, this is the catolearning team. You started enrolling in ${row.product.title} but the payment didn't go through. Did something go wrong, or can I answer any questions? ${productUrl(row)}`;
 
 function Contact({ row, channels }: { row: Row; channels: MessageChannels }) {
   const toast = useToast();

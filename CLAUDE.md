@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-CatoLearning is a course marketplace (an LMS). Students buy and watch video courses; admins run everything else (courses, the video library, educator profiles, enrollments, payments).
+catolearning is a course marketplace (an LMS). **The brand is written "catolearning": one word, all lowercase, everywhere** (titles, text, emails, structured data, Razorpay's checkout name), never "CatoLearning" or "Cato Learning"; the home page's WebSite structured data gives Google that site name. Only `COMPANY.legalName` keeps the registered business's spelling, because Razorpay checks it against KYC. Students buy and watch video courses; admins run everything else (courses, the video library, educator profiles, enrollments, payments).
 It is one Next.js 16 app (App Router, React 19, TS) with the frontend in `src/features` and the backend in `src/app/api` (Prisma 7 on SQLite).
 Auth is Auth.js v5 with Google only. Payments go through Razorpay and video through Bunny Stream.
 `README.md` covers setup and the architecture in prose. This file covers what you need to change code safely.

@@ -46,7 +46,7 @@ const absolute = (path: string) => new URL(path, SITE_URL).toString();
 
 const describe = (course: Course) =>
   plainText(course.courseDescription) ||
-  `${course.courseTitle}${course.educator ? ` with ${course.educator.name}` : ''}: an online economics course on CatoLearning.`;
+  `${course.courseTitle}${course.educator ? ` with ${course.educator.name}` : ''}: an online economics course on catolearning.`;
 
 export function courseMetadata(course: Course | null): Metadata {
   if (!course) return { title: 'Course not found', robots: { index: false } };
@@ -57,7 +57,7 @@ export function courseMetadata(course: Course | null): Metadata {
     title: course.courseTitle,
     description,
     alternates: { canonical: url },
-    openGraph: { type: 'website', siteName: 'CatoLearning', locale: 'en_IN', url, title: course.courseTitle, description, images: [image] },
+    openGraph: { type: 'website', siteName: 'catolearning', locale: 'en_IN', url, title: course.courseTitle, description, images: [image] },
     twitter: { card: 'summary_large_image', title: course.courseTitle, description, images: [image.url] },
   };
 }
@@ -74,7 +74,7 @@ export function courseJsonLd(course: Course) {
     url: absolute(`/course/${course.slug}`),
     image: absolute(course.courseThumbnail),
     inLanguage: 'en',
-    provider: { '@type': 'Organization', name: 'CatoLearning', sameAs: SITE_URL },
+    provider: { '@type': 'Organization', name: 'catolearning', sameAs: SITE_URL },
     offers: [
       {
         '@type': 'Offer',
@@ -117,14 +117,14 @@ export async function fetchPublicBundle(idOrSlug: string): Promise<Bundle | null
 export function bundleMetadata(bundle: Bundle | null): Metadata {
   if (!bundle) return { title: 'Bundle not found', robots: { index: false } };
   const description =
-    plainText(bundle.description) || `${bundle.courses.map((c) => c.courseTitle).join(', ')}: ${bundle.courses.length} economics courses together on CatoLearning.`;
+    plainText(bundle.description) || `${bundle.courses.map((c) => c.courseTitle).join(', ')}: ${bundle.courses.length} economics courses together on catolearning.`;
   const url = `/bundles/${bundle.slug}`;
   const image = bundle.courses[0] && { url: bundle.courses[0].courseThumbnail, alt: bundle.title };
   return {
     title: bundle.title,
     description,
     alternates: { canonical: url },
-    openGraph: { type: 'website', siteName: 'CatoLearning', locale: 'en_IN', url, title: bundle.title, description, ...(image && { images: [image] }) },
+    openGraph: { type: 'website', siteName: 'catolearning', locale: 'en_IN', url, title: bundle.title, description, ...(image && { images: [image] }) },
     twitter: { card: image ? 'summary_large_image' : 'summary', title: bundle.title, description, ...(image && { images: [image.url] }) },
   };
 }

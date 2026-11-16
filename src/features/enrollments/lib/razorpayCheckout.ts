@@ -55,7 +55,7 @@ export async function payWithRazorpay(order: RazorpayOrder, method: PaymentMetho
       order_id: order.orderId,
       amount: order.amount,
       currency: order.currency,
-      name: 'CatoLearning',
+      name: 'catolearning',
       description: order.courseTitle,
       prefill: { ...order.prefill, method },
       handler: (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) =>

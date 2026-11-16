@@ -11,11 +11,11 @@ type Link = { href: string; label: string; Icon: ComponentType<IconProps> };
 // Anything still marked TODO in company.ts is left out.
 export default function SocialLinks({ className }: { className?: string }) {
   const candidates: (Link | false)[] = [
-    isFilledIn(COMPANY.whatsapp) && { href: whatsappLink('Hi CatoLearning, I have a question.'), label: 'Chat with us on WhatsApp', Icon: IconWhatsApp },
-    isFilledIn(SOCIAL.youtube) && { href: SOCIAL.youtube, label: 'CatoLearning on YouTube', Icon: IconYouTube },
-    isFilledIn(SOCIAL.instagram) && { href: SOCIAL.instagram, label: 'CatoLearning on Instagram', Icon: IconInstagram },
-    isFilledIn(SOCIAL.telegram) && { href: SOCIAL.telegram, label: 'CatoLearning on Telegram', Icon: IconTelegram },
-    isFilledIn(SOCIAL.facebook) && { href: SOCIAL.facebook, label: 'CatoLearning on Facebook', Icon: IconFacebook },
+    isFilledIn(COMPANY.whatsapp) && { href: whatsappLink('Hi catolearning, I have a question.'), label: 'Chat with us on WhatsApp', Icon: IconWhatsApp },
+    isFilledIn(SOCIAL.youtube) && { href: SOCIAL.youtube, label: 'catolearning on YouTube', Icon: IconYouTube },
+    isFilledIn(SOCIAL.instagram) && { href: SOCIAL.instagram, label: 'catolearning on Instagram', Icon: IconInstagram },
+    isFilledIn(SOCIAL.telegram) && { href: SOCIAL.telegram, label: 'catolearning on Telegram', Icon: IconTelegram },
+    isFilledIn(SOCIAL.facebook) && { href: SOCIAL.facebook, label: 'catolearning on Facebook', Icon: IconFacebook },
   ];
   const links = candidates.filter((link): link is Link => Boolean(link));
   if (!links.length) return null;

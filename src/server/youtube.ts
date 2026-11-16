@@ -163,7 +163,8 @@ async function fetchChannel(): Promise<YouTubeChannel> {
 
   return {
     url: CHANNEL_URL,
-    name: decode(tag(feed.value, 'title')) || 'CATO Learning',
+    // The site's own brand name, whatever the channel is titled on YouTube, so it's spelled one way everywhere.
+    name: 'catolearning',
     subscribers: html.match(/"content":"([\d.,]+[KMB]?) subscribers"/)?.[1] ?? null,
     videoCount: html.match(/"content":"([\d,]+) videos"/)?.[1] ?? null,
     videos: finish(videos),
@@ -198,7 +199,7 @@ async function refreshChannel(): Promise<YouTubeChannel> {
     // Try again in a minute rather than an hour.
     const fallback = cached?.value ?? {
       url: CHANNEL_URL,
-      name: 'CATO Learning',
+      name: 'catolearning',
       subscribers: null,
       videoCount: null,
       videos: [],
