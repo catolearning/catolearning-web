@@ -16,13 +16,14 @@ const ROLE_LINKS: Record<Role, { href: string; label: string }> = {
   admin: { href: '/admin', label: 'Admin Panel' },
 };
 
-// Primary site nav, desktop only — "Courses" goes to the full catalog
-// page. Anchors into home page sections (e.g. '/#testimonials') work from
+// Primary site nav on wide screens — "Courses" goes to the full catalog
+// page. Phones keep only About us here; Courses and Tests are in the bottom tab bar. Anchors into home page sections (e.g. '/#testimonials') work from
 // any page since Link still navigates there first; Testimonials is left
 // out while there are none to show.
 const NAV_LINKS = [
   { href: '/course-list', label: 'Courses' },
   { href: '/mock-tests', label: 'Mock Tests' },
+  { href: '/about', label: 'About us' },
 ];
 
 // Pages that get a plain white bar instead of the tinted home/course one.
@@ -34,8 +35,9 @@ const Navbar = () => {
   const router = useRouter();
   const { user, role, isReady, signOut } = useAuth();
   const { open: openSignIn } = useSignInModal();
-  // On the home page the bar floats, transparent, over the hero's video.
-  const overHero = pathname === '/';
+  // On the home page the bar floats, transparent, over the hero's video; on About, over its blue band.
+  const onAbout = pathname === '/about';
+  const overHero = pathname === '/' || onAbout;
   const isPlainNavbarPage = PLAIN_NAVBAR_PATHS.some((path) => pathname.includes(path));
   const roleLink = role ? ROLE_LINKS[role] : null;
 
@@ -45,14 +47,14 @@ const Navbar = () => {
   };
 
   return (
-    <div className={cx(styles.navbar, isPlainNavbarPage && styles.plain, overHero && styles.overHero)}>
+    <div className={cx(styles.navbar, isPlainNavbarPage && styles.plain, overHero && styles.overHero, onAbout && styles.onBlue)}>
       <Logo variant={overHero ? 'inverse' : 'light'} />
       {/* flex: 1 splits the remaining space evenly on either side of the
           links, so they center within the Logo/account gap rather than
           needing (fragile) absolute positioning against the whole bar. */}
       <nav className={styles.links}>
         {NAV_LINKS.map((link) => (
-          <Link key={link.href} href={link.href} className={styles.link}>
+          <Link key={link.href} href={link.href} className={cx(styles.link, pathname === link.href && styles.current)} aria-current={pathname === link.href ? 'page' : undefined}>
             {link.label}
           </Link>
         ))}
@@ -71,8 +73,11 @@ const Navbar = () => {
           </button>
         )}
       </div>
-      {/* For Phone Screens — the primary links live in the bottom tab bar instead */}
+      {/* For Phone Screens — the primary links live in the bottom tab bar instead; About us has no tab, so it stays here */}
       <div className={styles.accountMobile}>
+        <Link href="/about" className={cx(styles.aboutMobile, pathname === '/about' && styles.current)} aria-current={pathname === '/about' ? 'page' : undefined}>
+          About us
+        </Link>
         {!isReady ? (
           <span className={cx(styles.accountPending, styles.accountPendingMobile)} aria-hidden="true" />
         ) : user && role ? (

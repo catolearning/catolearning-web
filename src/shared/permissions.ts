@@ -32,6 +32,7 @@ export const ADMIN_PAGES = [
   { key: 'messages', label: 'Messages', group: 'Marketing', path: '/admin/messages' },
   { key: 'email-templates', label: 'Email Templates', group: 'Marketing', path: '/admin/email-templates' },
   { key: 'testimonials', label: 'Testimonials', group: 'Marketing', path: '/admin/testimonials' },
+  { key: 'about-page', label: 'About Page', group: 'Marketing', path: '/admin/about-page' },
   { key: 'server', label: 'Server', group: 'System', path: '/admin/server' },
   { key: 'bunny', label: 'Bunny', group: 'System', path: '/admin/bunny' },
   { key: 'activity', label: 'Activity', group: 'System', path: '/admin/activity' },

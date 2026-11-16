@@ -702,6 +702,28 @@ model Bundle {
 
 /// The home hero's announcement line (one row, id "home"): real news only, such as a course
 /// launch, set by admins from the dashboard. Hidden when switched off or empty.
+/// The public About page (/about): one row (id "about"), edited at /admin/about-page. No row: the
+/// page shows its built-in wording. The founder's section shows when a name is set; the message is
+/// plain text, a paragraph per blank line. Links are https URLs (`founderLinks`: a JSON list of
+/// strings). `teachers` lists the Educator profiles shown, in order, as { educatorId, links };
+/// `team` is the platform team, as { id, name, role, imageUrl, bio, links }.
+model AboutPage {
+  id             String   @id
+  heading        String   @default("")
+  intro          String   @default("")
+  story          String   @default("")
+  mission        String   @default("")
+  founderName    String   @default("")
+  founderTitle   String   @default("")
+  founderImage   String   @default("")
+  founderMessage String   @default("")
+  founderLinks   Json     @default("[]")
+  teachers       Json     @default("[]")
+  teamHeading    String   @default("")
+  team           Json     @default("[]")
+  updatedAt      DateTime @updatedAt
+}
+
 model Announcement {
   id        String   @id
   text      String   @default("")

@@ -1,0 +1,672 @@
+.page {
+  background: var(--color-white);
+}
+
+.inner {
+  position: relative;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.kicker {
+  margin-bottom: 6px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-blue-700);
+}
+
+.sectionTitle {
+  margin-bottom: 24px;
+  font-size: var(--text-h2);
+  line-height: var(--leading-h2);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--color-gray-900);
+}
+
+.section {
+  padding: 56px 0;
+}
+
+.tinted {
+  background: var(--color-gray-50);
+}
+
+/* ---- Heading band: the home hero's wall blues ---- */
+/* The navbar floats over the band here (Navbar's onBlue), so the band starts under it. */
+.hero {
+  --nav: 66px;
+  position: relative;
+  overflow: hidden;
+  padding: calc(var(--nav) + 40px) 0 48px;
+  background: linear-gradient(135deg, var(--color-hero-wall-top) 0%, var(--color-hero-wall-deep) 100%);
+  color: var(--color-white);
+}
+
+/* Room for the founder card, which rises over the band's bottom edge. */
+.heroWithFounder {
+  padding-bottom: 120px;
+}
+
+.glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 85% 15%, rgb(255 255 255 / 0.16) 0, transparent 38%),
+    radial-gradient(circle at 10% 110%, rgb(253 230 138 / 0.18) 0, transparent 40%);
+  pointer-events: none;
+}
+
+.heroInner {
+  z-index: 1;
+}
+
+.eyebrow {
+  display: inline-block;
+  margin-bottom: 16px;
+  padding: 4px 12px;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: var(--radius-full);
+  background: rgb(255 255 255 / 0.1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.title {
+  max-width: 18ch;
+  font-size: var(--text-display-sm);
+  line-height: var(--leading-display-sm);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.intro {
+  max-width: 60ch;
+  margin-top: 16px;
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-body-lg);
+  color: rgb(255 255 255 / 0.92);
+}
+
+.exams {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.exams li {
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  background: rgb(255 255 255 / 0.14);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.exams li:last-child {
+  background: none;
+  padding-left: 4px;
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.92);
+}
+
+/* ---- Founder ---- */
+.founderWrap {
+  position: relative;
+  z-index: 2;
+  margin-top: -88px;
+  padding-bottom: 8px;
+}
+
+.founder {
+  display: grid;
+  gap: 24px;
+  padding: 28px 22px;
+  border: 1px solid var(--color-gray-200);
+  border-radius: 24px;
+  background: var(--color-white);
+  box-shadow: 0 24px 48px -20px rgb(0 58 102 / 0.35);
+}
+
+.founderPhotoWrap {
+  position: relative;
+  justify-self: center;
+  width: 180px;
+  height: 180px;
+  padding: 6px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-hero-accent), var(--color-hero-wall-top));
+}
+
+.founderPhoto.founderPhoto {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 4px solid var(--color-white);
+  font-size: var(--text-4xl);
+}
+
+.founderText {
+  min-width: 0;
+}
+
+.letter {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 8px 0 20px;
+  padding-top: 28px;
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-body-lg);
+  color: var(--color-gray-700);
+}
+
+.letter::before {
+  content: '“';
+  position: absolute;
+  top: -10px;
+  left: -4px;
+  font-size: 72px;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--color-blue-200);
+}
+
+.founderName {
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  font-weight: 700;
+  color: var(--color-gray-900);
+}
+
+.founderTitle {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-blue-700);
+}
+
+.founderFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+/* ---- Story ---- */
+.storyGrid {
+  display: grid;
+  gap: 8px;
+}
+
+.story {
+  max-width: 68ch;
+  font-size: var(--text-body-lg);
+  line-height: 1.75;
+  color: var(--color-gray-700);
+}
+
+.story a {
+  color: var(--color-blue-700);
+  text-decoration: underline;
+}
+
+/* ---- Mission band ---- */
+.missionBand {
+  padding: 56px 0;
+  background: linear-gradient(180deg, var(--color-blue-50), var(--color-white));
+  border-top: 1px solid var(--color-blue-100);
+  border-bottom: 1px solid var(--color-blue-100);
+  text-align: center;
+}
+
+.missionLabel {
+  margin-bottom: 12px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-blue-700);
+}
+
+.missionText {
+  max-width: 26ch;
+  margin: 0 auto;
+  font-size: var(--text-h1-sm);
+  line-height: var(--leading-h1-sm);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--color-gray-900);
+  text-wrap: balance;
+}
+
+.missionText::after {
+  content: '';
+  display: block;
+  width: 64px;
+  height: 4px;
+  margin: 20px auto 0;
+  border-radius: var(--radius-full);
+  background: var(--color-yellow-500);
+}
+
+/* ---- What studying here looks like ---- */
+.sectionLead {
+  margin: -12px 0 32px;
+  font-size: var(--text-default);
+  color: var(--color-gray-600);
+}
+
+.showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.showRow {
+  display: grid;
+  gap: 20px;
+  align-items: center;
+}
+
+/* A plain browser window around each recording. */
+.screen {
+  overflow: hidden;
+  border: 1px solid var(--color-gray-200);
+  border-radius: 14px;
+  background: var(--color-white);
+  box-shadow: 0 24px 48px -24px rgb(0 58 102 / 0.35);
+}
+
+.screenBar {
+  display: flex;
+  gap: 6px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-gray-200);
+  background: var(--color-gray-50);
+}
+
+.screenBar i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-gray-300);
+}
+
+.screenVideo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: var(--color-gray-100);
+}
+
+.showText {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-body-lg);
+  color: var(--color-gray-700);
+}
+
+.showTitle {
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
+  font-weight: 700;
+  color: var(--color-gray-900);
+}
+
+.showLink {
+  align-self: flex-start;
+  margin-top: 4px;
+  font-size: var(--text-default);
+  font-weight: 600;
+  color: var(--color-blue-700);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.details {
+  margin-top: 48px;
+  padding: 24px;
+  border-radius: 20px;
+  background: var(--color-yellow-50);
+  border: 1px solid rgb(234 179 8 / 0.25);
+}
+
+.detailsTitle {
+  margin-bottom: 14px;
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: 700;
+  color: var(--color-gray-900);
+}
+
+.detailList {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.detailList li {
+  position: relative;
+  padding-left: 22px;
+  font-size: var(--text-default);
+  line-height: var(--leading-default);
+  color: var(--color-gray-700);
+}
+
+.detailList li::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-yellow-500);
+}
+
+.detailList strong {
+  color: var(--color-gray-900);
+}
+
+/* ---- People ---- */
+/* The founder's round photo (or initials). */
+.photo,
+.initials {
+  border-radius: 50%;
+}
+
+.photo {
+  object-fit: cover;
+}
+
+.initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--color-blue-100), var(--color-blue-200));
+  font-weight: 700;
+  color: var(--color-blue-700);
+}
+
+/* The teacher and team cards (PersonCard): two to a row on phones; one width, centred as a group, from
+   640px, so a short row sits in the middle. */
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.people > li {
+  flex: 0 1 calc(50% - 8px);
+}
+
+/* A shared link (/about#founder) lands here: clear of the navbar, and lit up for a moment. */
+.founder {
+  scroll-margin-top: 96px;
+}
+
+.founder:target {
+  border-color: var(--color-blue-400);
+  animation: spotlight 2.4s var(--ease) both;
+}
+
+@keyframes spotlight {
+  0%,
+  60% {
+    box-shadow:
+      0 0 0 4px var(--color-blue-200),
+      0 20px 40px -16px rgb(0 58 102 / 0.35);
+  }
+  100% {
+    box-shadow: 0 24px 48px -20px rgb(0 58 102 / 0.35);
+  }
+}
+
+/* The people sections: heading centred over the cards. */
+.centered > .kicker,
+.centered > .sectionTitle {
+  text-align: center;
+}
+
+/* ---- Closing panel ---- */
+.ctaWrap {
+  padding: 16px 0 64px;
+}
+
+.cta {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 32px 24px;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 100% 0%, rgb(255 255 255 / 0.14) 0, transparent 45%),
+    linear-gradient(135deg, var(--color-hero-wall-top), var(--color-hero-wall-deep));
+  color: var(--color-white);
+}
+
+.ctaTitle {
+  font-size: var(--text-h2);
+  line-height: var(--leading-h2);
+  font-weight: 700;
+}
+
+.ctaText {
+  margin: 8px 0 12px;
+  font-size: var(--text-default);
+  line-height: var(--leading-default);
+  color: rgb(255 255 255 / 0.92);
+}
+
+.ctaLink {
+  color: var(--color-white);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.social a {
+  color: var(--color-white);
+}
+
+.social a:hover {
+  color: var(--color-hero-accent);
+}
+
+.ctaActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ctaPrimary,
+.ctaSecondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--radius-full);
+  font-size: var(--text-default);
+  font-weight: 600;
+  transition: transform 150ms var(--ease);
+}
+
+.ctaPrimary {
+  background: var(--color-white);
+  color: var(--color-hero-wall-deep);
+}
+
+.ctaSecondary {
+  border: 1px solid rgb(255 255 255 / 0.6);
+  color: var(--color-white);
+}
+
+.ctaPrimary:hover,
+.ctaSecondary:hover {
+  transform: translateY(-2px);
+}
+
+.ctaPrimary:focus-visible,
+.ctaSecondary:focus-visible {
+  outline: 3px solid var(--color-hero-accent);
+  outline-offset: 2px;
+}
+
+.wa {
+  width: 18px;
+  height: 18px;
+  color: var(--color-green-700);
+}
+
+@media (min-width: 640px) {
+  /* Cards of one width, centred as a group, so a short row sits in the middle. */
+  .people {
+    gap: 28px;
+  }
+
+  .people > li {
+    flex: 0 1 272px;
+  }
+
+  .founder {
+    padding: 36px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .people {
+    gap: 32px;
+  }
+}
+
+@media (min-width: 768px) {
+  .hero {
+    --nav: 70px;
+    padding: calc(var(--nav) + 72px) 0 64px;
+  }
+
+  .heroWithFounder {
+    padding-bottom: 152px;
+  }
+
+  .title {
+    font-size: var(--text-display);
+    line-height: var(--leading-display);
+  }
+
+  .founderWrap {
+    margin-top: -112px;
+  }
+
+  .founder {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 40px;
+    padding: 40px 48px;
+  }
+
+  .founderPhotoWrap {
+    width: 240px;
+    height: 240px;
+  }
+
+  .section,
+  .missionBand {
+    padding: 80px 0;
+  }
+
+  .missionText {
+    font-size: var(--text-h1);
+    line-height: var(--leading-h1);
+  }
+
+  .showRow {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 48px;
+  }
+
+  /* Every other row puts the recording on the right, at the same width. */
+  .showRow:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  }
+
+  .showRow:nth-child(even) .screen {
+    order: 2;
+  }
+
+  .showcase {
+    gap: 64px;
+  }
+
+  .detailList {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 32px;
+  }
+
+  .details {
+    padding: 32px;
+  }
+
+  .cta {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 48px;
+  }
+
+  .ctaActions {
+    flex-shrink: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .founderPhotoWrap {
+    width: 280px;
+    height: 280px;
+  }
+
+  .storyGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ctaPrimary,
+  .ctaSecondary {
+    transition: none;
+  }
+
+  .founder:target {
+    animation: none;
+    box-shadow: 0 0 0 4px var(--color-blue-200);
+  }
+
+  .ctaPrimary:hover,
+  .ctaSecondary:hover {
+    transform: none;
+  }
+}

@@ -115,6 +115,11 @@ export const keys = {
     mistakes: (userId: string | undefined) => ['attempts', 'mistakes', userId] as const,
   },
   testimonials: ['testimonials'] as const,
+  /** The public About page's content (admins read it uncached, keyed apart). */
+  aboutPage: {
+    all: ['aboutPage'] as const,
+    view: (role: string | null) => ['aboutPage', role ?? 'visitor'] as const,
+  },
   /** The home hero's announcement line; admins and visitors see different shapes, keyed by role. */
   announcement: {
     all: ['announcement'] as const,

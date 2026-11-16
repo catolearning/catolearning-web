@@ -1,0 +1,43 @@
+.share {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-gray-600);
+  transition:
+    background 150ms var(--ease),
+    color 150ms var(--ease);
+}
+
+.share:hover {
+  background: var(--color-gray-100);
+  color: var(--color-gray-900);
+}
+
+.share:focus-visible {
+  outline: 3px solid var(--color-primary-ring);
+  outline-offset: 2px;
+}
+
+.done,
+.done:hover {
+  background: var(--color-green-50);
+  color: var(--color-green-700);
+}
+
+.icon {
+  width: 16px;
+  height: 16px;
+}
+
+.iconOnly {
+  justify-content: center;
+  width: 34px;
+  min-height: 34px;
+  padding: 0;
+  border-radius: 10px;
+}

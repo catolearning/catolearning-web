@@ -609,3 +609,48 @@ export const collegeStudentsAdd = z.object({
     .default([]),
 });
 export const collegeStudentsRemove = z.object({ studentIds: z.array(z.string().min(1)).min(1).max(2000) });
+
+// The About page (/admin/about-page). The story is rich text, sanitized like course descriptions;
+// every card's links are https only (no javascript: or plain http).
+const cardLinks = z
+  .array(
+    z
+      .string()
+      .trim()
+      .max(300)
+      .refine((v) => /^https:\/\/[^\s]+$/.test(v), 'Links must start with https://'),
+  )
+  .max(6, 'Up to 6 links per card');
+
+// The year someone joined: four digits from 1950 to next year, or empty.
+const sinceYear = z
+  .string()
+  .trim()
+  .refine((v) => v === '' || (/^\d{4}$/.test(v) && +v >= 1950 && +v <= new Date().getFullYear() + 1), 'Write the year they joined, like 2024');
+
+export const aboutPageInput = z.object({
+  heading: z.string().trim().min(1, 'Give the page a heading').max(120),
+  intro: z.string().trim().max(400),
+  story: z.string().max(20_000).transform(sanitizeDescription),
+  mission: z.string().trim().max(300),
+  founderName: z.string().trim().max(80),
+  founderTitle: z.string().trim().max(120),
+  founderImage: imageSrc,
+  founderMessage: z.string().trim().max(3000),
+  founderLinks: cardLinks,
+  teachers: z.array(z.object({ educatorId: z.string().min(1), links: cardLinks, since: sinceYear })).max(50),
+  teamHeading: z.string().trim().max(80),
+  team: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(40),
+        name: z.string().trim().min(1, 'Every team member needs a name').max(80),
+        role: z.string().trim().max(80),
+        imageUrl: imageSrc,
+        bio: z.string().trim().max(1500),
+        links: cardLinks,
+        since: sinceYear,
+      }),
+    )
+    .max(30),
+});

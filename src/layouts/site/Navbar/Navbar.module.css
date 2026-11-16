@@ -48,6 +48,20 @@
   background: var(--color-blue-50);
 }
 
+/* About: over the band's lighter blue, so full white (and the normal size) to keep 4.5:1. */
+.onBlue .links {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.onBlue .links,
+.onBlue .account {
+  color: var(--color-white);
+}
+
+.onBlue .link:hover {
+  color: var(--color-hero-accent);
+}
 
 @media (min-width: 640px) {
   .navbar {
@@ -105,7 +119,34 @@
 .accountMobile {
   display: flex;
   align-items: center;
+  gap: 16px;
   min-height: 32px;
+}
+
+/* Phones: the one link up here (Courses and Tests are in the bottom tab bar). */
+.aboutMobile {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 500;
+  color: var(--color-gray-600);
+}
+
+.aboutMobile:hover {
+  color: var(--color-primary);
+}
+
+.overHero .aboutMobile {
+  color: var(--color-white);
+}
+
+/* The page you're on. */
+.current {
+  color: var(--color-gray-900);
+  font-weight: 600;
+}
+
+.overHero .current {
+  color: var(--color-white);
 }
 
 @media (min-width: 768px) {

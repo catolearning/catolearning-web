@@ -66,6 +66,7 @@ const RULES: Rule[] = [
   r('/api/marketing/announcements', ['messages'], 'messages'),
   r('/api/message-templates', ['email-templates'], 'email-templates'),
   r('/api/testimonials', 'any', 'testimonials'),
+  r('/api/about-page', 'any', 'about-page'),
 
   r('/api/logs', ['logs'], null),
   r('/api/activity', ['activity'], null),

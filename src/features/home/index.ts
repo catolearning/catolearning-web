@@ -2,3 +2,6 @@
 export type * from './types';
 // The admin dashboard's editor for the home hero's announcement line.
 export { default as AnnouncementEditor } from './components/AnnouncementEditor';
+// The real site's screen recordings and their on-screen player, also shown on the About page.
+export { clip } from './lib/clips';
+export { default as LoopVideo } from './components/PlatformFlow/LoopVideo';

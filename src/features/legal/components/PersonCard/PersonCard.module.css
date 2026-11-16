@@ -1,0 +1,311 @@
+/* ---- The card ---- */
+.person {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-gray-200);
+  border-radius: 16px;
+  background: var(--color-white);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+  scroll-margin-top: 96px;
+  transition:
+    transform 250ms var(--ease),
+    box-shadow 250ms var(--ease),
+    border-color 250ms var(--ease);
+}
+
+.media {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 1;
+  background: var(--color-gray-100);
+}
+
+/* The photo's foot fades into the white text area, so the two read as one card. It reaches past the
+   photo's edge so no row of it shows below the fade at any screen scaling. (The photo doesn't zoom on
+   hover: that drew it on its own layer and left a dark line at some scalings.) */
+.media::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -2px;
+  z-index: 1;
+  height: calc(22% + 2px);
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0), var(--color-white));
+  pointer-events: none;
+}
+
+.mediaImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+}
+
+.mediaInitials {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 30% 20%, rgb(255 255 255 / 0.3), transparent 55%),
+    linear-gradient(160deg, var(--color-hero-wall-top), var(--color-hero-wall-deep));
+  font-size: 44px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--color-white);
+}
+
+.body {
+  flex: 1;
+  padding: 8px 12px 0;
+}
+
+.name {
+  font-size: var(--text-default);
+  line-height: var(--leading-default);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-gray-900);
+}
+
+/* The name's button covers the whole card (photo and text); the foot sits above it. */
+.opener {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.opener::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.opener:focus-visible {
+  outline: none;
+}
+
+.opener:focus-visible::after {
+  box-shadow: inset 0 0 0 3px var(--color-primary-ring);
+}
+
+.role {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-blue-700);
+}
+
+.since {
+  margin-top: 2px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-gray-600);
+}
+
+.bio {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 8px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-gray-600);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.foot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 10px;
+  padding: 4px 6px;
+  border-top: 1px solid var(--color-gray-100);
+}
+
+.links {
+  gap: 0;
+}
+
+.share {
+  margin-left: auto;
+}
+
+/* A shared link (/about#team-anu-mathew) lands here, lit up for a moment. */
+.person:target {
+  border-color: var(--color-blue-400);
+  animation: spotlight 2.4s var(--ease) both;
+}
+
+@keyframes spotlight {
+  0%,
+  60% {
+    box-shadow:
+      0 0 0 4px var(--color-blue-200),
+      0 20px 40px -16px rgb(0 58 102 / 0.35);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+/* ---- The window ---- */
+.dialog {
+  position: relative;
+  max-width: 760px;
+  max-height: calc(100svh - 32px);
+  overflow-y: auto;
+  border-radius: 20px;
+}
+
+.close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.9);
+  color: var(--color-gray-700);
+  box-shadow: var(--shadow-md);
+}
+
+.close:hover {
+  color: var(--color-gray-900);
+}
+
+.close:focus-visible {
+  outline: 3px solid var(--color-primary-ring);
+  outline-offset: 2px;
+}
+
+.dialogGrid {
+  display: grid;
+}
+
+.dialogMedia {
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: var(--color-gray-100);
+}
+
+.dialogMedia .mediaImg {
+  object-position: center 20%;
+}
+
+.dialogText {
+  padding: 20px 22px 24px;
+}
+
+.dialogName {
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
+  font-weight: 700;
+  color: var(--color-gray-900);
+}
+
+.dialogBio {
+  margin-top: 14px;
+  white-space: pre-line;
+  font-size: var(--text-default);
+  line-height: 1.65;
+  color: var(--color-gray-700);
+}
+
+.dialogFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-gray-100);
+}
+
+@media (min-width: 640px) {
+  .person:hover {
+    transform: translateY(-4px);
+    border-color: var(--color-blue-200);
+    box-shadow: 0 22px 40px -20px rgb(0 58 102 / 0.35);
+  }
+
+  .mediaInitials {
+    font-size: 64px;
+  }
+
+  .body {
+    padding: 10px 20px 0;
+  }
+
+  .name {
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+  }
+
+  .role {
+    font-size: var(--text-xs);
+    line-height: var(--leading-xs);
+  }
+
+  .bio {
+    margin-top: 10px;
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+  }
+
+  .foot {
+    margin-top: 14px;
+    padding: 6px 12px;
+  }
+}
+
+@media (min-width: 768px) {
+  .dialogGrid {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+
+  .dialogMedia {
+    aspect-ratio: auto;
+    min-height: 375px;
+    height: 100%;
+  }
+
+  .dialogText {
+    padding: 32px 32px 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .person {
+    transition: none;
+  }
+
+  .person:hover {
+    transform: none;
+  }
+
+  .person:target {
+    animation: none;
+    box-shadow: 0 0 0 4px var(--color-blue-200);
+  }
+}

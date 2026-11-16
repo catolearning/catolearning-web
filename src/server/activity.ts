@@ -55,6 +55,7 @@ const NOUNS: Record<string, string> = {
   announcement: 'home announcement',
   'message-templates': 'email template',
   testimonials: 'testimonial',
+  'about-page': 'About page',
   bin: 'bin item',
   captions: 'caption',
   chapters: 'chapter',
@@ -105,7 +106,7 @@ function describePath(pathname: string, method: string) {
 // Fields that say nothing about the change, or are worked out by the server.
 const IGNORED = new Set(['_id', 'id', 'createdAt', 'updatedAt', 'force']);
 // A coupon's code names it better than its note (label), so code comes first.
-const TITLE_KEYS = ['title', 'courseTitle', 'name', 'code', 'label', 'fileName', 'subject', 'text', 'email'];
+const TITLE_KEYS = ['title', 'courseTitle', 'name', 'code', 'label', 'fileName', 'subject', 'text', 'email', 'heading'];
 
 type Value = string | number | boolean | null | { changed: string };
 
