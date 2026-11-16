@@ -1,0 +1,148 @@
+.wrap {
+  position: relative;
+}
+
+.stack {
+  display: flex;
+  align-items: center;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  cursor: pointer;
+}
+
+.stack:hover {
+  background: var(--color-gray-100);
+}
+
+.stack:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.face {
+  position: relative;
+  display: inline-flex;
+}
+
+.face + .face,
+.face + .more {
+  margin-left: -8px;
+}
+
+.avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--color-surface);
+  border-radius: var(--radius-full);
+  object-fit: cover;
+  background: var(--color-blue-100);
+  color: var(--color-blue-700);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.initials {
+  line-height: 1;
+}
+
+.more {
+  margin-left: -8px;
+  background: var(--color-gray-200);
+  color: var(--color-gray-700);
+}
+
+/* Online: green; typing in a form: amber. */
+.dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--color-surface);
+  border-radius: var(--radius-full);
+  background: var(--color-success);
+}
+
+.dotEditing {
+  background: var(--color-warning);
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 40;
+  width: min(300px, calc(100vw - 32px));
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.panelTitle {
+  margin-bottom: 8px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 600;
+  color: var(--color-gray-600);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
+  list-style: none;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+}
+
+.person:hover {
+  background: var(--color-gray-100);
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.where {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-gray-600);
+}
+
+.state {
+  font-weight: 600;
+  color: var(--color-success);
+}
+
+.stateEditing {
+  color: var(--color-yellow-700);
+}

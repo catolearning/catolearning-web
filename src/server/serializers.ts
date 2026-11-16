@@ -13,6 +13,7 @@ import type { BinEntry, BinKind } from '@/features/bin/types';
 import type { FileCollection, LibraryFile } from '@/features/files/types';
 import type { AdminAttempt, AdminQuestion, AttemptDetail, AttemptSummary, ExamQuestion, LeaderboardEntry, MockTestSummary, ReviewQuestion, SeriesContentInput, SeriesLiveEntry, SeriesSection, TestSeries, LiveTest, LiveSeries, ImagePosition } from '@/features/tests/types';
 import type { LogEntry } from '@/features/logs/types';
+import type { ActivityChange, ActivityEntry } from '@/features/activity/types';
 import type { Admin, Educator, Student, StaffRole } from '@/features/people/types';
 import type { PersonSummary } from '@/shared/types';
 import type { Prisma } from '@/generated/prisma/client';
@@ -300,6 +301,25 @@ export const toLogEntry = (row: Prisma.LogGetPayload<object>, users: Map<string,
     userAgent: row.userAgent,
     user: row.userId ? { _id: row.userId, email: user?.email ?? null, name: user?.name ?? null } : null,
     error: row.error,
+  };
+};
+
+export const toActivityEntry = (
+  row: Prisma.AdminActivityGetPayload<object>,
+  users: Map<string, { id: string; email: string; name: string | null; image: string | null }>
+): ActivityEntry => {
+  const user = users.get(row.userId);
+  return {
+    _id: row.id,
+    createdAt: row.createdAt.toISOString(),
+    startedAt: row.startedAt.toISOString(),
+    user: { _id: row.userId, name: user?.name ?? null, email: user?.email ?? null, image: user?.image ?? null },
+    action: row.action,
+    target: row.target,
+    targetId: row.targetId,
+    label: row.label,
+    page: row.page,
+    changes: Array.isArray(row.changes) ? (row.changes as unknown as ActivityChange[]) : [],
   };
 };
 

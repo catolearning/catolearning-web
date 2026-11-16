@@ -10,8 +10,8 @@ import { prisma } from './db';
 
 export const LOG_RETENTION_DAYS = 7;
 const PRUNE_EVERY_MS = 60 * 60 * 1000;
-// Uptime pings and the log viewer itself would only drown out real traffic.
-const SKIPPED = [/^\/api\/health$/, /^\/api\/logs(\/|$)/];
+// Uptime pings, the log viewer itself and the admin panel's presence heartbeat would only drown out real traffic.
+const SKIPPED = [/^\/api\/health$/, /^\/api\/logs(\/|$)/, /^\/api\/presence$/];
 // Mock test answer saves: every student sends one per answer, ~180 in a 3-hour test.
 // Only failed ones are worth a row; a room of students would otherwise fill the table.
 const QUIET_WHEN_OK = /^PATCH \/api\/me\/attempts\/[^/]+$/;

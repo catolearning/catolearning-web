@@ -164,6 +164,13 @@ export const keys = {
     list: ['bin', 'list'] as const,
   },
   youtube: ['youtube'] as const,
+  /** Who changed what in the admin panel. */
+  activity: {
+    all: ['activity'] as const,
+    list: (filters: object) => ['activity', 'list', filters] as const,
+  },
+  /** Who's in the admin panel now (this tab's heartbeat). */
+  presence: (path: string, editing: boolean) => ['presence', path, editing] as const,
   logs: {
     all: ['logs'] as const,
     list: (filters: object) => ['logs', 'list', filters] as const,

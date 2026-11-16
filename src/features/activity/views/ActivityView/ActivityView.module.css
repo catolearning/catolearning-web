@@ -1,0 +1,146 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.search {
+  flex: 1 1 100%;
+}
+
+.toolbar .select {
+  flex: 1 1 auto;
+  width: auto;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dayTitle {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 600;
+  color: var(--color-gray-600);
+}
+
+.list {
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  list-style: none;
+}
+
+.entry {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+}
+
+.entry + .entry {
+  border-top: 1px solid var(--color-border);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.line {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-700);
+  overflow-wrap: anywhere;
+}
+
+.line strong {
+  color: var(--color-gray-900);
+}
+
+.label {
+  font-weight: 600;
+  color: var(--color-blue-700);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.labelPlain {
+  font-weight: 600;
+  color: var(--color-gray-900);
+}
+
+.changes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.change {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+  max-width: 100%;
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-gray-100);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-gray-700);
+  overflow-wrap: anywhere;
+}
+
+.field {
+  font-weight: 600;
+  color: var(--color-gray-900);
+}
+
+.from {
+  color: var(--color-gray-600);
+}
+
+.to {
+  color: var(--color-gray-900);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-gray-600);
+}
+
+.empty,
+.note {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-600);
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+}
+
+@media (min-width: 768px) {
+  .search {
+    flex: 1 1 280px;
+  }
+}

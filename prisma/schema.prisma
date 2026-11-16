@@ -359,6 +359,36 @@ model Log {
   @@index([createdAt])
 }
 
+/// Who changed what in the admin panel (src/server/activity.ts): one row per admin change, kept for
+/// ACTIVITY_RETENTION_DAYS. A run of saves to the same thing by the same admin (autosave, typing)
+/// is folded into one row. userId is a plain copy, so the history outlives deleted accounts.
+model AdminActivity {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  /// When the folded run of saves started (createdAt is the latest).
+  startedAt DateTime @default(now())
+  userId    String
+  /// created | updated | deleted | restored | imported | reordered | …
+  action    String
+  /// What kind of thing, from the API path ("course", "question", "coupon").
+  target    String
+  targetId  String?
+  /// Its title at the time, when the request or response named it.
+  label     String   @default("")
+  /// The admin page it belongs to (an ADMIN_PAGES key, or "staff").
+  page      String   @default("")
+  method    String
+  path      String
+  /// [{ field, from?, to? }]: what changed; values only when short enough to show.
+  changes   Json     @default("[]")
+  /// The fields' values after this change, so the next save to it can tell what really changed.
+  state     Json     @default("{}")
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
+  @@index([target, targetId, createdAt])
+}
+
 // ---- Mock tests (UGC NET practice) -----------------------------------------
 
 // A timed MCQ test. Free for every signed-in student. `sections` holds

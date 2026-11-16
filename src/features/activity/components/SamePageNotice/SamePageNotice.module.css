@@ -1,0 +1,32 @@
+.info,
+.warn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.info {
+  border: 1px solid var(--color-blue-100);
+  background: var(--color-blue-50);
+  color: var(--color-blue-700);
+}
+
+.warn {
+  border: 1px solid var(--color-yellow-300);
+  background: var(--color-warning-soft);
+  color: var(--color-gray-900);
+}
+
+.faces {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.face + .face {
+  margin-left: -6px;
+}

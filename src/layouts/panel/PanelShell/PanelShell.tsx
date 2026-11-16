@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import { PresenceAvatars, SamePageNotice, usePresence } from '@/features/activity';
 import { RequireRole, useAuth } from '@/features/auth';
 import { PageAccessProvider } from '@/shared/lib/pageAccess';
 import { accessTo, pageForPath, type Permissions } from '@/shared/permissions';
@@ -35,7 +36,7 @@ function accessAt(permissions: Permissions | null, path: string) {
 export default function PanelShell({ role, navItems: allNavItems, titleFor, hintFor, sidebarFooter, children }: PanelShellProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { permissions } = useAuth();
+  const { permissions, role: myRole } = useAuth();
   // A staff role sees only its pages; the server refuses the rest anyway.
   const navItems = allNavItems.filter((item) => accessAt(permissions, item.path) != null);
   const access = accessAt(permissions, pathname);
@@ -47,6 +48,8 @@ export default function PanelShell({ role, navItems: allNavItems, titleFor, hint
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [jumpOpen, setJumpOpen] = useState(false);
   const title = titleFor(pathname);
+  // Who else is in the panel now, and on which page (this tab reports in too).
+  const { people } = usePresence(pathname, myRole === 'admin');
 
   // Ctrl/⌘+K opens the page jumper from anywhere in the panel.
   useEffect(() => {
@@ -85,7 +88,13 @@ export default function PanelShell({ role, navItems: allNavItems, titleFor, hint
           onMobileClose={() => setMobileNavOpen(false)}
         />
         <div className={styles.column}>
-          <Topbar title={title} hint={hintFor?.(pathname)} onMenuClick={() => setMobileNavOpen(true)} onJumpClick={() => setJumpOpen(true)} />
+          <Topbar
+            title={title}
+            hint={hintFor?.(pathname)}
+            onMenuClick={() => setMobileNavOpen(true)}
+            onJumpClick={() => setJumpOpen(true)}
+            presence={<PresenceAvatars people={people} titleFor={titleFor} />}
+          />
           <main className={styles.main}>
             {access == null ? (
               landing ? null : (
@@ -94,6 +103,7 @@ export default function PanelShell({ role, navItems: allNavItems, titleFor, hint
             ) : (
               <PageAccessProvider value={access}>
                 {access === 'view' && <p className={styles.viewOnly}>View only: your role can look at this page but not change anything.</p>}
+                <SamePageNotice people={people} path={pathname} />
                 {children}
               </PageAccessProvider>
             )}

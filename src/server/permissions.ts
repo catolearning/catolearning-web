@@ -67,9 +67,21 @@ const RULES: Rule[] = [
   r('/api/testimonials', 'any', 'testimonials'),
 
   r('/api/logs', ['logs'], null),
+  r('/api/activity', ['activity'], null),
+  // Who else is in the panel: every admin and staff member sends it (a GET, so view-only staff can too).
+  r('/api/presence', 'any', null),
   r('/api/bin', ['bin'], 'bin'),
   r('/api/uploads', null, 'any'),
 ];
+
+/** The admin page an API path belongs to ('staff' for Staff & roles), for the Activity page. */
+export function pageOfApi(pathname: string): AdminPageKey | 'staff' | null {
+  if (/^\/api\/(admins|staff-roles)(\/|$)/.test(pathname)) return 'staff';
+  const rule = RULES.find((x) => x.path.test(pathname));
+  if (!rule) return null;
+  if (rule.write && rule.write !== 'any') return rule.write;
+  return Array.isArray(rule.read) ? rule.read[0] : null;
+}
 
 const label = (key: AdminPageKey) => ADMIN_PAGES.find((p) => p.key === key)?.label ?? key;
 const hasAny = (permissions: Permissions, level: 'view' | 'manage') =>

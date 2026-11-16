@@ -7,6 +7,7 @@ import { ApiError } from '@/api/errors';
 import { Prisma } from '@/generated/prisma/client';
 import type { Permissions } from '@/shared/permissions';
 import type { Role } from '@/shared/types';
+import { isAuditable, recordActivity } from './activity';
 import { assertStaffAccess } from './permissions';
 import { auth } from './auth';
 import { purgeBinSoon } from './bin';
@@ -62,12 +63,19 @@ export function route<P = Record<string, never>>(
     let caller: Caller | null = null;
     let response: Response;
     let failure: unknown;
+    // An admin's change: a copy of what they sent, read only if it succeeds, for the Activity page.
+    let sentBody: Promise<unknown> | null = null;
     try {
       caller = await getCaller();
       if (!caller && !options.public) throw new ApiError(401, 'Not signed in');
       if (caller && options.roles && !options.roles.includes(caller.role)) throw new ApiError(403, 'Forbidden');
       // A limited admin: the page this call belongs to must be theirs (view for reading, manage for changes).
       if (caller?.permissions && options.roles?.includes('admin')) assertStaffAccess(caller.permissions, req.method, new URL(req.url).pathname);
+      if (caller?.role === 'admin' && isAuditable(req)) {
+        // Only JSON bodies are copied (never an upload's bytes).
+        sentBody = req.headers.get('content-type')?.includes('application/json') ? req.clone().json() : Promise.resolve(null);
+        sentBody.catch(() => null);
+      }
       const result = await handler(req, { params: (await params) as P, caller });
       response = result instanceof Response ? result : result === undefined ? new Response(null, { status: 204 }) : Response.json(result);
     } catch (error) {
@@ -81,6 +89,8 @@ export function route<P = Record<string, never>>(
       forgetPublicCaches();
       forgetCallers();
     }
+    // Who changed what, for the admin Activity page.
+    if (caller && sentBody && response.ok) recordActivity(caller.id, req, sentBody, response.clone());
     // Every API request ends up in the admin Logs page.
     recordRequest(req, response.status, startedAt, caller?.id ?? null, failure);
     // Bin entries older than BIN_DAYS are purged, at most hourly.
