@@ -17,6 +17,8 @@ export interface EducatorCourseSummary {
   /** Null until a student rates it. */
   rating: { average: number; count: number } | null;
   review: CourseReviewInfo;
+  /** They teach it with another educator, who is its main one. */
+  isCoEducator: boolean;
 }
 
 /** What an educator writes in a course; price, URL, educator and publishing stay with admins. */
@@ -26,6 +28,8 @@ export type EducatorCourseInput = Pick<CourseInput, 'courseTitle' | 'courseDescr
 export interface EducatorCourse {
   course: Course;
   pendingEdit: EducatorCourseInput | null;
+  /** The other educators teaching it (main and co-educators) and their uploads, to use in its lessons. */
+  colleagueMedia: { educator: { _id: Id; name: string }; videos: Video[]; files: LibraryFile[] }[];
 }
 
 export interface EducatorProfile {

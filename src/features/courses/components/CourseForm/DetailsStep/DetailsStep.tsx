@@ -37,6 +37,8 @@ export interface CourseDetails {
   /** Months of access from purchase; empty means no end date. */
   validity: string;
   educatorId: string;
+  /** Co-educators' ids, comma-separated in order (form values are strings). Older drafts lack it. */
+  coEducatorIds?: string;
 }
 
 interface DetailsStepProps {
@@ -53,6 +55,33 @@ const validityHint = (value: string) => {
   if (!value || !months) return 'Leave empty for no end date.';
   return `Buyers can watch for ${validityLabel(months)} from the day they pay. Changing it later doesn’t change past buyers’ access.`;
 };
+
+// Educators teaching the course beside the main one: they edit it in their panels too, share their
+// uploads in it, and show after the main educator on the course page. Ticked order is shown order.
+function CoEducatorsField({ educators, value, onChange }: { educators: Educator[]; value: string[]; onChange: (ids: string[]) => void }) {
+  return (
+    <fieldset className={styles.coEducators}>
+      <legend className={styles.coLegend}>Co-educators (optional)</legend>
+      {educators.length ? (
+        <div className={styles.coList}>
+          {educators.map((ed) => (
+            <label key={ed._id} className={styles.coOption}>
+              <input
+                type="checkbox"
+                checked={value.includes(ed._id)}
+                onChange={(e) => onChange(e.target.checked ? [...value, ed._id] : value.filter((id) => id !== ed._id))}
+              />
+              {ed.name}
+            </label>
+          ))}
+        </div>
+      ) : (
+        <p className={styles.coHint}>Add more educators on the Educators page to share a course.</p>
+      )}
+      <p className={styles.coHint}>They edit this course from their own panel and can use each other&apos;s uploads in it.</p>
+    </fieldset>
+  );
+}
 
 // Step 1 of the course wizard: title, description, thumbnail, pricing and
 // educator. `values` / `onChange(field, value)` are owned by CourseForm.
@@ -164,6 +193,11 @@ export default function DetailsStep({ values, onChange, initialCourse, educators
                 ))}
               </Select>
             </FormField>
+            <CoEducatorsField
+              educators={educators.filter((ed) => ed._id !== values.educatorId)}
+              value={(values.coEducatorIds ?? '').split(',').filter((id) => id && id !== values.educatorId)}
+              onChange={(ids) => onChange('coEducatorIds', ids.join(','))}
+            />
           </div>
         ) : (
           <p className={styles.adminSets}>The price, validity and course URL are set by an admin when they review and publish the course.</p>

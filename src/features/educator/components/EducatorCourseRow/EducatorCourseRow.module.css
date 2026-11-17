@@ -76,3 +76,9 @@
     align-items: flex-end;
   }
 }
+
+.badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}

@@ -20,6 +20,7 @@ import { track } from '@/shared/lib/analytics';
 import { discountedPrice } from '@/features/courses/lib/courseStats';
 import type { Course, Lesson } from '@/features/courses/types';
 import styles from './CourseDetailsView.module.css';
+import { educatorsOf } from '@/features/courses/lib/educators';
 
 /** The header's subtitle shows this much of the description; "About" only appears when there's more. */
 const SUBTITLE_CHARS = 220;
@@ -162,7 +163,7 @@ function CourseDetails({ course }: { course: Course }) {
             </section>
           )}
 
-          {course.educator && <CourseEducator educator={course.educator} className={styles.section} />}
+          {course.educator && <CourseEducator educators={educatorsOf(course)} className={styles.section} />}
 
           {course.isPublished && <BundleOffers courseId={course._id} className={styles.section} />}
         </div>

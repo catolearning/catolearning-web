@@ -148,6 +148,18 @@ model VerificationToken {
 
 // A teacher shown on their courses ("by …"). Profiles only: admins manage
 // them, they never sign in.
+/// A course's co-educators, in the order shown after its main educator.
+model CourseCoEducator {
+  courseId   String
+  course     Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  educatorId String
+  educator   Educator @relation(fields: [educatorId], references: [id], onDelete: Cascade)
+  position   Int      @default(0)
+
+  @@id([courseId, educatorId])
+  @@index([educatorId])
+}
+
 /// Educators who share their uploaded videos and PDFs: each member can use the others' in their own
 /// courses. Only the uploader (or an admin) renames or deletes an upload. Admins manage teams.
 model EducatorTeam {
@@ -168,6 +180,8 @@ model Educator {
   team      EducatorTeam? @relation(fields: [teamId], references: [id], onDelete: SetNull)
 
   courses Course[]
+  /// Courses they co-teach (another educator is the main one).
+  coCourses CourseCoEducator[]
   /// The Google account that signs in to the educator panel as this profile, if any.
   account User?
   /// Their own video and PDF collections (made on their first upload).
@@ -208,6 +222,10 @@ model Course {
 
   educatorId String
   educator   Educator @relation(fields: [educatorId], references: [id], onDelete: Restrict)
+  /// More educators teaching it beside the main one (they edit it in their panels too).
+  coEducators CourseCoEducator[]
+  /// Bumped by every save, so an educator's save over a co-educator's newer one is refused (educatorCourses.ts).
+  updatedAt  DateTime @default(now()) @updatedAt
 
   ratings     CourseRating[]
   enrollments Enrollment[]

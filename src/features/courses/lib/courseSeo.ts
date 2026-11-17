@@ -5,6 +5,7 @@
 import type { Metadata } from 'next';
 import type { Bundle, Course } from '@/features/courses/types';
 import { calculateRating, discountedPrice } from './courseStats';
+import { educatorsOf, namesOf } from '@/features/courses/lib/educators';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
 const DESCRIPTION_LENGTH = 155;
@@ -46,7 +47,7 @@ const absolute = (path: string) => new URL(path, SITE_URL).toString();
 
 const describe = (course: Course) =>
   plainText(course.courseDescription) ||
-  `${course.courseTitle}${course.educator ? ` with ${course.educator.name}` : ''}: an online course on catolearning.`;
+  `${course.courseTitle}${course.educator ? ` with ${namesOf(educatorsOf(course))}` : ''}: an online course on catolearning.`;
 
 export function courseMetadata(course: Course | null): Metadata {
   if (!course) return { title: 'Course not found', robots: { index: false } };
@@ -90,7 +91,7 @@ export function courseJsonLd(course: Course) {
         '@type': 'CourseInstance',
         courseMode: 'Online',
         ...(total > 0 && { courseWorkload: `PT${Math.floor(total / 60)}H${total % 60}M` }),
-        ...(course.educator && { instructor: [{ '@type': 'Person', name: course.educator.name }] }),
+        ...(course.educator && { instructor: educatorsOf(course).map((e) => ({ '@type': 'Person', name: e.name })) }),
       },
     ],
     ...(ratingCount > 0 && {

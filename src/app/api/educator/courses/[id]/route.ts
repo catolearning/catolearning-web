@@ -7,7 +7,7 @@ import { educatorCourseInput } from '@/server/schemas';
 import { courseSlug } from '@/server/courseSlug';
 import { assertEducatorMedia, courseFieldsFrom, isListed, pendingEditOf } from '@/server/courseReview';
 import { educatorIdFor } from '@/server/educatorScope';
-import { ownMediaIds } from '@/server/educatorMedia';
+import { courseMediaIds } from '@/server/educatorMedia';
 import { educatorCourseOf, ownCourseRow } from '@/server/educatorCourses';
 
 type Params = { id: string };
@@ -21,8 +21,12 @@ export const PATCH = route<Params>(
     const educatorId = educatorIdFor(caller, req);
     const course = await ownCourseRow(params.id, educatorId);
     if (course.review === 'submitted') throw new ApiError(409, 'This course is waiting for review. Withdraw it to make changes.');
-    const input = await parseBody(req, educatorCourseInput);
-    assertEducatorMedia(input.courseContent, await ownMediaIds(educatorId), course.courseContent as unknown as Module[], pendingEditOf(course.pendingEdit)?.courseContent);
+    const { baseVersion, ...input } = await parseBody(req, educatorCourseInput);
+    // A co-educator (or an admin) saved since this educator opened it: don't overwrite their work.
+    if (baseVersion && baseVersion !== course.updatedAt.toISOString()) {
+      throw new ApiError(409, 'Someone else saved this course after you opened it. Reload to see their changes; your edits are kept in this browser.');
+    }
+    assertEducatorMedia(input.courseContent, await courseMediaIds(course.id, educatorId), course.courseContent as unknown as Module[], pendingEditOf(course.pendingEdit)?.courseContent);
     if (isListed(course)) {
       await prisma.course.update({ where: { id: course.id }, data: { pendingEdit: input as unknown as Prisma.InputJsonValue } });
     } else {

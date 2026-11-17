@@ -13,8 +13,11 @@ export function educatorIdFor(caller: Caller | null, req: Request): string {
   throw new ApiError(403, 'Forbidden');
 }
 
-/** 404 unless the course belongs to this educator (404, so other educators' course ids aren't confirmed). */
+/** Courses an educator teaches: as the main educator or a co-educator. */
+export const taughtBy = (educatorId: string) => ({ OR: [{ educatorId }, { coEducators: { some: { educatorId } } }] });
+
+/** 404 unless this educator teaches the course (404, so other educators' course ids aren't confirmed). */
 export async function assertOwnCourse(educatorId: string, courseId: string) {
-  const course = await prisma.course.findFirst({ where: { id: courseId, educatorId }, select: { id: true } });
+  const course = await prisma.course.findFirst({ where: { id: courseId, ...taughtBy(educatorId) }, select: { id: true } });
   if (!course) throw new ApiError(404, 'Course not found');
 }

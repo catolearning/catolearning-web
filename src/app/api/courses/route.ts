@@ -8,6 +8,7 @@ import { parseBody, route, searchParams } from '@/server/guard';
 import { cachedPublic } from '@/server/publicCache';
 import { courseInput } from '@/server/schemas';
 import { courseInclude, toCourse, toCourses } from '@/server/serializers';
+import { setCoEducators } from '@/server/coEducators';
 
 // Signed-out visitors and students only ever see published and coming-soon
 // courses (those last); admins see drafts too.
@@ -38,12 +39,13 @@ export const GET = route(
 
 export const POST = route(
   async (req) => {
-    const input = await parseBody(req, courseInput);
+    const { coEducatorIds, ...input } = await parseBody(req, courseInput);
     const slug = await courseSlug(input);
     const courseContent = await withCurrentFileSettings(await withCurrentVideoSettings(input.courseContent));
-    const row = await prisma.course.create({
-      data: { ...input, slug, courseContent: courseContent as unknown as Prisma.InputJsonValue },
-      include: courseInclude,
+    const row = await prisma.$transaction(async (tx) => {
+      const created = await tx.course.create({ data: { ...input, slug, courseContent: courseContent as unknown as Prisma.InputJsonValue } });
+      await setCoEducators(tx, created.id, input.educatorId, coEducatorIds);
+      return tx.course.findUniqueOrThrow({ where: { id: created.id }, include: courseInclude });
     });
     return toCourse(row, true, true);
   },

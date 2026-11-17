@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useCallback, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CourseForm, readBackup, removeBackup, writeBackup, type Course, type CourseDraft, type CourseInput, type SaveAs } from '@/features/courses';
-import { useEducatorCourse, useSaveEducatorCourse, useWithdrawCourse } from '@/features/educator/queries/courses';
+import { useCourseEditors, useEducatorCourse, useSaveEducatorCourse, useWithdrawCourse } from '@/features/educator/queries/courses';
 import { useEducatorMedia } from '@/features/educator/queries/media';
 import type { EducatorMedia } from '@/features/educator/types';
 import type { LibraryFile } from '@/features/files';
@@ -32,13 +32,19 @@ export default function EducatorCourseEditorView({ courseId }: { courseId?: stri
   return <QueryState queries={[query, mediaQuery]}>{(data, media) => <Editor data={data} media={media} />}</QueryState>;
 }
 
+type Person = { key: string; label: string; videos: EducatorMedia['videos']; files: EducatorMedia['files'] };
+
 // Their media as the editor's pools expect it: a video collection and a PDF collection for each of them
 // and their teammates who has uploaded something, theirs first. None at all shows the pools' upload hint.
-function poolOf(media: EducatorMedia) {
-  const people = [
+function poolOf(media: EducatorMedia, colleagues: EducatorCourse['colleagueMedia'] = []) {
+  const people: Person[] = [
     { key: 'own', label: 'Your', videos: media.videos, files: media.files },
     ...(media.team?.members ?? []).map((m) => ({ key: m.educator._id, label: `${m.educator.name}’s`, videos: m.videos, files: m.files })),
   ];
+  // The course's other educators (who may also be teammates, listed once).
+  for (const c of colleagues) {
+    if (!people.some((p) => p.key === c.educator._id)) people.push({ key: c.educator._id, label: `${c.educator.name}’s`, videos: c.videos, files: c.files });
+  }
   const byFile = (files: LibraryFile[], collectionId: string) => files.map((f) => ({ ...f, collectionId }));
   return {
     libraries: people.filter((p) => p.videos.length).map((p) => ({ _id: `pool-${p.key}`, name: `${p.label} videos`, videoIds: p.videos.map((v) => v._id), createdAt: '' })),
@@ -62,6 +68,8 @@ function Editor({ data, media }: { data?: EducatorCourse; media: EducatorMedia }
   const formCourse: Course | undefined = course && data?.pendingEdit ? { ...course, ...data.pendingEdit } : course;
   const [backup] = useState(() => readBackup(backupId(course?._id)));
   const status = course && review ? educatorCourseStatus({ ...course, review }) : null;
+  // Co-educators with this course open right now.
+  const editors = useCourseEditors(course?._id).data?.others ?? [];
 
   const handleChange = useCallback((draft: CourseDraft) => writeBackup(backupId(course?._id), draft), [course?._id]);
 
@@ -69,7 +77,8 @@ function Editor({ data, media }: { data?: EducatorCourse; media: EducatorMedia }
     const { courseTitle, courseDescription, courseThumbnail, courseContent } = input;
     const submit = saveAs === 'submit';
     save.mutate(
-      { id: course?._id, input: { courseTitle, courseDescription, courseThumbnail, courseContent }, submit },
+      // The version they opened: a co-educator's newer save is never overwritten (the server refuses it).
+      { id: course?._id, input: { courseTitle, courseDescription, courseThumbnail, courseContent }, submit, baseVersion: course?.updatedAt },
       {
         onSuccess: (saved) => {
           removeBackup(backupId(course?._id));
@@ -113,6 +122,11 @@ function Editor({ data, media }: { data?: EducatorCourse; media: EducatorMedia }
 
   return (
     <>
+      {editors.length > 0 && (
+        <p className={styles.editing} role="status">
+          {`${editors.map((e) => e.name).join(' and ')} ${editors.length === 1 ? 'is' : 'are'} editing this course now. Agree who saves first: if they save before you, your save asks you to reload (your edits stay in this browser).`}
+        </p>
+      )}
       {review?.status === 'returned' && (
         <div className={styles.returned} role="status">
           <p className={styles.returnedTitle}>{`An admin sent this back${review.at ? ` on ${formatDate(review.at)}` : ''}:`}</p>
@@ -135,7 +149,7 @@ function Editor({ data, media }: { data?: EducatorCourse; media: EducatorMedia }
       )}
       <CourseForm
         mode="educator"
-        pool={poolOf(media)}
+        pool={poolOf(media, data?.colleagueMedia)}
         initialCourse={formCourse}
         initialDraft={backup?.draft}
         educators={[]}

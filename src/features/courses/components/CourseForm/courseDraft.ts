@@ -25,6 +25,7 @@ export function draftToInput({ details, modules }: CourseDraft, saveAs: SaveAs):
     isPublished: saveAs === 'publish',
     isComingSoon: saveAs === 'coming-soon',
     educatorId: details.educatorId,
+    coEducatorIds: (details.coEducatorIds ?? '').split(',').filter((id) => id && id !== details.educatorId),
     // Order is array position; it only becomes *Order fields here.
     courseContent: modules.map((mod, modIndex) => ({
       moduleId: mod.moduleId,

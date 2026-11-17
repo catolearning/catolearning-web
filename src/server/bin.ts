@@ -51,11 +51,12 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 export async function binCourse(id: string, caller: Caller | null) {
   const course = await prisma.course.findUniqueOrThrow({ where: { id } });
-  const [ratings, progress, payments, mockTests] = await Promise.all([
+  const [ratings, progress, payments, mockTests, coEducators] = await Promise.all([
     prisma.courseRating.findMany({ where: { courseId: id } }),
     prisma.progress.findMany({ where: { courseId: id } }),
     prisma.payment.findMany({ where: { courseId: id }, select: { id: true } }),
     prisma.mockTest.findMany({ where: { courseId: id }, select: { id: true } }),
+    prisma.courseCoEducator.findMany({ where: { courseId: id } }),
   ]);
   const lessons = (course.courseContent as unknown as { moduleContent: { submoduleContent: unknown[] }[] }[]).flatMap((m) => m.moduleContent.flatMap((s) => s.submoduleContent)).length;
   return prisma.$transaction(async (tx) => {
@@ -65,7 +66,7 @@ export async function binCourse(id: string, caller: Caller | null) {
       kind: 'course',
       label: course.courseTitle,
       detail: plural(lessons, 'lesson'),
-      snapshot: { course, ratings, progress, paymentIds: payments.map((p) => p.id), mockTestIds: mockTests.map((t) => t.id) },
+      snapshot: { course, ratings, progress, coEducators, paymentIds: payments.map((p) => p.id), mockTestIds: mockTests.map((t) => t.id) },
     });
   });
 }
@@ -315,6 +316,11 @@ const restorers: Record<BinKind, (s: Snapshot, tx: Tx) => Promise<void>> = {
     await tx.payment.updateMany({ where: { id: { in: s.paymentIds as string[] }, courseId: null }, data: { courseId: course.id as string } });
     const mockTestIds = (s.mockTestIds as string[] | undefined) ?? [];
     if (mockTestIds.length) await tx.mockTest.updateMany({ where: { id: { in: mockTestIds }, courseId: null }, data: { courseId: course.id as string } });
+    // Its co-educators come back too, except any deleted since. Older Bin entries have none.
+    const coEducators = (s.coEducators as { educatorId: string; position: number }[] | undefined) ?? [];
+    const stillHere = new Set((await tx.educator.findMany({ where: { id: { in: coEducators.map((c) => c.educatorId) } }, select: { id: true } })).map((e) => e.id));
+    const back = coEducators.filter((c) => stillHere.has(c.educatorId));
+    if (back.length) await tx.courseCoEducator.createMany({ data: back.map((c) => ({ courseId: course.id as string, educatorId: c.educatorId, position: c.position })) });
   },
   async mockTest(s, tx) {
     const test = s.test as Row & { slug: string; courseId?: string | null };

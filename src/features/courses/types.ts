@@ -65,10 +65,14 @@ export interface Course {
   educatorId: Id;
   /** With the educator's bio, for the course page's "Your educator". */
   educator: (PersonSummary & { bio?: string }) | null;
+  /** Educators teaching it beside the main one, in order (shown after them). */
+  coEducators: (PersonSummary & { bio?: string })[];
   courseContent: Module[];
   courseRatings: CourseRating[];
   enrollmentCount: number;
   createdAt: ISODate;
+  /** Its last save; an educator's save sends the one they loaded, so a co-educator's newer save isn't overwritten. */
+  updatedAt: ISODate;
   /** Admins only: where an educator's submission stands (see CourseReviewInfo). */
   review?: CourseReviewInfo;
   /** Course page only: the published test series its students get with it. */
@@ -103,6 +107,8 @@ export type CourseInput = Pick<
 > & {
   /** Empty or missing: the server picks one (from the title while the course is a draft). */
   slug?: string;
+  /** Educators teaching it beside the main one, in order (admins only; an educator's save leaves them as they are). */
+  coEducatorIds?: Id[];
 };
 
 export interface CourseSummary {

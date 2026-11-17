@@ -108,6 +108,8 @@ const courseFields = z.object({
   isPublished: z.boolean(),
   isComingSoon: z.boolean().default(false),
   educatorId: z.string(),
+  // Educators teaching it beside the main one, in order (the main one is left out if listed).
+  coEducatorIds: z.array(z.string().min(1)).max(10).default([]),
   courseContent: courseContent.transform(stripBunnyUrls),
 });
 
@@ -117,6 +119,8 @@ export const educatorCourseInput = z.object({
   courseDescription: courseFields.shape.courseDescription,
   courseThumbnail: courseFields.shape.courseThumbnail,
   courseContent: courseFields.shape.courseContent,
+  // The course's updatedAt when they opened it: a save over a newer one (a co-educator's) is refused.
+  baseVersion: z.iso.datetime().optional(),
 });
 
 // An admin acting on an educator's submission.
@@ -143,6 +147,14 @@ export const educatorInput = z.object({
   // The Google account that signs in to the educator panel as this profile; '' removes it, left out keeps it.
   signInEmail: z.union([z.literal(''), personInput.email]).optional(),
 });
+// An admin's edit of an educator: only the fields sent change (no defaults; see studentPatch).
+export const educatorPatch = z.object({
+  name: personInput.name.optional(),
+  imageUrl: imageSrc.optional(),
+  bio: z.string().optional(),
+  signInEmail: z.union([z.literal(''), personInput.email]).optional(),
+});
+
 // An admin's educator team: its name and members (an educator moves out of any other team).
 export const educatorTeamInput = z.object({
   name: z.string().trim().min(1, 'Give the team a name').max(80),
@@ -157,7 +169,14 @@ export const educatorProfileInput = z.object({
 });
 export const studentInput = z.object(personInput);
 // An admin's edit of a student: their details, and the college they're grouped under (null: none).
-export const studentPatch = studentInput.partial().extend({ collegeId: z.string().min(1).nullable().optional() });
+// No defaults here: zod fills a field's default even inside .partial(), so a partial edit would wipe
+// the photo it didn't send.
+export const studentPatch = z.object({
+  name: personInput.name.optional(),
+  email: personInput.email.optional(),
+  imageUrl: imageSrc.optional(),
+  collegeId: z.string().min(1).nullable().optional(),
+});
 
 // A college's join code: capital letters and digits, as typed (lowercase is raised).
 const collegeCode = z

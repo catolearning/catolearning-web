@@ -3,6 +3,7 @@ import { formatDurationShort } from '@/shared/lib/format';
 import type { Course } from '@/features/courses/types';
 import { IconClock, IconFile, IconVideo } from '@/shared/ui/icons';
 import ProductCard, { type ProductFact } from '@/shared/ui/ProductCard';
+import { educatorsOf, namesOf } from '@/features/courses/lib/educators';
 
 interface CourseCardProps {
   course: Course;
@@ -34,7 +35,7 @@ const CourseCard = ({ course, headingLevel = 3, priority = false }: CourseCardPr
       kind="Video course"
       image={{ src: course.courseThumbnail, priority }}
       tag={course.isComingSoon ? { label: 'Coming soon', tone: 'soon', side: 'left' } : hasPreview ? { label: 'Free preview', tone: 'free' } : undefined}
-      byline={course.educator ? { text: course.educator.name, imageUrl: course.educator.imageUrl || undefined } : undefined}
+      byline={course.educator ? { text: namesOf(educatorsOf(course)), imageUrl: course.educator.imageUrl || undefined } : undefined}
       facts={facts}
       rating={course.isComingSoon ? undefined : course.courseRatings.length ? { value: calculateRating(course), count: course.courseRatings.length } : null}
       price={{ now: discountedPrice(course), was: course.discount > 0 ? course.coursePrice : undefined }}

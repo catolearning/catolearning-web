@@ -8,6 +8,7 @@ import { formatDurationShort } from '@/shared/lib/format';
 import { IconClock, IconVideo } from '@/shared/ui/icons';
 import type { Course } from '@/features/courses/types';
 import styles from './CourseHeader.module.css';
+import { educatorsOf, namesOf } from '@/features/courses/lib/educators';
 
 const plural = (count: number, word: string) => `${count.toLocaleString('en-IN')} ${word}${count === 1 ? '' : 's'}`;
 
@@ -51,9 +52,14 @@ export default function CourseHeader({ course, isEnrolled }: { course: Course; i
         {course.enrollmentCount > 0 && <span>{plural(course.enrollmentCount, 'student')}</span>}
         {course.educator && (
           <span className={styles.byline}>
-            <Image src={course.educator.imageUrl} alt="" width={28} height={28} className={styles.avatar} />
+            {/* Everyone teaching it, the main educator first, faces overlapping. */}
+            <span className={styles.avatars}>
+              {educatorsOf(course).map((e) => (
+                <Image key={e._id} src={e.imageUrl} alt="" width={28} height={28} className={styles.avatar} />
+              ))}
+            </span>
             <span>
-              By <a href="#educator">{course.educator.name}</a>
+              By <a href="#educator">{namesOf(educatorsOf(course))}</a>
             </span>
           </span>
         )}

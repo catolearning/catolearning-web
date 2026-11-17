@@ -11,9 +11,19 @@ export const useEducatorCourse = (id: string) => useQuery({ queryKey: keys.educa
 
 /** Saves (creating the course the first time), then submits it for review when `submit` is set. */
 export const useSaveEducatorCourse = () =>
-  useApiMutation(async ({ id, input, submit }: { id?: string; input: EducatorCourseInput; submit: boolean }) => {
-    const saved = id ? await coursesService.saveCourse(id, input) : await coursesService.createCourse(input);
+  useApiMutation(async ({ id, input, submit, baseVersion }: { id?: string; input: EducatorCourseInput; submit: boolean; baseVersion?: string }) => {
+    const saved = id ? await coursesService.saveCourse(id, { ...input, baseVersion }) : await coursesService.createCourse(input);
     return submit ? coursesService.submitCourse(saved.course._id) : saved;
   }, AFFECTED);
 
 export const useWithdrawCourse = () => useApiMutation((id: string) => coursesService.withdrawCourse(id), AFFECTED);
+
+/** Who else has this course open in their editor, checked every 20s while this one is open and in view. */
+export const useCourseEditors = (id: string | undefined) =>
+  useQuery({
+    queryKey: [...keys.educatorPanel.course(id ?? ''), 'editors'],
+    queryFn: () => coursesService.checkInToCourse(id!),
+    enabled: Boolean(id),
+    refetchInterval: 20_000,
+    staleTime: 0,
+  });

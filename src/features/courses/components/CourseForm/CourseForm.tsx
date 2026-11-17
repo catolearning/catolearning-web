@@ -57,7 +57,14 @@ export default function CourseForm({
   const [details, setDetails] = useState<CourseDetails>(() => {
     // A slug that is just the title's is left empty (automatic); a hand-picked one shows. Older backups have no slug.
     const slug = initialCourse && initialCourse.slug !== slugify(initialCourse.courseTitle) ? initialCourse.slug : '';
-    if (initialDraft) return { ...initialDraft.details, slug: initialDraft.details.slug ?? slug, validity: initialDraft.details.validity ?? '' };
+    if (initialDraft)
+      return {
+        ...initialDraft.details,
+        slug: initialDraft.details.slug ?? slug,
+        validity: initialDraft.details.validity ?? '',
+        // A draft saved before co-educators existed keeps the course's own.
+        coEducatorIds: initialDraft.details.coEducatorIds ?? (initialCourse?.coEducators ?? []).map((e) => e._id).join(','),
+      };
     return {
       title: initialCourse?.courseTitle ?? '',
       slug,
@@ -67,6 +74,7 @@ export default function CourseForm({
       discount: String(initialCourse?.discount ?? 0),
       validity: initialCourse?.validityMonths ? String(initialCourse.validityMonths) : '',
       educatorId: initialCourse?.educatorId ?? educators[0]?._id ?? '',
+      coEducatorIds: (initialCourse?.coEducators ?? []).map((e) => e._id).join(','),
     };
   });
   const updateDetail = (key: keyof CourseDetails, value: string) => setDetails((prev) => ({ ...prev, [key]: value }));

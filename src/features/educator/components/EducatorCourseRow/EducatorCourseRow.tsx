@@ -16,7 +16,10 @@ export default function EducatorCourseRow({ course, adminView = false }: { cours
     <li className={styles.course}>
       <Image src={course.courseThumbnail} alt="" width={160} height={90} sizes="160px" className={styles.thumb} />
       <div className={styles.courseBody}>
-        <Badge tone={status.tone}>{status.label}</Badge>
+        <span className={styles.badges}>
+          <Badge tone={status.tone}>{status.label}</Badge>
+          {course.isCoEducator && <Badge tone="neutral">Co-educator</Badge>}
+        </span>
         <h3 className={styles.courseTitle}>{course.courseTitle}</h3>
         <p className={styles.facts}>
           {`${course.lessonCount} lesson${course.lessonCount === 1 ? '' : 's'} · ${course.studentCount} student${course.studentCount === 1 ? '' : 's'} · `}

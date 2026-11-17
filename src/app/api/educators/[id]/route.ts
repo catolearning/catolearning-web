@@ -1,7 +1,7 @@
 import { ApiError } from '@/api/errors';
 import { prisma } from '@/server/db';
 import { parseBody, route } from '@/server/guard';
-import { educatorInput } from '@/server/schemas';
+import { educatorPatch } from '@/server/schemas';
 import { educatorInclude, toEducator } from '@/server/serializers';
 import { binEducator } from '@/server/bin';
 import { setEducatorAccount } from '@/server/educatorAccounts';
@@ -20,7 +20,7 @@ export const GET = route<Params>(
 
 export const PATCH = route<Params>(
   async (req, { params }) => {
-    const { imageUrl, signInEmail, ...input } = await parseBody(req, educatorInput.partial());
+    const { imageUrl, signInEmail, ...input } = await parseBody(req, educatorPatch);
     await prisma.$transaction(async (tx) => {
       const educator = await tx.educator.update({ where: { id: params.id }, data: { ...input, image: imageUrl } });
       if (signInEmail !== undefined) await setEducatorAccount(tx, educator, signInEmail);

@@ -47,6 +47,7 @@ const courseSummary = (course: { id: string; courseTitle: string } | null) => (c
 
 export const courseInclude = {
   educator: true,
+  coEducators: { include: { educator: true }, orderBy: { position: 'asc' } },
   ratings: true,
   _count: { select: { enrollments: true } },
 } satisfies Prisma.CourseInclude;
@@ -103,10 +104,12 @@ export const toCourse = (row: CourseRow, canWatch: boolean, withReview = false):
   isComingSoon: row.isComingSoon,
   educatorId: row.educatorId,
   educator: row.educator ? { ...person(row.educator)!, bio: row.educator.bio || undefined } : null,
+  coEducators: row.coEducators.map((c) => ({ ...person(c.educator)!, bio: c.educator.bio || undefined })),
   courseContent: withLessonUrls(row.courseContent as unknown as Module[], canWatch, row.isPublished),
   courseRatings: row.ratings.map((r) => ({ userId: r.userId, rating: r.rating })),
   enrollmentCount: row._count.enrollments,
   createdAt: row.createdAt.toISOString(),
+  updatedAt: row.updatedAt.toISOString(),
   ...(withReview && { review: reviewOf(row) }),
 });
 
@@ -117,7 +120,10 @@ export async function watchableCourseIds(caller: Caller | null, courses: { id: s
   if (isContentAdmin(caller, COURSE_PAGES)) return new Set(courses.map((c) => c.id));
   // An educator watches (and reads the notes of) their own courses, to check them.
   if (caller.role === 'educator' && caller.educatorId) {
-    const own = await prisma.course.findMany({ where: { id: { in: courses.map((c) => c.id) }, educatorId: caller.educatorId }, select: { id: true } });
+    const own = await prisma.course.findMany({
+      where: { id: { in: courses.map((c) => c.id) }, OR: [{ educatorId: caller.educatorId }, { coEducators: { some: { educatorId: caller.educatorId } } }] },
+      select: { id: true },
+    });
     return new Set(own.map((c) => c.id));
   }
   const enrolled = await prisma.enrollment.findMany({

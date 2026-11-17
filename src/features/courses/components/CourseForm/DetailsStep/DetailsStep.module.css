@@ -86,3 +86,40 @@
   line-height: var(--leading-sm);
   color: var(--color-gray-600);
 }
+
+/* Co-educators: one checkbox per other educator, under the main one. */
+.coEducators {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.coLegend {
+  margin-bottom: 4px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-gray-700);
+}
+
+.coList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.coOption {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-sm);
+  color: var(--color-gray-800);
+}
+
+.coHint {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-gray-600);
+}

@@ -89,11 +89,22 @@
   text-underline-offset: 2px;
 }
 
+.avatars {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
 .avatar {
   width: 28px;
   height: 28px;
   border-radius: var(--radius-full);
   object-fit: cover;
+}
+
+/* A co-educator's face tucks behind the one before it, with a ring to tell them apart. */
+.avatar + .avatar {
+  margin-left: -8px;
+  box-shadow: 0 0 0 2px var(--color-white);
 }
 
 .facts {
