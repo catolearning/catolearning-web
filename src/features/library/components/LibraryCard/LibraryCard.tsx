@@ -17,10 +17,12 @@ interface LibraryCardProps {
   href: string;
   /** Badge text; defaults to the video count. */
   badge?: string;
+  /** e.g. "Made by Arjun" for a collection an educator created. */
+  byline?: string;
   onDelete?: () => void;
 }
 
-export default function LibraryCard({ name, videos, href, badge, onDelete }: LibraryCardProps) {
+export default function LibraryCard({ name, videos, href, badge, byline, onDelete }: LibraryCardProps) {
   const totalMinutes = videos.reduce((sum, v) => sum + minutesOf(v), 0);
 
   return (
@@ -31,6 +33,7 @@ export default function LibraryCard({ name, videos, href, badge, onDelete }: Lib
         </LibraryCover>
         <p className={styles.name}>{name}</p>
         <p className={styles.duration}>{formatDuration(totalMinutes)}</p>
+        {byline && <p className={styles.duration}>{byline}</p>}
       </Link>
       {onDelete && (
         <button type="button" onClick={onDelete} className={styles.delete}>

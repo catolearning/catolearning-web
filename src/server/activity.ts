@@ -42,7 +42,6 @@ const NOUNS: Record<string, string> = {
   students: 'student',
   enrollments: 'enrollment',
   educators: 'educator',
-  'educator-teams': 'educator team',
   // /api/educator/profile: an educator editing their own profile.
   profile: 'educator profile',
   colleges: 'college',
@@ -80,6 +79,8 @@ const VERBS: Record<string, string> = {
   'add-students': 'added students to',
   'remove-students': 'removed students from',
   upload: 'uploaded',
+  approval: 'reviewed',
+  grants: 'changed who can use',
 };
 
 const looksLikeId = (s: string) => /^[a-z0-9_-]{16,}$/i.test(s) && /\d/.test(s);

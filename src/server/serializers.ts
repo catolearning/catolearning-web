@@ -15,7 +15,7 @@ import type { FileCollection, LibraryFile } from '@/features/files/types';
 import type { AdminAttempt, AdminQuestion, AttemptDetail, AttemptSummary, ExamQuestion, LeaderboardEntry, MockTestSummary, ReviewQuestion, SeriesContentInput, SeriesLiveEntry, SeriesSection, TestSeries, LiveTest, LiveSeries, ImagePosition } from '@/features/tests/types';
 import type { LogEntry } from '@/features/logs/types';
 import type { ActivityChange, ActivityEntry } from '@/features/activity/types';
-import type { Admin, College, Educator, EducatorTeam, Student, StaffRole } from '@/features/people/types';
+import type { Admin, College, Educator, Student, StaffRole } from '@/features/people/types';
 import type { PersonSummary } from '@/shared/types';
 import type { Prisma } from '@/generated/prisma/client';
 import { embedUrl } from './bunny';
@@ -145,7 +145,6 @@ export async function toCourses(rows: CourseRow[], caller: Caller | null): Promi
 export const educatorInclude = {
   _count: { select: { courses: true } },
   account: { select: { email: true, _count: { select: { accounts: true } } } },
-  team: { select: { id: true, name: true } },
 } satisfies Prisma.EducatorInclude;
 export const studentInclude = { _count: { select: { enrollments: true } }, college: { select: { id: true, name: true } } } satisfies Prisma.UserInclude;
 export const collegeInclude = { _count: { select: { students: true } } } satisfies Prisma.CollegeInclude;
@@ -158,17 +157,9 @@ export const toEducator = (row: Prisma.EducatorGetPayload<{ include: typeof educ
   courseCount: row._count.courses,
   // Who signs in as this educator, and whether they have yet (an admin may have typed the email ahead).
   account: row.account ? { email: row.account.email, hasSignedIn: row.account._count.accounts > 0 } : null,
-  team: row.team ? { _id: row.team.id, name: row.team.name } : null,
+  abilities: { canCreateCollections: row.canCreateCollections, canUpload: row.canUpload, canEditOwnUploads: row.canEditOwnUploads, uploadsNeedApproval: row.uploadsNeedApproval },
 });
 
-export const educatorTeamInclude = { educators: { select: { id: true, name: true }, orderBy: { name: 'asc' } } } satisfies Prisma.EducatorTeamInclude;
-
-export const toEducatorTeam = (row: Prisma.EducatorTeamGetPayload<{ include: typeof educatorTeamInclude }>): EducatorTeam => ({
-  _id: row.id,
-  name: row.name,
-  members: row.educators.map((e) => ({ _id: e.id, name: e.name })),
-  createdAt: row.createdAt.toISOString(),
-});
 
 export const adminInclude = { _count: { select: { accounts: true } }, staffRole: { select: { id: true, name: true } } } satisfies Prisma.UserInclude;
 
@@ -382,6 +373,8 @@ export const toActivityEntry = (
 
 type VideoRow = Prisma.VideoGetPayload<object>;
 
+const approvalOf = (value: string) => (value === 'pending' || value === 'rejected' ? value : 'approved');
+
 export const toVideo = (row: VideoRow): Video => ({
   _id: row.id,
   videoId: row.videoId,
@@ -393,6 +386,9 @@ export const toVideo = (row: VideoRow): Video => ({
   chapters: row.chapters as unknown as ChapterMarker[],
   captions: row.captions as unknown as CaptionTrack[],
   createdAt: row.createdAt.toISOString(),
+  uploadedById: row.uploadedById,
+  approval: approvalOf(row.approval),
+  approvalNote: row.approvalNote,
 });
 
 export const toLibrary = (row: Prisma.LibraryGetPayload<object>): Library => ({
@@ -400,6 +396,7 @@ export const toLibrary = (row: Prisma.LibraryGetPayload<object>): Library => ({
   name: row.name,
   videoIds: idList(row.videoIds),
   createdAt: row.createdAt.toISOString(),
+  createdByEducatorId: row.educatorId,
 });
 
 // ---- Mock tests -------------------------------------------------------------
@@ -576,6 +573,7 @@ export const toFileCollection = (row: Prisma.FileCollectionGetPayload<object>, s
   fileCount: stats?.count ?? 0,
   totalBytes: stats?.bytes ?? 0,
   createdAt: row.createdAt.toISOString(),
+  createdByEducatorId: row.educatorId,
 });
 
 export const libraryFileInclude = { collection: { select: { name: true } } } satisfies Prisma.LibraryFileInclude;
@@ -590,6 +588,9 @@ export const toLibraryFile = (row: Prisma.LibraryFileGetPayload<{ include: typeo
   collectionName: row.collection.name,
   createdAt: row.createdAt.toISOString(),
   usedIn: usage.get(row.id) ?? 0,
+  uploadedById: row.uploadedById,
+  approval: approvalOf(row.approval),
+  approvalNote: row.approvalNote,
 });
 
 type AdminAttemptRow = AttemptRow & { user: { id: string; name: string | null; email: string; image: string | null } };

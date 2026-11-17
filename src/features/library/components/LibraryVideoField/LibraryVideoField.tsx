@@ -25,7 +25,8 @@ export default function LibraryVideoField({ video, onChange }: LibraryVideoField
   const [pickerOpen, setPickerOpen] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
 
-  const pool = videos.filter((v) => v.status === 'ready');
+  // Ready and approved: an educator's upload waiting for approval can't go into a lesson.
+  const pool = videos.filter((v) => v.status === 'ready' && v.approval === 'approved');
   // Settings live on the library video, not on this lesson's copy.
   const libraryVideo = video?.videoId ? videos.find((v) => v.videoId === video.videoId) : undefined;
 

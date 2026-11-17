@@ -103,3 +103,15 @@
   width: 14px;
   height: 14px;
 }
+
+/* An educator's upload not yet approved. */
+.approval {
+  justify-self: start;
+  padding: 1px 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-yellow-50);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 600;
+  color: var(--color-yellow-700);
+}

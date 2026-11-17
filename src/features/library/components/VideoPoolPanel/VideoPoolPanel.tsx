@@ -77,7 +77,7 @@ export default function VideoPoolPanel({ libraries, videos, excludeVideoIds, cla
   const [query, setQuery] = useState('');
   const library = libraries.find((l) => l._id === libraryId) ?? libraries[0];
   const libraryVideos = library
-    ? library.videoIds.map((id) => videos.find((v) => v._id === id)).filter((v): v is Video => v?.status === 'ready')
+    ? library.videoIds.map((id) => videos.find((v) => v._id === id)).filter((v): v is Video => v?.status === 'ready' && v.approval === 'approved')
     : [];
   // A video already placed on a lesson empties out of the pool — it's
   // "checked out" until that lesson is removed or its video replaced.

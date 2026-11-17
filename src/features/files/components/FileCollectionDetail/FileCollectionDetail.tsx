@@ -22,6 +22,7 @@ import FileSettingsDrawer from '../FileSettingsDrawer';
 import FileUploader from '../FileUploader';
 import SortableFileCard from '../SortableFileCard';
 import styles from './FileCollectionDetail.module.css';
+import FileCollectionSharing from '@/features/files/components/FileCollectionSharing';
 
 // Mirrors the video grid's filters (LibraryDetail).
 const FILE_FILTERS: ListFilter<LibraryFile>[] = [
@@ -144,6 +145,9 @@ function CollectionPage({ collection, files, libraryName }: { collection: FileCo
           <FileUploader collectionId={collection._id} onUploaded={(title) => toast.success(`"${title}" uploaded to collection`)} />
         </div>
       </div>
+
+      {/* Which educators see it in their panel, and whether they can upload to it. */}
+      <FileCollectionSharing collectionId={collection._id} createdByEducatorId={collection.createdByEducatorId} />
 
       <Card as="section" padding="md" className={styles.files}>
         <div className={styles.filesHeader}>

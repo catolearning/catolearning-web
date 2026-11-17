@@ -36,3 +36,11 @@ export const deleteFile = (id: string) => http.delete<BinReceipt>(`/files/${id}`
 
 /** The PDF's bytes for the admin preview in the protected viewer. */
 export const fetchFileContent = (id: string) => http.getBytes(`/files/${id}/content`, { [LESSON_DOCUMENT_HEADER]: 'view' });
+
+/** Which educators a PDF collection is shared with (Use, or Use and upload). */
+export const getFileCollectionGrants = (id: string) => http.get<{ educatorId: string; canUpload: boolean }[]>(`/file-collections/${id}/grants`);
+export const setFileCollectionGrants = (id: string, grants: { educatorId: string; canUpload: boolean }[]) =>
+  http.put<{ educatorId: string; canUpload: boolean }[]>(`/file-collections/${id}/grants`, { grants });
+
+/** An admin's verdict on an educator's PDF. */
+export const reviewFile = (id: string, input: { action: 'approve' } | { action: 'reject'; note: string }) => http.post<LibraryFile>(`/files/${id}/approval`, input);

@@ -54,7 +54,7 @@ export interface UploadCallbacks {
   libraryId: string;
   onProgress: (percent: number) => void;
   onProcessing: () => void;
-  /** 'educator': through the educator panel's API, into their own collection (libraryId is then unused). */
+  /** 'educator': through the educator panel's API (into a collection they may upload to). */
   scope?: 'admin' | 'educator';
 }
 
@@ -106,7 +106,7 @@ async function waitForEncoding(videoId: string, base: string) {
 // settles when encoding does.
 export async function uploadVideoFile(file: File, { libraryId, onProgress, onProcessing, scope = 'admin' }: UploadCallbacks): Promise<UploadedVideo> {
   const base = scope === 'educator' ? '/educator/videos' : '/videos';
-  const credentials = await http.post<UploadCredentials>(`${base}/uploads`, scope === 'educator' ? { fileName: file.name } : { fileName: file.name, libraryId });
+  const credentials = await http.post<UploadCredentials>(`${base}/uploads`, { fileName: file.name, libraryId });
   await tusUpload(file, credentials, onProgress);
   onProcessing();
   const encoded = await waitForEncoding(credentials.videoId, base);

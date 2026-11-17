@@ -31,6 +31,7 @@ import LibraryCover from '../LibraryCover';
 import SortableVideoCard from '../SortableVideoCard';
 import styles from './LibraryDetail.module.css';
 import { useUndoDelete } from '@/features/bin';
+import LibrarySharing from '@/features/library/components/CollectionSharing/LibrarySharing';
 
 const minutesOf = (video: Video) => Math.round((video.durationSeconds || 0) / 60);
 
@@ -185,6 +186,9 @@ function LibraryPage({ library, videos }: { library: Library; videos: Video[] })
           <LibraryUploader libraryId={library._id} onUploaded={handleUploaded} label="Upload video to this collection" />
         </div>
       </div>
+
+      {/* Which educators see it in their panel, and whether they can upload to it. */}
+      <LibrarySharing libraryId={library._id} createdByEducatorId={library.createdByEducatorId} />
 
       <Card as="section" padding="md" className={styles.videos}>
         <div className={styles.videosHeader}>

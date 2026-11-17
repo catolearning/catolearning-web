@@ -146,20 +146,35 @@ export const educatorInput = z.object({
   bio: z.string().optional(),
   // The Google account that signs in to the educator panel as this profile; '' removes it, left out keeps it.
   signInEmail: z.union([z.literal(''), personInput.email]).optional(),
+  abilities: z
+    .object({ canCreateCollections: z.boolean(), canUpload: z.boolean(), canEditOwnUploads: z.boolean(), uploadsNeedApproval: z.boolean() })
+    .partial()
+    .optional(),
 });
+// What an educator may do in the Video and File Libraries (src/server/educatorMedia.ts).
+const educatorAbilities = z
+  .object({ canCreateCollections: z.boolean(), canUpload: z.boolean(), canEditOwnUploads: z.boolean(), uploadsNeedApproval: z.boolean() })
+  .partial();
+
 // An admin's edit of an educator: only the fields sent change (no defaults; see studentPatch).
 export const educatorPatch = z.object({
   name: personInput.name.optional(),
   imageUrl: imageSrc.optional(),
   bio: z.string().optional(),
   signInEmail: z.union([z.literal(''), personInput.email]).optional(),
+  abilities: educatorAbilities.optional(),
 });
 
-// An admin's educator team: its name and members (an educator moves out of any other team).
-export const educatorTeamInput = z.object({
-  name: z.string().trim().min(1, 'Give the team a name').max(80),
-  educatorIds: z.array(z.string().min(1)).max(50).default([]),
+// Which educators a collection is shared with: Use, or Use and upload.
+export const collectionGrantsInput = z.object({
+  grants: z.array(z.object({ educatorId: z.string().min(1), canUpload: z.boolean() })).max(200),
 });
+
+// An admin's verdict on an educator's upload; a rejection says why.
+export const approvalInput = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('approve') }),
+  z.object({ action: z.literal('reject'), note: z.string().trim().min(1, 'Say why, so the educator can fix it').max(1000) }),
+]);
 
 // An educator editing their own profile from their panel (the sign-in email stays with admins).
 export const educatorProfileInput = z.object({

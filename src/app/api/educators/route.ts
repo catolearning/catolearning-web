@@ -15,9 +15,9 @@ export const GET = route(
 
 export const POST = route(
   async (req) => {
-    const { imageUrl, signInEmail, ...input } = await parseBody(req, educatorInput);
+    const { imageUrl, signInEmail, abilities, ...input } = await parseBody(req, educatorInput);
     const id = await prisma.$transaction(async (tx) => {
-      const educator = await tx.educator.create({ data: { ...input, image: imageUrl } });
+      const educator = await tx.educator.create({ data: { ...input, ...abilities, image: imageUrl } });
       if (signInEmail) await setEducatorAccount(tx, educator, signInEmail);
       return educator.id;
     });

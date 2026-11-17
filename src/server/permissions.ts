@@ -38,6 +38,8 @@ const RULES: Rule[] = [
   r('/api/courses/:id/analytics', ['courses'], null),
   r('/api/courses', 'any', 'courses'),
   r('/api/bundles', 'any', 'bundles'),
+  // Educators' uploads waiting for approval (videos for the Video Library page, PDFs for the File Library).
+  r('/api/library-approvals', ['library', 'files'], null),
   r('/api/libraries', ['library', 'courses'], 'library'),
   r('/api/videos', ['library', 'courses'], 'library'),
   r('/api/file-collections', ['files', 'courses'], 'files'),
@@ -53,7 +55,6 @@ const RULES: Rule[] = [
   r('/api/students', ['students', 'enrollments', 'payments', 'follow-ups'], 'students'),
   r('/api/enrollments', ['enrollments', 'students'], 'enrollments'),
   r('/api/educators', 'any', 'educators'),
-  r('/api/educator-teams', ['educators'], 'educators'),
   // Looking at an educator's panel (?as=), read only.
   r('/api/educator', ['educators'], 'educators'),
   r('/api/colleges', ['colleges', 'students'], 'colleges'),

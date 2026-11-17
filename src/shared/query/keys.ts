@@ -16,7 +16,6 @@ export const keys = {
   educators: {
     all: ['educators'] as const,
     list: ['educators', 'list'] as const,
-    teams: ['educators', 'teams'] as const,
   },
   // The signed-in educator's own panel (their profile and courses).
   educatorPanel: {
@@ -61,6 +60,10 @@ export const keys = {
     all: ['libraries'] as const,
     list: ['libraries', 'list'] as const,
     detail: (id: string) => ['libraries', 'detail', id] as const,
+    /** Which educators a video collection is shared with. */
+    grants: (id: string) => ['libraries', 'grants', id] as const,
+    /** Educators' uploads (videos and PDFs) waiting for approval. */
+    pending: ['libraries', 'pending'] as const,
   },
   videos: {
     all: ['videos'] as const,
@@ -76,6 +79,7 @@ export const keys = {
     library: ['fileCollections', 'library'] as const,
     list: ['fileCollections', 'list'] as const,
     detail: (id: string) => ['fileCollections', 'detail', id] as const,
+    grants: (id: string) => ['fileCollections', 'grants', id] as const,
   },
   files: {
     all: ['files'] as const,

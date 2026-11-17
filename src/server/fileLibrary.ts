@@ -12,12 +12,21 @@ import { prisma } from './db';
 type FileRow = Prisma.LibraryFileGetPayload<object>;
 
 /** Uploads one PDF into a collection: the bytes go to Bunny Storage, the row (title from the file name) stays here. */
-export async function addPdfToCollection(collectionId: string, file: File) {
+export async function addPdfToCollection(collectionId: string, file: File, by?: { uploadedById: string; approval: 'pending' | 'approved' }) {
   const { documentId, sizeBytes } = await saveDocument(Buffer.from(await file.arrayBuffer()));
   // New uploads go to the end of the collection, like videos.
   const last = await prisma.libraryFile.aggregate({ where: { collectionId }, _max: { position: true } });
   return prisma.libraryFile.create({
-    data: { id: documentId, title: file.name.replace(/\.pdf$/i, '').trim() || 'Document', fileName: file.name, sizeBytes, position: (last._max.position ?? -1) + 1, collectionId },
+    data: {
+      id: documentId,
+      title: file.name.replace(/\.pdf$/i, '').trim() || 'Document',
+      fileName: file.name,
+      sizeBytes,
+      position: (last._max.position ?? -1) + 1,
+      collectionId,
+      // An educator's upload: theirs, and pending until an admin approves it unless approval is off for them.
+      ...by,
+    },
   });
 }
 

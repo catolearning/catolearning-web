@@ -32,7 +32,7 @@ export default function FilePickerModal({ selectedIds, onPick, onClose }: FilePi
       <QueryState queries={[filesQuery, collectionsQuery]}>
         {(files, collections) => {
           const q = search.trim().toLowerCase();
-          const shown = files.filter((f) => (!collectionId || f.collectionId === collectionId) && (!q || f.title.toLowerCase().includes(q)));
+          const shown = files.filter((f) => f.approval === 'approved' && (!collectionId || f.collectionId === collectionId) && (!q || f.title.toLowerCase().includes(q)));
           const toggle = (id: string) => setTicked((t) => (t.includes(id) ? t.filter((x) => x !== id) : [...t, id]));
           return (
             <>

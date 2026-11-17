@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useUndoDelete } from '@/features/bin';
+import { useEducators } from '@/features/people';
 import { useCreateFileCollection, useDeleteFileCollection, useFileCollections, useFileLibrary } from '@/features/files/queries/files';
 import { fileCollectionPath, fileLibraryPath } from '@/features/files/lib/library';
 import type { FileCollection } from '@/features/files/types';
@@ -24,6 +25,8 @@ import styles from './FileCollections.module.css';
 // Collections live only in our database: Bunny Storage has no move, so
 // files added on the bunny.net dashboard don't appear here.
 export default function FileCollections() {
+  // Names collections an educator made (staff without the Educators page just don't see them).
+  const educatorName = new Map((useEducators().data ?? []).map((e) => [e._id, e.name]));
   const libraryQuery = useFileLibrary();
   const collectionsQuery = useFileCollections();
   const createCollection = useCreateFileCollection();
@@ -113,6 +116,7 @@ export default function FileCollections() {
                         fileCount={collection.fileCount}
                         totalBytes={collection.totalBytes}
                         href={fileCollectionPath(collection._id)}
+                        byline={collection.createdByEducatorId ? `Made by ${educatorName.get(collection.createdByEducatorId) ?? 'an educator'}` : undefined}
                         onDelete={() => setPendingDelete(collection)}
                       />
                     ))}

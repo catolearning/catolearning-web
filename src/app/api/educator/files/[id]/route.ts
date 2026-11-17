@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { prisma } from '@/server/db';
-import { ownFile } from '@/server/educatorMedia';
+import { editableFile } from '@/server/educatorMedia';
 import { educatorIdFor } from '@/server/educatorScope';
 import { assertFileUnused, fileUsage, refreshLessonsUsingFile } from '@/server/fileLibrary';
 import { parseBody, route } from '@/server/guard';
@@ -9,10 +9,10 @@ import { binFile } from '@/server/bin';
 
 type Params = { id: string };
 
-// Renames one of the educator's PDFs (lessons showing it follow).
+// Renames one of the educator's own PDFs (lessons showing it follow).
 export const PATCH = route<Params>(
   async (req, { params, caller }) => {
-    const file = await ownFile(educatorIdFor(caller, req), params.id);
+    const file = await editableFile(educatorIdFor(caller, req), params.id);
     const { title } = await parseBody(req, z.object({ title: z.string().trim().min(1, 'Give the file a title').max(200) }));
     const row = await prisma.libraryFile.update({ where: { id: file.id }, data: { title }, include: libraryFileInclude });
     await refreshLessonsUsingFile(row);
@@ -24,7 +24,7 @@ export const PATCH = route<Params>(
 // Refused while a lesson shows it. To the Bin, where admins can restore it for 7 days.
 export const DELETE = route<Params>(
   async (req, { params, caller }) => {
-    const file = await ownFile(educatorIdFor(caller, req), params.id);
+    const file = await editableFile(educatorIdFor(caller, req), params.id);
     await assertFileUnused(file.id);
     return binFile(file.id, caller);
   },

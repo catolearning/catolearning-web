@@ -32,3 +32,88 @@
   gap: 10px;
   list-style: none;
 }
+
+/* The libraries' collections, and one collection's header. */
+.newCollection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+}
+
+.grow {
+  flex: 1 1 18rem;
+}
+
+.collections {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+}
+
+.collection {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-xl);
+  background: var(--color-white);
+  transition: var(--transition);
+}
+
+.collection:hover {
+  border-color: var(--color-blue-200);
+  box-shadow: var(--shadow-sm);
+}
+
+.collectionName {
+  font-weight: 600;
+  color: var(--color-gray-900);
+}
+
+.meta {
+  font-size: var(--text-sm);
+  color: var(--color-gray-600);
+}
+
+.badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.back {
+  justify-self: start;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-blue-700);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.collectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.title {
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  font-weight: 700;
+  color: var(--color-gray-900);
+}
+
+.headActions {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.rename {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}

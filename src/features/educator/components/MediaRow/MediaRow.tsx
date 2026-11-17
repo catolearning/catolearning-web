@@ -14,7 +14,10 @@ interface MediaRowProps {
   thumbnail?: CSSProperties;
   /** e.g. "Processing on Bunny…" while a video encodes. */
   note?: string;
-  /** Absent for a teammate's upload: only the uploader renames or deletes it. */
+  /** Their own upload's approval: waiting, or rejected with the admin's note. */
+  approval?: 'approved' | 'pending' | 'rejected';
+  approvalNote?: string;
+  /** Absent when they may not: someone else's item, or their Rename and delete switch is off. */
   onRename?: (name: string) => Promise<unknown>;
   onDelete?: () => Promise<unknown>;
   noun: 'video' | 'PDF';
@@ -22,7 +25,7 @@ interface MediaRowProps {
 
 // One of an educator's own videos or PDFs: its name (renamed in place, lessons using it follow) and a
 // delete that asks first. The server refuses deleting one a lesson uses, and says so.
-export default function MediaRow({ title, meta, thumbnail, note, onRename, onDelete, noun }: MediaRowProps) {
+export default function MediaRow({ title, meta, thumbnail, note, approval, approvalNote, onRename, onDelete, noun }: MediaRowProps) {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(title);
   const [confirming, setConfirming] = useState(false);
@@ -67,17 +70,23 @@ export default function MediaRow({ title, meta, thumbnail, note, onRename, onDel
           <p className={styles.title}>{title}</p>
         )}
         <p className={styles.meta}>{meta}</p>
+        {approval === 'pending' && <p className={styles.pending}>Waiting for an admin’s approval. You can use it in lessons once it’s approved.</p>}
+        {approval === 'rejected' && <p className={styles.rejected}>{`Not approved: ${approvalNote || 'no reason given'}`}</p>}
         {note && <p className={styles.note}>{note}</p>}
         {error && <p className={styles.error}>{error}</p>}
       </div>
-      {!editing && onRename && onDelete && (
+      {!editing && (onRename || onDelete) && (
         <div className={styles.actions}>
-          <Button size="sm" variant="ghost" onClick={() => setEditing(true)}>
-            Rename
-          </Button>
-          <Button size="sm" variant="ghost" onClick={() => setConfirming(true)}>
-            Delete
-          </Button>
+          {onRename && (
+            <Button size="sm" variant="ghost" onClick={() => setEditing(true)}>
+              Rename
+            </Button>
+          )}
+          {onDelete && (
+            <Button size="sm" variant="ghost" onClick={() => setConfirming(true)}>
+              Delete
+            </Button>
+          )}
         </div>
       )}
       {confirming && (

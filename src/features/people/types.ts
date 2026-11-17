@@ -10,19 +10,9 @@ export interface Educator extends PersonSummary {
   courseCount: number;
   /** The account that signs in as this educator; null when nobody does. */
   account: { email: string; hasSignedIn: boolean } | null;
-  /** The team they share uploads with, if any. */
-  team: { _id: Id; name: string } | null;
+  /** What they may do in the Video and File Libraries from their panel. */
+  abilities: { canCreateCollections: boolean; canUpload: boolean; canEditOwnUploads: boolean; uploadsNeedApproval: boolean };
 }
-
-/** Educators who share their uploaded videos and PDFs with each other. */
-export interface EducatorTeam {
-  _id: Id;
-  name: string;
-  members: { _id: Id; name: string }[];
-  createdAt: ISODate;
-}
-
-export type EducatorTeamInput = { name: string; educatorIds: Id[] };
 
 export interface Student extends User {
   joinedAt: ISODate;
@@ -98,5 +88,6 @@ export interface StaffRole {
 export type StaffRoleInput = Pick<StaffRole, 'name' | 'description' | 'permissions'>;
 
 /** `signInEmail`: '' removes sign-in access; left out keeps it as it is. */
-export type EducatorInput = Omit<Educator, '_id' | 'courseCount' | 'account' | 'team'> & { signInEmail?: string };
+/** `signInEmail`: '' removes sign-in access; left out keeps it. `abilities`: their library switches. */
+export type EducatorInput = Omit<Educator, '_id' | 'courseCount' | 'account' | 'abilities'> & { signInEmail?: string; abilities?: Partial<Educator['abilities']> };
 export type StudentInput = Omit<Student, '_id' | 'joinedAt' | 'enrollmentCount' | 'college' | 'collegeJoinedAt'> & { collegeId?: Id | null };

@@ -14,10 +14,12 @@ interface FileLibraryCardProps {
   href: string;
   /** Badge text; defaults to the PDF count. */
   badge?: string;
+  /** e.g. "Made by Arjun" for a collection an educator created. */
+  byline?: string;
   onDelete?: () => void;
 }
 
-export default function FileLibraryCard({ name, fileCount, totalBytes, href, badge, onDelete }: FileLibraryCardProps) {
+export default function FileLibraryCard({ name, fileCount, totalBytes, href, badge, byline, onDelete }: FileLibraryCardProps) {
   return (
     <div>
       <Link href={href} className={styles.link}>
@@ -26,6 +28,7 @@ export default function FileLibraryCard({ name, fileCount, totalBytes, href, bad
         </FileCover>
         <p className={styles.name}>{name}</p>
         <p className={styles.meta}>{formatFileSize(totalBytes) || 'Empty'}</p>
+        {byline && <p className={styles.meta}>{byline}</p>}
       </Link>
       {onDelete && (
         <button type="button" onClick={onDelete} className={styles.delete}>

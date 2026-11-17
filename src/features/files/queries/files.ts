@@ -58,3 +58,13 @@ export const useDeleteFile = () => useApiMutation(service.deleteFile, AFFECTED);
 
 /** Loader for the protected viewer's admin preview (not cached). */
 export const fileContentLoader = (id: string) => () => service.fetchFileContent(id);
+
+// ---- Sharing with educators, and their uploads' approval ------------------
+
+const SHARING_AFFECTED = [keys.fileCollections.all, keys.files.all, keys.libraries.pending, keys.educatorPanel.all];
+
+export const useFileCollectionGrants = (id: string) => useQuery({ queryKey: keys.fileCollections.grants(id), queryFn: () => service.getFileCollectionGrants(id) });
+export const useSetFileCollectionGrants = () =>
+  useApiMutation(({ id, grants }: { id: string; grants: { educatorId: string; canUpload: boolean }[] }) => service.setFileCollectionGrants(id, grants), SHARING_AFFECTED);
+export const useReviewFile = () =>
+  useApiMutation(({ id, input }: { id: string; input: Parameters<typeof service.reviewFile>[1] }) => service.reviewFile(id, input), SHARING_AFFECTED);

@@ -5,6 +5,7 @@ import { fileCollectionsPath } from '@/features/files/lib/library';
 import QueryState from '@/shared/ui/QueryState';
 import FileLibraryCard from '../FileLibraryCard';
 import styles from './FileLibrary.module.css';
+import { PendingUploadsBanner } from '@/features/library';
 
 // File Library page (/admin/files), laid out like the Video Library: the
 // Bunny Storage zone comes first, and opening it lists its collections
@@ -16,6 +17,7 @@ export default function FileLibrary() {
 
   return (
     <section className={styles.section}>
+      <PendingUploadsBanner />
       <div>
         <h2 className={styles.title}>Libraries</h2>
         <p className={styles.intro}>

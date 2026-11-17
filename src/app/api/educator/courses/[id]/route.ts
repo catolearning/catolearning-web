@@ -5,7 +5,7 @@ import { prisma } from '@/server/db';
 import { parseBody, route } from '@/server/guard';
 import { educatorCourseInput } from '@/server/schemas';
 import { courseSlug } from '@/server/courseSlug';
-import { assertEducatorMedia, courseFieldsFrom, isListed, pendingEditOf } from '@/server/courseReview';
+import { assertApprovedMedia, assertEducatorMedia, courseFieldsFrom, isListed, pendingEditOf } from '@/server/courseReview';
 import { educatorIdFor } from '@/server/educatorScope';
 import { courseMediaIds } from '@/server/educatorMedia';
 import { educatorCourseOf, ownCourseRow } from '@/server/educatorCourses';
@@ -27,6 +27,7 @@ export const PATCH = route<Params>(
       throw new ApiError(409, 'Someone else saved this course after you opened it. Reload to see their changes; your edits are kept in this browser.');
     }
     assertEducatorMedia(input.courseContent, await courseMediaIds(course.id, educatorId), course.courseContent as unknown as Module[], pendingEditOf(course.pendingEdit)?.courseContent);
+    await assertApprovedMedia(input.courseContent);
     if (isListed(course)) {
       await prisma.course.update({ where: { id: course.id }, data: { pendingEdit: input as unknown as Prisma.InputJsonValue } });
     } else {

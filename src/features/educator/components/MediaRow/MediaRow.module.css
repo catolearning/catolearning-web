@@ -88,3 +88,17 @@
     grid-column: auto;
   }
 }
+
+.pending,
+.rejected {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.pending {
+  color: var(--color-yellow-700);
+}
+
+.rejected {
+  color: var(--color-red-700);
+}

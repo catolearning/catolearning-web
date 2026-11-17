@@ -28,8 +28,12 @@ export type EducatorCourseInput = Pick<CourseInput, 'courseTitle' | 'courseDescr
 export interface EducatorCourse {
   course: Course;
   pendingEdit: EducatorCourseInput | null;
-  /** The other educators teaching it (main and co-educators) and their uploads, to use in its lessons. */
-  colleagueMedia: { educator: { _id: Id; name: string }; videos: Video[]; files: LibraryFile[] }[];
+  /** The other educators teaching it (main and co-educators) and the approved collections they can use, usable in it too. */
+  colleagueMedia: {
+    educator: { _id: Id; name: string };
+    videoCollections: { _id: Id; name: string; videos: Video[] }[];
+    fileCollections: { _id: Id; name: string; files: LibraryFile[] }[];
+  }[];
 }
 
 export interface EducatorProfile {
@@ -47,15 +51,23 @@ export interface EducatorOverview {
   courses: EducatorCourseSummary[];
 }
 
-/** Their own videos and PDFs; each collection is made on their first upload (null until then). */
-export interface EducatorMedia {
-  library: { _id: Id; name: string } | null;
-  videos: Video[];
-  collection: { _id: Id; name: string } | null;
-  files: LibraryFile[];
-  /** False when the server has no Bunny keys: video uploads would fail. */
-  uploadsReady: boolean;
-  /** Their team, if they're in one: each teammate's uploads, to use in lessons (not to rename or delete). */
-  team: { name: string; members: { educator: { _id: Id; name: string }; videos: Video[]; files: LibraryFile[] }[] } | null;
+/** What an admin lets an educator do in the Video and File Libraries. */
+export interface EducatorAbilities {
+  canCreateCollections: boolean;
+  canUpload: boolean;
+  canEditOwnUploads: boolean;
+  /** Their uploads wait for an admin's approval before anyone can use them. */
+  uploadsNeedApproval: boolean;
 }
 
+/** Their own upload's approval shows to them; others' items reach them only once approved. */
+type Mine = { uploadedByMe: boolean };
+
+/** What an educator sees of the Video and File Libraries: collections they made or were given. */
+export interface EducatorLibrary {
+  abilities: EducatorAbilities;
+  /** False when the server has no Bunny keys: video uploads would fail. */
+  uploadsReady: boolean;
+  videoCollections: { _id: Id; name: string; createdByMe: boolean; canUpload: boolean; videos: (Video & Mine)[] }[];
+  fileCollections: { _id: Id; name: string; createdByMe: boolean; canUpload: boolean; files: (LibraryFile & Mine)[] }[];
+}

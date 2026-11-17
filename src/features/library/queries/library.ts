@@ -65,3 +65,16 @@ export const useDeleteCaption = () =>
   useApiMutation(({ id, language }: { id: string; language: string }) => videosService.deleteCaption(id, language), VIDEO_AFFECTED);
 
 export const useDeleteVideo = () => useApiMutation(videosService.deleteVideo, AFFECTED);
+
+// ---- Sharing with educators, and their uploads' approval ------------------
+
+// What an educator can see and use follows these too.
+const SHARING_AFFECTED = [keys.libraries.all, keys.videos.all, keys.educatorPanel.all];
+
+export const useLibraryGrants = (id: string) => useQuery({ queryKey: keys.libraries.grants(id), queryFn: () => librariesService.getLibraryGrants(id) });
+export const useSetLibraryGrants = () =>
+  useApiMutation(({ id, grants }: { id: string; grants: librariesService.CollectionGrant[] }) => librariesService.setLibraryGrants(id, grants), SHARING_AFFECTED);
+
+export const usePendingUploads = () => useQuery({ queryKey: keys.libraries.pending, queryFn: librariesService.getPendingUploads });
+export const useReviewVideo = () =>
+  useApiMutation(({ id, input }: { id: string; input: librariesService.ApprovalAction }) => librariesService.reviewVideo(id, input), [...SHARING_AFFECTED, keys.courses.all]);

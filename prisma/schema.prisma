@@ -160,34 +160,33 @@ model CourseCoEducator {
   @@index([educatorId])
 }
 
-/// Educators who share their uploaded videos and PDFs: each member can use the others' in their own
-/// courses. Only the uploader (or an admin) renames or deletes an upload. Admins manage teams.
-model EducatorTeam {
-  id        String     @id @default(cuid())
-  name      String
-  createdAt DateTime   @default(now())
-  educators Educator[]
-}
-
 model Educator {
   id        String   @id @default(cuid())
   name      String
   image     String?
   bio       String?
   createdAt DateTime @default(now())
-  /// The team they share uploaded videos and PDFs with (src/server/educatorMedia.ts); one team at most.
-  teamId    String?
-  team      EducatorTeam? @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  /// What they may do in the Video and File Libraries from their panel (src/server/educatorMedia.ts):
+  /// make collections, upload into collections they may upload to, rename/delete their own uploads,
+  /// and whether their uploads wait for an admin's approval before anyone can use them.
+  canCreateCollections Boolean @default(false)
+  canUpload            Boolean @default(false)
+  canEditOwnUploads    Boolean @default(true)
+  uploadsNeedApproval  Boolean @default(true)
 
   courses Course[]
   /// Courses they co-teach (another educator is the main one).
   coCourses CourseCoEducator[]
   /// The Google account that signs in to the educator panel as this profile, if any.
   account User?
-  /// Their own video and PDF collections (made on their first upload).
-  videoLibrary   Library?
-  fileCollection FileCollection?
-  mockTests      MockTest[]
+  /// Collections they created, collections an admin shared with them, and what they uploaded.
+  createdVideoCollections Library[]
+  createdFileCollections  FileCollection[]
+  videoGrants             LibraryGrant[]
+  fileGrants              FileCollectionGrant[]
+  uploadedVideos          Video[]
+  uploadedFiles           LibraryFile[]
+  mockTests               MockTest[]
 }
 
 model Course {
@@ -387,6 +386,12 @@ model Video {
   chapters        Json        @default("[]")
   /// CaptionTrack[]
   captions        Json        @default("[]")
+  /// Uploaded by an educator from their panel (null: an admin, or Bunny).
+  uploadedById    String?
+  uploadedBy      Educator?   @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  /// "approved" (usable in lessons), "pending" (an educator's upload waiting for an admin) or "rejected" (with approvalNote).
+  approval        String      @default("approved")
+  approvalNote    String      @default("")
   createdAt       DateTime    @default(now())
 }
 
@@ -397,10 +402,27 @@ model Library {
   collectionId String?  @unique
   /// Ordered Video ids (string[]). SQLite has no list columns, so it is JSON.
   videoIds     Json     @default("[]")
-  /// An educator's own collection: they upload into it from their panel and see only it (one each).
-  educatorId   String?   @unique
+  /// The educator who created it from their panel (null: an admin, or Bunny). They may upload into it.
+  educatorId   String?
   educator     Educator? @relation(fields: [educatorId], references: [id], onDelete: SetNull)
+  /// Educators an admin shared it with.
+  grants       LibraryGrant[]
   createdAt    DateTime @default(now())
+
+  @@index([educatorId])
+}
+
+/// An admin sharing a video collection with an educator: they see it and use its approved videos in
+/// their lessons, and with canUpload (and their own Upload switch) add videos to it.
+model LibraryGrant {
+  libraryId  String
+  library    Library  @relation(fields: [libraryId], references: [id], onDelete: Cascade)
+  educatorId String
+  educator   Educator @relation(fields: [educatorId], references: [id], onDelete: Cascade)
+  canUpload  Boolean  @default(false)
+
+  @@id([libraryId, educatorId])
+  @@index([educatorId])
 }
 
 // ---- Landing page -------------------------------------------------------
@@ -613,12 +635,27 @@ model LiveRegistration {
 model FileCollection {
   id         String    @id @default(cuid())
   name       String
-  /// An educator's own PDFs: they upload into it from their panel and see only it (one each).
-  educatorId String?   @unique
+  /// The educator who created it from their panel (null: an admin). They may upload into it.
+  educatorId String?
   educator   Educator? @relation(fields: [educatorId], references: [id], onDelete: SetNull)
   createdAt  DateTime  @default(now())
 
-  files LibraryFile[]
+  files  LibraryFile[]
+  grants FileCollectionGrant[]
+
+  @@index([educatorId])
+}
+
+/// An admin sharing a PDF collection with an educator, like LibraryGrant.
+model FileCollectionGrant {
+  collectionId String
+  collection   FileCollection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  educatorId   String
+  educator     Educator       @relation(fields: [educatorId], references: [id], onDelete: Cascade)
+  canUpload    Boolean        @default(false)
+
+  @@id([collectionId, educatorId])
+  @@index([educatorId])
 }
 
 // One PDF in Bunny Storage (lesson-documents/<id>.pdf). Lessons keep a copy
@@ -632,6 +669,11 @@ model LibraryFile {
   // Order within its collection (admins drag to reorder, like videos).
   position  Int      @default(0)
   createdAt DateTime @default(now())
+  /// Uploaded by an educator, and its approval, like Video.
+  uploadedById String?
+  uploadedBy   Educator? @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  approval     String    @default("approved")
+  approvalNote String    @default("")
 
   collectionId String
   collection   FileCollection @relation(fields: [collectionId], references: [id], onDelete: Restrict)

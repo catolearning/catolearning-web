@@ -6,3 +6,5 @@ export { bunnyEmbedUrl, snapshotVideo, thumbnailStyle } from './lib/bunny';
 export { useLibraries, useVideos } from './queries/library';
 export { default as LibraryUploader } from './components/LibraryUploader';
 export type { UploadedVideo } from './services/videos';
+export { default as CollectionSharing } from './components/CollectionSharing';
+export { default as PendingUploadsBanner } from './components/PendingUploadsBanner';

@@ -17,6 +17,7 @@ import type { Library } from '@/features/library/types';
 import LibraryCard from '../LibraryCard';
 import styles from './LibraryCollections.module.css';
 import { useUndoDelete } from '@/features/bin';
+import { useEducators } from '@/features/people';
 
 // The Bunny library's collections (/admin/library/[libraryId]), like a
 // library's Collections tab on bunny.net. Collections are stored as Library
@@ -32,6 +33,8 @@ export default function LibraryCollections({ libraryId }: { libraryId: string })
   const toast = useToast();
   const undoDelete = useUndoDelete();
   const pathname = usePathname();
+  // Names collections an educator made (staff without the Educators page just don't see them).
+  const educatorName = new Map((useEducators().data ?? []).map((e) => [e._id, e.name]));
   const router = useRouter();
 
   const [pendingDeleteLibrary, setPendingDeleteLibrary] = useState<Library | null>(null);
@@ -133,6 +136,7 @@ export default function LibraryCollections({ libraryId }: { libraryId: string })
                         name={library.name}
                         videos={library.videoIds.flatMap((id) => videoById.get(id) ?? [])}
                         href={`${pathname}/${library._id}`}
+                        byline={library.createdByEducatorId ? `Made by ${educatorName.get(library.createdByEducatorId) ?? 'an educator'}` : undefined}
                         onDelete={() => setPendingDeleteLibrary(library)}
                       />
                     ))}

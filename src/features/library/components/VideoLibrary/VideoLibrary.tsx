@@ -6,6 +6,7 @@ import { BUNNY_LIBRARY_ID, BUNNY_LIBRARY_NAME } from '@/features/library/lib/bun
 import QueryState from '@/shared/ui/QueryState';
 import LibraryCard from '../LibraryCard';
 import styles from './VideoLibrary.module.css';
+import PendingUploadsBanner from '@/features/library/components/PendingUploadsBanner';
 
 // Video Library page (/admin/library), laid out like Bunny Stream: the
 // library comes first, and opening it lists its collections
@@ -18,6 +19,7 @@ export default function VideoLibrary() {
 
   return (
     <section className={styles.section}>
+      <PendingUploadsBanner />
       <div>
         <h2 className={styles.title}>Libraries</h2>
         <p className={styles.intro}>Your Bunny Stream video library. Open it to see its collections and upload videos.</p>

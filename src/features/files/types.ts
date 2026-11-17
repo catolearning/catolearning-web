@@ -7,6 +7,8 @@ export interface FileCollection {
   fileCount: number;
   totalBytes: number;
   createdAt: string;
+  /** Made by an educator from their panel (null: an admin). */
+  createdByEducatorId?: string | null;
 }
 
 export interface LibraryFile {
@@ -23,6 +25,10 @@ export interface LibraryFile {
   createdAt: string;
   /** How many lessons show it. In-use files can't be deleted. */
   usedIn: number;
+  /** The educator who uploaded it, and its approval, like a video's. */
+  uploadedById: string | null;
+  approval: 'approved' | 'pending' | 'rejected';
+  approvalNote: string;
 }
 
 export interface LibraryFilePatch {

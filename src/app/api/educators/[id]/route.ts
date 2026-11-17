@@ -20,9 +20,9 @@ export const GET = route<Params>(
 
 export const PATCH = route<Params>(
   async (req, { params }) => {
-    const { imageUrl, signInEmail, ...input } = await parseBody(req, educatorPatch);
+    const { imageUrl, signInEmail, abilities, ...input } = await parseBody(req, educatorPatch);
     await prisma.$transaction(async (tx) => {
-      const educator = await tx.educator.update({ where: { id: params.id }, data: { ...input, image: imageUrl } });
+      const educator = await tx.educator.update({ where: { id: params.id }, data: { ...input, ...abilities, image: imageUrl } });
       if (signInEmail !== undefined) await setEducatorAccount(tx, educator, signInEmail);
     });
     return toEducator(await prisma.educator.findUniqueOrThrow({ where: { id: params.id }, include: educatorInclude }));

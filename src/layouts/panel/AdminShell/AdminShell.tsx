@@ -34,7 +34,7 @@ const NAV_ITEMS: NavItem[] = [
   { name: 'Dashboard', path: '/admin', icon: IconDashboard, exact: true, hint: 'Sales, students and what needs attention, at a glance.' },
   { group: 'Content', name: 'Courses', path: '/admin/courses', icon: IconCourses, hint: 'Courses, their lessons and prices. Filter by Waiting for review for educators’ submissions.' },
   { group: 'Content', name: 'Bundles', path: '/admin/bundles', icon: IconBundle, hint: 'Several courses sold together at one price.' },
-  { group: 'Content', name: 'Video Library', path: '/admin/library', icon: IconVideo, hint: 'Upload and organise lesson videos (synced with Bunny Stream).' },
+  { group: 'Content', name: 'Video Library', path: '/admin/library', icon: IconVideo, hint: 'Upload and organise lesson videos (synced with Bunny Stream); share collections with educators and approve their uploads.' },
   { group: 'Content', name: 'File Library', path: '/admin/files', icon: IconFile, hint: 'PDF notes and slides that lessons attach.' },
   { group: 'Mock tests', name: 'Mock Tests', path: '/admin/mock-tests', icon: IconTests, hint: 'Write tests and their questions, or import them from a paper.' },
   { group: 'Mock tests', name: 'Test Series', path: '/admin/test-series', icon: IconBundle, hint: 'Group tests into series that students buy, like a course.' },
@@ -63,7 +63,7 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 // Pages whose title differs from their menu name.
-const PAGE_TITLES: Record<string, string> = { '/admin/follow-ups': 'Unfinished checkouts' };
+const PAGE_TITLES: Record<string, string> = { '/admin/follow-ups': 'Unfinished checkouts', '/admin/library/approvals': 'Upload approvals' };
 
 function pageFor(pathname: string) {
   const base = '/' + pathname.split('/').filter(Boolean).slice(0, 2).join('/');
@@ -72,7 +72,7 @@ function pageFor(pathname: string) {
 
 function titleFor(pathname: string) {
   const page = pageFor(pathname);
-  return page ? (PAGE_TITLES[page.path] ?? page.name) : 'Admin';
+  return PAGE_TITLES[pathname] ?? (page ? (PAGE_TITLES[page.path] ?? page.name) : 'Admin');
 }
 
 // Only on the page itself, not on an editor below it.

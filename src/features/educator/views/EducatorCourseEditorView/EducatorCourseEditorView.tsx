@@ -5,11 +5,11 @@ import { useCallback, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CourseForm, readBackup, removeBackup, writeBackup, type Course, type CourseDraft, type CourseInput, type SaveAs } from '@/features/courses';
 import { useCourseEditors, useEducatorCourse, useSaveEducatorCourse, useWithdrawCourse } from '@/features/educator/queries/courses';
-import { useEducatorMedia } from '@/features/educator/queries/media';
-import type { EducatorMedia } from '@/features/educator/types';
-import type { LibraryFile } from '@/features/files';
+import { useEducatorLibrary } from '@/features/educator/queries/media';
 import { educatorCourseStatus } from '@/features/educator/lib/status';
-import type { EducatorCourse } from '@/features/educator/types';
+import type { EducatorCourse, EducatorLibrary } from '@/features/educator/types';
+import type { LibraryFile } from '@/features/files';
+import type { Video } from '@/features/library';
 import Badge from '@/shared/ui/Badge';
 import Button from '@/shared/ui/Button';
 import QueryState from '@/shared/ui/QueryState';
@@ -27,36 +27,40 @@ const backupId = (courseId?: string) => `educator-${courseId ?? 'new'}`;
 export default function EducatorCourseEditorView({ courseId }: { courseId?: string }) {
   const query = useEducatorCourse(courseId ?? '');
   // Their own videos and PDFs, for the pools beside the lessons.
-  const mediaQuery = useEducatorMedia();
+  const mediaQuery = useEducatorLibrary();
   if (!courseId) return <QueryState queries={[mediaQuery]}>{(media) => <Editor media={media} />}</QueryState>;
   return <QueryState queries={[query, mediaQuery]}>{(data, media) => <Editor data={data} media={media} />}</QueryState>;
 }
 
-type Person = { key: string; label: string; videos: EducatorMedia['videos']; files: EducatorMedia['files'] };
-
-// Their media as the editor's pools expect it: a video collection and a PDF collection for each of them
-// and their teammates who has uploaded something, theirs first. None at all shows the pools' upload hint.
-function poolOf(media: EducatorMedia, colleagues: EducatorCourse['colleagueMedia'] = []) {
-  const people: Person[] = [
-    { key: 'own', label: 'Your', videos: media.videos, files: media.files },
-    ...(media.team?.members ?? []).map((m) => ({ key: m.educator._id, label: `${m.educator.name}’s`, videos: m.videos, files: m.files })),
-  ];
-  // The course's other educators (who may also be teammates, listed once).
-  for (const c of colleagues) {
-    if (!people.some((p) => p.key === c.educator._id)) people.push({ key: c.educator._id, label: `${c.educator.name}’s`, videos: c.videos, files: c.files });
+// Their usable collections as the editor's pools expect them: each video and PDF collection they can
+// see, with its approved items only (pending ones can't go into lessons), then the course's other
+// educators' collections they don't already have. Empty collections are left out.
+function poolOf(library: EducatorLibrary, colleagues: EducatorCourse['colleagueMedia'] = []) {
+  const videoCollections: { _id: string; name: string; videos: Video[] }[] = library.videoCollections.map((c) => ({
+    _id: c._id,
+    name: c.name,
+    videos: c.videos.filter((v) => v.approval === 'approved'),
+  }));
+  const fileCollections: { _id: string; name: string; files: LibraryFile[] }[] = library.fileCollections.map((c) => ({
+    _id: c._id,
+    name: c.name,
+    files: c.files.filter((f) => f.approval === 'approved'),
+  }));
+  for (const colleague of colleagues) {
+    for (const c of colleague.videoCollections) if (!videoCollections.some((v) => v._id === c._id)) videoCollections.push({ ...c, name: `${c.name} (${colleague.educator.name})` });
+    for (const c of colleague.fileCollections) if (!fileCollections.some((f) => f._id === c._id)) fileCollections.push({ ...c, name: `${c.name} (${colleague.educator.name})` });
   }
-  const byFile = (files: LibraryFile[], collectionId: string) => files.map((f) => ({ ...f, collectionId }));
+  const videos = videoCollections.filter((c) => c.videos.length);
+  const files = fileCollections.filter((c) => c.files.length);
   return {
-    libraries: people.filter((p) => p.videos.length).map((p) => ({ _id: `pool-${p.key}`, name: `${p.label} videos`, videoIds: p.videos.map((v) => v._id), createdAt: '' })),
-    videos: people.flatMap((p) => p.videos),
-    fileCollections: people
-      .filter((p) => p.files.length)
-      .map((p) => ({ _id: `pool-${p.key}`, name: `${p.label} PDFs`, fileCount: p.files.length, totalBytes: p.files.reduce((n, f) => n + f.sizeBytes, 0), createdAt: '' })),
-    files: people.flatMap((p) => byFile(p.files, `pool-${p.key}`)),
+    libraries: videos.map((c) => ({ _id: c._id, name: c.name, videoIds: c.videos.map((v) => v._id), createdAt: '' })),
+    videos: videos.flatMap((c) => c.videos),
+    fileCollections: files.map((c) => ({ _id: c._id, name: c.name, fileCount: c.files.length, totalBytes: c.files.reduce((n, f) => n + f.sizeBytes, 0), createdAt: '' })),
+    files: files.flatMap((c) => c.files.map((f) => ({ ...f, collectionId: c._id }))),
   };
 }
 
-function Editor({ data, media }: { data?: EducatorCourse; media: EducatorMedia }) {
+function Editor({ data, media }: { data?: EducatorCourse; media: EducatorLibrary }) {
   const router = useRouter();
   const toast = useToast();
   const save = useSaveEducatorCourse();

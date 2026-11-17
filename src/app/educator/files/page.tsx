@@ -1,5 +1,5 @@
-import EducatorFilesView from '@/features/educator/views/EducatorFilesView';
+import EducatorLibraryView from '@/features/educator/views/EducatorLibraryView';
 
 export default function Page() {
-  return <EducatorFilesView />;
+  return <EducatorLibraryView kind="file" />;
 }

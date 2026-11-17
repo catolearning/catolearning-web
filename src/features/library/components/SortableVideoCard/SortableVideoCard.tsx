@@ -33,6 +33,8 @@ export default function SortableVideoCard({ video, index, onManage, onDelete }: 
         </div>
       </VideoThumbnail>
       <p className={styles.name}>{video.fileName}</p>
+      {/* An educator's upload: nobody can use it in a lesson until it's approved (Video Library → Approvals). */}
+      {video.approval !== 'approved' && <p className={styles.approval}>{video.approval === 'pending' ? 'Waiting for approval' : 'Rejected'}</p>}
       {video.fileSizeBytes ? <p className={styles.size}>{formatFileSize(video.fileSizeBytes)}</p> : null}
       <div className={styles.actions}>
         <button type="button" {...attributes} {...listeners} className={styles.grip} aria-label="Drag to reorder">

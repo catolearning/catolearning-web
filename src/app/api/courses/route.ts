@@ -9,6 +9,7 @@ import { cachedPublic } from '@/server/publicCache';
 import { courseInput } from '@/server/schemas';
 import { courseInclude, toCourse, toCourses } from '@/server/serializers';
 import { setCoEducators } from '@/server/coEducators';
+import { assertApprovedMedia } from '@/server/courseReview';
 
 // Signed-out visitors and students only ever see published and coming-soon
 // courses (those last); admins see drafts too.
@@ -41,6 +42,7 @@ export const POST = route(
   async (req) => {
     const { coEducatorIds, ...input } = await parseBody(req, courseInput);
     const slug = await courseSlug(input);
+    await assertApprovedMedia(input.courseContent);
     const courseContent = await withCurrentFileSettings(await withCurrentVideoSettings(input.courseContent));
     const row = await prisma.$transaction(async (tx) => {
       const created = await tx.course.create({ data: { ...input, slug, courseContent: courseContent as unknown as Prisma.InputJsonValue } });

@@ -10,7 +10,7 @@ import type { Educator, Student } from '@/features/people/types';
 
 // Slugs come from the titles when seeding (see seed.ts).
 type CourseRecord = Omit<Course, 'educator' | 'enrollmentCount' | 'isComingSoon' | 'slug' | 'validityMonths' | 'coEducators' | 'updatedAt'>;
-type EducatorRecord = Omit<Educator, 'courseCount' | 'account' | 'team'>;
+type EducatorRecord = Omit<Educator, 'courseCount' | 'account' | 'abilities'>;
 // Seeded students aren't in a college.
 type StudentRecord = Omit<Student, 'enrollmentCount' | 'college' | 'collegeJoinedAt'>;
 type EnrollmentRecord = Omit<Enrollment, 'student' | 'course' | 'paymentStatus' | 'kind' | 'testSeriesId' | 'testSeries' | 'payment' | 'expiresAt'>;
@@ -440,6 +440,9 @@ const libraries: Library[] = LIBRARY_SEEDS.map((lib) => {
     videos.push({
       _id: `vid_${String(n).padStart(2, '0')}`,
       videoId: `seed-video-${String(n).padStart(2, '0')}`,
+      uploadedById: null,
+      approval: 'approved',
+      approvalNote: '',
       fileName: `${v.name}.mp4`,
       // Bunny reports no duration until it has processed the file.
       durationSeconds: status === 'ready' ? seconds : 0,

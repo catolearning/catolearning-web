@@ -58,7 +58,8 @@ export default function FilePoolPanel({ excludeFileIds, className, source, empty
   const [query, setQuery] = useState('');
   const collection = collections.find((c) => c._id === chosen) ?? collections[0];
   const collectionFiles = (source?.files ?? filesQuery.data ?? []).filter((f) => f.collectionId === collection?._id).sort((a, b) => a.position - b.position);
-  const poolFiles = collectionFiles.filter((f) => !excludeFileIds.has(f._id));
+  // An educator's PDF waiting for approval can't go into a lesson.
+  const poolFiles = collectionFiles.filter((f) => !excludeFileIds.has(f._id) && f.approval === 'approved');
   const q = query.trim().toLowerCase();
   const visibleFiles = q ? poolFiles.filter((f) => f.title.toLowerCase().includes(q)) : poolFiles;
 

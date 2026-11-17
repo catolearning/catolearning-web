@@ -1,5 +1,5 @@
-import EducatorVideosView from '@/features/educator/views/EducatorVideosView';
+import EducatorLibraryView from '@/features/educator/views/EducatorLibraryView';
 
 export default function Page() {
-  return <EducatorVideosView />;
+  return <EducatorLibraryView kind="video" />;
 }

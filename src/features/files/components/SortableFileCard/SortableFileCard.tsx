@@ -30,6 +30,8 @@ export default function SortableFileCard({ file, index, onManage, onDelete }: So
         </div>
       </FileThumbnail>
       <p className={styles.name}>{file.title}</p>
+      {/* An educator's upload: nobody can use it in a lesson until it's approved. */}
+      {file.approval !== 'approved' && <p className={styles.approval}>{file.approval === 'pending' ? 'Waiting for approval' : 'Rejected'}</p>}
       <p className={styles.size}>{file.usedIn ? `In ${file.usedIn} lesson${file.usedIn === 1 ? '' : 's'}` : 'Not in a lesson yet'}</p>
       <div className={styles.actions}>
         <button type="button" {...attributes} {...listeners} className={styles.grip} aria-label="Drag to reorder">

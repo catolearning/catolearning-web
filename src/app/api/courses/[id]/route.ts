@@ -11,7 +11,7 @@ import { courseInput } from '@/server/schemas';
 import { courseInclude, toCourse, toCourses } from '@/server/serializers';
 import { binCourse } from '@/server/bin';
 import { listTestSeries } from '@/server/testSeries';
-import { isListed, reviewCleared } from '@/server/courseReview';
+import { assertApprovedMedia, isListed, reviewCleared } from '@/server/courseReview';
 import { setCoEducators } from '@/server/coEducators';
 
 type Params = { id: string };
@@ -44,6 +44,7 @@ export const PATCH = route<Params>(
       select: { id: true, slug: true, isPublished: true, isComingSoon: true },
     });
     const slug = await courseSlug(input, current);
+    await assertApprovedMedia(input.courseContent);
     const courseContent = await withCurrentFileSettings(await withCurrentVideoSettings(input.courseContent));
     // Publishing (or listing) an educator's draft is the admin's approval: its review is done.
     const approved = !isListed(current) && isListed(input);
