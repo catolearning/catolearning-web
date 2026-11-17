@@ -31,6 +31,7 @@ const BASE_TABS: Tab[] = [
 // get their panel instead.
 const ROLE_TABS: Partial<Record<Role, Tab>> = {
   admin: { name: 'Admin', href: '/admin' },
+  educator: { name: 'Teach', href: '/educator' },
 };
 const DEFAULT_TAB: Tab = { name: 'Learning', href: '/my-enrollments', icon: assets.my_course_icon };
 

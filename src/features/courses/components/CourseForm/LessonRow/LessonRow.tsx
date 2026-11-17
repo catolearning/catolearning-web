@@ -9,6 +9,7 @@ import { formatLessonClock } from '@/shared/lib/format';
 import LessonDocuments from '../LessonDocuments';
 import type { EditorLesson } from '../courseFormUtils';
 import type { CurriculumActions } from '../useCurriculum';
+import { useCourseFormMode } from '../formMode';
 import styles from './LessonRow.module.css';
 
 // Lessons are the leaf row: smaller everything, a numbered badge, lighter
@@ -26,6 +27,7 @@ interface LessonRowProps {
 }
 
 export default function LessonRow({ lesson, index, moduleId, submoduleId, actions, isDraggingPoolVideo, isDraggingPoolFile }: LessonRowProps) {
+  const mode = useCourseFormMode();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging, isOver } = useSortable({
     id: lesson.lessonKey,
     data: { type: 'lesson', moduleId, submoduleId },
@@ -69,9 +71,14 @@ export default function LessonRow({ lesson, index, moduleId, submoduleId, action
           <IconTrash className={styles.smallIcon} />
         </button>
       </div>
-      <div className={styles.video}>
-        <LibraryVideoField video={lesson.bunnyVideo} onChange={(video) => actions.setLessonVideo(moduleId, submoduleId, lesson.lessonKey, video)} />
-      </div>
+      {/* Picking from the shared Video Library is admins'; an educator's lesson keeps the video it has. */}
+      {mode === 'admin' ? (
+        <div className={styles.video}>
+          <LibraryVideoField video={lesson.bunnyVideo} onChange={(video) => actions.setLessonVideo(moduleId, submoduleId, lesson.lessonKey, video)} />
+        </div>
+      ) : (
+        <p className={styles.videoNote}>{lesson.bunnyVideo ? `Video: ${lesson.bunnyVideo.fileName}` : 'No video yet: drag one from Your videos onto this lesson.'}</p>
+      )}
       <LessonDocuments attachments={lesson.attachments ?? []} onChange={(attachments) => update({ attachments })} />
     </div>
   );

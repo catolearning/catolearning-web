@@ -17,11 +17,13 @@ interface LibraryUploaderProps {
   libraryId: string;
   onUploaded: (upload: UploadedVideo) => void;
   label?: string;
+  /** 'educator': uploads into the educator's own collection through their panel's API. */
+  scope?: 'admin' | 'educator';
 }
 
-export default function LibraryUploader({ libraryId, onUploaded, label = 'Upload videos to collection' }: LibraryUploaderProps) {
+export default function LibraryUploader({ libraryId, onUploaded, label = 'Upload videos to collection', scope = 'admin' }: LibraryUploaderProps) {
   const [dragOver, setDragOver] = useState(false);
-  const { uploads, addFiles, retry } = useBunnyUploadQueue(libraryId, onUploaded);
+  const { uploads, addFiles, retry } = useBunnyUploadQueue(libraryId, onUploaded, scope);
 
   const handleDrop = (e: DragEvent) => {
     e.preventDefault();

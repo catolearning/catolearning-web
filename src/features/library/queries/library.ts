@@ -11,12 +11,14 @@ const AFFECTED = [keys.libraries.all, keys.videos.all];
 // Video settings are copied onto the lessons using the video.
 const VIDEO_AFFECTED = [...AFFECTED, keys.courses.all];
 
-export const useLibraries = () => useQuery({ queryKey: keys.libraries.list, queryFn: librariesService.listLibraries });
+/** `enabled: false` keeps it idle (the educator panel's course editor has no shared library). */
+export const useLibraries = ({ enabled = true }: { enabled?: boolean } = {}) =>
+  useQuery({ queryKey: keys.libraries.list, queryFn: librariesService.listLibraries, enabled });
 
 export const useLibrary = (id: string) => useQuery({ queryKey: keys.libraries.detail(id), queryFn: () => librariesService.getLibrary(id) });
 
-export const useVideos = (filters: VideoFilters = {}) =>
-  useQuery({ queryKey: keys.videos.list(filters), queryFn: () => videosService.listVideos(filters) });
+export const useVideos = (filters: VideoFilters = {}, { enabled = true }: { enabled?: boolean } = {}) =>
+  useQuery({ queryKey: keys.videos.list(filters), queryFn: () => videosService.listVideos(filters), enabled });
 
 export const useVideoAnalytics = (videoId: string) =>
   useQuery({ queryKey: keys.videos.analytics(videoId), queryFn: () => videosService.getVideoAnalytics(videoId) });

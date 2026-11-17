@@ -13,6 +13,7 @@ declare module 'next-auth' {
   interface User {
     role?: Role;
     staffRoleId?: string | null;
+    educatorId?: string | null;
   }
   interface Session {
     user: {
@@ -26,6 +27,8 @@ declare module 'next-auth' {
       permissions: Permissions | null;
       /** That role's name, shown in the panel ("Your role"); null for full admins and students. */
       staffRoleName: string | null;
+      /** For educators: the Educator profile they sign in as. */
+      educatorId: string | null;
     };
   }
 }
@@ -68,6 +71,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           image: avatarOf(user.image),
           role: user.role ?? 'student',
           ...(await staffAccessOf(user)),
+          educatorId: user.role === 'educator' ? (user.educatorId ?? null) : null,
           // For the sign-up conversion: the browser reports a new account once.
           createdAt: ((user as { createdAt?: Date }).createdAt ?? new Date(0)).toISOString(),
         },
@@ -84,12 +88,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (!user.email) return;
       const isConfigAdmin = adminEmails().includes(user.email.toLowerCase());
       if (isConfigAdmin && (user.role !== 'admin' || user.staffRoleId)) {
-        await prisma.user.update({ where: { email: user.email }, data: { role: 'admin', staffRoleId: null } });
+        // A server admin is never also an educator account.
+        await prisma.user.update({ where: { email: user.email }, data: { role: 'admin', staffRoleId: null, educatorId: null } });
       }
       // One device per student account, so accounts can't be shared: signing in ends every other session.
       // The session for this sign-in already exists (Auth.js creates it before this event) and is the newest.
-      // Admins are exempt; they use the panel from several devices.
-      if (user.id && !isConfigAdmin && user.role !== 'admin') {
+      // Admins and educators are exempt; they use their panels from several devices.
+      if (user.id && !isConfigAdmin && user.role !== 'admin' && user.role !== 'educator') {
         const sessions = await prisma.session.findMany({ where: { userId: user.id }, orderBy: { expires: 'desc' }, select: { sessionToken: true } });
         if (sessions.length > 1) {
           await prisma.session.deleteMany({ where: { sessionToken: { in: sessions.slice(1).map((session) => session.sessionToken) } } });

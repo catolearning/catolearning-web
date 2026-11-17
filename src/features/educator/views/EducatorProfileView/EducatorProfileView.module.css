@@ -1,0 +1,22 @@
+.page {
+  display: grid;
+  gap: 16px;
+  max-width: 40rem;
+}
+
+.card {
+  display: grid;
+  gap: 20px;
+}
+
+.lead {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-600);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}

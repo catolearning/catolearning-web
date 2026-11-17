@@ -22,6 +22,8 @@ export interface Caller {
   role: Role;
   /** A staff role's pages; null for full admins and students. */
   permissions: Permissions | null;
+  /** For educators: the Educator profile they act as (everything they touch must be its). */
+  educatorId: string | null;
 }
 
 interface RouteContext<P> {
@@ -45,7 +47,9 @@ export async function getCaller(): Promise<Caller | null> {
   const known = token ? cachedCaller(token) : undefined;
   if (known) return known;
   const session = await auth();
-  const caller = session?.user ? { id: session.user.id, role: session.user.role, permissions: session.user.permissions ?? null } : null;
+  const caller = session?.user
+    ? { id: session.user.id, role: session.user.role, permissions: session.user.permissions ?? null, educatorId: session.user.educatorId ?? null }
+    : null;
   if (token && caller) rememberCaller(token, caller);
   return caller;
 }
@@ -69,9 +73,12 @@ export function route<P = Record<string, never>>(
       caller = await getCaller();
       if (!caller && !options.public) throw new ApiError(401, 'Not signed in');
       if (caller && options.roles && !options.roles.includes(caller.role)) throw new ApiError(403, 'Forbidden');
+      // An educator account with no profile linked (an admin removed it) can't act as anyone.
+      if (caller?.role === 'educator' && options.roles?.includes('educator') && !caller.educatorId) throw new ApiError(403, 'This account isn’t linked to an educator profile');
       // A limited admin: the page this call belongs to must be theirs (view for reading, manage for changes).
       if (caller?.permissions && options.roles?.includes('admin')) assertStaffAccess(caller.permissions, req.method, new URL(req.url).pathname);
-      if (caller?.role === 'admin' && isAuditable(req)) {
+      // Educators' changes are recorded too, so admins can see what an educator changed.
+      if ((caller?.role === 'admin' || caller?.role === 'educator') && isAuditable(req)) {
         // Only JSON bodies are copied (never an upload's bytes).
         sentBody = req.headers.get('content-type')?.includes('application/json') ? req.clone().json() : Promise.resolve(null);
         sentBody.catch(() => null);
@@ -84,7 +91,8 @@ export function route<P = Record<string, never>>(
     }
     // An admin changed something (a test, its questions, attempts, a user's role, a restore from the Bin):
     // drop what's cached in memory so everyone sees it at once. Admin writes are rare, so this costs little.
-    if (caller?.role === 'admin' && req.method !== 'GET' && response.ok) {
+    // An educator's change (their profile on course pages) shows at once too.
+    if ((caller?.role === 'admin' || caller?.role === 'educator') && req.method !== 'GET' && response.ok) {
       forgetMockTestCaches();
       forgetPublicCaches();
       forgetCallers();

@@ -4,6 +4,7 @@ import { binMockSection } from '@/server/bin';
 import { prisma } from '@/server/db';
 import { route, searchParams } from '@/server/guard';
 import { sectionList } from '@/server/mockTests';
+import { assertTestEditor } from '@/server/testReview';
 
 type Params = { id: string; sectionId: string };
 
@@ -13,6 +14,8 @@ type Params = { id: string; sectionId: string };
 // A published test keeps at least one section; unpublish it to remove the last.
 export const DELETE = route<Params>(
   async (req, { params, caller }) => {
+    // Educators: only their own draft (testReview.ts).
+    await assertTestEditor(caller, params.id);
     const test = await prisma.mockTest.findUniqueOrThrow({ where: { id: params.id } });
     const sections = sectionList(test.sections);
     const section = sections.find((s) => s.id === params.sectionId);
@@ -35,5 +38,5 @@ export const DELETE = route<Params>(
     }
     return binMockSection(test.id, section.id, caller);
   },
-  { roles: ['admin'] }
+  { roles: ['admin', 'educator'] }
 );

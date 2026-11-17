@@ -10,11 +10,13 @@ const AFFECTED = [keys.files.all, keys.fileCollections.all, keys.courses.all];
 
 export const useFileLibrary = () => useQuery({ queryKey: keys.fileCollections.library, queryFn: service.getFileLibrary, staleTime: Infinity });
 
-export const useFileCollections = () => useQuery({ queryKey: keys.fileCollections.list, queryFn: service.listFileCollections });
+export const useFileCollections = ({ enabled = true }: { enabled?: boolean } = {}) =>
+  useQuery({ queryKey: keys.fileCollections.list, queryFn: service.listFileCollections, enabled });
 
 export const useFileCollection = (id: string) => useQuery({ queryKey: keys.fileCollections.detail(id), queryFn: () => service.getFileCollection(id) });
 
-export const useFiles = (collectionId?: string) => useQuery({ queryKey: keys.files.list(collectionId), queryFn: () => service.listFiles(collectionId) });
+export const useFiles = (collectionId?: string, { enabled = true }: { enabled?: boolean } = {}) =>
+  useQuery({ queryKey: keys.files.list(collectionId), queryFn: () => service.listFiles(collectionId), enabled });
 
 export const useCreateFileCollection = () => useApiMutation(service.createFileCollection, [keys.fileCollections.all]);
 

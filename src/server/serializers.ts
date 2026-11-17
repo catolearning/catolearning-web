@@ -15,7 +15,7 @@ import type { FileCollection, LibraryFile } from '@/features/files/types';
 import type { AdminAttempt, AdminQuestion, AttemptDetail, AttemptSummary, ExamQuestion, LeaderboardEntry, MockTestSummary, ReviewQuestion, SeriesContentInput, SeriesLiveEntry, SeriesSection, TestSeries, LiveTest, LiveSeries, ImagePosition } from '@/features/tests/types';
 import type { LogEntry } from '@/features/logs/types';
 import type { ActivityChange, ActivityEntry } from '@/features/activity/types';
-import type { Admin, College, Educator, Student, StaffRole } from '@/features/people/types';
+import type { Admin, College, Educator, EducatorTeam, Student, StaffRole } from '@/features/people/types';
 import type { PersonSummary } from '@/shared/types';
 import type { Prisma } from '@/generated/prisma/client';
 import { embedUrl } from './bunny';
@@ -82,7 +82,15 @@ function withLessonUrls(content: Module[], canWatch: boolean, previewsOpen: bool
   }));
 }
 
-export const toCourse = (row: CourseRow, canWatch: boolean): Course => ({
+const reviewOf = (row: CourseRow) => ({
+  status: (['submitted', 'returned'].includes(row.review) ? row.review : 'none') as 'none' | 'submitted' | 'returned',
+  note: row.reviewNote,
+  at: row.reviewAt?.toISOString() ?? null,
+  hasPendingEdit: row.pendingEdit != null,
+});
+
+/** `withReview`: for admins (and the course's educator), where an educator's submission stands. */
+export const toCourse = (row: CourseRow, canWatch: boolean, withReview = false): Course => ({
   _id: row.id,
   courseTitle: row.courseTitle,
   slug: row.slug,
@@ -99,6 +107,7 @@ export const toCourse = (row: CourseRow, canWatch: boolean): Course => ({
   courseRatings: row.ratings.map((r) => ({ userId: r.userId, rating: r.rating })),
   enrollmentCount: row._count.enrollments,
   createdAt: row.createdAt.toISOString(),
+  ...(withReview && { review: reviewOf(row) }),
 });
 
 /** Ids of the given courses the caller may watch in full. */
@@ -106,6 +115,11 @@ export async function watchableCourseIds(caller: Caller | null, courses: { id: s
   if (!caller) return new Set();
   // Watching every lesson (videos and PDFs) without buying: full admins and course staff only.
   if (isContentAdmin(caller, COURSE_PAGES)) return new Set(courses.map((c) => c.id));
+  // An educator watches (and reads the notes of) their own courses, to check them.
+  if (caller.role === 'educator' && caller.educatorId) {
+    const own = await prisma.course.findMany({ where: { id: { in: courses.map((c) => c.id) }, educatorId: caller.educatorId }, select: { id: true } });
+    return new Set(own.map((c) => c.id));
+  }
   const enrolled = await prisma.enrollment.findMany({
     // An enrollment whose validity has ended opens nothing until it's renewed.
     where: { studentId: caller.id, courseId: { in: courses.map((c) => c.id) }, ...activeEnrollment() },
@@ -116,12 +130,17 @@ export async function watchableCourseIds(caller: Caller | null, courses: { id: s
 
 export async function toCourses(rows: CourseRow[], caller: Caller | null): Promise<Course[]> {
   const watchable = await watchableCourseIds(caller, rows);
-  return rows.map((row) => toCourse(row, watchable.has(row.id)));
+  const withReview = isContentAdmin(caller, COURSE_PAGES);
+  return rows.map((row) => toCourse(row, watchable.has(row.id), withReview));
 }
 
 // ---- People ---------------------------------------------------------------
 
-export const educatorInclude = { _count: { select: { courses: true } } } satisfies Prisma.EducatorInclude;
+export const educatorInclude = {
+  _count: { select: { courses: true } },
+  account: { select: { email: true, _count: { select: { accounts: true } } } },
+  team: { select: { id: true, name: true } },
+} satisfies Prisma.EducatorInclude;
 export const studentInclude = { _count: { select: { enrollments: true } }, college: { select: { id: true, name: true } } } satisfies Prisma.UserInclude;
 export const collegeInclude = { _count: { select: { students: true } } } satisfies Prisma.CollegeInclude;
 
@@ -131,6 +150,18 @@ export const toEducator = (row: Prisma.EducatorGetPayload<{ include: typeof educ
   imageUrl: avatarOf(row.image),
   bio: row.bio ?? undefined,
   courseCount: row._count.courses,
+  // Who signs in as this educator, and whether they have yet (an admin may have typed the email ahead).
+  account: row.account ? { email: row.account.email, hasSignedIn: row.account._count.accounts > 0 } : null,
+  team: row.team ? { _id: row.team.id, name: row.team.name } : null,
+});
+
+export const educatorTeamInclude = { educators: { select: { id: true, name: true }, orderBy: { name: 'asc' } } } satisfies Prisma.EducatorTeamInclude;
+
+export const toEducatorTeam = (row: Prisma.EducatorTeamGetPayload<{ include: typeof educatorTeamInclude }>): EducatorTeam => ({
+  _id: row.id,
+  name: row.name,
+  members: row.educators.map((e) => ({ _id: e.id, name: e.name })),
+  createdAt: row.createdAt.toISOString(),
 });
 
 export const adminInclude = { _count: { select: { accounts: true } }, staffRole: { select: { id: true, name: true } } } satisfies Prisma.UserInclude;
@@ -369,11 +400,21 @@ export const toLibrary = (row: Prisma.LibraryGetPayload<object>): Library => ({
 
 export const mockTestInclude = {
   questions: { select: { sectionId: true } },
+  // Who wrote it and, for an educator's proposed changes, which test they change (admins only, below).
+  educator: { select: { id: true, name: true } },
+  revisionOf: { select: { id: true, title: true } },
+  revision: { select: { id: true, review: true } },
   // Every attempt, in progress or submitted: either way a student's work goes with the test.
   _count: { select: { attempts: true } },
 } satisfies Prisma.MockTestInclude;
 
-type MockTestRow = Prisma.MockTestGetPayload<object> & { questions: { sectionId: string }[] };
+type MockTestRow = Prisma.MockTestGetPayload<object> & {
+  questions: { sectionId: string }[];
+  // With mockTestInclude (other callers pass less).
+  educator?: { id: string; name: string } | null;
+  revisionOf?: { id: string; title: string } | null;
+  revision?: { id: string; review: string } | null;
+};
 
 /** `withAdminFields` adds the attempt count; pass the row with mockTestInclude for it. */
 export const toMockTestSummary = (row: MockTestRow & { _count?: { attempts: number } }, withAdminFields = false): MockTestSummary => {
@@ -394,11 +435,18 @@ export const toMockTestSummary = (row: MockTestRow & { _count?: { attempts: numb
     courseId: row.courseId,
     couponCode: row.couponCode,
     exam: row.exam,
-    ...(withAdminFields && { attemptCount: row._count?.attempts ?? 0 }),
+    ...(withAdminFields && {
+      attemptCount: row._count?.attempts ?? 0,
+      educator: row.educator ? { _id: row.educator.id, name: row.educator.name } : null,
+      review: { status: (['submitted', 'returned'].includes(row.review) ? row.review : 'none') as TestReviewStatus, note: row.reviewNote, at: row.reviewAt?.toISOString() ?? null },
+      revisionOf: row.revisionOf ? { _id: row.revisionOf.id, title: row.revisionOf.title } : null,
+      revision: row.revision ? { _id: row.revision.id, status: (['submitted', 'returned'].includes(row.revision.review) ? row.revision.review : 'none') as TestReviewStatus } : null,
+    }),
   };
 };
 
 type QuestionRow = Prisma.MockQuestionGetPayload<object>;
+type TestReviewStatus = 'none' | 'submitted' | 'returned';
 
 export const toAdminQuestion = (row: QuestionRow): AdminQuestion => ({
   _id: row.id,

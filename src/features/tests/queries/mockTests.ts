@@ -200,3 +200,18 @@ export const useUpdateLiveSeries = () =>
   useApiMutation(({ id, input }: { id: string; input: Partial<LiveSeriesInput> }) => service.updateLiveSeries(id, input), LIVE_SERIES_AFFECTED);
 
 export const useDeleteLiveSeries = () => useApiMutation((id: string) => service.deleteLiveSeries(id), [...LIVE_SERIES_AFFECTED, keys.bin.all]);
+
+// ---- Educators' tests and their review ----------------------------------
+
+export function useEducatorTests() {
+  const { user, role } = useAuth();
+  return useQuery({ queryKey: keys.mockTests.mine(user?._id), queryFn: service.listMyTests, enabled: role === 'educator' });
+}
+
+export const useTestStats = (id: string) => useQuery({ queryKey: keys.mockTests.stats(id), queryFn: () => service.getTestStats(id) });
+
+export const useReviseTest = () => useApiMutation((id: string) => service.reviseTest(id), AFFECTED);
+export const useSubmitTest = () => useApiMutation((id: string) => service.submitTest(id), AFFECTED);
+export const useWithdrawTest = () => useApiMutation((id: string) => service.withdrawTest(id), AFFECTED);
+export const useReviewTest = () =>
+  useApiMutation(({ id, input }: { id: string; input: Parameters<typeof service.reviewTest>[1] }) => service.reviewTest(id, input), AFFECTED);

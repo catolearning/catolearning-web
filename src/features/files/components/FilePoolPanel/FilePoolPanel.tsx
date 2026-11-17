@@ -1,10 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import { useFileCollections, useFiles } from '@/features/files/queries/files';
 import { fileLibraryPath } from '@/features/files/lib/library';
-import type { LibraryFile } from '@/features/files/types';
+import type { FileCollection, LibraryFile } from '@/features/files/types';
 import SearchInput from '@/shared/ui/SearchInput';
 import { IconChevronDown, IconChevronUp, IconFile } from '@/shared/ui/icons';
 import cx from '@/shared/lib/cx';
@@ -37,6 +37,10 @@ interface FilePoolPanelProps {
   /** Library PDFs already attached to a lesson in this course. */
   excludeFileIds: Set<string>;
   className?: string;
+  /** The PDFs to offer instead of the whole File Library (an educator's own, in their panel). */
+  source?: { collections: FileCollection[]; files: LibraryFile[] };
+  /** Shown when there are no collections (in place of the File Library link). */
+  emptyHint?: ReactNode;
 }
 
 // The video pool's twin, beside the course tree: pick a collection, then drag
@@ -45,15 +49,15 @@ interface FilePoolPanelProps {
 // in this course empties out of the pool, like a video, and comes back when
 // its lesson lets go of it; the lesson's own "Add notes or slides" picker can
 // still reuse it elsewhere. Sticky and collapsible, like the video pool.
-export default function FilePoolPanel({ excludeFileIds, className }: FilePoolPanelProps) {
-  const collectionsQuery = useFileCollections();
-  const filesQuery = useFiles();
-  const collections = collectionsQuery.data ?? [];
+export default function FilePoolPanel({ excludeFileIds, className, source, emptyHint }: FilePoolPanelProps) {
+  const collectionsQuery = useFileCollections({ enabled: !source });
+  const filesQuery = useFiles(undefined, { enabled: !source });
+  const collections = source?.collections ?? collectionsQuery.data ?? [];
   const [chosen, setChosen] = useState('');
   const [collapsed, setCollapsed] = useState(false);
   const [query, setQuery] = useState('');
   const collection = collections.find((c) => c._id === chosen) ?? collections[0];
-  const collectionFiles = (filesQuery.data ?? []).filter((f) => f.collectionId === collection?._id).sort((a, b) => a.position - b.position);
+  const collectionFiles = (source?.files ?? filesQuery.data ?? []).filter((f) => f.collectionId === collection?._id).sort((a, b) => a.position - b.position);
   const poolFiles = collectionFiles.filter((f) => !excludeFileIds.has(f._id));
   const q = query.trim().toLowerCase();
   const visibleFiles = q ? poolFiles.filter((f) => f.title.toLowerCase().includes(q)) : poolFiles;
@@ -81,10 +85,12 @@ export default function FilePoolPanel({ excludeFileIds, className }: FilePoolPan
         <div className={styles.body}>
           <p className={styles.hint}>Drag a PDF onto a submodule to add it as a lesson, or onto a lesson to attach it.</p>
 
-          {collectionsQuery.isPending || filesQuery.isPending ? (
+          {!source && (collectionsQuery.isPending || filesQuery.isPending) ? (
             <p className={styles.muted}>Loading files…</p>
-          ) : collectionsQuery.error || filesQuery.error ? (
+          ) : !source && (collectionsQuery.error || filesQuery.error) ? (
             <p className={styles.muted}>Couldn&apos;t load the File Library.</p>
+          ) : collections.length === 0 && emptyHint ? (
+            <p className={styles.muted}>{emptyHint}</p>
           ) : collections.length === 0 ? (
             <p className={styles.muted}>
               No collections yet — create one on the{' '}

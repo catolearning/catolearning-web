@@ -163,3 +163,52 @@
   color: var(--color-primary-text);
   text-decoration: underline;
 }
+
+/* Educator review: notes between an educator and the admins, and an educator's locked test. */
+.notice {
+  padding: 10px 14px;
+  border: 1px solid var(--color-blue-200);
+  border-radius: var(--radius-lg);
+  background: var(--color-blue-50);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-blue-700);
+}
+
+.reviewPanel {
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px;
+  border: 1px solid var(--color-yellow-300);
+  border-radius: var(--radius-lg);
+  background: var(--color-yellow-50);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-800);
+}
+
+.reviewTitle {
+  font-weight: 700;
+  color: var(--color-gray-900);
+}
+
+.reviewNote {
+  white-space: pre-line;
+  padding-left: 12px;
+  border-left: 3px solid var(--color-yellow-500);
+}
+
+.statusCard {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  max-width: 44rem;
+  line-height: 1.6;
+}
+
+.modal {
+  display: grid;
+  gap: 12px;
+  width: min(32rem, calc(100vw - 32px));
+  padding: 24px;
+}

@@ -22,6 +22,7 @@ export const POST = route(
     const { email, staffRoleId } = await parseBody(req, adminInput);
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing?.role === 'admin') throw new ApiError(409, `${email} is already an admin`);
+    if (existing?.role === 'educator') throw new ApiError(409, `${email} signs in as an educator. Remove it from that educator on the Educators page first.`);
     if (staffRoleId && adminEmails().includes(email.toLowerCase())) throw new ApiError(409, `${email} is in ADMIN_EMAILS on the server, so it's always a full admin`);
     const data = { role: 'admin' as const, staffRoleId };
     const row = existing

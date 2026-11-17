@@ -16,6 +16,14 @@ export const keys = {
   educators: {
     all: ['educators'] as const,
     list: ['educators', 'list'] as const,
+    teams: ['educators', 'teams'] as const,
+  },
+  // The signed-in educator's own panel (their profile and courses).
+  educatorPanel: {
+    all: ['educatorPanel'] as const,
+    overview: (userId?: string) => ['educatorPanel', 'overview', userId] as const,
+    course: (id: string) => ['educatorPanel', 'course', id] as const,
+    media: (userId?: string) => ['educatorPanel', 'media', userId] as const,
   },
   students: {
     all: ['students'] as const,
@@ -84,6 +92,9 @@ export const keys = {
     attempts: (id: string) => ['mockTests', 'attempts', id] as const,
     /** The paid tests and series the signed-in student can take. */
     access: (userId: string | undefined) => ['mockTests', 'access', userId] as const,
+    /** An educator's own tests, and how students do on one. */
+    mine: (userId: string | undefined) => ['mockTests', 'mine', userId] as const,
+    stats: (id: string) => ['mockTests', 'stats', id] as const,
   },
   liveTests: {
     all: ['liveTests'] as const,

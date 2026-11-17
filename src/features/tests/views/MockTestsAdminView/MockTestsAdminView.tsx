@@ -49,7 +49,23 @@ const COLUMNS: Column<MockTestSummary>[] = [
         0
       ),
   },
-  { key: 'status', label: 'Status', render: (row) => <Badge tone={row.isPublished ? 'success' : 'neutral'}>{row.isPublished ? 'Published' : 'Draft'}</Badge> },
+  {
+    key: 'status',
+    label: 'Status',
+    render: (row) => (
+      <span className={styles.statuses}>
+        <Badge tone={row.isPublished ? 'success' : 'neutral'}>{row.isPublished ? 'Published' : 'Draft'}</Badge>
+        {row.review?.status === 'submitted' && <Badge tone="warning">Waiting for review</Badge>}
+        {/* An educator's proposed changes to this published test, in their private copy. */}
+        {row.revision?.status === 'submitted' && (
+          <Link href={`/admin/mock-tests/${row.revision._id}`} className={styles.changes}>
+            Changes to review →
+          </Link>
+        )}
+        {row.review?.status === 'returned' && <Badge tone="neutral">Sent back</Badge>}
+      </span>
+    ),
+  },
 ];
 
 const toInput = (values: FormValues): MockTestInput => ({
@@ -59,7 +75,19 @@ const toInput = (values: FormValues): MockTestInput => ({
   instructions: String(values.instructions ?? ''),
 });
 
+// A draft an educator submitted, or their proposed changes to a published test.
+const waiting = (test: MockTestSummary) => test.review?.status === 'submitted' || test.revision?.status === 'submitted';
+
 const filtersFor = (tests: MockTestSummary[]): ListFilter<MockTestSummary>[] => [
+  {
+    id: 'review',
+    label: 'Any review',
+    options: [
+      { value: 'waiting', label: `Waiting for review (${tests.filter(waiting).length})` },
+      { value: 'educator', label: 'Written by an educator' },
+    ],
+    test: (row, v) => (v === 'waiting' ? waiting(row) : Boolean(row.educator)),
+  },
   {
     id: 'exam',
     label: 'Any exam',

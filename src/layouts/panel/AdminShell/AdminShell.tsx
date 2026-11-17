@@ -32,7 +32,7 @@ import type { NavItem } from '../PanelSidebar';
 // Grouped by job, so the 20 pages read as a few short lists. `hint` is the line under each page's title.
 const NAV_ITEMS: NavItem[] = [
   { name: 'Dashboard', path: '/admin', icon: IconDashboard, exact: true, hint: 'Sales, students and what needs attention, at a glance.' },
-  { group: 'Content', name: 'Courses', path: '/admin/courses', icon: IconCourses, hint: 'Create and edit courses, their lessons and prices.' },
+  { group: 'Content', name: 'Courses', path: '/admin/courses', icon: IconCourses, hint: 'Courses, their lessons and prices. Filter by Waiting for review for educators’ submissions.' },
   { group: 'Content', name: 'Bundles', path: '/admin/bundles', icon: IconBundle, hint: 'Several courses sold together at one price.' },
   { group: 'Content', name: 'Video Library', path: '/admin/library', icon: IconVideo, hint: 'Upload and organise lesson videos (synced with Bunny Stream).' },
   { group: 'Content', name: 'File Library', path: '/admin/files', icon: IconFile, hint: 'PDF notes and slides that lessons attach.' },

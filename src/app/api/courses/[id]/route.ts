@@ -11,6 +11,7 @@ import { courseInput } from '@/server/schemas';
 import { courseInclude, toCourse, toCourses } from '@/server/serializers';
 import { binCourse } from '@/server/bin';
 import { listTestSeries } from '@/server/testSeries';
+import { isListed, reviewCleared } from '@/server/courseReview';
 
 type Params = { id: string };
 
@@ -19,9 +20,12 @@ type Params = { id: string };
 export const GET = route<Params>(
   async (_req, { params, caller }) => {
     const load = async () => prisma.course.findUnique({ where: await courseWhere(params.id), include: courseInclude });
-    // Admins edit drafts, so they read fresh; everyone else shares the row (links are still signed per caller below).
-    const row = isContentAdmin(caller, COURSE_PAGES) ? await load() : await cachedPublic(`course:${params.id}`, load);
-    if (!row || (!row.isPublished && !row.isComingSoon && !isContentAdmin(caller, COURSE_PAGES))) return null;
+    // Admins and educators edit drafts, so they read fresh; everyone else shares the row (links are still signed per caller below).
+    const fresh = isContentAdmin(caller, COURSE_PAGES) || caller?.role === 'educator';
+    const row = fresh ? await load() : await cachedPublic(`course:${params.id}`, load);
+    // An educator can open their own drafts (to preview them in the player).
+    const ownDraft = caller?.role === 'educator' && row?.educatorId === caller.educatorId;
+    if (!row || (!row.isPublished && !row.isComingSoon && !isContentAdmin(caller, COURSE_PAGES) && !ownDraft)) return null;
     // The published test series this course comes with, for "This course includes" (public data, cached).
     const series = (await listTestSeries(null)).filter((s) => s.courseIds.includes(row.id) && s.tests.length);
     const [course] = await toCourses([row], caller);
@@ -39,12 +43,14 @@ export const PATCH = route<Params>(
     });
     const slug = await courseSlug(input, current);
     const courseContent = await withCurrentFileSettings(await withCurrentVideoSettings(input.courseContent));
+    // Publishing (or listing) an educator's draft is the admin's approval: its review is done.
+    const approved = !isListed(current) && isListed(input);
     const row = await prisma.course.update({
       where: { id: params.id },
-      data: { ...input, slug, courseContent: courseContent as unknown as Prisma.InputJsonValue },
+      data: { ...input, slug, courseContent: courseContent as unknown as Prisma.InputJsonValue, ...(approved && reviewCleared) },
       include: courseInclude,
     });
-    return toCourse(row, true);
+    return toCourse(row, true, true);
   },
   { roles: ['admin'] },
 );

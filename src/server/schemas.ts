@@ -111,6 +111,20 @@ const courseFields = z.object({
   courseContent: courseContent.transform(stripBunnyUrls),
 });
 
+// What an educator may write in a course (src/server/courseReview.ts): no price, URL, educator or status.
+export const educatorCourseInput = z.object({
+  courseTitle: courseFields.shape.courseTitle.pipe(z.string().max(200)),
+  courseDescription: courseFields.shape.courseDescription,
+  courseThumbnail: courseFields.shape.courseThumbnail,
+  courseContent: courseFields.shape.courseContent,
+});
+
+// An admin acting on an educator's submission.
+export const courseReviewInput = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('return'), note: z.string().trim().min(1, 'Say what to change').max(2000) }),
+  z.object({ action: z.literal('apply') }),
+]);
+
 // Publishing a course ends its coming-soon period.
 export const courseInput = courseFields
   .superRefine(publishable)
@@ -122,7 +136,25 @@ const personInput = {
   imageUrl: imageSrc.default(''),
 };
 
-export const educatorInput = z.object({ name: personInput.name, imageUrl: personInput.imageUrl, bio: z.string().optional() });
+export const educatorInput = z.object({
+  name: personInput.name,
+  imageUrl: personInput.imageUrl,
+  bio: z.string().optional(),
+  // The Google account that signs in to the educator panel as this profile; '' removes it, left out keeps it.
+  signInEmail: z.union([z.literal(''), personInput.email]).optional(),
+});
+// An admin's educator team: its name and members (an educator moves out of any other team).
+export const educatorTeamInput = z.object({
+  name: z.string().trim().min(1, 'Give the team a name').max(80),
+  educatorIds: z.array(z.string().min(1)).max(50).default([]),
+});
+
+// An educator editing their own profile from their panel (the sign-in email stays with admins).
+export const educatorProfileInput = z.object({
+  name: personInput.name.pipe(z.string().max(120)),
+  imageUrl: personInput.imageUrl,
+  bio: z.string().trim().max(1500, 'Keep the bio under 1500 characters'),
+});
 export const studentInput = z.object(personInput);
 // An admin's edit of a student: their details, and the college they're grouped under (null: none).
 export const studentPatch = studentInput.partial().extend({ collegeId: z.string().min(1).nullable().optional() });

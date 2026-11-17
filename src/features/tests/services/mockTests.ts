@@ -1,4 +1,5 @@
 import type {
+  TestStats,
   AdminAttempt,
   AdminMockTest,
   AdminQuestion,
@@ -111,3 +112,21 @@ export const createLiveSeries = (input: LiveSeriesInput) => http.post<LiveSeries
 export const updateLiveSeries = (id: string, input: Partial<LiveSeriesInput>) => http.patch<LiveSeries>(`/live-series/${id}`, input);
 
 export const deleteLiveSeries = (id: string) => http.delete<BinReceipt>(`/live-series/${id}`);
+
+// ---- Educators' tests and their review ----------------------------------
+
+/** The signed-in educator's own tests (with their review and any proposed changes). */
+export const listMyTests = () => http.get<MockTestSummary[]>('/educator/mock-tests');
+
+/** "Make changes" to their published test: the id of their private working copy. */
+export const reviseTest = (id: string) => http.post<{ _id: string }>(`/educator/mock-tests/${id}/revise`);
+
+export const submitTest = (id: string) => http.post<void>(`/educator/mock-tests/${id}/submit`);
+
+export const withdrawTest = (id: string) => http.post<void>(`/educator/mock-tests/${id}/withdraw`);
+
+/** An admin: send an educator's submission back with a note, or apply proposed changes to the published test. */
+export const reviewTest = (id: string, input: { action: 'return'; note: string } | { action: 'apply' }) =>
+  http.post<{ _id: string }>(`/mock-tests/${id}/review`, input);
+
+export const getTestStats = (id: string) => http.get<TestStats>(`/educator/mock-tests/${id}/stats`);

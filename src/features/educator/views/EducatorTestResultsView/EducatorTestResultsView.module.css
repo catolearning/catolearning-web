@@ -1,0 +1,89 @@
+.page {
+  display: grid;
+  gap: 20px;
+  max-width: 56rem;
+}
+
+.back {
+  justify-self: start;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-blue-700);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.card {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-xl);
+  background: var(--color-white);
+}
+
+.heading {
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: 700;
+  color: var(--color-gray-900);
+}
+
+.muted {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-600);
+}
+
+.bars {
+  display: grid;
+  gap: 6px;
+  list-style: none;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) 2.5rem;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--text-sm);
+  color: var(--color-gray-700);
+}
+
+.barLabel {
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  height: 12px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-gray-100);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-blue-600);
+  transform-origin: left;
+}
+
+.count {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.missed {
+  display: grid;
+  gap: 10px;
+  padding-left: 20px;
+  line-height: 1.5;
+  color: var(--color-gray-800);
+}
+
+.percent {
+  margin-right: 8px;
+  font-weight: 700;
+  color: var(--color-red-700);
+}

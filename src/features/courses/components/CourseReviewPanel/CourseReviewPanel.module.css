@@ -1,0 +1,63 @@
+.panel {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--color-yellow-300);
+  border-radius: var(--radius-lg);
+  background: var(--color-yellow-50);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-800);
+}
+
+.title {
+  font-weight: 700;
+  color: var(--color-gray-900);
+}
+
+.note {
+  white-space: pre-line;
+  padding-left: 12px;
+  border-left: 3px solid var(--color-yellow-500);
+}
+
+.changes {
+  display: grid;
+  gap: 4px;
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.quiet {
+  margin-bottom: 16px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-600);
+}
+
+.modal {
+  display: grid;
+  gap: 12px;
+  width: min(32rem, calc(100vw - 32px));
+  padding: 24px;
+}
+
+.modalTitle {
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: 700;
+  color: var(--color-gray-900);
+}
+
+.modalText {
+  font-size: var(--text-sm);
+  color: var(--color-gray-600);
+}

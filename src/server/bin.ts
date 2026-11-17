@@ -305,7 +305,7 @@ const restorers: Record<BinKind, (s: Snapshot, tx: Tx) => Promise<void>> = {
       throw new ApiError(409, `Another course now uses the URL /course/${course.slug}. Change that course's URL first`);
     if (!(await tx.educator.findUnique({ where: { id: course.educatorId }, select: { id: true } })))
       throw new ApiError(409, "This course's educator was deleted. Restore the educator from the Bin first");
-    await tx.course.create({ data: fromSnapshot(course) as Prisma.CourseUncheckedCreateInput });
+    await tx.course.create({ data: fromSnapshot(course, ['pendingEdit']) as Prisma.CourseUncheckedCreateInput });
     const ratings = s.ratings as Row[];
     if (ratings.length) await tx.courseRating.createMany({ data: ratings as unknown as Prisma.CourseRatingCreateManyInput[] });
     const progress = s.progress as (Row & { studentId: string })[];

@@ -3,14 +3,16 @@
 import { useMemo } from 'react';
 import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { FilePoolPanel, PoolFileCard } from '@/features/files';
+import { FilePoolPanel, PoolFileCard, type FileCollection, type LibraryFile } from '@/features/files';
 import { VideoPoolPanel, PoolVideoCard, type Library, type Video } from '@/features/library';
 import Button from '@/shared/ui/Button';
+import cx from '@/shared/lib/cx';
 import Card from '@/shared/ui/Card';
 import { IconPlus } from '@/shared/ui/icons';
 import { collisionDetectionStrategy } from '../courseFormUtils';
 import type { Curriculum } from '../useCurriculum';
 import ModuleCard from '../ModuleCard';
+import { useCourseFormMode } from '../formMode';
 import styles from './CurriculumStep.module.css';
 
 // Step 2 of the course wizard: the draggable video and file pools beside the
@@ -26,11 +28,15 @@ interface CurriculumStepProps {
   isSaving: boolean;
   onBack: () => void;
   onCancel: () => void;
+  /** Educator mode: their own PDFs for the file pool (their videos come in poolLibraries/videos). */
+  filePool?: { collections: FileCollection[]; files: LibraryFile[] };
 }
 
-export default function CurriculumStep({ curriculum, poolLibraries, videos, isSaving, onBack, onCancel }: CurriculumStepProps) {
+export default function CurriculumStep({ curriculum, poolLibraries, videos, isSaving, onBack, onCancel, filePool }: CurriculumStepProps) {
   const { modules, actions, activeDragItem, activeDragFile, handleDragStart, handleDragEnd, handleDragCancel } = curriculum;
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+  // Educators save drafts and submit them for review; publishing, and the shared libraries, are admins'.
+  const isAdmin = useCourseFormMode() === 'admin';
 
   // Pool videos already placed on a lesson (matched by Bunny videoId, since
   // a lesson's bunnyVideo is a snapshot copy, not a live reference to the
@@ -66,20 +72,34 @@ export default function CurriculumStep({ curriculum, poolLibraries, videos, isSa
         <h2 className={styles.title}>Modules, submodules &amp; lessons</h2>
       </div>
 
-      <div className={styles.actions}>
-        <Button type="submit" name="publishAction" value="draft" variant="secondary" size="lg" disabled={isSaving}>
-          Save as Draft
-        </Button>
-        <Button type="submit" name="publishAction" value="coming-soon" variant="secondary" size="lg" disabled={isSaving}>
-          Save as Coming soon
-        </Button>
-        <Button type="submit" name="publishAction" value="publish" size="lg" disabled={isSaving}>
-          {isSaving ? 'Saving…' : 'Publish'}
-        </Button>
-        <Button variant="ghost" size="lg" onClick={onCancel}>
-          Cancel
-        </Button>
-      </div>
+      {isAdmin ? (
+        <div className={styles.actions}>
+          <Button type="submit" name="publishAction" value="draft" variant="secondary" size="lg" disabled={isSaving}>
+            Save as Draft
+          </Button>
+          <Button type="submit" name="publishAction" value="coming-soon" variant="secondary" size="lg" disabled={isSaving}>
+            Save as Coming soon
+          </Button>
+          <Button type="submit" name="publishAction" value="publish" size="lg" disabled={isSaving}>
+            {isSaving ? 'Saving…' : 'Publish'}
+          </Button>
+          <Button variant="ghost" size="lg" onClick={onCancel}>
+            Cancel
+          </Button>
+        </div>
+      ) : (
+        <div className={styles.actions}>
+          <Button type="submit" name="publishAction" value="draft" variant="secondary" size="lg" disabled={isSaving}>
+            Save
+          </Button>
+          <Button type="submit" name="publishAction" value="submit" size="lg" disabled={isSaving}>
+            {isSaving ? 'Saving…' : 'Save and submit for review'}
+          </Button>
+          <Button variant="ghost" size="lg" onClick={onCancel}>
+            Cancel
+          </Button>
+        </div>
+      )}
 
       {modules.length === 0 && <p className={styles.empty}>No modules yet — add one to get started.</p>}
 
@@ -90,12 +110,32 @@ export default function CurriculumStep({ curriculum, poolLibraries, videos, isSa
         onDragEnd={handleDragEnd}
         onDragCancel={handleDragCancel}
       >
-        <div className={styles.layout}>
+        <div className={cx(styles.layout, !isAdmin && !filePool && styles.layoutSolo)}>
           {/* Both pools share one sticky column, so either is a drag away on a long course. */}
-          <div className={styles.pools}>
-            <VideoPoolPanel libraries={poolLibraries} videos={videos} excludeVideoIds={usedPoolVideoIds} className={styles.pool} />
-            <FilePoolPanel excludeFileIds={usedPoolFileIds} className={styles.pool} />
-          </div>
+          {isAdmin ? (
+            <div className={styles.pools}>
+              <VideoPoolPanel libraries={poolLibraries} videos={videos} excludeVideoIds={usedPoolVideoIds} className={styles.pool} />
+              <FilePoolPanel excludeFileIds={usedPoolFileIds} className={styles.pool} />
+            </div>
+          ) : (
+            filePool && (
+              <div className={styles.pools}>
+                <VideoPoolPanel
+                  libraries={poolLibraries}
+                  videos={videos}
+                  excludeVideoIds={usedPoolVideoIds}
+                  className={styles.pool}
+                  emptyHint="No videos yet. Upload them on your Videos page, then drag them onto lessons here."
+                />
+                <FilePoolPanel
+                  excludeFileIds={usedPoolFileIds}
+                  className={styles.pool}
+                  source={filePool}
+                  emptyHint="No PDFs yet. Upload notes and slides on your PDFs page, then drag them onto lessons here."
+                />
+              </div>
+            )
+          )}
 
           <div className={styles.modules}>
             <SortableContext items={modules.map((mod) => mod.moduleId)} strategy={verticalListSortingStrategy}>

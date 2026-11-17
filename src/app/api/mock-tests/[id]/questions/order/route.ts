@@ -3,13 +3,16 @@ import { prisma } from '@/server/db';
 import { parseBody, route } from '@/server/guard';
 import { sectionList } from '@/server/mockTests';
 import { questionOrderInput } from '@/server/schemas';
+import { assertTestEditor } from '@/server/testReview';
 
 type Params = { id: string };
 
 // The editor sends every question in its new order (drag and drop, or moved
 // to another section); positions are renumbered per section.
 export const PATCH = route<Params>(
-  async (req, { params }) => {
+  async (req, { params, caller }) => {
+    // Educators: only their own draft (testReview.ts).
+    await assertTestEditor(caller, params.id);
     const { order } = await parseBody(req, questionOrderInput);
     const test = await prisma.mockTest.findUniqueOrThrow({ where: { id: params.id }, select: { sections: true } });
     const sectionIds = new Set(sectionList(test.sections).map((s) => s.id));
@@ -25,5 +28,5 @@ export const PATCH = route<Params>(
       }),
     );
   },
-  { roles: ['admin'] }
+  { roles: ['admin', 'educator'] }
 );

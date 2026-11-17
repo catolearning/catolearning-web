@@ -1,0 +1,127 @@
+.page {
+  display: grid;
+  gap: 24px;
+  max-width: 64rem;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(circle at 100% 0%, rgb(255 255 255 / 0.14) 0, transparent 45%),
+    linear-gradient(135deg, var(--color-hero-wall-top), var(--color-hero-wall-deep));
+  color: var(--color-white);
+}
+
+.photo {
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  border: 3px solid rgb(255 255 255 / 0.6);
+  border-radius: var(--radius-full);
+  object-fit: cover;
+  background: var(--color-white);
+}
+
+.welcome {
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  font-weight: 700;
+}
+
+.bio {
+  margin-top: 4px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: rgb(255 255 255 / 0.92);
+}
+
+.editProfile {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-white);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.viewing {
+  padding: 10px 14px;
+  border: 1px solid var(--color-blue-200);
+  border-radius: var(--radius-lg);
+  background: var(--color-blue-50);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-blue-700);
+}
+
+.viewing a {
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.section {
+  display: grid;
+  gap: 12px;
+}
+
+.sectionTitle {
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: 700;
+  color: var(--color-gray-900);
+}
+
+.empty,
+.next {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-600);
+}
+
+.next {
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--color-gray-50);
+}
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.newCourse {
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.newCourse:hover {
+  background: var(--color-blue-700);
+}
+
+.empty a {
+  font-weight: 600;
+  color: var(--color-blue-700);
+  text-decoration: underline;
+}
+
+.courses {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+}

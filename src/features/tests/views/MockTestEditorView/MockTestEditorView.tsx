@@ -21,7 +21,13 @@ import {
   useReorderQuestions,
   useSaveQuestion,
   useUpdateMockTest,
+  useReviewTest,
+  useReviseTest,
+  useSubmitTest,
+  useWithdrawTest,
 } from '@/features/tests/queries/mockTests';
+import Modal from '@/shared/ui/Modal';
+import { formatDate } from '@/shared/lib/format';
 import type { AdminMockTest, AdminQuestion, MockTestInput, QuestionInput } from '@/features/tests/types';
 import Badge from '@/shared/ui/Badge';
 import Button from '@/shared/ui/Button';
@@ -89,7 +95,7 @@ function DetailsForm({ test, onSave, isSaving }: { test: AdminMockTest; onSave: 
 }
 
 // The exam it's grouped under on the mock tests page, and the series it's sold in (set up under Test Series).
-function ExamForm({ test, onSave, isSaving }: { test: AdminMockTest; onSave: (input: Partial<MockTestInput>) => Promise<unknown>; isSaving: boolean }) {
+function ExamForm({ test, onSave, isSaving, showSeries = true }: { test: AdminMockTest; onSave: (input: Partial<MockTestInput>) => Promise<unknown>; isSaving: boolean; showSeries?: boolean }) {
   const exams = [...new Set((useMockTests().data ?? []).map((t) => t.exam).filter(Boolean))].sort();
   const series = (useTestSeriesList().data ?? []).filter((s) => seriesItems(s.content).some((i) => i.testId === test._id));
   const [exam, setExam] = useState(test.exam);
@@ -107,26 +113,28 @@ function ExamForm({ test, onSave, isSaving }: { test: AdminMockTest; onSave: (in
           ))}
         </datalist>
       </FormField>
-      <div>
-        <p className={styles.legend}>Test series</p>
-        {series.length ? (
-          <ul className={styles.seriesList}>
-            {series.map((s) => {
-              const free = seriesItems(s.content).some((i) => i.testId === test._id && i.isPreviewFree);
-              return (
-                <li key={s._id}>
-                  <Link href={`/admin/test-series/${s._id}`} className={styles.seriesLink}>
-                    {s.title}
-                  </Link>
-                  {` · ${s.isPublished ? 'published' : 'draft'}${free ? ' · free preview' : ''}`}
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p className={styles.legendHint}>In no series, so it&apos;s free for every signed-in student. Add it to a series under Test Series to sell it.</p>
-        )}
-      </div>
+      {showSeries && (
+        <div>
+          <p className={styles.legend}>Test series</p>
+          {series.length ? (
+            <ul className={styles.seriesList}>
+              {series.map((s) => {
+                const free = seriesItems(s.content).some((i) => i.testId === test._id && i.isPreviewFree);
+                return (
+                  <li key={s._id}>
+                    <Link href={`/admin/test-series/${s._id}`} className={styles.seriesLink}>
+                      {s.title}
+                    </Link>
+                    {` · ${s.isPublished ? 'published' : 'draft'}${free ? ' · free preview' : ''}`}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className={styles.legendHint}>In no series, so it&apos;s free for every signed-in student. Add it to a series under Test Series to sell it.</p>
+          )}
+        </div>
+      )}
       {exam.trim() !== test.exam && (
         <div className={styles.formActions}>
           <Button type="submit" size="sm" disabled={isSaving}>
@@ -207,7 +215,12 @@ const questionFilters = (test: AdminMockTest): ListFilter<AdminQuestion>[] => [
   },
 ];
 
-function Editor({ test }: { test: AdminMockTest }) {
+type Scope = 'admin' | 'educator';
+
+function Editor({ test, scope }: { test: AdminMockTest; scope: Scope }) {
+  const isEducator = scope === 'educator';
+  const listPath = isEducator ? '/educator/tests' : '/admin/mock-tests';
+  const submitTest = useSubmitTest();
   const toast = useToast();
   const undoDelete = useUndoDelete();
   const updateTest = useUpdateMockTest();
@@ -266,41 +279,61 @@ function Editor({ test }: { test: AdminMockTest }) {
 
   return (
     <div className={styles.page}>
-      <Link href="/admin/mock-tests" className={styles.back}>
-        ← All mock tests
+      <Link href={listPath} className={styles.back}>
+        {isEducator ? '← Your mock tests' : '← All mock tests'}
       </Link>
+
+      <ReviewNotes test={test} scope={scope} />
 
       <header className={styles.header}>
         <div className={styles.headline}>
           <h1 className={styles.title}>{test.title}</h1>
           <p className={styles.meta}>
-            <Badge tone={test.isPublished ? 'success' : 'neutral'}>{test.isPublished ? 'Published' : 'Draft'}</Badge>
+            <Badge tone={test.isPublished ? 'success' : test.revisionOf ? 'info' : 'neutral'}>{test.isPublished ? 'Published' : test.revisionOf ? 'Proposed changes' : 'Draft'}</Badge>
             <span>
               {test.questionCount} questions · {test.totalMarks} marks · {test.durationMinutes} min
             </span>
           </p>
         </div>
-        <div className={styles.headerActions}>
-          <Button variant="secondary" size="sm" href={`/admin/mock-tests/${test._id}/attempts`}>
-            Attempts ({test.attemptCount ?? 0})
-          </Button>
-          {test.isPublished && (
-            <Button variant="secondary" size="sm" href={`/mock-tests/${test.slug}`}>
-              View as student
+        {isEducator ? (
+          <div className={styles.headerActions}>
+            <Button
+              size="sm"
+              disabled={submitTest.isPending}
+              onClick={() => run(() => submitTest.mutateAsync(test._id), 'Sent for review. You’ll see the admin’s reply here.', "Couldn't submit the test")}
+            >
+              Submit for review
             </Button>
-          )}
-          <Button
-            size="sm"
-            variant={test.isPublished ? 'secondary' : 'primary'}
-            disabled={updateTest.isPending}
-            onClick={() => saveTest({ isPublished: !test.isPublished }, test.isPublished ? 'Test unpublished' : 'Test published')}
-          >
-            {test.isPublished ? 'Unpublish' : 'Publish'}
-          </Button>
-          <Button size="sm" variant="danger" onClick={() => setDeletingTest(true)} disabled={deleteTest.isPending}>
-            Delete test
-          </Button>
-        </div>
+            <Button size="sm" variant="danger" onClick={() => setDeletingTest(true)} disabled={deleteTest.isPending}>
+              {test.revisionOf ? 'Discard changes' : 'Delete draft'}
+            </Button>
+          </div>
+        ) : (
+          <div className={styles.headerActions}>
+            <Button variant="secondary" size="sm" href={`/admin/mock-tests/${test._id}/attempts`}>
+              Attempts ({test.attemptCount ?? 0})
+            </Button>
+            {test.isPublished && (
+              <Button variant="secondary" size="sm" href={`/mock-tests/${test.slug}`}>
+                View as student
+              </Button>
+            )}
+            {/* Proposed changes are applied to their test from the review panel, never published themselves. */}
+            {!test.revisionOf && (
+              <Button
+                size="sm"
+                variant={test.isPublished ? 'secondary' : 'primary'}
+                disabled={updateTest.isPending}
+                onClick={() => saveTest({ isPublished: !test.isPublished }, test.isPublished ? 'Test unpublished' : 'Test published')}
+              >
+                {test.isPublished ? 'Unpublish' : 'Publish'}
+              </Button>
+            )}
+            <Button size="sm" variant="danger" onClick={() => setDeletingTest(true)} disabled={deleteTest.isPending}>
+              Delete test
+            </Button>
+          </div>
+        )}
       </header>
 
       {!!test.attemptCount && (
@@ -315,14 +348,17 @@ function Editor({ test }: { test: AdminMockTest }) {
       </Card>
 
       <Card padding="md">
-        <h2 className={styles.cardTitle}>Exam and series</h2>
-        <ExamForm key={test.exam} test={test} onSave={saveTest} isSaving={updateTest.isPending} />
+        <h2 className={styles.cardTitle}>{isEducator ? 'Exam' : 'Exam and series'}</h2>
+        <ExamForm key={test.exam} test={test} onSave={saveTest} isSaving={updateTest.isPending} showSeries={!isEducator} />
       </Card>
 
-      <Card padding="md">
-        <h2 className={styles.cardTitle}>After the test</h2>
-        <CourseOfferForm key={`${test.courseId}|${test.couponCode}`} test={test} onSave={saveTest} isSaving={updateTest.isPending} />
-      </Card>
+      {/* Which course to offer with the score, and its coupon, is the admins' to decide. */}
+      {!isEducator && (
+        <Card padding="md">
+          <h2 className={styles.cardTitle}>After the test</h2>
+          <CourseOfferForm key={`${test.courseId}|${test.couponCode}`} test={test} onSave={saveTest} isSaving={updateTest.isPending} />
+        </Card>
+      )}
 
       <Card padding="md">
         <h2 className={styles.cardTitle}>Sections and marking</h2>
@@ -407,7 +443,10 @@ function Editor({ test }: { test: AdminMockTest }) {
             const question = deleting;
             setDeleting(null);
             try {
-              undoDelete(await deleteQuestion.mutateAsync({ testId: test._id, questionId: question._id }), 'Question deleted');
+              const receipt = await deleteQuestion.mutateAsync({ testId: test._id, questionId: question._id });
+              // Restoring from the Bin is the admins'; an educator just sees it go.
+              if (isEducator) toast.success('Question deleted');
+              else undoDelete(receipt, 'Question deleted');
             } catch (error) {
               toast.error(errorText(error, "Couldn't delete the question"));
             }
@@ -429,8 +468,9 @@ function Editor({ test }: { test: AdminMockTest }) {
             setDeletingTest(false);
             try {
               const result = await deleteTest.mutateAsync({ id: test._id, force: Boolean(test.attemptCount) });
-              router.push('/admin/mock-tests');
-              undoDelete(result, 'Test deleted');
+              router.push(listPath);
+              if (isEducator) toast.success(test.revisionOf ? 'Changes discarded' : 'Draft deleted');
+              else undoDelete(result, 'Test deleted');
             } catch (error) {
               toast.error(errorText(error, "Couldn't delete the test"));
             }
@@ -457,9 +497,159 @@ function Editor({ test }: { test: AdminMockTest }) {
   );
 }
 
-// Admin editor for one mock test: details, sections with their marking
-// scheme, and the questions (typed in, or imported from a JSON or CSV file).
-export default function MockTestEditorView({ testId }: { testId: string }) {
+// Editor for one mock test: details, sections with their marking scheme, and the questions (typed in,
+// or imported from a JSON or CSV file). Admins use it in the panel; educators (scope 'educator') for
+// their own drafts and proposed changes, without publishing, attempts, series or the course offer.
+// An educator's published test, or one waiting for review, opens on a short panel instead.
+export default function MockTestEditorView({ testId, scope = 'admin' }: { testId: string; scope?: Scope }) {
   const testQuery = useAdminMockTest(testId);
-  return <QueryState queries={[testQuery]}>{(test) => <Editor test={test} />}</QueryState>;
+  return (
+    <QueryState queries={[testQuery]}>
+      {(test) =>
+        scope === 'educator' && (test.isPublished || test.review?.status === 'submitted') ? <EducatorStatus test={test} /> : <Editor test={test} scope={scope} />
+      }
+    </QueryState>
+  );
+}
+
+// An educator's test they can't edit right now: published (they propose changes in a copy) or waiting for review.
+function EducatorStatus({ test }: { test: AdminMockTest }) {
+  const toast = useToast();
+  const router = useRouter();
+  const revise = useReviseTest();
+  const withdraw = useWithdrawTest();
+  const waiting = test.review?.status === 'submitted';
+  return (
+    <div className={styles.page}>
+      <Link href="/educator/tests" className={styles.back}>
+        ← Your mock tests
+      </Link>
+      <Card padding="md" className={styles.statusCard}>
+        <Badge tone={waiting ? 'info' : 'success'}>{waiting ? (test.revisionOf ? 'Changes in review' : 'In review') : 'Published'}</Badge>
+        <h1 className={styles.title}>{test.title}</h1>
+        <p className={styles.meta}>
+          {test.questionCount} questions · {test.totalMarks} marks · {test.durationMinutes} min
+        </p>
+        {waiting ? (
+          <>
+            <p>{`Sent for review${test.review?.at ? ` on ${formatDate(test.review.at)}` : ''}. An admin checks it and ${test.revisionOf ? 'puts your changes live' : 'publishes it'}, or sends it back with a note. You can’t change it while it waits.`}</p>
+            <div className={styles.headerActions}>
+              <Button variant="secondary" disabled={withdraw.isPending} onClick={() => withdraw.mutate(test._id, { onSuccess: () => toast.success('Withdrawn. You can edit it again.'), onError: (e) => toast.error(e.message) })}>
+                Withdraw from review
+              </Button>
+            </div>
+          </>
+        ) : (
+          <>
+            <p>
+              Students are taking this test. To change it, make your changes in a copy: students keep this version until an admin reviews and applies them.
+              Past scores never change.
+            </p>
+            <div className={styles.headerActions}>
+              <Button
+                disabled={revise.isPending}
+                onClick={() =>
+                  revise.mutate(test._id, {
+                    onSuccess: ({ _id }) => router.push(`/educator/tests/${_id}`),
+                    onError: (e) => toast.error(e.message),
+                  })
+                }
+              >
+                {test.revision ? 'Continue your changes' : 'Make changes'}
+              </Button>
+              <Button variant="secondary" href={`/educator/tests/${test._id}/results`}>
+                Results
+              </Button>
+              <Button variant="secondary" href={`/mock-tests/${test.slug}`}>
+                View as student
+              </Button>
+            </div>
+          </>
+        )}
+      </Card>
+    </div>
+  );
+}
+
+// What the review says: an admin's note to the educator, or, for an admin, an educator's submission to act on.
+function ReviewNotes({ test, scope }: { test: AdminMockTest; scope: Scope }) {
+  const toast = useToast();
+  const router = useRouter();
+  const review = useReviewTest();
+  const [returning, setReturning] = useState(false);
+  const [note, setNote] = useState('');
+  const status = test.review?.status ?? 'none';
+  const who = test.educator?.name ?? 'The educator';
+  const when = test.review?.at ? ` on ${formatDate(test.review.at)}` : '';
+
+  return (
+    <>
+      {test.revisionOf && (
+        <p className={styles.notice}>
+          {scope === 'educator'
+            ? `These are your proposed changes to “${test.revisionOf.title}”. Students keep the published version until an admin applies them.`
+            : `${who}’s proposed changes to “${test.revisionOf.title}”. Students see the published version until you apply these.`}
+        </p>
+      )}
+      {status === 'returned' && (
+        <div className={styles.reviewPanel}>
+          <p className={styles.reviewTitle}>{scope === 'educator' ? `An admin sent this back${when}:` : `Sent back to ${who}${when}:`}</p>
+          <p className={styles.reviewNote}>{test.review?.note}</p>
+          {scope === 'educator' && <p>Make the changes, then submit it again.</p>}
+        </div>
+      )}
+      {scope === 'admin' && status === 'submitted' && (
+        <div className={styles.reviewPanel}>
+          <p className={styles.reviewTitle}>{`${who} submitted ${test.revisionOf ? 'these changes' : 'this test'} for review${when}`}</p>
+          <p>
+            {test.revisionOf
+              ? 'Check the questions below, then apply them to the published test (past scores stay as they were), or send them back with a note.'
+              : 'Check the questions, add it to a test series if it should be sold, then publish it. Or send it back with a note.'}
+          </p>
+          <div className={styles.headerActions}>
+            {test.revisionOf && (
+              <Button
+                size="sm"
+                disabled={review.isPending}
+                onClick={() =>
+                  review.mutate(
+                    { id: test._id, input: { action: 'apply' } },
+                    { onSuccess: ({ _id }) => (toast.success('The changes are live'), router.push(`/admin/mock-tests/${_id}`)), onError: (e) => toast.error(e.message) }
+                  )
+                }
+              >
+                Apply changes
+              </Button>
+            )}
+            <Button size="sm" variant="secondary" onClick={() => setReturning(true)} disabled={review.isPending}>
+              Send back with a note
+            </Button>
+          </div>
+        </div>
+      )}
+      {returning && (
+        <Modal onClose={() => setReturning(false)} className={styles.modal}>
+          <h2 className={styles.cardTitle}>{`Send back to ${who}`}</h2>
+          <p className={styles.meta}>Say what to change. They see your note above their editor.</p>
+          <Textarea rows={5} value={note} onChange={(e) => setNote(e.target.value)} autoFocus maxLength={2000} aria-label="Note to the educator" />
+          <div className={styles.headerActions}>
+            <Button
+              disabled={!note.trim() || review.isPending}
+              onClick={() =>
+                review.mutate(
+                  { id: test._id, input: { action: 'return', note } },
+                  { onSuccess: () => (setReturning(false), toast.success(`Sent back to ${who}`)), onError: (e) => toast.error(e.message) }
+                )
+              }
+            >
+              Send back
+            </Button>
+            <Button variant="ghost" onClick={() => setReturning(false)}>
+              Cancel
+            </Button>
+          </div>
+        </Modal>
+      )}
+    </>
+  );
 }

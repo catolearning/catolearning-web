@@ -11,6 +11,9 @@
 //      can change their own access.
 //   4. Admin powers on student pages follow the role: staff without test pages see no answers or
 //      drafts, staff without course pages can't play paid lessons, and staff with them can.
+//   5. Educators: refused every admin-only call, no answers, drafts or paid lessons by being an
+//      educator, and the educator panel's API is theirs alone (students, admins and an educator
+//      account with no profile are refused it).
 //
 // Exit code 0 when everything holds, 1 with a list of failures otherwise.
 
@@ -44,8 +47,8 @@ if (PAGES.length < 10) throw new Error('Could not read ADMIN_PAGES from src/shar
 const now = new Date().toISOString();
 const expires = new Date(Date.now() + 86_400_000).toISOString();
 const ids = [];
-function person(id, role, staffRoleId = null) {
-  db.prepare('INSERT INTO User (id, email, name, role, staffRoleId, createdAt) VALUES (?, ?, ?, ?, ?, ?)').run(id, `${id}@security-test.invalid`, id, role, staffRoleId, now);
+function person(id, role, staffRoleId = null, educatorId = null) {
+  db.prepare('INSERT INTO User (id, email, name, role, staffRoleId, educatorId, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?)').run(id, `${id}@security-test.invalid`, id, role, staffRoleId, educatorId, now);
   db.prepare('INSERT INTO Session (sessionToken, userId, expires) VALUES (?, ?, ?)').run(`${id}-token`, id, expires);
   ids.push(id);
   return `${COOKIE}=${id}-token`;
@@ -55,6 +58,9 @@ function role(id, permissions) {
   return id;
 }
 
+// The test educator signs in as a profile nobody else does (one account per profile).
+const firstEducator = db.prepare('SELECT id FROM Educator WHERE id NOT IN (SELECT educatorId FROM User WHERE educatorId IS NOT NULL) LIMIT 1').get()?.id ?? null;
+
 const who = {
   student: person('sec_student', 'student'),
   admin: person('sec_admin', 'admin'),
@@ -63,12 +69,30 @@ const who = {
   finance: person('sec_finance', 'admin', role('sec_role_finance', { expenses: 'view' })),
   tests: person('sec_tests', 'admin', role('sec_role_tests', { 'mock-tests': 'view' })),
   courses: person('sec_courses', 'admin', role('sec_role_courses', { courses: 'view' })),
+  // An educator signed in as a real profile, and one whose profile link was removed.
+  educator: person('sec_educator', 'educator', null, firstEducator),
+  educatorUnlinked: person('sec_educator_unlinked', 'educator'),
 };
 const viewOnly = Object.fromEntries(PAGES.map((p) => [p.key, person(`sec_view_${p.key}`, 'admin', role(`sec_role_view_${p.key}`, { [p.key]: 'view' }))]));
 
 // Real content for the checks in part 4 (left null when the local database has none).
 const testWithQuestions = db.prepare('SELECT t.id FROM MockTest t WHERE t.isPublished = 1 AND EXISTS (SELECT 1 FROM MockQuestion q WHERE q.testId = t.id) LIMIT 1').get()?.id ?? null;
 const draftTest = db.prepare('SELECT id FROM MockTest WHERE isPublished = 0 LIMIT 1').get()?.id ?? null;
+// Another educator, and a course of theirs, test that they stay out of the test educator's reach.
+const otherEducator = firstEducator ? (db.prepare('SELECT id FROM Educator WHERE id != ? LIMIT 1').get(firstEducator)?.id ?? null) : null;
+// A draft test of the test educator's, with one question, to check they can't publish it themselves.
+const ownDraftTest = firstEducator ? 'sec_own_draft' : null;
+if (ownDraftTest) {
+  db.prepare("INSERT INTO MockTest (id, title, slug, durationMinutes, sections, isPublished, educatorId, createdAt) VALUES (?, 'Security draft', 'sec-own-draft', 10, ?, 0, ?, ?)").run(
+    ownDraftTest, JSON.stringify([{ id: 's1', title: 'S', marksPerQuestion: 1, negativeMarks: 0 }]), firstEducator, now);
+  db.prepare("INSERT INTO MockQuestion (id, sectionId, position, text, options, correctIndex, testId) VALUES ('sec_q1', 's1', 0, 'Q', ?, 0, ?)").run(JSON.stringify(['a', 'b', 'c', 'd']), ownDraftTest);
+}
+const anyAdminVideo = db.prepare('SELECT id FROM Video LIMIT 1').get()?.id ?? null;
+const anyAdminFile = db.prepare('SELECT id FROM LibraryFile LIMIT 1').get()?.id ?? null;
+const otherPaidCourse = firstEducator
+  ? (db.prepare("SELECT id FROM Course WHERE isPublished = 1 AND educatorId != ? AND courseContent LIKE '%videoId%' LIMIT 1").get(firstEducator)?.id ?? null)
+  : null;
+const otherEducatorCourse = firstEducator ? (db.prepare('SELECT id FROM Course WHERE educatorId != ? LIMIT 1').get(firstEducator)?.id ?? null) : null;
 const paidCourse = db.prepare("SELECT id FROM Course WHERE isPublished = 1 AND courseContent LIKE '%videoId%' LIMIT 1").get()?.id ?? null;
 db.close();
 
@@ -218,6 +242,84 @@ async function main() {
     expect((await playable(who.courses)) > 0 || (await playable(who.admin)) === 0, '[Courses: view] could not play paid lessons');
     expect((await playable(who.finance)) === 0, '[Expenses: view] could play PAID LESSONS without buying');
     expect((await playable(who.tests)) === 0, '[Mock Tests: view] could play PAID LESSONS without buying');
+  }
+  console.log(' done.');
+
+  // 5. Educators.
+  process.stdout.write('5. Educators…');
+  // The educator panel's own API is refused to students too, so it counts as "admin-only" above; leave it out here,
+  // with the two admin routes educators may call for themselves: starting a mock test of their own, and image uploads.
+  const educatorApis = ALL.filter((r) => /^\/api\/educator\//.test(r.url));
+  const educatorMay = (r) => r.method === 'POST' && (r.url === '/api/mock-tests' || r.url === '/api/uploads');
+  for (const r of adminOnly.filter((r) => !educatorApis.includes(r) && !educatorMay(r))) {
+    const { status } = await call(who.educator, r.method, r.url);
+    expect(status === 403, `[educator] ${r.method} ${r.url} answered ${status}, expected 403`);
+  }
+  expect(educatorApis.length >= 1, 'the educator panel API routes were not found');
+  for (const [name, cookie] of [['student', who.student], ['full admin', who.admin], ['educator without a profile', who.educatorUnlinked]]) {
+    for (const r of educatorApis) {
+      const { status } = await call(cookie, r.method, r.url);
+      expect(status === 403, `[${name}] ${r.method} ${r.url} answered ${status}, expected 403`);
+    }
+  }
+  expect((await call(who.educator, 'GET', '/api/educator/overview')).status === 200, '[educator] could not open their own overview');
+  // Their own things only: another educator's course analytics is "not found", and ?as= (an admin's
+  // read-only look) is ignored for an educator.
+  if (otherEducatorCourse) {
+    const { status } = await call(who.educator, 'GET', `/api/educator/courses/${otherEducatorCourse}/analytics`);
+    expect(status === 404, `[educator] another educator's course analytics answered ${status}, expected 404`);
+  }
+  if (otherEducator) {
+    const { body } = await call(who.educator, 'GET', `/api/educator/overview?as=${otherEducator}`);
+    expect(body?.profile?._id === firstEducator, '[educator] ?as= showed ANOTHER educator’s panel');
+    expect((await call(who.admin, 'GET', `/api/educator/overview?as=${otherEducator}`)).status === 200, '[full admin] could not look at an educator’s panel with ?as=');
+  }
+  expect((await call(who.admin, 'PATCH', '/api/educator/profile?as=sec-test-id')).status === 403, '[full admin] could change an educator’s own profile through the educator API');
+  if (testWithQuestions) expect(!(await call(who.educator, 'GET', `/api/mock-tests/${testWithQuestions}?full=1`)).body?.questions?.[0]?.correctIndex, '[educator] could see a test’s ANSWERS');
+  if (draftTest) expect((await call(who.educator, 'GET', `/api/mock-tests/${draftTest}`)).status === 404, '[educator] could open a DRAFT test');
+  // They play their own course's lessons (to check them), never another educator's.
+  if (otherPaidCourse) {
+    const { body } = await call(who.educator, 'GET', `/api/courses/${otherPaidCourse}`);
+    const paid = (body?.courseContent ?? []).flatMap((m) => m.moduleContent.flatMap((s) => s.submoduleContent)).filter((l) => !l.isPreviewFree && l.lessonUrl);
+    expect(paid.length === 0, '[educator] could play ANOTHER educator’s PAID LESSONS without buying');
+  }
+  // Writing courses: never another educator's, never a price or a publish, and reviewing is admins'.
+  if (otherEducatorCourse) {
+    for (const [method, url] of [['GET', `/api/educator/courses/${otherEducatorCourse}`], ['PATCH', `/api/educator/courses/${otherEducatorCourse}`], ['POST', `/api/educator/courses/${otherEducatorCourse}/submit`], ['POST', `/api/educator/courses/${otherEducatorCourse}/withdraw`]]) {
+      const { status } = await call(who.educator, method, url);
+      expect(status === 404, `[educator] ${method} ${url} (another educator’s course) answered ${status}, expected 404`);
+    }
+    const { status } = await call(who.educator, 'POST', `/api/courses/${otherEducatorCourse}/review`);
+    expect(status === 403, `[educator] reviewing a course answered ${status}, expected 403`);
+  }
+  // Mock tests: an educator's own draft can't be published by them, and reviewing is the admins'.
+  if (ownDraftTest) {
+    await call(who.educator, 'PATCH', `/api/mock-tests/${ownDraftTest}`);
+    const res = await fetch(`${BASE}/api/mock-tests/${ownDraftTest}`, { method: 'PATCH', headers: { Cookie: who.educator, Origin: BASE, 'Content-Type': 'application/json' }, body: JSON.stringify({ isPublished: true }) });
+    const after = new Database(dbFile, { readonly: true });
+    const published = after.prepare('SELECT isPublished FROM MockTest WHERE id = ?').get(ownDraftTest)?.isPublished;
+    after.close();
+    expect(!published, `[educator] published their own test (PATCH answered ${res.status})`);
+    const review = await call(who.educator, 'POST', `/api/mock-tests/${ownDraftTest}/review`);
+    expect(review.status === 403, `[educator] reviewing their own test answered ${review.status}, expected 403`);
+  }
+  if (testWithQuestions) {
+    const { status } = await call(who.educator, 'GET', `/api/educator/mock-tests/${testWithQuestions}/stats`);
+    expect(status === 404, `[educator] an admin test's results answered ${status}, expected 404`);
+  }
+
+  // Media: only their own videos and PDFs (the admin library's answer "not found").
+  if (anyAdminVideo) {
+    for (const method of ['PATCH', 'DELETE']) {
+      const { status } = await call(who.educator, method, `/api/educator/videos/${anyAdminVideo}`);
+      expect(status === 404 || status === 400, `[educator] ${method} an admin library video answered ${status}, expected 404`);
+    }
+  }
+  if (anyAdminFile) {
+    for (const method of ['PATCH', 'DELETE']) {
+      const { status } = await call(who.educator, method, `/api/educator/files/${anyAdminFile}`);
+      expect(status === 404 || status === 400, `[educator] ${method} an admin library PDF answered ${status}, expected 404`);
+    }
   }
   console.log(' done.');
 

@@ -16,6 +16,7 @@ import type { CourseProgress } from '@/features/enrollments/types';
 import styles from './MyEnrollmentsView.module.css';
 import { ReferralCard, UpdatesOptIn } from '@/features/marketing';
 import { MyTests, useMyTests } from '@/features/tests';
+import { firstName } from '@/shared/lib/names';
 
 /** "Explore more courses" shows at most this many. */
 const SUGGESTIONS = 4;
@@ -63,7 +64,7 @@ function MyEnrollments() {
   // Loaded with the courses, so the test series section never pushes the page down as it arrives.
   const myTestsQuery = useMyTests();
   const [filter, setFilter] = useState<Filter>('all');
-  const firstName = user?.name?.split(' ')[0];
+  const first = firstName(user?.name);
 
   return (
     <QueryState queries={[enrollmentsQuery, coursesQuery, progressQuery, myTestsQuery]}>
@@ -86,7 +87,7 @@ function MyEnrollments() {
               <h1 className={styles.title}>My Enrollments</h1>
               {rows.length > 0 && (
                 <p className={styles.greeting}>
-                  {firstName ? `Welcome back, ${firstName}. ` : 'Welcome back. '}
+                  {first ? `Welcome back, ${first}. ` : 'Welcome back. '}
                   <span className={styles.stats}>
                     {rows.length} course{rows.length === 1 ? '' : 's'} · {lessonsDone} lesson{lessonsDone === 1 ? '' : 's'} completed
                     {count('completed') > 0 && ` · ${count('completed')} finished`}

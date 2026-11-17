@@ -2,6 +2,7 @@ import { prisma } from '@/server/db';
 import { parseBody, route } from '@/server/guard';
 import { educatorInput } from '@/server/schemas';
 import { educatorInclude, toEducator } from '@/server/serializers';
+import { setEducatorAccount } from '@/server/educatorAccounts';
 
 // Educator profiles, shown on their courses. Only admins manage them.
 export const GET = route(
@@ -14,8 +15,13 @@ export const GET = route(
 
 export const POST = route(
   async (req) => {
-    const { imageUrl, ...input } = await parseBody(req, educatorInput);
-    return toEducator(await prisma.educator.create({ data: { ...input, image: imageUrl }, include: educatorInclude }));
+    const { imageUrl, signInEmail, ...input } = await parseBody(req, educatorInput);
+    const id = await prisma.$transaction(async (tx) => {
+      const educator = await tx.educator.create({ data: { ...input, image: imageUrl } });
+      if (signInEmail) await setEducatorAccount(tx, educator, signInEmail);
+      return educator.id;
+    });
+    return toEducator(await prisma.educator.findUniqueOrThrow({ where: { id }, include: educatorInclude }));
   },
   { roles: ['admin'] }
 );

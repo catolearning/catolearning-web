@@ -69,8 +69,22 @@ export interface Course {
   courseRatings: CourseRating[];
   enrollmentCount: number;
   createdAt: ISODate;
+  /** Admins only: where an educator's submission stands (see CourseReviewInfo). */
+  review?: CourseReviewInfo;
   /** Course page only: the published test series its students get with it. */
   includedSeries?: { _id: Id; title: string; slug: string; testCount: number }[];
+}
+
+/**
+ * An educator's submission: 'submitted' waits for an admin (the educator can't edit it meanwhile),
+ * 'returned' was sent back with `note`. `hasPendingEdit`: a listed course has changes waiting that
+ * students don't see yet.
+ */
+export interface CourseReviewInfo {
+  status: 'none' | 'submitted' | 'returned';
+  note: string;
+  at: ISODate | null;
+  hasPendingEdit: boolean;
 }
 
 /** What the course editor sends on create/update; the server owns the rest. */

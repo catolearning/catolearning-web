@@ -10,6 +10,7 @@ import QueryState from '@/shared/ui/QueryState';
 import EmptyState from '@/shared/ui/EmptyState';
 import CourseForm, { draftToInput, readBackup, removeBackup, writeBackup, type CourseDraft } from '@/features/courses/components/CourseForm';
 import type { Course, CourseInput } from '@/features/courses/types';
+import CourseReviewPanel from '@/features/courses/components/CourseReviewPanel';
 import styles from './CourseEditorView.module.css';
 
 interface CourseEditorViewProps {
@@ -193,6 +194,8 @@ function Editor({ educators, course, isEdit = false }: EditorProps) {
 
   return (
     <>
+      {/* An educator's submission waiting for an admin. Applying changes reloads the form with the new version. */}
+      {course && <CourseReviewPanel course={course} onApplied={() => setFormKey((k) => k + 1)} />}
       <div className={styles.autosave} role="status">
         <AutosaveLine state={state} isLive={isLive} restoredAt={backup?.savedAt} />
         {isLive && state.kind === 'local' && (
@@ -207,7 +210,7 @@ function Editor({ educators, course, isEdit = false }: EditorProps) {
         )}
       </div>
       <CourseForm
-        key={formKey}
+        key={`${formKey}:${course?.review?.hasPendingEdit ?? ''}:${course?.review?.status ?? ''}`}
         initialCourse={course}
         initialDraft={backup?.draft}
         educators={educators}

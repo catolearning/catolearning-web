@@ -22,3 +22,9 @@
 .price {
   white-space: nowrap;
 }
+
+.statuses {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}

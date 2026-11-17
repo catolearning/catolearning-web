@@ -9,6 +9,7 @@ import { emailReady, sendEmail, sendEmails, type Email } from './email';
 import { renderEmail, siteUrl, templateFor } from './emailTemplates';
 import { sendWhatsApp, whatsappReady } from './whatsapp';
 import { activeEnrollment } from './validity';
+import { firstName } from '@/shared/lib/names';
 
 // Messages to students. Receipts go to every buyer (they're part of the sale).
 // Everything else, the unfinished-checkout reminder and course announcements,
@@ -22,7 +23,7 @@ const REMIND_AFTER = 1 * HOUR_MS;
 const REMIND_WITHIN = 48 * HOUR_MS;
 const REMINDER_CHECK_MS = 10 * 60 * 1000;
 
-const firstName = (name: string | null) => name?.trim().split(/\s+/)[0] || 'there';
+const greetName = (name: string | null) => firstName(name) || 'there';
 
 // Tagged so the Marketing report shows what each channel and message sold.
 function pageLink(path: string, channel: MessageChannel, medium: string, extra: Record<string, string> = {}) {
@@ -137,7 +138,7 @@ export async function sendReceipt(paymentId: string) {
     const email = renderEmail(student.email, {
       kind: 'receipt',
       fields: await templateFor('receipt'),
-      vars: { name: firstName(student.name), product: product.title, access, amount, paymentId: paymentRef, date },
+      vars: { name: greetName(student.name), product: product.title, access, amount, paymentId: paymentRef, date },
       button: { href: isTest(product) ? `${siteUrl()}${product.path}` : `${siteUrl()}/my-enrollments` },
       details: [
         [kindLabel, product.title],
@@ -168,7 +169,7 @@ async function remind(payment: Unpaid) {
     const email = renderEmail(student.email, {
       kind: 'checkout_reminder',
       fields: await templateFor('checkout_reminder'),
-      vars: { name: firstName(student.name), product: product.title },
+      vars: { name: greetName(student.name), product: product.title },
       button: { href: link('email') },
       unsubscribe: marketingLinks(student.id),
     });
@@ -177,7 +178,7 @@ async function remind(payment: Unpaid) {
   if (whatsappReady('reminder')) {
     rows.push(
       student.phone
-        ? { channel: 'whatsapp', to: student.phone, ...base, ...outcome(await sendWhatsApp('reminder', student.phone, [firstName(student.name), product.title, link('whatsapp')])) }
+        ? { channel: 'whatsapp', to: student.phone, ...base, ...outcome(await sendWhatsApp('reminder', student.phone, [greetName(student.name), product.title, link('whatsapp')])) }
         : { channel: 'whatsapp', ...base, status: 'skipped', error: 'No phone number' }
     );
   }
@@ -292,7 +293,7 @@ export async function announceCourse({ courseId, couponCode, email, whatsapp }: 
         renderEmail(s.email, {
           kind: 'announcement',
           fields,
-          vars: { name: firstName(s.name), course: course.courseTitle, status: course.isComingSoon ? 'is coming soon' : 'is now open', offer },
+          vars: { name: greetName(s.name), course: course.courseTitle, status: course.isComingSoon ? 'is coming soon' : 'is now open', offer },
           button: { href: link('email') },
           unsubscribe: marketingLinks(s.id),
         })
@@ -305,7 +306,7 @@ export async function announceCourse({ courseId, couponCode, email, whatsapp }: 
       for (const s of students) {
         rows.push(
           s.phone
-            ? { channel: 'whatsapp', to: s.phone, userId: s.id, ...base, ...outcome(await sendWhatsApp('announcement', s.phone, [firstName(s.name), course.courseTitle, link('whatsapp')])) }
+            ? { channel: 'whatsapp', to: s.phone, userId: s.id, ...base, ...outcome(await sendWhatsApp('announcement', s.phone, [greetName(s.name), course.courseTitle, link('whatsapp')])) }
             : { channel: 'whatsapp', userId: s.id, ...base, status: 'skipped', error: 'No phone number' }
         );
       }
@@ -351,7 +352,7 @@ export function sendLiveRemindersSoon() {
         const email = renderEmail(user.email, {
           kind: 'live_reminder',
           fields,
-          vars: { name: firstName(user.name), liveTest: live.title, time: when, entryMinutes: String(live.entryMinutes) },
+          vars: { name: greetName(user.name), liveTest: live.title, time: when, entryMinutes: String(live.entryMinutes) },
           button: { href },
           details: [
             ['Starts', `Today, ${when}`],

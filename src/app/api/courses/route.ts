@@ -45,7 +45,7 @@ export const POST = route(
       data: { ...input, slug, courseContent: courseContent as unknown as Prisma.InputJsonValue },
       include: courseInclude,
     });
-    return toCourse(row, true);
+    return toCourse(row, true, true);
   },
   { roles: ['admin'] },
 );

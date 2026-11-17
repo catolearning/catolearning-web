@@ -4,6 +4,7 @@ import { prisma } from '@/server/db';
 import { parseBody, route } from '@/server/guard';
 import { parseQuestionCsv, parseQuestionJson, sectionList } from '@/server/mockTests';
 import { questionImportInput } from '@/server/schemas';
+import { assertTestEditor } from '@/server/testReview';
 
 type Params = { id: string };
 
@@ -13,7 +14,9 @@ type Params = { id: string };
 // Sections are matched by title; new titles become sections worth 2 marks
 // with no negative marking (the UGC NET pattern), editable afterwards.
 export const POST = route<Params>(
-  async (req, { params }) => {
+  async (req, { params, caller }) => {
+    // Educators: only their own draft (testReview.ts).
+    await assertTestEditor(caller, params.id);
     const { csv, json } = await parseBody(req, questionImportInput);
     const { questions, errors } = json?.trim() ? parseQuestionJson(json) : parseQuestionCsv(csv ?? '');
     if (errors.length) return { imported: 0, errors: errors.slice(0, 50) };
@@ -45,5 +48,5 @@ export const POST = route<Params>(
     ]);
     return { imported: questions.length, errors: [] };
   },
-  { roles: ['admin'] }
+  { roles: ['admin', 'educator'] }
 );

@@ -48,10 +48,11 @@ function Detail({ l, students }: { l: LessonAnalytics; students: number }) {
   );
 }
 
-// Admin page: for each lesson of a course, Bunny's views and retention next to our completions.
-// Click a lesson to see its retention curve.
-export default function CourseAnalyticsView({ courseId }: { courseId: string }) {
-  const query = useCourseAnalytics(courseId);
+// For each lesson of a course, Bunny's views and retention next to our completions. Click a lesson to
+// see its retention curve. Admins open it from the course editor; educators from their panel, for
+// their own courses only (scope 'educator').
+export default function CourseAnalyticsView({ courseId, scope = 'admin' }: { courseId: string; scope?: 'admin' | 'educator' }) {
+  const query = useCourseAnalytics(courseId, scope);
   const [open, setOpen] = useState<string | null>(null);
   return (
     <QueryState queries={[query]}>
@@ -62,8 +63,8 @@ export default function CourseAnalyticsView({ courseId }: { courseId: string }) 
           <div className={styles.page}>
             <div className={styles.head}>
               <div>
-                <Link href={`/admin/courses/${courseId}`} className={styles.back}>
-                  ← Back to the course
+                <Link href={scope === 'educator' ? '/educator' : `/admin/courses/${courseId}`} className={styles.back}>
+                  {scope === 'educator' ? '← Back to your dashboard' : '← Back to the course'}
                 </Link>
                 <h2 className={styles.title}>{`Lesson analytics: ${data.courseTitle}`}</h2>
                 <p className={styles.muted}>

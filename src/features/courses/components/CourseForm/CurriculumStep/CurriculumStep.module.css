@@ -45,6 +45,11 @@
   gap: 24px;
 }
 
+/* The educator's editor has no pools: the modules take the whole width. */
+.layoutSolo {
+  align-items: stretch;
+}
+
 @media (min-width: 1024px) {
   .layout {
     flex-direction: row;

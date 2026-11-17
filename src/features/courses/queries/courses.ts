@@ -35,8 +35,28 @@ export const useSaveCourse = () =>
 
 export const useDeleteCourse = () => useApiMutation(coursesService.deleteCourse, AFFECTED);
 
+// Reviewing changes the course, the educator's panel (its status) and, once applied, the site.
+export const useReviewCourse = () =>
+  useApiMutation(
+    ({ id, input }: { id: string; input: Parameters<typeof coursesService.reviewCourse>[1] }) => coursesService.reviewCourse(id, input),
+    [...AFFECTED, keys.educatorPanel.all]
+  );
+
+export const useProposedChanges = (id: string, educatorId: string | undefined, enabled: boolean) =>
+  useQuery({
+    queryKey: ['courses', 'proposed', id],
+    queryFn: () => coursesService.getProposedChanges(id, educatorId!),
+    enabled: enabled && Boolean(educatorId),
+  });
+
 export const useRateCourse = () =>
   useApiMutation(({ courseId, rating }: { courseId: string; rating: number }) => coursesService.rateCourse(courseId, rating), [keys.courses.all, keys.dashboard.all]);
 
 // Bunny's numbers are cached on the server (an hour for retention), so this needn't refetch often.
-export const useCourseAnalytics = (id: string) => useQuery({ queryKey: keys.courses.analytics(id), queryFn: () => coursesService.getCourseAnalytics(id), staleTime: 5 * 60_000 });
+/** `scope: 'educator'` reads it through the educator panel's API, which only answers for their own courses. */
+export const useCourseAnalytics = (id: string, scope: 'admin' | 'educator' = 'admin') =>
+  useQuery({
+    queryKey: [...keys.courses.analytics(id), scope],
+    queryFn: () => (scope === 'educator' ? coursesService.getEducatorCourseAnalytics(id) : coursesService.getCourseAnalytics(id)),
+    staleTime: 5 * 60_000,
+  });

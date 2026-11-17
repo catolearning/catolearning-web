@@ -42,6 +42,9 @@ const NOUNS: Record<string, string> = {
   students: 'student',
   enrollments: 'enrollment',
   educators: 'educator',
+  'educator-teams': 'educator team',
+  // /api/educator/profile: an educator editing their own profile.
+  profile: 'educator profile',
   colleges: 'college',
   admins: 'admin',
   'staff-roles': 'staff role',

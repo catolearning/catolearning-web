@@ -5,3 +5,5 @@ export { seriesPrice, seriesItems } from './lib/series';
 export { default as MyTests, useMyTests } from './components/MyTests';
 export { default as FreeTests, freeTests } from './components/FreeTests';
 export { default as SeriesCards } from './components/SeriesCard';
+export { useCreateMockTest, useEducatorTests, useReviseTest, useTestStats } from './queries/mockTests';
+export { newSection } from './lib/sections';

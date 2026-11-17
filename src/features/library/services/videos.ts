@@ -54,6 +54,8 @@ export interface UploadCallbacks {
   libraryId: string;
   onProgress: (percent: number) => void;
   onProcessing: () => void;
+  /** 'educator': through the educator panel's API, into their own collection (libraryId is then unused). */
+  scope?: 'admin' | 'educator';
 }
 
 interface UploadCredentials {
@@ -88,10 +90,10 @@ function tusUpload(file: File, credentials: UploadCredentials, onProgress: (perc
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function waitForEncoding(videoId: string) {
+async function waitForEncoding(videoId: string, base: string) {
   const deadline = Date.now() + ENCODING_TIMEOUT_MS;
   while (Date.now() < deadline) {
-    const video = await http.get<{ status: VideoStatus; durationSeconds: number; fileSizeBytes: number }>(`/videos/bunny/${videoId}`);
+    const video = await http.get<{ status: VideoStatus; durationSeconds: number; fileSizeBytes: number }>(`${base}/bunny/${videoId}`);
     if (video.status === 'ready') return video;
     if (video.status === 'failed') throw new Error('Encoding failed');
     await sleep(POLL_INTERVAL_MS);
@@ -102,11 +104,12 @@ async function waitForEncoding(videoId: string) {
 // Bunny's create-video -> TUS upload -> encode pipeline: onProgress fires
 // during upload (0-100), onProcessing once it completes, then the promise
 // settles when encoding does.
-export async function uploadVideoFile(file: File, { libraryId, onProgress, onProcessing }: UploadCallbacks): Promise<UploadedVideo> {
-  const credentials = await http.post<UploadCredentials>('/videos/uploads', { fileName: file.name, libraryId });
+export async function uploadVideoFile(file: File, { libraryId, onProgress, onProcessing, scope = 'admin' }: UploadCallbacks): Promise<UploadedVideo> {
+  const base = scope === 'educator' ? '/educator/videos' : '/videos';
+  const credentials = await http.post<UploadCredentials>(`${base}/uploads`, scope === 'educator' ? { fileName: file.name } : { fileName: file.name, libraryId });
   await tusUpload(file, credentials, onProgress);
   onProcessing();
-  const encoded = await waitForEncoding(credentials.videoId);
+  const encoded = await waitForEncoding(credentials.videoId, base);
   return { videoId: credentials.videoId, fileName: file.name, durationSeconds: encoded.durationSeconds, fileSizeBytes: encoded.fileSizeBytes || file.size };
 }
 

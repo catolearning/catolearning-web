@@ -4,11 +4,25 @@
 import type { Permissions } from '@/shared/permissions';
 import type { Id, ISODate, PersonSummary, User } from '@/shared/types';
 
-// A profile shown on courses; educators don't sign in.
+// A profile shown on courses. An admin can let one Google account sign in to the educator panel as it.
 export interface Educator extends PersonSummary {
   bio?: string;
   courseCount: number;
+  /** The account that signs in as this educator; null when nobody does. */
+  account: { email: string; hasSignedIn: boolean } | null;
+  /** The team they share uploads with, if any. */
+  team: { _id: Id; name: string } | null;
 }
+
+/** Educators who share their uploaded videos and PDFs with each other. */
+export interface EducatorTeam {
+  _id: Id;
+  name: string;
+  members: { _id: Id; name: string }[];
+  createdAt: ISODate;
+}
+
+export type EducatorTeamInput = { name: string; educatorIds: Id[] };
 
 export interface Student extends User {
   joinedAt: ISODate;
@@ -83,5 +97,6 @@ export interface StaffRole {
 
 export type StaffRoleInput = Pick<StaffRole, 'name' | 'description' | 'permissions'>;
 
-export type EducatorInput = Omit<Educator, '_id' | 'courseCount'>;
+/** `signInEmail`: '' removes sign-in access; left out keeps it as it is. */
+export type EducatorInput = Omit<Educator, '_id' | 'courseCount' | 'account' | 'team'> & { signInEmail?: string };
 export type StudentInput = Omit<Student, '_id' | 'joinedAt' | 'enrollmentCount' | 'college' | 'collegeJoinedAt'> & { collegeId?: Id | null };

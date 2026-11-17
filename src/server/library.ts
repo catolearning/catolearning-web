@@ -3,13 +3,33 @@ import { ApiError } from '@/api/errors';
 import type { Lesson, Module } from '@/features/courses/types';
 import type { CaptionTrack, ChapterMarker, VideoMeta } from '@/features/library/types';
 import type { Prisma } from '@/generated/prisma/client';
-import { deleteBunnyVideo } from './bunny';
-import { prisma } from './db';
+import { BUNNY_STATUS, deleteBunnyVideo, getBunnyVideo } from './bunny';
+import { idList, prisma } from './db';
 
 export async function findLibrary(id: string) {
   const library = await prisma.library.findUnique({ where: { id } });
   if (!library) throw new ApiError(404, 'library not found');
   return library;
+}
+
+/**
+ * Registers a finished Bunny upload as a pool video and appends it to the library. Duration and size
+ * come from Bunny, not the client. A Bunny sync may have already added the row while it encoded, so
+ * this upserts. Used by the admin library and by educators' own uploads.
+ */
+export async function registerUploadedVideo(libraryId: string, videoId: string, fileName: string) {
+  const bunny = await getBunnyVideo(videoId);
+  const ready = bunny.status === BUNNY_STATUS.finished || bunny.status === BUNNY_STATUS.resolutionFinished;
+  if (!ready) throw new ApiError(409, 'Video is not ready yet');
+  return prisma.$transaction(async (tx) => {
+    const data = { fileName, durationSeconds: Math.round(bunny.length), fileSizeBytes: bunny.storageSize, status: 'ready' as const };
+    const row = await tx.video.upsert({ where: { videoId }, create: { ...data, videoId }, update: data });
+    // Re-read inside the transaction so a concurrent upload isn't dropped.
+    const { videoIds } = await tx.library.findUniqueOrThrow({ where: { id: libraryId }, select: { videoIds: true } });
+    const ids = idList(videoIds);
+    if (!ids.includes(row.id)) await tx.library.update({ where: { id: libraryId }, data: { videoIds: [...ids, row.id] } });
+    return row;
+  });
 }
 
 export async function findVideoByGuid(guid: string) {

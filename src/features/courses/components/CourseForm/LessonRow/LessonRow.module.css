@@ -140,3 +140,10 @@
   gap: 8px;
   padding-left: 32px;
 }
+
+/* The educator's editor: which video the lesson has, in words (they can't pick one here). */
+.videoNote {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-gray-600);
+}

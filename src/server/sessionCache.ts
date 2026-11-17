@@ -17,6 +17,7 @@ interface CachedCaller {
   id: string;
   role: Role;
   permissions: Permissions | null;
+  educatorId: string | null;
 }
 
 const callers = new Map<string, { caller: CachedCaller; until: number }>();

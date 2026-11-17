@@ -4,7 +4,8 @@
 export type Id = string;
 export type ISODate = string;
 
-export const ROLES = ['student', 'admin'] as const;
+// Educators sign in to their own panel (/educator) as one Educator profile.
+export const ROLES = ['student', 'admin', 'educator'] as const;
 export type Role = (typeof ROLES)[number];
 
 // Lightweight reference to a person, embedded in rows that point at one

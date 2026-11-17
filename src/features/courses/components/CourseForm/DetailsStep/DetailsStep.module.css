@@ -80,3 +80,9 @@
   border-radius: var(--radius-md);
   background: var(--color-surface-muted);
 }
+
+.adminSets {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-600);
+}

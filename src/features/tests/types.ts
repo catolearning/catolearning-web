@@ -1,4 +1,4 @@
-import type { PersonSummary } from '@/shared/types';
+import type { ISODate, Id, PersonSummary } from '@/shared/types';
 
 // API contract for mock tests (UGC NET practice). src/server/serializers.ts
 // builds these shapes; change both together.
@@ -30,6 +30,14 @@ export interface MockTestSummary {
   exam: string;
   /** Admins only: how many attempts students have made (in progress or submitted). */
   attemptCount?: number;
+  /** Admins and the test's educator: who wrote it (null: an admin). */
+  educator?: { _id: Id; name: string } | null;
+  /** An educator's submission: 'submitted' waits for an admin, 'returned' came back with `note`. */
+  review?: { status: 'none' | 'submitted' | 'returned'; note: string; at: ISODate | null };
+  /** Set on an educator's proposed changes to a published test: the test they change. */
+  revisionOf?: { _id: Id; title: string } | null;
+  /** Set on a published test whose educator has proposed changes (a working copy). */
+  revision?: { _id: Id; status: 'none' | 'submitted' | 'returned' } | null;
 }
 
 /** A question as an admin edits it. */
@@ -354,3 +362,17 @@ export type LiveSeriesInput = Pick<LiveSeries, 'title' | 'description' | 'exam' 
 
 /** Where a question's image goes: above its text, between the text and the options, or below the options. */
 export type ImagePosition = 'aboveText' | 'belowText' | 'belowOptions';
+
+/** How students do on an educator's test, counts only (no names). */
+export interface TestStats {
+  /** Submitted attempts, and how many students made them. */
+  attempts: number;
+  students: number;
+  totalMarks: number;
+  average: number | null;
+  top: number | null;
+  /** How many attempts scored in each tenth of the total marks (0–10%, … 90–100%). */
+  spread: number[];
+  /** The questions most get wrong (answered by at least 3), to check for unclear wording. */
+  mostMissed: { questionId: Id; text: string; wrongPercent: number; tried: number }[];
+}

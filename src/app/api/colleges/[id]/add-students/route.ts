@@ -32,7 +32,7 @@ export const POST = route<Params>(
     const result: CollegeStudentsAdded = { name: college.name, added: 0, moved: 0, created: 0, alreadyIn: 0, skipped: [] };
     const toAdd: string[] = [];
     for (const user of found) {
-      if (user.role !== 'student') result.skipped.push({ email: user.email, reason: 'is an admin' });
+      if (user.role !== 'student') result.skipped.push({ email: user.email, reason: user.role === 'educator' ? 'is an educator' : 'is an admin' });
       else if (user.collegeId === college.id) result.alreadyIn++;
       else {
         toAdd.push(user.id);

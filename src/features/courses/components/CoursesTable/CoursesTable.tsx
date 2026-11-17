@@ -20,7 +20,19 @@ interface CoursesTableProps {
 
 const BASE_PATH = '/admin/courses';
 
+// An educator's submission waiting for an admin (a draft to publish, or a live course's changes to apply).
+const waitingForReview = (row: Course) => row.review?.status === 'submitted';
+
 const filtersFor = (rows: Course[]): ListFilter<Course>[] => [
+  {
+    id: 'review',
+    label: 'Any review',
+    options: [
+      { value: 'waiting', label: `Waiting for review (${rows.filter(waitingForReview).length})` },
+      { value: 'returned', label: 'Sent back to the educator' },
+    ],
+    test: (row, v) => (v === 'waiting' ? waitingForReview(row) : row.review?.status === 'returned'),
+  },
   {
     id: 'status',
     label: 'Any status',
@@ -85,7 +97,13 @@ export default function CoursesTable({ rows, emptyLabel }: CoursesTableProps) {
       label: 'Status',
       render: (row) => {
         const status = courseStatus(row);
-        return <Badge tone={status.tone}>{status.label}</Badge>;
+        return (
+          <span className={styles.statuses}>
+            <Badge tone={status.tone}>{status.label}</Badge>
+            {waitingForReview(row) && <Badge tone="warning">{row.review?.hasPendingEdit ? 'Changes to review' : 'Waiting for review'}</Badge>}
+            {row.review?.status === 'returned' && <Badge tone="neutral">Sent back</Badge>}
+          </span>
+        );
       },
     },
   ];

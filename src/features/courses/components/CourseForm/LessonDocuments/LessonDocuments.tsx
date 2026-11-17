@@ -5,6 +5,7 @@ import { FilePickerModal } from '@/features/files';
 import type { LessonAttachment } from '@/features/courses/types';
 import { IconPlus, IconTrash } from '@/shared/ui/icons';
 import { formatFileSize } from '@/shared/lib/format';
+import { useCourseFormMode } from '../formMode';
 import styles from './LessonDocuments.module.css';
 
 interface LessonDocumentsProps {
@@ -17,6 +18,8 @@ interface LessonDocumentsProps {
 // them in the player, never download them.
 export default function LessonDocuments({ attachments, onChange }: LessonDocumentsProps) {
   const [picking, setPicking] = useState(false);
+  // Educators keep or remove a lesson's PDFs; adding from the shared File Library is admins' (it isn't theirs).
+  const canAdd = useCourseFormMode() === 'admin';
 
   return (
     <div className={styles.wrap}>
@@ -37,10 +40,12 @@ export default function LessonDocuments({ attachments, onChange }: LessonDocumen
           </button>
         </div>
       ))}
-      <button type="button" className={styles.add} onClick={() => setPicking(true)}>
-        <IconPlus className={styles.icon} />
-        Add notes or slides from File Library
-      </button>
+      {canAdd && (
+        <button type="button" className={styles.add} onClick={() => setPicking(true)}>
+          <IconPlus className={styles.icon} />
+          Add notes or slides from File Library
+        </button>
+      )}
       {picking && (
         <FilePickerModal
           selectedIds={attachments.map((a) => a.documentId)}

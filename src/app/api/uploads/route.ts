@@ -9,5 +9,6 @@ export const POST = route(
     if (!(file instanceof File)) throw new ApiError(400, 'Send the image as form data under "file"');
     return saveImage(file);
   },
-  { roles: ['admin'] }
+  // Educators upload their own profile photo (and, later, course images).
+  { roles: ['admin', 'educator'] }
 );

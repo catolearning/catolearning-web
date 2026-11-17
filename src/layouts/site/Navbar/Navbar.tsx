@@ -14,6 +14,7 @@ import styles from './Navbar.module.css';
 const ROLE_LINKS: Record<Role, { href: string; label: string }> = {
   student: { href: '/my-enrollments', label: 'My Enrollments' },
   admin: { href: '/admin', label: 'Admin Panel' },
+  educator: { href: '/educator', label: 'Educator Panel' },
 };
 
 // Primary site nav on wide screens — "Courses" goes to the full catalog

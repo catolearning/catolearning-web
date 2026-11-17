@@ -13,6 +13,8 @@ datasource db {
 enum Role {
   student
   admin
+  /// Signs in to the educator panel (/educator) as the Educator profile in User.educatorId.
+  educator
 }
 
 enum PaymentStatus {
@@ -63,6 +65,9 @@ model User {
   collegeId        String?
   college          College?   @relation(fields: [collegeId], references: [id], onDelete: SetNull)
   collegeJoinedAt  DateTime?
+  /// For role educator: the profile they sign in as (set by an admin on the Educators page). One account per profile.
+  educatorId       String?    @unique
+  educator         Educator?  @relation(fields: [educatorId], references: [id], onDelete: SetNull)
   createdAt        DateTime   @default(now())
 
   accounts          Account[]
@@ -143,14 +148,32 @@ model VerificationToken {
 
 // A teacher shown on their courses ("by …"). Profiles only: admins manage
 // them, they never sign in.
+/// Educators who share their uploaded videos and PDFs: each member can use the others' in their own
+/// courses. Only the uploader (or an admin) renames or deletes an upload. Admins manage teams.
+model EducatorTeam {
+  id        String     @id @default(cuid())
+  name      String
+  createdAt DateTime   @default(now())
+  educators Educator[]
+}
+
 model Educator {
   id        String   @id @default(cuid())
   name      String
   image     String?
   bio       String?
   createdAt DateTime @default(now())
+  /// The team they share uploaded videos and PDFs with (src/server/educatorMedia.ts); one team at most.
+  teamId    String?
+  team      EducatorTeam? @relation(fields: [teamId], references: [id], onDelete: SetNull)
 
   courses Course[]
+  /// The Google account that signs in to the educator panel as this profile, if any.
+  account User?
+  /// Their own video and PDF collections (made on their first upload).
+  videoLibrary   Library?
+  fileCollection FileCollection?
+  mockTests      MockTest[]
 }
 
 model Course {
@@ -169,6 +192,15 @@ model Course {
   /// How long a purchase gives access, in months from the payment; null means no end date.
   /// Each enrollment keeps its own end (Enrollment.expiresAt), so changing this never touches past buyers.
   validityMonths    Int?
+  /// Educator review (src/server/courseReview.ts): "none", "submitted" (waiting for an admin; the
+  /// educator can't edit) or "returned" (sent back with reviewNote). Admin-made courses stay "none".
+  review            String   @default("none")
+  reviewNote        String   @default("")
+  /// When it was last submitted or sent back.
+  reviewAt          DateTime?
+  /// An educator's edits to a listed course, waiting for review: { courseTitle, courseDescription,
+  /// courseThumbnail, courseContent }. Students keep seeing the live fields until an admin applies it.
+  pendingEdit       Json?
   /// Module[] tree (see features/courses/types.ts). Bunny lessons keep only
   /// videoMeta; their lessonUrl is built per request.
   courseContent     Json     @default("[]")
@@ -347,6 +379,9 @@ model Library {
   collectionId String?  @unique
   /// Ordered Video ids (string[]). SQLite has no list columns, so it is JSON.
   videoIds     Json     @default("[]")
+  /// An educator's own collection: they upload into it from their panel and see only it (one each).
+  educatorId   String?   @unique
+  educator     Educator? @relation(fields: [educatorId], references: [id], onDelete: SetNull)
   createdAt    DateTime @default(now())
 }
 
@@ -437,6 +472,18 @@ model MockTest {
   couponCode      String?
   /// The exam it prepares for ("UGC NET Economics – Paper 2"); the mock tests page groups by it.
   exam            String   @default("")
+  /// The educator who wrote it (from their panel); null for admins' tests.
+  educatorId      String?
+  educator        Educator? @relation(fields: [educatorId], references: [id], onDelete: SetNull)
+  /// Educator review (src/server/testReview.ts): "none", "submitted" (locked for the educator) or "returned" (with reviewNote).
+  review          String   @default("none")
+  reviewNote      String   @default("")
+  reviewAt        DateTime?
+  /// A private working copy of a published test holding an educator's proposed changes; applying it
+  /// updates the original in place. Never published itself; goes with the original if that's deleted.
+  revisionOfId    String?  @unique
+  revisionOf      MockTest? @relation("TestRevision", fields: [revisionOfId], references: [id], onDelete: Cascade)
+  revision        MockTest? @relation("TestRevision")
 
   questions MockQuestion[]
   attempts  TestAttempt[]
@@ -455,6 +502,8 @@ model MockQuestion {
   options       Json
   correctIndex  Int
   explanation   String  @default("")
+  /// In a revision copy: the original's question this one changes (null: a new question).
+  sourceId      String?
 
   testId String
   test   MockTest @relation(fields: [testId], references: [id], onDelete: Cascade)
@@ -544,9 +593,12 @@ model LiveRegistration {
 // grouping lives here: the files sit flat in the Bunny Storage zone (it has
 // no move), so moving a file between collections is just a row update.
 model FileCollection {
-  id        String   @id @default(cuid())
-  name      String
-  createdAt DateTime @default(now())
+  id         String    @id @default(cuid())
+  name       String
+  /// An educator's own PDFs: they upload into it from their panel and see only it (one each).
+  educatorId String?   @unique
+  educator   Educator? @relation(fields: [educatorId], references: [id], onDelete: SetNull)
+  createdAt  DateTime  @default(now())
 
   files LibraryFile[]
 }

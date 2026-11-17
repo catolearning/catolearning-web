@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { useLibraries, useVideos } from '@/features/library';
+import { useLibraries, useVideos, type Library, type Video } from '@/features/library';
+import type { FileCollection, LibraryFile } from '@/features/files';
 import QueryState from '@/shared/ui/QueryState';
 import type { Course, CourseInput } from '@/features/courses/types';
 import type { Educator } from '@/features/people';
@@ -12,6 +13,7 @@ import { useCurriculum } from './useCurriculum';
 import StepIndicator from './StepIndicator';
 import DetailsStep, { type CourseDetails } from './DetailsStep';
 import CurriculumStep from './CurriculumStep';
+import { CourseFormModeContext, type CourseFormMode } from './formMode';
 import styles from './CourseForm.module.css';
 
 const STEPS = ['Course details', 'Modules, submodules & lessons'];
@@ -21,11 +23,16 @@ interface CourseFormProps {
   /** Unsaved edits restored from this browser; they take the place of initialCourse's values. */
   initialDraft?: CourseDraft;
   educators: Educator[];
-  onSubmit: (input: CourseInput) => void;
+  /** `saveAs`: which submit button was pressed (an educator's 'submit' also sends it for review). */
+  onSubmit: (input: CourseInput, saveAs: SaveAs) => void;
   /** Called after every edit, for autosave. Keep it stable (useCallback). */
   onChange?: (draft: CourseDraft) => void;
   onCancel: () => void;
   isSaving?: boolean;
+  /** 'educator': the educator panel's editor, without what stays with admins (see formMode.ts). */
+  mode?: CourseFormMode;
+  /** Educator mode: their own videos and PDFs, offered in the pools beside the lessons. */
+  pool?: { libraries: Library[]; videos: Video[]; fileCollections: FileCollection[]; files: LibraryFile[] };
 }
 
 // Full course editor for /admin/courses/new and /admin/courses/[id]. No real upload backend exists, so the
@@ -44,6 +51,8 @@ export default function CourseForm({
   onChange,
   onCancel,
   isSaving = false,
+  mode = 'admin',
+  pool,
 }: CourseFormProps) {
   const [details, setDetails] = useState<CourseDetails>(() => {
     // A slug that is just the title's is left empty (automatic); a hand-picked one shows. Older backups have no slug.
@@ -76,8 +85,9 @@ export default function CourseForm({
   }, [details, curriculum.modules, onChange]);
 
   // The shared Video Library a lesson can pick from.
-  const librariesQuery = useLibraries();
-  const videosQuery = useVideos();
+  // Educators don't see the shared library (its API is admins' only).
+  const librariesQuery = useLibraries({ enabled: mode === 'admin' });
+  const videosQuery = useVideos({}, { enabled: mode === 'admin' });
 
   // One <form>, one onSubmit, branching on the wizard step — "Next" on step
   // 1 is itself a type="submit" button, so the browser's native required-
@@ -91,32 +101,47 @@ export default function CourseForm({
       return;
     }
     const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
-    const saveAs: SaveAs = submitter?.value === 'publish' ? 'publish' : submitter?.value === 'coming-soon' ? 'coming-soon' : 'draft';
-    onSubmit(draftToInput({ details, modules: curriculum.modules }, saveAs));
+    const value = submitter?.value;
+    const saveAs: SaveAs = value === 'publish' || value === 'coming-soon' || value === 'submit' ? value : 'draft';
+    onSubmit(draftToInput({ details, modules: curriculum.modules }, saveAs), saveAs);
   };
 
   return (
-    <form onSubmit={handleSubmit} className={styles.form}>
-      <StepIndicator steps={STEPS} current={step} className={styles.steps} />
+    <CourseFormModeContext.Provider value={mode}>
+      <form onSubmit={handleSubmit} className={styles.form}>
+        <StepIndicator steps={STEPS} current={step} className={styles.steps} />
 
-      {step === 1 && (
-        <DetailsStep values={details} onChange={updateDetail} initialCourse={initialCourse} educators={educators} onCancel={onCancel} />
-      )}
+        {step === 1 && (
+          <DetailsStep values={details} onChange={updateDetail} initialCourse={initialCourse} educators={educators} onCancel={onCancel} />
+        )}
 
-      {step === 2 && (
-        <QueryState queries={[librariesQuery, videosQuery]}>
-          {(libraries, videos) => (
-            <CurriculumStep
-              curriculum={curriculum}
-              poolLibraries={libraries}
-              videos={videos}
-              isSaving={isSaving}
-              onBack={() => setStep(1)}
-              onCancel={onCancel}
-            />
-          )}
-        </QueryState>
-      )}
-    </form>
+        {step === 2 && mode === 'educator' && (
+          <CurriculumStep
+            curriculum={curriculum}
+            poolLibraries={pool?.libraries ?? []}
+            videos={pool?.videos ?? []}
+            filePool={pool && { collections: pool.fileCollections, files: pool.files }}
+            isSaving={isSaving}
+            onBack={() => setStep(1)}
+            onCancel={onCancel}
+          />
+        )}
+
+        {step === 2 && mode === 'admin' && (
+          <QueryState queries={[librariesQuery, videosQuery]}>
+            {(libraries, videos) => (
+              <CurriculumStep
+                curriculum={curriculum}
+                poolLibraries={libraries}
+                videos={videos}
+                isSaving={isSaving}
+                onBack={() => setStep(1)}
+                onCancel={onCancel}
+              />
+            )}
+          </QueryState>
+        )}
+      </form>
+    </CourseFormModeContext.Provider>
   );
 }

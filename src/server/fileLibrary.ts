@@ -2,6 +2,7 @@ import 'server-only';
 import { ApiError } from '@/api/errors';
 import type { Lesson, LessonAttachment, Module } from '@/features/courses/types';
 import type { Prisma } from '@/generated/prisma/client';
+import { saveDocument } from './bunnyStorage';
 import { prisma } from './db';
 
 // The File Library is the source of truth for lesson PDFs. Lessons keep a
@@ -9,6 +10,16 @@ import { prisma } from './db';
 // course is saved or a file is renamed, like videos and their videoMeta.
 
 type FileRow = Prisma.LibraryFileGetPayload<object>;
+
+/** Uploads one PDF into a collection: the bytes go to Bunny Storage, the row (title from the file name) stays here. */
+export async function addPdfToCollection(collectionId: string, file: File) {
+  const { documentId, sizeBytes } = await saveDocument(Buffer.from(await file.arrayBuffer()));
+  // New uploads go to the end of the collection, like videos.
+  const last = await prisma.libraryFile.aggregate({ where: { collectionId }, _max: { position: true } });
+  return prisma.libraryFile.create({
+    data: { id: documentId, title: file.name.replace(/\.pdf$/i, '').trim() || 'Document', fileName: file.name, sizeBytes, position: (last._max.position ?? -1) + 1, collectionId },
+  });
+}
 
 const attachmentOf = (row: FileRow): LessonAttachment => ({ documentId: row.id, title: row.title, sizeBytes: row.sizeBytes });
 

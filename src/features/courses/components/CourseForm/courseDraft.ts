@@ -9,7 +9,8 @@ export interface CourseDraft {
 }
 
 /** The status a save gives the course: the editor's three submit buttons. */
-export type SaveAs = 'draft' | 'coming-soon' | 'publish';
+/** 'submit': an educator's save that also sends the course for review. */
+export type SaveAs = 'draft' | 'coming-soon' | 'publish' | 'submit';
 
 export function draftToInput({ details, modules }: CourseDraft, saveAs: SaveAs): CourseInput {
   return {

@@ -15,6 +15,7 @@ import { useImageUpload } from '@/features/media';
 import type { Educator } from '@/features/people';
 import { THUMBNAIL_PICKS } from '../courseFormUtils';
 import ThumbnailDesigner from '@/shared/ui/ThumbnailDesigner';
+import { useCourseFormMode } from '../formMode';
 import styles from './DetailsStep.module.css';
 
 // The editor (TipTap/ProseMirror, ~125 KB) loads only when this form is
@@ -59,6 +60,8 @@ const validityHint = (value: string) => {
 export default function DetailsStep({ values, onChange, initialCourse, educators, onCancel }: DetailsStepProps) {
   const imageUpload = useImageUpload();
   const [designing, setDesigning] = useState(false);
+  // Educators write the course; its URL, price, validity and educator are set by an admin at review.
+  const isAdmin = useCourseFormMode() === 'admin';
   const uploadImage = async (file: File) => (await imageUpload.mutateAsync(file)).url;
 
   const applyDesign = async (image: Blob) => {
@@ -88,27 +91,29 @@ export default function DetailsStep({ values, onChange, initialCourse, educators
           <Input required {...field('title')} />
         </FormField>
 
-        <FormField
-          label="Course URL"
-          hint={
-            isListed
-              ? 'People may already have this link. Changing it breaks their old links, so leave it as it is unless you mean to.'
-              : 'Leave empty to follow the title. It stays fixed once the course is listed.'
-          }
-        >
-          <div className={styles.url}>
-            <span className={styles.urlPrefix} aria-hidden="true">
-              catolearning.com/course/
-            </span>
-            <Input
-              value={values.slug}
-              onChange={(e) => onChange('slug', e.target.value)}
-              onBlur={(e) => onChange('slug', slugify(e.target.value))}
-              placeholder={automaticSlug}
-              className={styles.urlInput}
-            />
-          </div>
-        </FormField>
+        {isAdmin && (
+          <FormField
+            label="Course URL"
+            hint={
+              isListed
+                ? 'People may already have this link. Changing it breaks their old links, so leave it as it is unless you mean to.'
+                : 'Leave empty to follow the title. It stays fixed once the course is listed.'
+            }
+          >
+            <div className={styles.url}>
+              <span className={styles.urlPrefix} aria-hidden="true">
+                catolearning.com/course/
+              </span>
+              <Input
+                value={values.slug}
+                onChange={(e) => onChange('slug', e.target.value)}
+                onBlur={(e) => onChange('slug', slugify(e.target.value))}
+                placeholder={automaticSlug}
+                className={styles.urlInput}
+              />
+            </div>
+          </FormField>
+        )}
 
         <FormField label="Description">
           <RichTextEditor value={values.description} onChange={(html) => onChange('description', html)} required />
@@ -139,26 +144,30 @@ export default function DetailsStep({ values, onChange, initialCourse, educators
           />
         )}
 
-        <div className={styles.pricing}>
-          <FormField label="Price">
-            <Input type="number" min="0" {...field('price')} />
-          </FormField>
-          <FormField label="Discount %">
-            <Input type="number" min="0" max="100" {...field('discount')} />
-          </FormField>
-          <FormField label="Validity (months)" hint={validityHint(values.validity)}>
-            <Input type="number" min="1" max="120" step="1" placeholder="No end date" {...field('validity')} />
-          </FormField>
-          <FormField label="Educator">
-            <Select {...field('educatorId')}>
-              {educators.map((ed) => (
-                <option key={ed._id} value={ed._id}>
-                  {ed.name}
-                </option>
-              ))}
-            </Select>
-          </FormField>
-        </div>
+        {isAdmin ? (
+          <div className={styles.pricing}>
+            <FormField label="Price">
+              <Input type="number" min="0" {...field('price')} />
+            </FormField>
+            <FormField label="Discount %">
+              <Input type="number" min="0" max="100" {...field('discount')} />
+            </FormField>
+            <FormField label="Validity (months)" hint={validityHint(values.validity)}>
+              <Input type="number" min="1" max="120" step="1" placeholder="No end date" {...field('validity')} />
+            </FormField>
+            <FormField label="Educator">
+              <Select {...field('educatorId')}>
+                {educators.map((ed) => (
+                  <option key={ed._id} value={ed._id}>
+                    {ed.name}
+                  </option>
+                ))}
+              </Select>
+            </FormField>
+          </div>
+        ) : (
+          <p className={styles.adminSets}>The price, validity and course URL are set by an admin when they review and publish the course.</p>
+        )}
       </Card>
 
       <div className={styles.actions}>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { Library, Video } from '@/features/library/types';
 import { useDraggable } from '@dnd-kit/core';
 import SearchInput from '@/shared/ui/SearchInput';
@@ -67,9 +67,11 @@ interface VideoPoolPanelProps {
   /** Pool videos already used on a lesson in this course. */
   excludeVideoIds: Set<string>;
   className?: string;
+  /** Shown when there are no collections (an educator's panel says where to upload). */
+  emptyHint?: ReactNode;
 }
 
-export default function VideoPoolPanel({ libraries, videos, excludeVideoIds, className }: VideoPoolPanelProps) {
+export default function VideoPoolPanel({ libraries, videos, excludeVideoIds, className, emptyHint }: VideoPoolPanelProps) {
   const [libraryId, setLibraryId] = useState(libraries[0]?._id ?? '');
   const [collapsed, setCollapsed] = useState(false);
   const [query, setQuery] = useState('');
@@ -107,7 +109,7 @@ export default function VideoPoolPanel({ libraries, videos, excludeVideoIds, cla
           <p className={styles.hint}>Drag a video onto a submodule to add it as a lesson, or onto a lesson to set its video.</p>
 
           {libraries.length === 0 ? (
-            <p className={styles.muted}>No collections yet — create one on the Video Library page.</p>
+            <p className={styles.muted}>{emptyHint ?? 'No collections yet — create one on the Video Library page.'}</p>
           ) : (
             <>
               <div className={styles.selectWrap}>

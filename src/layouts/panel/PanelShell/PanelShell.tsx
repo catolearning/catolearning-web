@@ -37,11 +37,13 @@ export default function PanelShell({ role, navItems: allNavItems, titleFor, hint
   const pathname = usePathname();
   const router = useRouter();
   const { permissions, role: myRole } = useAuth();
+  // Staff roles and presence belong to the admin panel; the educator panel is all theirs.
+  const isAdminPanel = role === 'admin';
   // A staff role sees only its pages; the server refuses the rest anyway.
-  const navItems = allNavItems.filter((item) => accessAt(permissions, item.path) != null);
-  const access = accessAt(permissions, pathname);
+  const navItems = isAdminPanel ? allNavItems.filter((item) => accessAt(permissions, item.path) != null) : allNavItems;
+  const access = isAdminPanel ? accessAt(permissions, pathname) : 'manage';
   // Staff without the Dashboard start on their first page instead.
-  const landing = pathname === '/admin' && access == null ? navItems[0]?.path : undefined;
+  const landing = isAdminPanel && pathname === '/admin' && access == null ? navItems[0]?.path : undefined;
   useEffect(() => {
     if (landing) router.replace(landing);
   }, [landing, router]);
@@ -49,7 +51,7 @@ export default function PanelShell({ role, navItems: allNavItems, titleFor, hint
   const [jumpOpen, setJumpOpen] = useState(false);
   const title = titleFor(pathname);
   // Who else is in the panel now, and on which page (this tab reports in too).
-  const { people } = usePresence(pathname, myRole === 'admin');
+  const { people } = usePresence(pathname, isAdminPanel && myRole === 'admin');
 
   // Ctrl/⌘+K opens the page jumper from anywhere in the panel.
   useEffect(() => {
@@ -65,8 +67,8 @@ export default function PanelShell({ role, navItems: allNavItems, titleFor, hint
 
   // The tab says which admin page it is, so several open tabs can be told apart.
   useEffect(() => {
-    document.title = `${title} · Admin · catolearning`;
-  }, [title]);
+    document.title = `${title} · ${isAdminPanel ? 'Admin' : 'Educator'} · catolearning`;
+  }, [title, isAdminPanel]);
 
   // Catches programmatic navigations (e.g. router.push after a save) that
   // don't go through the sidebar's own onNavigate close handler — adjusting
