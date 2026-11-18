@@ -64,6 +64,9 @@ model User {
   /// Opted in to reminders and new-course updates by email and WhatsApp (receipts are always sent).
   marketingOptIn   Boolean    @default(false)
   marketingOptInAt DateTime?
+  /// When they answered the "WhatsApp updates?" card shown after their first purchase (yes or no thanks),
+  /// so it's asked once.
+  whatsappAskedAt  DateTime?
   /// The college the student joined through its link (/join/<code>), for grouping in the admin panel.
   collegeId        String?
   college          College?   @relation(fields: [collegeId], references: [id], onDelete: SetNull)

@@ -9,6 +9,7 @@ import { coursesGrantedBy, paymentGrantsSomething } from './bundles';
 import { syncReferralReward } from './coupons';
 import { grantCourses } from './validity';
 import { notifyEnrollment, sendReceipt } from './messaging';
+import { adoptPayerPhone } from './phones';
 
 function config() {
   const keyId = process.env.RAZORPAY_KEY_ID;
@@ -105,8 +106,11 @@ export async function completeOrder(orderId: string, paymentId: string) {
   const enrollment = await fulfilOrder(orderId, paymentId, payer);
   // Sent once per payment (it claims receiptSentAt), so the callback and the webhook can both call this.
   void sendReceipt(existing.id);
-  // Admins who asked hear about it (once per payment, like the receipt).
-  void notifyEnrollment(existing.id, 'checkout');
+  // Their number from Razorpay's form, if they gave us none (before the email, so it shows there),
+  // then admins who asked hear about it (once per payment, like the receipt).
+  void adoptPayerPhone(existing.id)
+    .catch((error) => console.error('saving the payer’s phone failed', error))
+    .finally(() => notifyEnrollment(existing.id, 'checkout'));
   return enrollment;
 }
 

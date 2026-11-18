@@ -1,6 +1,7 @@
 import 'server-only';
 import type { Prisma } from '@/generated/prisma/client';
 import { prisma } from './db';
+import { normalizePhone } from './whatsapp';
 
 // A student's phone numbers: the main one (User.phone, given at checkout, used for WhatsApp) and others
 // an admin adds on Enrollments or Students (User.otherPhones), e.g. a parent's. All are saved normalised
@@ -42,4 +43,15 @@ export async function savePhones(db: Db, userId: string, input: { phone?: string
   const seen = new Set(phone ? [phone] : []);
   others = others.filter((o) => !seen.has(o.number) && (seen.add(o.number), true));
   await db.user.update({ where: { id: userId }, data: { phone, otherPhones: others } });
+}
+
+/**
+ * A paid payment's number from Razorpay's form (Payment.payerContact) becomes the student's main number
+ * when they have none, so admins see it on Students, Enrollments and the enrollment emails. It isn't
+ * consent: WhatsApp updates still go only to students who asked for them.
+ */
+export async function adoptPayerPhone(paymentId: string) {
+  const payment = await prisma.payment.findUnique({ where: { id: paymentId }, select: { studentId: true, payerContact: true } });
+  const phone = normalizePhone(payment?.payerContact);
+  if (payment?.studentId && phone) await prisma.user.updateMany({ where: { id: payment.studentId, phone: null }, data: { phone } });
 }

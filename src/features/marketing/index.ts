@@ -7,3 +7,4 @@ export { useCouponFromLink } from './hooks/useCouponFromLink';
 export { default as UpdatesOptIn } from './components/UpdatesOptIn';
 export { default as CampaignVisitTracker } from './components/CampaignVisitTracker';
 export { fromDay, toDay } from './lib/days';
+export { default as WhatsAppPrompt } from './components/WhatsAppPrompt';

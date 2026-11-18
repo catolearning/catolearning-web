@@ -6,7 +6,7 @@ import { notFound, useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useAuth, useSignInModal } from '@/features/auth';
 import { BuyBar, plainText, teaserOf, useCourses } from '@/features/courses';
-import { CouponField, useCouponFromLink, type CouponPreview } from '@/features/marketing';
+import { CouponField, useCouponFromLink, WhatsAppPrompt, type CouponPreview } from '@/features/marketing';
 import { useMyAttempts } from '@/features/tests/queries/attempts';
 import { useMockTestAccess, useTestSeries } from '@/features/tests/queries/mockTests';
 import SeriesProgress from '@/features/tests/components/SeriesProgress';
@@ -317,6 +317,8 @@ function SeriesDetails({ series }: { series: TestSeries }) {
           />
         </aside>
         <div className={page.main}>
+          {/* Once, after a purchase: WhatsApp updates? (only for those who haven't answered) */}
+          {owned && <WhatsAppPrompt className={page.section} />}
           <SeriesProgress tests={series.tests} attempts={attempts} />
           {series.content.length > 0 && <SeriesSyllabus series={series} owned={owned} />}
           {description.length > SUBTITLE_CHARS && (

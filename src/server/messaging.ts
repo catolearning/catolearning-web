@@ -7,7 +7,7 @@ import { idList, prisma } from './db';
 import { ownedLiveSeriesIds, ownedSeriesIds } from './mockTestAccess';
 import { emailReady, sendEmail, sendEmails, type Email } from './email';
 import { renderEmail, siteUrl, templateFor } from './emailTemplates';
-import { sendWhatsApp, whatsappReady } from './whatsapp';
+import { normalizePhone, sendWhatsApp, whatsappReady } from './whatsapp';
 import { otherPhonesOf } from './phones';
 import { activeEnrollment } from './validity';
 import { firstName } from '@/shared/lib/names';
@@ -399,6 +399,14 @@ function cameFrom(source: Prisma.JsonValue | null) {
 /** "+91 98470 12345" from a saved "+919847012345"; other countries' numbers as saved. */
 const readablePhone = (phone: string | null) => (phone && /^\+91\d{10}$/.test(phone) ? `+91 ${phone.slice(3, 8)} ${phone.slice(8)}` : (phone ?? ''));
 
+/** The number typed in Razorpay's payment form, unless the student already has it. */
+function payerPhoneLine(payment: PaidPayment) {
+  const payer = normalizePhone(payment.payerContact);
+  if (!payer || !payment.student) return [];
+  const known = [payment.student.phone, ...otherPhonesOf(payment.student.otherPhones).map((p) => p.number)];
+  return known.includes(payer) ? [] : [`From payment: ${readablePhone(payer)}`];
+}
+
 /** What an enrollment email says about one payment. */
 async function enrollmentOf(payment: PaidPayment) {
   const product = await productOf(payment);
@@ -409,10 +417,15 @@ async function enrollmentOf(payment: PaidPayment) {
   return {
     student: payment.student.name || payment.student.email,
     email: payment.student.email,
-    // Given at checkout; not every student has one.
-    phone: readablePhone(payment.student.phone),
-    // Added by admins, e.g. a parent's: "Mother: +91 98470 12345".
-    otherPhones: otherPhonesOf(payment.student.otherPhones).map((p) => (p.label ? `${p.label}: ${readablePhone(p.number)}` : readablePhone(p.number))),
+    // Given at checkout; without one, the number typed in Razorpay's form.
+    phone: payment.student.phone ? readablePhone(payment.student.phone) : payerPhoneLine(payment).map((line) => line.replace('From payment: ', '') + ' (from payment)')[0] ?? '',
+    // Added by admins, e.g. a parent's: "Mother: +91 98470 12345", and the one typed in Razorpay's form
+    // when it isn't one of theirs.
+    otherPhones: [
+      ...otherPhonesOf(payment.student.otherPhones).map((p) => (p.label ? `${p.label}: ${readablePhone(p.number)}` : readablePhone(p.number))),
+      // The number typed in Razorpay's form, when it's another one (without a main number it's shown as the Phone).
+      ...(payment.student.phone ? payerPhoneLine(payment) : []),
+    ],
     product,
     kind,
     courseIds,

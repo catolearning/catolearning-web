@@ -88,6 +88,18 @@ export interface ContactPrefs {
   phone: string | null;
   /** Wants reminders and new-course updates by email and WhatsApp. Receipts are sent regardless. */
   marketingOptIn: boolean;
+  /** Show the once-only "WhatsApp updates?" card: they've bought something and haven't answered. */
+  askWhatsApp: boolean;
+  /** Their number, or the one they paid with, to fill in. */
+  suggestedPhone: string | null;
+}
+
+/** What a student changes about their contact preferences. */
+export interface ContactInput {
+  phone?: string | null;
+  marketingOptIn?: boolean;
+  /** The after-purchase card was answered (yes or no thanks), so it isn't shown again. */
+  whatsappAnswered?: true;
 }
 
 /** Which message channels have their keys (and WhatsApp templates) set on the server. */

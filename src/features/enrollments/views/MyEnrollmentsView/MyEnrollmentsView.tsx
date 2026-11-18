@@ -14,7 +14,7 @@ import { useMyProgress } from '@/features/enrollments/queries/progress';
 import { lastLesson } from '@/features/enrollments/lib/playerMemory';
 import type { CourseProgress } from '@/features/enrollments/types';
 import styles from './MyEnrollmentsView.module.css';
-import { ReferralCard, UpdatesOptIn } from '@/features/marketing';
+import { ReferralCard, UpdatesOptIn, WhatsAppPrompt } from '@/features/marketing';
 import { MyTests, useMyTests } from '@/features/tests';
 import { firstName } from '@/shared/lib/names';
 
@@ -95,6 +95,9 @@ function MyEnrollments() {
                 </p>
               )}
             </header>
+
+            {/* Once, after a purchase: WhatsApp updates? (only for those who haven't answered) */}
+            <WhatsAppPrompt className={styles.section} />
 
             {rows.length === 0 ? (
               <div className={styles.empty}>

@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import * as messagingService from '@/features/marketing/services/messaging';
 import { useAuth } from '@/features/auth';
-import type { AnnouncementInput, ContactPrefs, TemplateFields, TemplateKind } from '@/features/marketing/types';
+import type { AnnouncementInput, ContactInput, TemplateFields, TemplateKind } from '@/features/marketing/types';
 import { keys } from '@/shared/query/keys';
 import { useApiMutation } from '@/shared/query/useApiMutation';
 
@@ -13,7 +13,7 @@ export function useMyContact() {
 
 // Opting in or out changes who the admin can message.
 export const useUpdateMyContact = () =>
-  useApiMutation((input: Partial<ContactPrefs>) => messagingService.updateMyContact(input), [keys.contact.all, keys.messages.all, keys.followUps.all]);
+  useApiMutation((input: ContactInput) => messagingService.updateMyContact(input), [keys.contact.all, keys.messages.all, keys.followUps.all]);
 
 export const useUnsubscribe = () => useApiMutation(({ u, t }: { u: string; t: string }) => messagingService.unsubscribe(u, t), [keys.contact.all]);
 

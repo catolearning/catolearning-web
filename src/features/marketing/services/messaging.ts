@@ -1,5 +1,6 @@
 import type {
   AnnouncementInput,
+  ContactInput,
   ContactPrefs,
   FollowUpList,
   MessagesOverview,
@@ -12,7 +13,7 @@ import { http } from '@/api/http';
 
 export const getMyContact = () => http.get<ContactPrefs>('/me/contact');
 
-export const updateMyContact = (input: Partial<ContactPrefs>) => http.patch<ContactPrefs>('/me/contact', input);
+export const updateMyContact = (input: ContactInput) => http.patch<ContactPrefs>('/me/contact', input);
 
 /** `u` and `t` come from the email's unsubscribe link. */
 export const unsubscribe = (u: string, t: string) => http.post<{ ok: true }>(`/unsubscribe?${new URLSearchParams({ u, t })}`, {});

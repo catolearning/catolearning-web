@@ -337,6 +337,8 @@ export const contactInput = z
         return phone;
       }),
     marketingOptIn: z.boolean(),
+    // The after-purchase "WhatsApp updates?" card was answered (yes or no thanks).
+    whatsappAnswered: z.literal(true),
   })
   .partial();
 
