@@ -16,6 +16,7 @@ import QueryState from '@/shared/ui/QueryState';
 import { useToast } from '@/shared/ui/Toast';
 import { formatDate } from '@/shared/lib/format';
 import styles from './EducatorCourseEditorView.module.css';
+import DuplicateButton from '@/features/educator/components/DuplicateButton';
 
 const LIST_PATH = '/educator/courses';
 // This browser's copy of unsaved edits, apart from the admin editor's (one browser may be used for both).
@@ -119,6 +120,7 @@ function Editor({ data, media }: { data?: EducatorCourse; media: EducatorLibrary
           <Link href={`/player/${course._id}`} target="_blank" className={styles.preview}>
             Preview the lessons ↗
           </Link>
+          <DuplicateButton courseId={course._id} courseTitle={course.courseTitle} className={styles.duplicate} />
         </div>
       </section>
     );
@@ -149,6 +151,7 @@ function Editor({ data, media }: { data?: EducatorCourse; media: EducatorLibrary
           <Link href={`/player/${course._id}`} target="_blank" className={styles.preview}>
             Preview the lessons ↗
           </Link>
+          <DuplicateButton courseId={course._id} courseTitle={course.courseTitle} className={styles.duplicate} />
         </p>
       )}
       <CourseForm

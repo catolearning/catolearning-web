@@ -12,6 +12,7 @@ import CourseForm, { draftToInput, readBackup, removeBackup, writeBackup, type C
 import type { Course, CourseInput } from '@/features/courses/types';
 import CourseReviewPanel from '@/features/courses/components/CourseReviewPanel';
 import styles from './CourseEditorView.module.css';
+import DuplicateCourseButton from '@/features/courses/components/DuplicateCourse';
 
 interface CourseEditorViewProps {
   /** Omit to create a new course. */
@@ -208,6 +209,7 @@ function Editor({ educators, course, isEdit = false }: EditorProps) {
             Lesson analytics
           </Link>
         )}
+        {course && <DuplicateCourseButton courseId={course._id} className={styles.duplicate} />}
       </div>
       <CourseForm
         key={`${formKey}:${course?.review?.hasPendingEdit ?? ''}:${course?.review?.status ?? ''}`}

@@ -804,3 +804,9 @@ export const enrollmentAlertInput = z.object({
   mode: z.enum(['off', 'instant', 'daily']),
   courseIds: z.array(z.string().min(1)).max(500).default([]),
 });
+
+// "Duplicate" a course: the copy's title, and (admins) whether it joins the original's test and live series.
+export const courseDuplicateInput = z.object({
+  title: z.string().trim().min(1, 'Give the copy a title').max(200),
+  includeSeries: z.boolean().default(false),
+});

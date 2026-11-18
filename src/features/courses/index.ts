@@ -11,3 +11,4 @@ export { default as BuyBar } from './components/BuyBar';
 export { plainText, teaserOf } from './lib/courseText';
 export { hasEnded, validityLabel } from './lib/validity';
 export { CourseForm, readBackup, removeBackup, writeBackup, type CourseDraft, type SaveAs } from './components/CourseForm/client';
+export { DuplicateCourseDialog } from './components/DuplicateCourse';

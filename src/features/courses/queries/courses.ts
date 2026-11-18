@@ -60,3 +60,13 @@ export const useCourseAnalytics = (id: string, scope: 'admin' | 'educator' = 'ad
     queryFn: () => (scope === 'educator' ? coursesService.getEducatorCourseAnalytics(id) : coursesService.getCourseAnalytics(id)),
     staleTime: 5 * 60_000,
   });
+
+export const useDuplicateInfo = (id: string, enabled: boolean) =>
+  useQuery({ queryKey: keys.courses.duplicateInfo(id), queryFn: () => coursesService.getDuplicateInfo(id), enabled });
+
+// The copy can join the original's series, whose course lists then change too.
+export const useDuplicateCourse = () =>
+  useApiMutation(
+    ({ id, input }: { id: string; input: { title: string; includeSeries: boolean } }) => coursesService.duplicateCourse(id, input),
+    [...AFFECTED, keys.testSeries.all, keys.liveSeries.all]
+  );

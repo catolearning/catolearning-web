@@ -12,6 +12,7 @@ import { formatCurrency } from '@/shared/lib/format';
 import type { Course } from '@/features/courses/types';
 import styles from './CoursesTable.module.css';
 import { useUndoDelete } from '@/features/bin';
+import DuplicateCourseButton from '@/features/courses/components/DuplicateCourse';
 
 interface CoursesTableProps {
   rows: Course[];
@@ -106,6 +107,8 @@ export default function CoursesTable({ rows, emptyLabel }: CoursesTableProps) {
         );
       },
     },
+    // A new draft with the same content (a button in a row doesn't open the course).
+    { key: 'duplicate', label: 'Copy', render: (row) => <DuplicateCourseButton courseId={row._id} /> },
   ];
 
   const handleDelete = (row: Course) =>

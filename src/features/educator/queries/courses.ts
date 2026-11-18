@@ -27,3 +27,5 @@ export const useCourseEditors = (id: string | undefined) =>
     refetchInterval: 20_000,
     staleTime: 0,
   });
+
+export const useDuplicateEducatorCourse = () => useApiMutation(({ id, title }: { id: string; title: string }) => coursesService.duplicateCourse(id, title), AFFECTED);

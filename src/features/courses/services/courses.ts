@@ -40,3 +40,9 @@ export const getProposedChanges = (id: string, educatorId: string) =>
 /** The same for an educator's own course, from their panel (`as`: an admin looking at that educator's panel). */
 export const getEducatorCourseAnalytics = (id: string, as?: string) =>
   http.get<CourseAnalytics>(`/educator/courses/${id}/analytics${as ? `?as=${encodeURIComponent(as)}` : ''}`);
+
+/** For the Duplicate window: the course's title and the series it comes with (names). */
+export const getDuplicateInfo = (id: string) => http.get<{ courseTitle: string; testSeries: string[]; liveSeries: string[] }>(`/courses/${id}/duplicate`);
+
+/** A new draft copy of a course; resolves to the copy's id. */
+export const duplicateCourse = (id: string, input: { title: string; includeSeries: boolean }) => http.post<{ _id: string }>(`/courses/${id}/duplicate`, input);

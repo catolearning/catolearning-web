@@ -77,3 +77,15 @@
   line-height: var(--leading-sm);
   color: var(--color-gray-800);
 }
+
+.duplicate {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-blue-700);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}

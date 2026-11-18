@@ -12,6 +12,8 @@ export const keys = {
     platformStats: ['courses', 'platformStats'] as const,
     /** Admins: each lesson's views, retention and completions. */
     analytics: (id: string) => ['courses', 'analytics', id] as const,
+    /** What the Duplicate window shows: the title and the series the course comes with. */
+    duplicateInfo: (id: string) => ['courses', 'duplicateInfo', id] as const,
   },
   educators: {
     all: ['educators'] as const,

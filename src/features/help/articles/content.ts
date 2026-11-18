@@ -62,6 +62,15 @@ export const CONTENT_ARTICLES: HelpArticle[] = [
         ],
       },
       {
+        title: 'Duplicate a course',
+        steps: [
+          'Press **Duplicate** on the course’s row (the **Copy** column), or at the top of its editor.',
+          'Type the **Title of the copy**. If the course comes with test series or live series, you can tick to include the copy in them too.',
+          'Press **Duplicate**. The copy opens in the editor as a **Draft**, with the same details, price, educators, modules and lessons, ready to change.',
+          'Edit it like any course: rename, change the price, add, remove or reorder modules and lessons. The original stays exactly as it is.',
+        ],
+      },
+      {
         title: 'Review a course an educator sent',
         steps: [
           'On Courses, choose **Waiting for review** in the review filter.',
@@ -85,6 +94,9 @@ export const CONTENT_ARTICLES: HelpArticle[] = [
       'Changing **Validity (months)** only affects new purchases; people who already bought keep their end date.',
       'The **Course URL** follows the title while it’s a draft and stays fixed once it’s listed, unless you type a new one.',
       'An educator’s video or PDF can’t be used in a lesson until it’s approved (Video Library → Upload approvals).',
+      'A copy uses the same videos and PDFs from the libraries (nothing is copied on Bunny). Changing which video a lesson uses affects only that course, but a video’s chapters, captions or thumbnail, or a PDF’s title, are set in the library and show in every course using it.',
+      'Students, payments, ratings and bundles stay with the original; add the copy to a bundle yourself if you want it there.',
+      'Educators can duplicate courses they teach, too: their copy is their own draft, free until you price it, and comes to you for review like any of theirs.',
     ],
     related: ['bundles', 'video-library', 'file-library', 'educators', 'guide-launch-course'],
   },
