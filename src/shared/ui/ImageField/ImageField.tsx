@@ -17,7 +17,11 @@ interface ImageFieldProps {
   presets?: string[];
   shape?: 'wide' | 'round';
   required?: boolean;
-  /** Lets the user crop and zoom before uploading (and re-crop the current image) to this aspect and pixel width. */
+  /**
+   * The shape and pixel width the adjuster crops to. Every image can be adjusted (positioned, zoomed,
+   * cropped) after it's picked and later; without this, a round field crops square and a wide one lets
+   * the user pick the shape.
+   */
   crop?: { aspect: number; width: number };
   /** More buttons beside Upload, e.g. a designer that produces an image. */
   extraActions?: ReactNode;
@@ -30,8 +34,9 @@ export default function ImageField({ value, onChange, upload, presets = [], shap
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState('');
   // The image being cropped: a picked file's object URL, or the current value.
-  const [cropping, setCropping] = useState<{ src: string; isObjectUrl: boolean } | null>(null);
+  const [cropping, setCropping] = useState<{ src: string; isObjectUrl: boolean; file?: File } | null>(null);
   const id = useFieldId();
+  const frame = crop ?? (shape === 'round' ? { aspect: 1, width: 600 } : undefined);
 
   // Object URLs hold the file in memory until revoked.
   useEffect(() => () => {
@@ -54,8 +59,7 @@ export default function ImageField({ value, onChange, upload, presets = [], shap
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    if (crop) setCropping({ src: URL.createObjectURL(file), isObjectUrl: true });
-    else await uploadFile(file);
+    setCropping({ src: URL.createObjectURL(file), isObjectUrl: true, file });
   };
 
   const handleCropped = async (image: Blob) => {
@@ -76,7 +80,7 @@ export default function ImageField({ value, onChange, upload, presets = [], shap
           <Button variant="secondary" size="sm" onClick={() => inputRef.current?.click()} disabled={isUploading}>
             <IconUpload className={styles.icon} /> {isUploading ? 'Uploading…' : value ? 'Replace' : 'Upload image'}
           </Button>
-          {crop && value && (
+          {value && (
             <Button variant="secondary" size="sm" onClick={() => setCropping({ src: value, isObjectUrl: false })} disabled={isUploading}>
               Adjust
             </Button>
@@ -115,13 +119,15 @@ export default function ImageField({ value, onChange, upload, presets = [], shap
         </p>
       )}
 
-      {cropping && crop && (
+      {cropping && (
         <ImageCropper
           src={cropping.src}
-          aspect={crop.aspect}
-          outputWidth={crop.width}
+          aspect={frame?.aspect}
+          outputWidth={frame?.width}
           onCancel={() => setCropping(null)}
           onConfirm={handleCropped}
+          // A newly picked file can also go up untouched.
+          onUseOriginal={cropping.file ? () => uploadFile(cropping.file!).then(() => setCropping(null)) : undefined}
           isSaving={isUploading}
         />
       )}

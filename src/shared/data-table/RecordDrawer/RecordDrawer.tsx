@@ -25,6 +25,8 @@ export interface FieldSchema {
   /** For type 'select' and 'checklist'. */
   options?: { value: string; label: string }[];
   /** For type 'image': uploads the file and resolves to its URL. */
+  /** For 'image': the shape it's adjusted to (default a square photo, shown round). */
+  crop?: { aspect: number; width: number };
   upload?: (file: File) => Promise<string>;
 }
 
@@ -71,7 +73,16 @@ function FieldControl({ field, value, onChange, autoFocus }: FieldControlProps) 
     case 'toggle':
       return <Toggle checked={Boolean(value)} onChange={onChange} />;
     case 'image':
-      return <ImageField value={String(value)} onChange={onChange} upload={field.upload!} shape="round" required={field.required} />;
+      return (
+        <ImageField
+          value={String(value)}
+          onChange={onChange}
+          upload={field.upload!}
+          shape={field.crop && field.crop.aspect !== 1 ? 'wide' : 'round'}
+          crop={field.crop}
+          required={field.required}
+        />
+      );
     default:
       return (
         <Input

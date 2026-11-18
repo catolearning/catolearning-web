@@ -8,14 +8,27 @@ import styles from './ImageCropper.module.css';
 interface ImageCropperProps {
   /** Object URL of a picked file, or a same-origin image URL to re-crop. */
   src: string;
-  /** Width / height of the result, e.g. 16 / 9. */
-  aspect: number;
-  /** Pixel width of the result; height follows from `aspect`. */
-  outputWidth: number;
+  /** Width / height of the result, e.g. 16 / 9. Left out, the user picks a shape (the image's own first). */
+  aspect?: number;
+  /** Pixel width of the result; height follows from the aspect. Left out: the cropped part's own width, up to 1600. */
+  outputWidth?: number;
   onCancel: () => void;
   onConfirm: (image: Blob) => void;
+  /** Uploads the picked file untouched (keeps a GIF moving, or a photo exactly as it was). */
+  onUseOriginal?: () => void;
   isSaving?: boolean;
+  hint?: string;
 }
+
+// The shapes offered when the field doesn't fix one; null is the image's own.
+const SHAPES: { label: string; aspect: number | null }[] = [
+  { label: 'Original', aspect: null },
+  { label: 'Square', aspect: 1 },
+  { label: '4:3', aspect: 4 / 3 },
+  { label: '16:9', aspect: 16 / 9 },
+  { label: '3:4', aspect: 3 / 4 },
+];
+const MAX_FREE_WIDTH = 1600;
 
 const MAX_ZOOM = 3;
 const KEY_STEP = 10;
@@ -28,7 +41,7 @@ export const canvasToBlob = (canvas: HTMLCanvasElement) =>
 
 // Drag to position and zoom an image inside a fixed-aspect frame; what's in
 // the frame is drawn onto a canvas at `outputWidth` and handed back as a Blob.
-export default function ImageCropper({ src, aspect, outputWidth, onCancel, onConfirm, isSaving = false }: ImageCropperProps) {
+export default function ImageCropper({ src, aspect: fixedAspect, outputWidth, onCancel, onConfirm, onUseOriginal, isSaving = false, hint }: ImageCropperProps) {
   const frameRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const dragRef = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
@@ -38,7 +51,9 @@ export default function ImageCropper({ src, aspect, outputWidth, onCancel, onCon
   // Null until the user moves or zooms: the image then sits centred.
   const [moved, setOffset] = useState<{ x: number; y: number } | null>(null);
   const [error, setError] = useState('');
+  const [shape, setShape] = useState<number | null>(null);
 
+  const aspect = fixedAspect ?? shape ?? (natural ? natural.w / natural.h : 16 / 9);
   const frameH = frameW / aspect;
   // At zoom 1 the image just covers the frame.
   const coverScale = natural && frameW ? Math.max(frameW / natural.w, frameH / natural.h) : 1;
@@ -100,8 +115,8 @@ export default function ImageCropper({ src, aspect, outputWidth, onCancel, onCon
     const image = imageRef.current;
     if (!image || !natural) return;
     const canvas = document.createElement('canvas');
-    canvas.width = outputWidth;
-    canvas.height = Math.round(outputWidth / aspect);
+    canvas.width = outputWidth ?? Math.round(Math.min(MAX_FREE_WIDTH, frameW / scale));
+    canvas.height = Math.round(canvas.width / aspect);
     const ctx = canvas.getContext('2d')!;
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(image, -offset.x / scale, -offset.y / scale, frameW / scale, frameH / scale, 0, 0, canvas.width, canvas.height);
@@ -119,7 +134,8 @@ export default function ImageCropper({ src, aspect, outputWidth, onCancel, onCon
         <div
           ref={frameRef}
           className={styles.frame}
-          style={{ aspectRatio: aspect }}
+          // Tall shapes are kept to most of the screen's height.
+          style={{ aspectRatio: aspect, width: `min(100%, ${(60 * aspect).toFixed(2)}vh)` }}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -142,11 +158,26 @@ export default function ImageCropper({ src, aspect, outputWidth, onCancel, onCon
           />
         </div>
 
+        {fixedAspect == null && (
+          <div className={styles.shapes} role="group" aria-label="Shape">
+            {SHAPES.map((s) => (
+              <Button
+                key={s.label}
+                size="sm"
+                variant={shape === s.aspect ? 'primary' : 'secondary'}
+                aria-pressed={shape === s.aspect}
+                onClick={() => (setShape(s.aspect), setZoom(1), setOffset(null))}
+              >
+                {s.label}
+              </Button>
+            ))}
+          </div>
+        )}
         <label className={styles.zoom}>
           <span>Zoom</span>
           <input type="range" min={1} max={MAX_ZOOM} step={0.01} value={zoom} onChange={(e) => changeZoom(Number(e.target.value))} disabled={!natural} />
         </label>
-        <p className={styles.hint}>Drag the image to choose what shows on course cards.</p>
+        <p className={styles.hint}>{hint ?? 'Drag the image to choose what shows, and zoom in to crop closer.'}</p>
         {error && (
           <p className={styles.error} role="alert">
             {error}
@@ -157,6 +188,11 @@ export default function ImageCropper({ src, aspect, outputWidth, onCancel, onCon
         <Button variant="ghost" onClick={onCancel}>
           Cancel
         </Button>
+        {onUseOriginal && (
+          <Button variant="secondary" onClick={onUseOriginal} disabled={isSaving}>
+            Use as is
+          </Button>
+        )}
         <Button onClick={confirm} disabled={!natural || isSaving}>
           {isSaving ? 'Saving…' : 'Use image'}
         </Button>

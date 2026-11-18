@@ -67,7 +67,7 @@ const fieldsFor = (courses: Course[], upload: (file: File) => Promise<string>): 
   { key: 'price', label: 'Price in ₹ (0: free for every signed-in student, papers included)', type: 'number', required: true },
   { key: 'discount', label: 'Discount %', type: 'number' },
   { key: 'description', label: 'Description (what it covers, how often the live tests are; a blank line starts a new paragraph)', type: 'textarea' },
-  { key: 'thumbnail', label: 'Thumbnail (16:9, 1280×720)', type: 'image', upload },
+  { key: 'thumbnail', label: 'Thumbnail (16:9, 1280×720)', type: 'image', upload, crop: { aspect: 16 / 9, width: 1280 } },
   {
     key: 'courseIds',
     label: 'Included with these courses (their students get the live series)',
