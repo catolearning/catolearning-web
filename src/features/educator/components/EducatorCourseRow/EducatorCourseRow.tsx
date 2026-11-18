@@ -22,7 +22,7 @@ export default function EducatorCourseRow({ course, adminView = false }: { cours
         </span>
         <h3 className={styles.courseTitle}>{course.courseTitle}</h3>
         <p className={styles.facts}>
-          {`${course.lessonCount} lesson${course.lessonCount === 1 ? '' : 's'} · ${course.studentCount} student${course.studentCount === 1 ? '' : 's'} · `}
+          {`${course.lessonCount} lesson${course.lessonCount === 1 ? '' : 's'} · `}
           {course.rating ? `★ ${course.rating.average.toFixed(1)} (${course.rating.count})` : 'No ratings yet'}
         </p>
       </div>

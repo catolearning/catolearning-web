@@ -7,12 +7,12 @@ import { useEducatorOverview } from '@/features/educator/queries/overview';
 import type { EducatorOverview } from '@/features/educator/types';
 import EducatorCourseRow from '@/features/educator/components/EducatorCourseRow';
 import QueryState from '@/shared/ui/QueryState';
-import { IconCourses, IconStudents, IconVideo } from '@/shared/ui/icons';
+import { IconCourses, IconVideo } from '@/shared/ui/icons';
 import styles from './EducatorDashboardView.module.css';
 import { firstName } from '@/shared/lib/names';
 
 // The educator's home: who they are on the site, their courses and how many students each has.
-// Counts only, by the owner's choice: no money and no student names. With `as` (an educator's id) it's
+// Counts only, by the owner's choice: no money, no student names and no enrolment numbers. With `as` (an educator's id) it's
 // an admin's read-only look at that educator's panel, from the admin Educators page.
 export default function EducatorDashboardView({ as }: { as?: string }) {
   const overviewQuery = useEducatorOverview(as);
@@ -21,7 +21,6 @@ export default function EducatorDashboardView({ as }: { as?: string }) {
 
 function Dashboard({ overview, as }: { overview: EducatorOverview; as?: string }) {
   const { profile, courses } = overview;
-  const students = courses.reduce((n, c) => n + c.studentCount, 0);
   const lessons = courses.reduce((n, c) => n + c.lessonCount, 0);
 
   return (
@@ -47,7 +46,6 @@ function Dashboard({ overview, as }: { overview: EducatorOverview; as?: string }
 
       <StatGrid>
         <StatCard icon={IconCourses} label={courses.length === 1 ? 'Course' : 'Courses'} value={courses.length} />
-        <StatCard icon={IconStudents} label={students === 1 ? 'Student enrolled' : 'Students enrolled'} value={students} />
         <StatCard icon={IconVideo} label={lessons === 1 ? 'Lesson' : 'Lessons'} value={lessons} />
       </StatGrid>
 

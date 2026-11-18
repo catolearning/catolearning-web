@@ -30,7 +30,7 @@ function Retention({ points, large = false }: { points: number[]; large?: boolea
 }
 
 // One lesson opened: its retention curve, large, with what it means in plain words.
-function Detail({ l, students }: { l: LessonAnalytics; students: number }) {
+function Detail({ l, students }: { l: LessonAnalytics; students: number | null }) {
   return (
     <div className={styles.detail}>
       <Retention points={l.retention} large />
@@ -42,7 +42,11 @@ function Detail({ l, students }: { l: LessonAnalytics; students: number }) {
       <ul className={styles.facts}>
         <li>{l.averageRetention != null ? `A viewer watches about ${l.averageRetention}% of this video (${clock((l.averageRetention / 100) * l.lengthSeconds)} of ${clock(l.lengthSeconds)}).` : 'No viewing data from Bunny yet.'}</li>
         <li>{l.dropOffAt != null ? `Fewer than half the viewers are still watching ${at(l.dropOffAt, l.lengthSeconds)}: that's where to look for what loses them.` : l.retention.length ? 'Most viewers watch to the end.' : ''}</li>
-        <li>{`${l.completed} of ${students} student${students === 1 ? '' : 's'} completed it (${l.completionRate}%).`}</li>
+        <li>
+          {students != null && l.completed != null
+            ? `${l.completed} of ${students} student${students === 1 ? '' : 's'} completed it (${l.completionRate}%).`
+            : `${l.completionRate}% of the course's students completed it.`}
+        </li>
       </ul>
     </div>
   );
@@ -68,7 +72,7 @@ export default function CourseAnalyticsView({ courseId, scope = 'admin' }: { cou
                 </Link>
                 <h2 className={styles.title}>{`Lesson analytics: ${data.courseTitle}`}</h2>
                 <p className={styles.muted}>
-                  {`${data.students} student${data.students === 1 ? '' : 's'} · ${data.lessons.length} lessons. Views and retention come from Bunny (every viewer, previews and admins included); completions are this course's students.`}
+                  {`${data.students != null ? `${data.students} student${data.students === 1 ? '' : 's'} · ` : ''}${data.lessons.length} lessons. Views and retention come from Bunny (every viewer, previews and admins included); completions are this course's students.`}
                 </p>
               </div>
               {weakest && weakest.averageRetention! < 60 && (
@@ -121,7 +125,7 @@ export default function CourseAnalyticsView({ courseId, scope = 'admin' }: { cou
                               <span className={styles.track}>
                                 <span className={styles.fill} style={{ transform: `scaleX(${l.completionRate / 100})` }} />
                               </span>
-                              {`${l.completed} · ${l.completionRate}%`}
+                              {l.completed != null ? `${l.completed} · ${l.completionRate}%` : `${l.completionRate}%`}
                             </span>
                           </td>
                         </tr>

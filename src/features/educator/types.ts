@@ -13,7 +13,6 @@ export interface EducatorCourseSummary {
   isPublished: boolean;
   isComingSoon: boolean;
   lessonCount: number;
-  studentCount: number;
   /** Null until a student rates it. */
   rating: { average: number; count: number } | null;
   review: CourseReviewInfo;

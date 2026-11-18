@@ -163,8 +163,8 @@ export interface LessonAnalytics {
   lengthSeconds: number;
   /** Bunny's view count for the video since it was uploaded (it counts every viewer, admins included). */
   views: number;
-  /** Students of this course who ticked the lesson off (90% watched, or marked). */
-  completed: number;
+  /** Students of this course who ticked the lesson off (90% watched, or marked). Null for educators, who don't see enrolment numbers. */
+  completed: number | null;
   /** completed out of the course's students, 0–100. */
   completionRate: number;
   /** Bunny's retention: percent still watching at evenly spaced points through the video. */
@@ -178,7 +178,8 @@ export interface LessonAnalytics {
 export interface CourseAnalytics {
   courseId: string;
   courseTitle: string;
-  students: number;
+  /** How many students the course has; null for educators, who don't see enrolment numbers. */
+  students: number | null;
   lessons: LessonAnalytics[];
   /** Set when Bunny couldn't be reached (the course's own numbers still show). */
   error: string | null;

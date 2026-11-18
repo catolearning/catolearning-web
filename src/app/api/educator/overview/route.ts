@@ -29,7 +29,6 @@ export const GET = route(
         reviewAt: true,
         pendingEdit: true,
         ratings: { select: { rating: true } },
-        _count: { select: { enrollments: true } },
       },
     });
     return {
@@ -45,7 +44,6 @@ export const GET = route(
           isPublished: c.isPublished,
           isComingSoon: c.isComingSoon,
           lessonCount: modules.reduce((n, m) => n + m.moduleContent.reduce((k, s) => k + s.submoduleContent.length, 0), 0),
-          studentCount: c._count.enrollments,
           isCoEducator: c.educatorId !== educatorId,
           rating: ratings.length ? { average: ratings.reduce((a, b) => a + b, 0) / ratings.length, count: ratings.length } : null,
           review: {
