@@ -59,6 +59,8 @@ const NOUNS: Record<string, string> = {
   testimonials: 'testimonial',
   'about-page': 'About page',
   bin: 'bin item',
+  tickets: 'ticket',
+  comments: 'comment',
   captions: 'caption',
   chapters: 'chapter',
 };
@@ -66,6 +68,7 @@ const NOUNS: Record<string, string> = {
 // A last segment that names what was done rather than a thing.
 const VERBS: Record<string, string> = {
   restore: 'restored',
+  move: 'moved',
   import: 'imported',
   order: 'reordered',
   reorder: 'reordered',

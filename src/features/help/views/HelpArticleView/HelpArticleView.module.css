@@ -1,0 +1,20 @@
+.page {
+  display: grid;
+  gap: 16px;
+}
+
+.back {
+  justify-self: start;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-blue-700);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.title {
+  font-size: var(--text-2xl);
+  line-height: var(--leading-2xl);
+  font-weight: 700;
+  color: var(--color-gray-900);
+}

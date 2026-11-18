@@ -189,6 +189,13 @@ export const keys = {
     email: (id: string) => ['messages', 'email', id] as const,
     templates: ['messages', 'templates'] as const,
   },
+  /** The admin Tickets board. */
+  tickets: {
+    all: ['tickets'] as const,
+    board: ['tickets', 'board'] as const,
+    /** One ticket with its comments and history. */
+    detail: (id: string) => ['tickets', 'detail', id] as const,
+  },
   bin: {
     all: ['bin'] as const,
     list: ['bin', 'list'] as const,

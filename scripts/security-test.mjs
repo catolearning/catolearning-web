@@ -195,10 +195,17 @@ async function main() {
   }
   console.log(' done.');
 
-  // 2. A view-only role, page by page, can't change anything.
+  // 2. A view-only role, page by page, can't change anything, except what that page's viewers are
+  // meant to do (VIEWER_WRITES: commenting on tickets), which only has to get past the role check.
+  const VIEWER_WRITES = { tickets: [/^\/api\/tickets\/[^/]+\/comments(\/|$)/] };
   process.stdout.write(`2. View-only roles (${PAGES.length} pages × ${writes.length} admin writes)…`);
   for (const page of PAGES) {
     for (const r of writes) {
+      if (VIEWER_WRITES[page.key]?.some((re) => re.test(r.url))) {
+        const { status, body } = await call(viewOnly[page.key], r.method, r.url);
+        expect(!(status === 403 && /role/i.test(body?.message ?? '')), `[${page.label}: view] ${r.method} ${r.url} was refused by the role check, but its viewers may do it`);
+        continue;
+      }
       const { status } = await call(viewOnly[page.key], r.method, r.url);
       expect(status === 403, `[${page.label}: view] ${r.method} ${r.url} answered ${status}, expected 403`);
     }

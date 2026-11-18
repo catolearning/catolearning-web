@@ -12,9 +12,11 @@ interface TopbarProps {
   onJumpClick: () => void;
   /** Who else is in the panel now. */
   presence?: ReactNode;
+  /** More buttons before the page jumper, e.g. Report a bug. */
+  actions?: ReactNode;
 }
 
-export default function Topbar({ title, hint, onMenuClick, onJumpClick, presence }: TopbarProps) {
+export default function Topbar({ title, hint, onMenuClick, onJumpClick, presence, actions }: TopbarProps) {
   return (
     <header className={styles.topbar}>
       <div className={styles.lead}>
@@ -28,13 +30,14 @@ export default function Topbar({ title, hint, onMenuClick, onJumpClick, presence
       </div>
       <div className={styles.tools}>
         {presence}
+        {actions}
         <button type="button" onClick={onJumpClick} className={styles.jump} aria-label="Go to a page (Ctrl+K)" aria-keyshortcuts="Control+K Meta+K">
           <IconSearch className={styles.jumpIcon} />
           <span className={styles.jumpText}>Go to…</span>
           <kbd className={styles.kbd}>Ctrl K</kbd>
         </button>
         <Link href="/" className={styles.viewSite} target="_blank">
-          View site ↗
+          <span className={styles.viewSiteFull}>View </span>site ↗
         </Link>
       </div>
     </header>

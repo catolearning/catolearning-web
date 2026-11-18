@@ -22,12 +22,16 @@ import {
   IconTestimonials,
   IconTrash,
   IconTests,
+  IconTicket,
   IconVideo,
 } from '@/shared/ui/icons';
 import type { ReactNode } from 'react';
 import PanelShell from '../PanelShell';
 import YourRole from '../YourRole';
 import type { NavItem } from '../PanelSidebar';
+import { useAuth } from '@/features/auth';
+import { HelpButton, visibleArticles } from '@/features/help';
+import { ReportTicketButton } from '@/features/tickets';
 
 // Grouped by job, so the 20 pages read as a few short lists. `hint` is the line under each page's title.
 const NAV_ITEMS: NavItem[] = [
@@ -59,7 +63,9 @@ const NAV_ITEMS: NavItem[] = [
   { group: 'System', name: 'Bunny', path: '/admin/bunny', icon: IconVideo, hint: 'Video views and watch time, and the bunny.net bill and bandwidth.' },
   { group: 'System', name: 'Activity', path: '/admin/activity', icon: IconEdit, hint: 'Who changed what in this panel. Who is here now shows in the top bar.' },
   { group: 'System', name: 'Logs', path: '/admin/logs', icon: IconLogs, hint: 'Recent requests and errors, kept for 7 days.' },
+  { group: 'System', name: 'Tickets', path: '/admin/tickets', icon: IconTicket, hint: 'Bug reports and feature requests, on a board from Backlog to Done.' },
   { group: 'System', name: 'Bin', path: '/admin/bin', icon: IconTrash, hint: 'Deleted items, restorable for 7 days.' },
+  { group: 'System', name: 'Help', path: '/admin/help', icon: IconInfo, hint: 'How to use each page of this panel. The ? in the top bar opens the page you’re on.' },
 ];
 
 // Pages whose title differs from their menu name.
@@ -81,8 +87,24 @@ const hintFor = (pathname: string) => NAV_ITEMS.find((n) => n.path === pathname)
 // Admin panel chrome: role gate, sidebar nav and topbar around every
 // /admin page.
 export default function AdminShell({ children }: { children: ReactNode }) {
+  const { permissions } = useAuth();
+  // Help articles for the page jumper (Ctrl/⌘+K), only those for pages the role opens.
+  const helpItems: NavItem[] = visibleArticles(permissions).map((a) => ({ name: a.title, group: 'Help', path: `/admin/help/${a.slug}`, icon: IconInfo, hint: a.summary.replace(/\*\*/g, '') }));
   return (
-    <PanelShell role="admin" navItems={NAV_ITEMS} titleFor={titleFor} hintFor={hintFor} sidebarFooter={<YourRole />}>
+    <PanelShell
+      role="admin"
+      navItems={NAV_ITEMS}
+      titleFor={titleFor}
+      hintFor={hintFor}
+      sidebarFooter={<YourRole />}
+      topbarActions={
+        <>
+          <HelpButton />
+          <ReportTicketButton />
+        </>
+      }
+      jumpExtras={helpItems}
+    >
       {children}
     </PanelShell>
   );

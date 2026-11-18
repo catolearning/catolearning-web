@@ -17,7 +17,7 @@ import type { Caller } from './guard';
 export const BIN_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export type BinKind = 'course' | 'mockTest' | 'mockSection' | 'mockQuestion' | 'video' | 'videoCollection' | 'file' | 'fileCollection' | 'educator' | 'testimonial' | 'coupon' | 'campaign' | 'bundle' | 'testSeries' | 'liveTest' | 'liveSeries' | 'expense' | 'college';
+export type BinKind = 'course' | 'mockTest' | 'mockSection' | 'mockQuestion' | 'video' | 'videoCollection' | 'file' | 'fileCollection' | 'educator' | 'testimonial' | 'coupon' | 'campaign' | 'bundle' | 'testSeries' | 'liveTest' | 'liveSeries' | 'expense' | 'college' | 'ticket';
 
 type Tx = Prisma.TransactionClient;
 type Row = Record<string, unknown>;
@@ -282,6 +282,21 @@ export async function binExpense(id: string, caller: Caller | null) {
   });
 }
 
+/** A ticket from the Tickets board. */
+export async function binTicket(id: string, caller: Caller | null) {
+  const ticket = await prisma.ticket.findUniqueOrThrow({ where: { id } });
+  const [comments, events] = await Promise.all([prisma.ticketComment.findMany({ where: { ticketId: id } }), prisma.ticketEvent.findMany({ where: { ticketId: id } })]);
+  return prisma.$transaction(async (tx) => {
+    await tx.ticket.delete({ where: { id } });
+    return putInBin(tx, caller, {
+      kind: 'ticket',
+      label: `#${ticket.number} ${ticket.title}`,
+      detail: `${ticket.type === 'bug' ? 'Bug report' : 'Feature request'}${comments.length ? `, ${plural(comments.length, 'comment')}` : ''}`,
+      snapshot: { ticket, comments, events },
+    });
+  });
+}
+
 /** A campaign with its spend entries and visit counts. */
 export async function binCampaign(id: string, caller: Caller | null) {
   const campaign = await prisma.campaign.findUniqueOrThrow({ where: { id } });
@@ -407,6 +422,26 @@ const restorers: Record<BinKind, (s: Snapshot, tx: Tx) => Promise<void>> = {
   },
   async educator(s, tx) {
     await tx.educator.create({ data: s.educator as unknown as Prisma.EducatorCreateInput });
+  },
+  async ticket(s, tx) {
+    const ticket = fromSnapshot(s.ticket as Row) as unknown as Prisma.TicketUncheckedCreateInput;
+    // Entries binned before comments existed have none.
+    const comments = ((s.comments as Row[] | undefined) ?? []).map((c) => fromSnapshot(c) as unknown as Prisma.TicketCommentUncheckedCreateInput);
+    const events = ((s.events as Row[] | undefined) ?? []).map((e) => fromSnapshot(e) as unknown as Prisma.TicketEventUncheckedCreateInput);
+    // The admins it named may have gone meanwhile.
+    const people = await existingUserIds(
+      [ticket.reporterId, ticket.assigneeId, ...comments.map((c) => c.authorId), ...events.map((e) => e.actorId)].filter((id): id is string => Boolean(id))
+    );
+    const known = (id: string | null | undefined) => (id && people.has(id) ? id : null);
+    // Its number went to a newer ticket while it was binned: it takes the next one.
+    if (await tx.ticket.findUnique({ where: { number: ticket.number }, select: { id: true } })) {
+      ticket.number = ((await tx.ticket.aggregate({ _max: { number: true } }))._max.number ?? 0) + 1;
+    }
+    await tx.ticket.create({
+      data: { ...ticket, reporterId: known(ticket.reporterId), assigneeId: known(ticket.assigneeId) },
+    });
+    if (comments.length) await tx.ticketComment.createMany({ data: comments.map((c) => ({ ...c, authorId: known(c.authorId) })) });
+    if (events.length) await tx.ticketEvent.createMany({ data: events.map((e) => ({ ...e, actorId: known(e.actorId) })) });
   },
   async expense(s, tx) {
     await tx.expense.create({ data: fromSnapshot(s.expense as Row) as unknown as Prisma.ExpenseUncheckedCreateInput });

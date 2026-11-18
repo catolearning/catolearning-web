@@ -9,14 +9,17 @@ import type { NavItem } from '../PanelSidebar';
 import styles from './QuickJump.module.css';
 
 // Ctrl/⌘+K: type a few letters of any page (or what it's for) and press Enter.
-export default function QuickJump({ navItems, onClose }: { navItems: NavItem[]; onClose: () => void }) {
+export default function QuickJump({ navItems, extras = [], onClose }: { navItems: NavItem[]; extras?: NavItem[]; onClose: () => void }) {
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState(0);
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const matches = navItems.filter((n) => words.every((w) => `${n.name} ${n.group ?? ''} ${n.hint ?? ''}`.toLowerCase().includes(w)));
   // Name matches first, then ones found only through their description.
-  const shown = [...matches].sort((a, b) => Number(!words.every((w) => a.name.toLowerCase().includes(w))) - Number(!words.every((w) => b.name.toLowerCase().includes(w))));
+  const pages = [...matches].sort((a, b) => Number(!words.every((w) => a.name.toLowerCase().includes(w))) - Number(!words.every((w) => b.name.toLowerCase().includes(w))));
+  // Extras (Help articles) only once something is typed, after the pages, so the list starts as pages only.
+  const extraMatches = words.length ? extras.filter((n) => words.every((w) => `${n.name} ${n.group ?? ''} ${n.hint ?? ''}`.toLowerCase().includes(w))) : [];
+  const shown = [...pages, ...extraMatches];
   const current = Math.min(index, Math.max(shown.length - 1, 0));
 
   const go = (item: NavItem | undefined) => {

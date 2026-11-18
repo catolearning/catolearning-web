@@ -37,6 +37,7 @@ export const ADMIN_PAGES = [
   { key: 'bunny', label: 'Bunny', group: 'System', path: '/admin/bunny' },
   { key: 'activity', label: 'Activity', group: 'System', path: '/admin/activity' },
   { key: 'logs', label: 'Logs', group: 'System', path: '/admin/logs' },
+  { key: 'tickets', label: 'Tickets', group: 'System', path: '/admin/tickets' },
   { key: 'bin', label: 'Bin', group: 'System', path: '/admin/bin' },
 ] as const;
 

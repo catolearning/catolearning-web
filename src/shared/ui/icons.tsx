@@ -118,6 +118,14 @@ export const IconTag = (props: IconProps) => (
   </Svg>
 );
 
+/** A ticket stub: the admin Tickets board. */
+export const IconTicket = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v1.5A1.5 1.5 0 0 0 4.5 19h15a1.5 1.5 0 0 0 1.5-1.5V16a2 2 0 0 1 0-4 2 2 0 0 1 0-4V6.5A1.5 1.5 0 0 0 19.5 5h-15A1.5 1.5 0 0 0 3 6.5Z" />
+    <path d="M14 5v2M14 11v2M14 17v2" />
+  </Svg>
+);
+
 export const IconBundle = (props: IconProps) => (
   <Svg {...props}>
     <rect x="3" y="7" width="18" height="13" rx="1.8" />

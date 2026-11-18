@@ -14,13 +14,16 @@ type Rule = {
   read: AdminPageKey[] | 'any' | null;
   /** The page whose managers may change it; 'any' for shared tools (image uploads); null: full admins only. */
   write: AdminPageKey | 'any' | null;
+  /** Its viewers may write too (e.g. comment on a ticket they can only read). */
+  viewersWrite?: boolean;
 };
 
-const r = (path: string, read: Rule['read'], write: Rule['write']): Rule => ({
+const r = (path: string, read: Rule['read'], write: Rule['write'], viewersWrite = false): Rule => ({
   // "/api/x" matches it and anything under it; ":id" matches one segment.
   path: new RegExp(`^${path.replace(/:[a-z]+/gi, '[^/]+')}(/|$)`),
   read,
   write,
+  viewersWrite,
 });
 
 // Most specific first.
@@ -76,6 +79,9 @@ const RULES: Rule[] = [
   r('/api/activity', ['activity'], null),
   // Who else is in the panel: every admin and staff member sends it (a GET, so view-only staff can too).
   r('/api/presence', 'any', null),
+  // Viewers of Tickets may comment (and take back their own comments).
+  r('/api/tickets/:id/comments', ['tickets'], 'tickets', true),
+  r('/api/tickets', ['tickets'], 'tickets'),
   r('/api/bin', ['bin'], 'bin'),
   r('/api/uploads', null, 'any'),
 ];
@@ -106,6 +112,7 @@ export function assertStaffAccess(permissions: Permissions, method: string, path
     throw new ApiError(403, rule.read && rule.read !== 'any' ? `Your role doesn't include ${label(rule.read[0])}` : 'Only full admins can see this');
   }
   if (rule.write === 'any' ? hasAny(permissions, 'manage') : rule.write && accessTo(permissions, rule.write) === 'manage') return;
+  if (rule.viewersWrite && rule.write && rule.write !== 'any' && accessTo(permissions, rule.write) === 'view') return;
   if (!rule.write || rule.write === 'any') throw new ApiError(403, 'Only full admins can do this');
   throw new ApiError(403, accessTo(permissions, rule.write) === 'view' ? `Your role can only view ${label(rule.write)}` : `Your role doesn't include ${label(rule.write)}`);
 }

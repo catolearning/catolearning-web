@@ -2,8 +2,9 @@ import 'server-only';
 import { z } from 'zod';
 import sanitizeHtml from 'sanitize-html';
 import { slugify } from '@/shared/lib/slug';
-import { cleanPermissions } from '@/shared/permissions';
+import { cleanPermissions, isPageKey } from '@/shared/permissions';
 import { normalizePhone } from './whatsapp';
+import { TICKET_PRIORITIES, TICKET_STATUSES, TICKET_TYPES, type TicketPriority, type TicketStatus, type TicketType } from '@/shared/tickets';
 
 // Request bodies. The server owns ids, timestamps, counts and prices; these
 // schemas only accept what the client is allowed to set.
@@ -725,3 +726,37 @@ export const aboutPageInput = z.object({
     )
     .max(30),
 });
+
+// A ticket on the admin Tickets board. The server sets its number, reporter, position and times.
+const ticketFields = {
+  type: z.enum(TICKET_TYPES.map((t) => t.value) as [TicketType, ...TicketType[]]),
+  title: z.string().trim().min(1, 'Give it a title').max(200),
+  description: z.string().max(20_000).transform(sanitizeDescription),
+  priority: z.enum(TICKET_PRIORITIES.map((p) => p.value) as [TicketPriority, ...TicketPriority[]]),
+  status: z.enum(TICKET_STATUSES as [TicketStatus, ...TicketStatus[]]),
+  area: z.string().trim().max(60).refine((a) => a === '' || isPageKey(a), 'Pick a page from the list'),
+  steps: z.string().trim().max(5000),
+  expected: z.string().trim().max(2000),
+  actual: z.string().trim().max(2000),
+  closeReason: z.string().trim().max(500),
+  // Screenshots, uploaded through /api/uploads first.
+  images: z.array(z.string().regex(/^\/api\/uploads\/[\w.-]+$/, 'Upload screenshots, don’t link them')).max(8, 'Up to 8 screenshots'),
+  assigneeId: z.string().min(1).nullable(),
+};
+export const ticketInput = z.object({
+  ...ticketFields,
+  description: ticketFields.description.default(''),
+  priority: ticketFields.priority.default('medium'),
+  status: ticketFields.status.default('backlog'),
+  area: ticketFields.area.default(''),
+  steps: ticketFields.steps.default(''),
+  expected: ticketFields.expected.default(''),
+  actual: ticketFields.actual.default(''),
+  closeReason: ticketFields.closeReason.default(''),
+  images: ticketFields.images.default([]),
+  assigneeId: ticketFields.assigneeId.default(null),
+});
+// No defaults: a partial save must never blank fields it didn't send.
+export const ticketPatch = z.object(ticketFields).partial();
+export const ticketCommentInput = z.object({ body: z.string().trim().min(1, 'Write something first').max(5000) });
+export const ticketMove = z.object({ status: ticketFields.status, index: z.number().int().min(0).max(100_000) });

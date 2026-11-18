@@ -82,6 +82,11 @@ model User {
   referralCode Coupon?  @relation("ReferralCode")
   coupons      Coupon[] @relation("OwnedCoupons")
 
+  reportedTickets Ticket[]        @relation("TicketReporter")
+  assignedTickets Ticket[]        @relation("TicketAssignee")
+  ticketComments  TicketComment[]
+  ticketEvents    TicketEvent[]
+
   // The Students and Admins pages list one role, newest or oldest first.
   @@index([role, createdAt])
   @@index([collegeId])
@@ -945,4 +950,76 @@ model StaffRole {
   createdAt   DateTime @default(now())
 
   users User[]
+}
+
+/// A bug report or feature request raised by an admin, worked through on the Tickets board
+/// (/admin/tickets): backlog → todo → in_progress → in_review → done, or closed as wont_do.
+model Ticket {
+  id          String    @id @default(cuid())
+  /// Shown as #12, to refer to it.
+  number      Int       @unique
+  /// bug | feature
+  type        String
+  title       String
+  /// Rich text, sanitized like course descriptions.
+  description String    @default("")
+  /// low | medium | high | urgent
+  priority    String    @default("medium")
+  /// backlog | todo | in_progress | in_review | done | wont_do
+  status      String    @default("backlog")
+  /// Order within its column, top first.
+  position    Int       @default(0)
+  /// The admin page it's about (a page key from ADMIN_PAGES), or "" for none.
+  area        String    @default("")
+  /// Bugs: how to make it happen, what should happen, and what happens instead.
+  steps       String    @default("")
+  expected    String    @default("")
+  actual      String    @default("")
+  /// Why it was closed as wont_do (e.g. "Duplicate of #4").
+  closeReason String    @default("")
+  /// Screenshots: uploaded image URLs (/api/uploads/…), in order.
+  images      Json      @default("[]")
+  reporterId  String?
+  reporter    User?     @relation("TicketReporter", fields: [reporterId], references: [id], onDelete: SetNull)
+  assigneeId  String?
+  assignee    User?     @relation("TicketAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  /// When it reached done or wont_do; done tickets leave the board 30 days later.
+  closedAt    DateTime?
+  comments    TicketComment[]
+  events      TicketEvent[]
+
+  @@index([status, position])
+  @@index([assigneeId])
+}
+
+/// A comment on a ticket. Staff who can only view the Tickets page may comment too.
+model TicketComment {
+  id        String   @id @default(cuid())
+  ticketId  String
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorId  String?
+  author    User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  /// Plain text; line breaks kept.
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([ticketId, createdAt])
+}
+
+/// A line in a ticket's history: raised, moved, assigned, priority changed, edited.
+model TicketEvent {
+  id        String   @id @default(cuid())
+  ticketId  String
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  actorId   String?
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  /// created | moved | assigned | priority | type | renamed | edited
+  kind      String
+  /// What changed, in words, e.g. "To do → In progress".
+  detail    String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([ticketId, createdAt])
 }

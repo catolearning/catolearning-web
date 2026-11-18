@@ -22,18 +22,27 @@ interface PanelShellProps {
   /** A line under the title saying what the page is for. */
   hintFor?: (pathname: string) => string | undefined;
   sidebarFooter?: ReactNode;
+  /** More top bar buttons (the admin panel's Help and Report a bug). */
+  topbarActions?: ReactNode;
+  /** More for the page jumper to find once something is typed (Help articles). */
+  jumpExtras?: NavItem[];
   children: ReactNode;
 }
 
+const HELP_PATH = '/admin/help';
+
 /** What the signed-in admin may do at a panel path: null when it's closed to them. */
 function accessAt(permissions: Permissions | null, path: string) {
+  // Help is open to everyone in the panel (it lists only articles for pages their role opens), and
+  // has nothing to change, so it's never marked view only.
+  if (path === HELP_PATH || path.startsWith(`${HELP_PATH}/`)) return 'manage' as const;
   const page = pageForPath(path);
   if (permissions === null) return 'manage' as const;
   if (page === 'staff') return null;
   return page ? accessTo(permissions, page) : null;
 }
 
-export default function PanelShell({ role, navItems: allNavItems, titleFor, hintFor, sidebarFooter, children }: PanelShellProps) {
+export default function PanelShell({ role, navItems: allNavItems, titleFor, hintFor, sidebarFooter, topbarActions, jumpExtras, children }: PanelShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { permissions, role: myRole } = useAuth();
@@ -96,6 +105,7 @@ export default function PanelShell({ role, navItems: allNavItems, titleFor, hint
             onMenuClick={() => setMobileNavOpen(true)}
             onJumpClick={() => setJumpOpen(true)}
             presence={<PresenceAvatars people={people} titleFor={titleFor} />}
+            actions={topbarActions}
           />
           <main className={styles.main}>
             {access == null ? (
@@ -112,7 +122,7 @@ export default function PanelShell({ role, navItems: allNavItems, titleFor, hint
           </main>
         </div>
       </div>
-      {jumpOpen && <QuickJump navItems={navItems} onClose={() => setJumpOpen(false)} />}
+      {jumpOpen && <QuickJump navItems={navItems} extras={jumpExtras} onClose={() => setJumpOpen(false)} />}
     </RequireRole>
   );
 }

@@ -18,5 +18,6 @@ export const KIND_LABELS: Record<BinKind, string> = {
   liveTest: 'Live mock test',
   liveSeries: 'Live test series',
   college: 'College',
+  ticket: 'Ticket',
   expense: 'Expense',
 };
