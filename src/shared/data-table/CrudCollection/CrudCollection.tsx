@@ -28,6 +28,12 @@ interface CrudCollectionProps<T extends { _id: string }> {
   formValues?: (record: T | null) => Partial<FormValues>;
   /** Override any of the { created, updated, removed } toasts. */
   messages?: Partial<Record<'created' | 'updated' | 'removed', string>>;
+  /** Plural for "Showing 1–50 of 1,240 students" (default: the noun with an s). */
+  pluralNoun?: string;
+  /** The address key for its page, when lists on one page should keep separate pages. */
+  pageKey?: string;
+  /** A list the server pages through (see CollectionTable). */
+  remote?: ComponentProps<typeof CollectionTable<T>>['remote'];
 }
 
 // A full admin CRUD screen for one collection: searchable table plus a
@@ -51,6 +57,9 @@ export default function CrudCollection<T extends { _id: string }>({
   onDeleted,
   formValues,
   messages = {},
+  pluralNoun,
+  pageKey,
+  remote,
 }: CrudCollectionProps<T>) {
   const toast = useToast();
   const [editing, setEditing] = useState<T | null>(null);
@@ -108,6 +117,9 @@ export default function CrudCollection<T extends { _id: string }>({
         onDelete={handleDelete}
         deleteText={deleteText}
         emptyLabel={emptyLabel}
+        noun={pluralNoun ?? `${noun.toLowerCase()}s`}
+        pageKey={pageKey}
+        remote={remote}
       />
 
       {drawerOpen && (

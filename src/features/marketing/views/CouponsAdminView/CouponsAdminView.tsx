@@ -203,6 +203,9 @@ function StudentCoupons({ type }: { type: Exclude<CouponType, 'campaign'> }) {
       {(coupons) => (
         <>
           <CollectionTable
+            // Each tab keeps its own page.
+            pageKey={`${type}Page`}
+            noun={type === 'referral' ? 'referral codes' : 'rewards'}
             columns={columns}
             rows={[...coupons].sort((a, b) => b.uses - a.uses)}
             searchKeys={['code']}
@@ -280,6 +283,7 @@ function CampaignCoupons() {
             </p>
             <CrudCollection
               noun="Coupon"
+              pageKey="codesPage"
               rows={coupons}
               columns={columnsFor(products)}
               fields={fieldsFor(products)}

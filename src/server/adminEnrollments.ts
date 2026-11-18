@@ -9,7 +9,9 @@ import { notifyEnrollment } from './messaging';
 import { ownedSeriesIds } from './mockTestAccess';
 import { savePhones, type PhoneEntry } from './phones';
 import { activeEnrollment } from './validity';
-import { enrollmentInclude, seriesEnrollmentInclude, toEnrollment, toEnrollments, toSeriesEnrollment } from './serializers';
+import { enrollmentInclude, seriesEnrollmentId, seriesEnrollmentInclude, toEnrollment, toEnrollments, toSeriesEnrollment } from './serializers';
+import { since, type PageRequest } from './paging';
+import type { Prisma } from '@/generated/prisma/client';
 
 // Admins enroll students in courses and test series from one list. Each one is recorded as a
 // paid payment of what the student paid (0 for a free place), so the Payments page, revenue and
@@ -38,6 +40,59 @@ export async function listEnrollments() {
     prisma.payment.findMany({ where: { testSeriesId: { not: null }, status: 'paid' }, include: seriesEnrollmentInclude, orderBy: { createdAt: 'asc' } }),
   ]);
   return [...(await toEnrollments(courses)), ...series.map(toSeriesEnrollment)].sort((a, b) => a.enrolledAt.localeCompare(b.enrolledAt));
+}
+
+/**
+ * One page of the Enrollments list, newest first: course enrollments and test series places together,
+ * searched (student name, email or phone; course or series title) and filtered by the server. Only the
+ * matching rows' ids and dates are read to sort and count; the page's rows are then loaded in full.
+ */
+export async function listEnrollmentsPage({ words, get, skip, size }: PageRequest) {
+  const product = get('course');
+  const kind = get('kind');
+  const payment = get('payment');
+  const after = since(get('date'));
+  const student = (w: string) => ({ OR: [{ name: { contains: w } }, { email: { contains: w } }, { phone: { contains: w } }] });
+  const seriesProduct = product.startsWith('series:') ? product.slice(7) : '';
+  const wantCourses = kind !== 'testSeries' && !seriesProduct;
+  const wantSeries = kind !== 'course' && (!product || Boolean(seriesProduct)) && (!payment || payment === 'paid');
+
+  const courseWhere: Prisma.EnrollmentWhereInput = {
+    AND: [
+      ...words.map((w) => ({ OR: [{ student: student(w) }, { course: { courseTitle: { contains: w } } }] })),
+      product && !seriesProduct ? { courseId: product } : {},
+      after ? { enrolledAt: { gte: after } } : {},
+    ],
+  };
+  const seriesWhere: Prisma.PaymentWhereInput = {
+    testSeriesId: seriesProduct || { not: null },
+    status: 'paid',
+    AND: [...words.map((w) => ({ OR: [{ student: student(w) }, { testSeries: { title: { contains: w } } }] })), after ? { createdAt: { gte: after } } : {}],
+  };
+
+  // A course enrollment's payment status comes from matching it to its payment (toEnrollments), so with
+  // that filter on, the matching enrollments are worked out first.
+  const courseKeys: { id: string; at: Date }[] = !wantCourses
+    ? []
+    : payment
+      ? (await toEnrollments(await prisma.enrollment.findMany({ where: courseWhere, include: enrollmentInclude })))
+          .filter((e) => (payment === 'none' ? !e.paymentStatus : e.paymentStatus === payment))
+          .map((e) => ({ id: e._id, at: new Date(e.enrolledAt) }))
+      : (await prisma.enrollment.findMany({ where: courseWhere, select: { id: true, enrolledAt: true } })).map((e) => ({ id: e.id, at: e.enrolledAt }));
+  const seriesKeys = wantSeries ? (await prisma.payment.findMany({ where: seriesWhere, select: { id: true, createdAt: true } })).map((p) => ({ id: seriesEnrollmentId(p.id), at: p.createdAt })) : [];
+
+  const keys = [...courseKeys, ...seriesKeys].sort((a, b) => b.at.getTime() - a.at.getTime());
+  const pageKeys = keys.slice(skip, skip + size);
+  const courseIds = pageKeys.flatMap((k) => (seriesPaymentId(k.id) ? [] : [k.id]));
+  const paymentIds = pageKeys.flatMap((k) => seriesPaymentId(k.id) ?? []);
+  const [courses, series, allCourses, allSeries] = await Promise.all([
+    courseIds.length ? prisma.enrollment.findMany({ where: { id: { in: courseIds } }, include: enrollmentInclude }).then(toEnrollments) : [],
+    paymentIds.length ? prisma.payment.findMany({ where: { id: { in: paymentIds } }, include: seriesEnrollmentInclude }) : [],
+    prisma.enrollment.count(),
+    prisma.payment.count({ where: { testSeriesId: { not: null }, status: 'paid' } }),
+  ]);
+  const byId = new Map([...courses.map((e) => [e._id, e] as const), ...series.map((p) => [seriesEnrollmentId(p.id), toSeriesEnrollment(p)] as const)]);
+  return { rows: pageKeys.flatMap((k) => byId.get(k.id) ?? []), total: keys.length, all: allCourses + allSeries };
 }
 
 export async function createEnrollment(input: Input) {

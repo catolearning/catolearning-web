@@ -1,10 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { formatTimeTaken } from '@/features/tests/lib/examState';
 import { useMockTest, useTestAttempts } from '@/features/tests/queries/mockTests';
 import type { AdminAttempt } from '@/features/tests/types';
+import Pagination, { usePaging } from '@/shared/data-table/Pagination';
 import PersonCell from '@/shared/data-table/PersonCell';
 import Badge from '@/shared/ui/Badge';
 import QueryState from '@/shared/ui/QueryState';
@@ -50,6 +51,13 @@ function AttemptsTable({ attempts }: { attempts: AdminAttempt[] }) {
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<StatusFilter>('all');
   const [firstOnly, setFirstOnly] = useState(false);
+  const paging = usePaging();
+  const topRef = useRef<HTMLDivElement>(null);
+  // A new search or filter starts at page 1.
+  const narrow = <T,>(set: (value: T) => void) => (value: T) => {
+    set(value);
+    paging.setPage(1);
+  };
   const q = query.trim().toLowerCase();
   const shown = attempts.filter(
     (a) =>
@@ -57,23 +65,27 @@ function AttemptsTable({ attempts }: { attempts: AdminAttempt[] }) {
       (!firstOnly || a.attemptNumber === 1) &&
       (!q || a.student.name.toLowerCase().includes(q) || a.student.email.toLowerCase().includes(q)),
   );
+  // Ranks come with each attempt from the server, so they stay right on every page.
+  const pageCount = Math.max(1, Math.ceil(shown.length / paging.pageSize));
+  const page = Math.min(paging.page, pageCount);
+  const pageRows = shown.slice((page - 1) * paging.pageSize, page * paging.pageSize);
 
   return (
     <>
       <div className={styles.filters}>
-        <SearchInput value={query} onChange={setQuery} placeholder="Search by name or email…" className={styles.search} />
-        <select value={status} onChange={(e) => setStatus(e.target.value as StatusFilter)} className={styles.select} aria-label="Status">
+        <SearchInput value={query} onChange={narrow(setQuery)} placeholder="Search by name or email…" className={styles.search} />
+        <select value={status} onChange={(e) => narrow(setStatus)(e.target.value as StatusFilter)} className={styles.select} aria-label="Status">
           <option value="all">All statuses</option>
           <option value="in_progress">In progress</option>
           <option value="submitted">Submitted</option>
           <option value="time_up">Time up</option>
         </select>
         <label className={styles.check}>
-          <input type="checkbox" checked={firstOnly} onChange={(e) => setFirstOnly(e.target.checked)} /> First attempts only (ranked)
+          <input type="checkbox" checked={firstOnly} onChange={(e) => narrow(setFirstOnly)(e.target.checked)} /> First attempts only (ranked)
         </label>
       </div>
 
-      <div className={styles.scroll}>
+      <div ref={topRef} className={styles.scroll}>
         <table className={styles.table}>
           <thead>
             <tr>
@@ -88,7 +100,7 @@ function AttemptsTable({ attempts }: { attempts: AdminAttempt[] }) {
             </tr>
           </thead>
           <tbody>
-            {shown.map((a) => (
+            {pageRows.map((a) => (
               <tr key={a._id}>
                 <td>
                   <PersonCell imageUrl={a.student.imageUrl} name={a.student.name || a.student.email} />
@@ -128,6 +140,7 @@ function AttemptsTable({ attempts }: { attempts: AdminAttempt[] }) {
           </tbody>
         </table>
       </div>
+      <Pagination total={shown.length} page={page} pageSize={paging.pageSize} onPage={paging.setPage} onPageSize={paging.setPageSize} noun="attempts" topRef={topRef} />
     </>
   );
 }

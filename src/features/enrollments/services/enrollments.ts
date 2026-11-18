@@ -1,9 +1,13 @@
 import type { Enrollment, EnrollmentInput, PaymentMethod } from '@/features/enrollments/types';
 import { http } from '@/api/http';
+import { pageQuery, type RemotePage, type RemoteParams } from '@/shared/data-table/Pagination';
 import type { ProductRef } from '@/features/marketing';
 import { payWithRazorpay, type RazorpayOrder } from '@/features/enrollments/lib/razorpayCheckout';
 
 export const listEnrollments = () => http.get<Enrollment[]>('/enrollments');
+
+/** One page of the admin list (course enrollments and test series places), searched and filtered by the server. */
+export const listEnrollmentsPage = (params: RemoteParams) => http.get<RemotePage<Enrollment>>(`/enrollments${pageQuery(params)}`);
 
 export const createEnrollment = (input: EnrollmentInput) => http.post<Enrollment>('/enrollments', input);
 

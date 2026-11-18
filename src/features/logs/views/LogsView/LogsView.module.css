@@ -133,10 +133,6 @@
   white-space: nowrap;
 }
 
-.more {
-  display: flex;
-  justify-content: center;
-}
 
 .empty,
 .note {
@@ -158,4 +154,10 @@
   .toolbar .select {
     flex: 0 0 auto;
   }
+}
+
+/* The page showing dims while the next one loads. */
+.fetching {
+  opacity: 0.6;
+  transition: opacity var(--duration) var(--ease);
 }

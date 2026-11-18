@@ -1,9 +1,10 @@
 'use client';
 
 import { usePageAccess } from '@/shared/lib/pageAccess';
-import { useState, type MouseEvent, type ReactNode } from 'react';
+import { useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import Button from '@/shared/ui/Button';
 import FilterBar, { useListSearch, type ListFilter } from '@/shared/data-table/FilterBar';
+import Pagination, { usePaging, type RemoteList } from '@/shared/data-table/Pagination';
 import ConfirmDialog from '@/shared/ui/ConfirmDialog';
 import { IconPlus, IconEdit, IconTrash } from '@/shared/ui/icons';
 import cx from '@/shared/lib/cx';
@@ -77,6 +78,16 @@ interface CollectionTableProps<T extends Row> {
   /** Wording for the delete button and its confirmation, when it isn't a plain delete; a function words it per row. */
   deleteText?: DeleteText | ((row: T) => DeleteText);
   emptyLabel?: string;
+  /** Names the rows in "Showing 1–50 of 1,240 students". */
+  noun?: string;
+  /** The address key for its page (`?page=`), when two lists share a page. */
+  pageKey?: string;
+  /**
+   * A list the server pages through: `rows` is the page showing, and the search, filters and page
+   * live in `list` (useRemoteList), which the view sends to its API. Without it, every row is here
+   * and is searched, filtered and paged in the browser.
+   */
+  remote?: { list: RemoteList; total: number; all: number; isFetching?: boolean };
 }
 
 export default function CollectionTable<T extends Row>({
@@ -94,6 +105,9 @@ export default function CollectionTable<T extends Row>({
   canDelete,
   deleteText,
   emptyLabel = 'No records yet.',
+  noun,
+  pageKey = 'page',
+  remote,
 }: CollectionTableProps<T>) {
   // A view-only role sees the list without Add, Edit or Delete.
   const canChange = usePageAccess() === 'manage';
@@ -102,9 +116,40 @@ export default function CollectionTable<T extends Row>({
   const onEdit = canChange ? onEditProp : undefined;
   const onDelete = canChange ? onDeleteProp : undefined;
   const [pendingDelete, setPendingDelete] = useState<T | null>(null);
-  const list = useListSearch(rows, { searchKeys, searchText, filters });
-  const { filtered } = list;
-  const empty = list.isFiltering && rows.length ? 'Nothing matches. Try other words or clear the filters.' : emptyLabel;
+  const local = useListSearch(rows, { searchKeys, searchText, filters: remote ? [] : filters });
+  const localPaging = usePaging(pageKey);
+  const topRef = useRef<HTMLDivElement>(null);
+  // The search box and dropdowns: run here over every row, or (remote) by the server.
+  const list = remote
+    ? {
+        ...local,
+        query: remote.list.query,
+        setQuery: remote.list.setQuery,
+        values: remote.list.values,
+        setValue: remote.list.setValue,
+        clear: remote.list.clear,
+        isFiltering: remote.list.isFiltering,
+        hasSearch: true,
+        filters: remote.list.filters.map((f) => ({ ...f, test: () => true })) as ListFilter<T>[],
+        filtered: rows,
+        total: remote.all,
+        shown: remote.total,
+      }
+    : {
+        // A new search or filter starts at page 1 (the remote list does this itself).
+        ...local,
+        setQuery: (q: string) => (local.setQuery(q), localPaging.setPage(1)),
+        setValue: (id: string, v: string) => (local.setValue(id, v), localPaging.setPage(1)),
+        clear: () => (local.clear(), localPaging.setPage(1)),
+      };
+  const paging = remote ? remote.list : localPaging;
+  const matching = remote ? remote.total : local.filtered.length;
+  const anyRows = remote ? remote.all > 0 : rows.length > 0;
+  // After deleting the last rows of the last page, its previous page shows.
+  const pageCount = Math.max(1, Math.ceil(matching / paging.pageSize));
+  const page = Math.min(paging.page, pageCount);
+  const filtered = remote ? rows : local.filtered.slice((page - 1) * paging.pageSize, page * paging.pageSize);
+  const empty = list.isFiltering && anyRows ? 'Nothing matches. Try other words or clear the filters.' : emptyLabel;
 
   const hasActions = Boolean(onEdit || onDelete);
   const requestDelete = onDelete ? setPendingDelete : undefined;
@@ -127,12 +172,12 @@ export default function CollectionTable<T extends Row>({
   const emptyContent = (
     <>
       <span>{empty}</span>
-      {!rows.length && newButton && <span className={styles.emptyAction}>{newButton}</span>}
+      {!anyRows && newButton && <span className={styles.emptyAction}>{newButton}</span>}
     </>
   );
 
   return (
-    <div className={styles.root}>
+    <div ref={topRef} className={cx(styles.root, remote?.isFetching && styles.fetching)}>
       <FilterBar
         state={list}
         placeholder={searchPlaceholder}
@@ -211,6 +256,8 @@ export default function CollectionTable<T extends Row>({
           </div>
         ))}
       </div>
+
+      <Pagination total={matching} page={page} pageSize={paging.pageSize} onPage={paging.setPage} onPageSize={paging.setPageSize} noun={noun} topRef={topRef} />
 
       {pendingDelete && onDelete && (
         <ConfirmDialog

@@ -12,6 +12,8 @@ export interface Enrollment {
   /** When access ends (the course's validity at purchase, or set by an admin); null means never. */
   expiresAt: ISODate | null;
   student: PersonSummary | null;
+  /** The student's numbers, to show and edit in the enrollment's form. */
+  studentPhones: { phone: string | null; otherPhones: { number: string; label: string }[] };
   course: CourseSummary | null;
   /** Status of the payment for this student + course, if any. */
   paymentStatus: PaymentStatus | null;
@@ -80,4 +82,12 @@ export type PaymentInput = Pick<Payment, 'studentId' | 'amount' | 'status' | 'me
 export interface CourseProgress {
   courseId: Id;
   lessonCompleted: Id[];
+}
+
+/** One page of the admin Payments list, with the coupon codes used (for its filter). */
+export interface PaymentPage {
+  rows: Payment[];
+  total: number;
+  all: number;
+  couponCodes: string[];
 }

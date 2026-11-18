@@ -1,14 +1,14 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import * as activityService from '@/features/activity/services/activity';
 import type { ActivityFilters } from '@/features/activity/types';
 import { keys } from '@/shared/query/keys';
 
-export const useActivity = (filters: ActivityFilters) =>
-  useInfiniteQuery({
-    queryKey: keys.activity.list(filters),
-    queryFn: ({ pageParam }) => activityService.listActivity(filters, pageParam),
-    initialPageParam: null as string | null,
-    getNextPageParam: (lastPage) => lastPage.nextCursor,
+// One numbered page; it stays on screen while the next one loads.
+export const useActivity = (filters: ActivityFilters, pageNo: number, size: number) =>
+  useQuery({
+    queryKey: keys.activity.list({ ...filters, pageNo, size }),
+    queryFn: () => activityService.listActivity(filters, pageNo, size),
+    placeholderData: keepPreviousData,
   });
 
 /** How often an open panel tab reports in; the server forgets a tab after 45s without one. */

@@ -13,7 +13,7 @@ type CourseRecord = Omit<Course, 'educator' | 'enrollmentCount' | 'isComingSoon'
 type EducatorRecord = Omit<Educator, 'courseCount' | 'account' | 'abilities'>;
 // Seeded students aren't in a college.
 type StudentRecord = Omit<Student, 'enrollmentCount' | 'college' | 'collegeJoinedAt' | 'phone' | 'otherPhones'>;
-type EnrollmentRecord = Omit<Enrollment, 'student' | 'course' | 'paymentStatus' | 'kind' | 'testSeriesId' | 'testSeries' | 'payment' | 'expiresAt'>;
+type EnrollmentRecord = Omit<Enrollment, 'student' | 'course' | 'paymentStatus' | 'kind' | 'testSeriesId' | 'testSeries' | 'payment' | 'expiresAt' | 'studentPhones'>;
 // Demo payments were recorded by hand, so they have no Razorpay payer details.
 type PaymentRecord = Omit<Payment, 'student' | 'course' | 'razorpayPaymentId' | 'payerContact' | 'payerEmail' | 'paymentDetail' | 'listPrice' | 'couponCode' | 'bundleId' | 'bundle' | 'testSeriesId' | 'testSeries' | 'liveSeriesId' | 'liveSeries'>;
 interface ProgressRecord {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLogs, useLogStats } from '@/features/logs/queries/logs';
 import type { LogEntry, LogFilters, LogLevel, LogRange } from '@/features/logs/types';
 import cx from '@/shared/lib/cx';
@@ -15,6 +15,7 @@ import LogsChart from '@/features/logs/components/LogsChart';
 import LogDetail from '@/features/logs/components/LogDetail';
 import { LEVEL_LABEL, LEVEL_TONE } from '@/features/logs/lib/levels';
 import styles from './LogsView.module.css';
+import Pagination, { usePaging } from '@/shared/data-table/Pagination';
 
 const AUTO_REFRESH_MS = 10_000;
 const AUTO_REFRESH_KEY = 'logs:auto-refresh';
@@ -51,14 +52,26 @@ export default function LogsView() {
     }
   };
 
+  const paging = usePaging();
+  const topRef = useRef<HTMLDivElement>(null);
+  const { setPage } = paging;
   // Waits for a pause in typing before querying.
   useEffect(() => {
-    const timer = setTimeout(() => setFilters((f) => (f.search === searchText.trim() ? f : { ...f, search: searchText.trim() })), 300);
+    const timer = setTimeout(() => {
+      if (filters.search === searchText.trim()) return;
+      setFilters((f) => ({ ...f, search: searchText.trim() }));
+      setPage(1);
+    }, 300);
     return () => clearTimeout(timer);
-  }, [searchText]);
+  }, [searchText, filters.search, setPage]);
 
   const refreshMs = autoRefresh ? AUTO_REFRESH_MS : false;
-  const logsQuery = useLogs(filters, refreshMs);
+  const logsQuery = useLogs(filters, paging.page, paging.pageSize, refreshMs);
+  // A new filter starts at page 1.
+  const filter = (change: (f: LogFilters) => LogFilters) => {
+    setFilters(change);
+    paging.setPage(1);
+  };
   const statsQuery = useLogStats(filters, refreshMs);
   const refresh = () => Promise.all([logsQuery.refetch(), statsQuery.refetch()]);
 
@@ -66,13 +79,13 @@ export default function LogsView() {
     <div className={styles.page}>
       <div className={styles.toolbar}>
         <SearchInput value={searchText} onChange={setSearchText} placeholder="Search URL, IP, status, error or user id…" clearable className={styles.search} />
-        <Select value={filters.level} onChange={(e) => setFilters((f) => ({ ...f, level: e.target.value as LogLevel | '' }))} aria-label="Level" className={styles.select}>
+        <Select value={filters.level} onChange={(e) => filter((f) => ({ ...f, level: e.target.value as LogLevel | '' }))} aria-label="Level" className={styles.select}>
           <option value="">All levels</option>
           <option value="info">Info</option>
           <option value="warn">Warning (4xx)</option>
           <option value="error">Error (5xx)</option>
         </Select>
-        <Select value={filters.range} onChange={(e) => setFilters((f) => ({ ...f, range: e.target.value as LogRange }))} aria-label="Time range" className={styles.select}>
+        <Select value={filters.range} onChange={(e) => filter((f) => ({ ...f, range: e.target.value as LogRange }))} aria-label="Time range" className={styles.select}>
           <option value="24h">Last 24 hours</option>
           <option value="7d">Last 7 days</option>
         </Select>
@@ -89,11 +102,11 @@ export default function LogsView() {
 
       <QueryState queries={[logsQuery]}>
         {(data) => {
-          const entries = data.pages.flatMap((page) => page.items);
+          const entries = data.items;
           if (!entries.length) return <p className={styles.empty}>No requests match these filters.</p>;
           return (
             <>
-              <div className={styles.tableWrap}>
+              <div ref={topRef} className={cx(styles.tableWrap, logsQuery.isPlaceholderData && styles.fetching)}>
                 <table className={styles.table}>
                   <thead>
                     <tr>
@@ -131,13 +144,7 @@ export default function LogsView() {
                   </tbody>
                 </table>
               </div>
-              {logsQuery.hasNextPage && (
-                <div className={styles.more}>
-                  <Button variant="secondary" onClick={() => logsQuery.fetchNextPage()} disabled={logsQuery.isFetchingNextPage}>
-                    {logsQuery.isFetchingNextPage ? 'Loading…' : 'Load more'}
-                  </Button>
-                </div>
-              )}
+              <Pagination total={data.total} page={paging.page} pageSize={paging.pageSize} onPage={paging.setPage} onPageSize={paging.setPageSize} noun="requests" topRef={topRef} />
             </>
           );
         }}

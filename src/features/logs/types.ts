@@ -29,8 +29,8 @@ export interface LogFilters {
 
 export interface LogPage {
   items: LogEntry[];
-  /** Pass back as `before` to load the next (older) page; null on the last page. */
-  nextCursor: string | null;
+  /** How many requests match the filters, over all pages. */
+  total: number;
 }
 
 export interface LogStats {

@@ -2,14 +2,15 @@
 
 import { hasEnded, useCourses, type Course } from '@/features/courses';
 import { fromDay, toDay } from '@/features/marketing';
-import { useCreateEnrollment, useDeleteEnrollment, useEnrollments, useUpdateEnrollment } from '@/features/enrollments/queries/enrollments';
-import { allPhonesText, phonesToText, readablePhone, useStudents, type Student } from '@/features/people';
+import { useCreateEnrollment, useDeleteEnrollment, useEnrollmentsPage, useUpdateEnrollment } from '@/features/enrollments/queries/enrollments';
+import { phonesToText, readablePhone, studentLookup } from '@/features/people';
 import { formatCurrency, formatDate } from '@/shared/lib/format';
 import QueryState from '@/shared/ui/QueryState';
 import PersonCell from '@/shared/data-table/PersonCell';
 import type { Column } from '@/shared/data-table/CollectionTable';
 import CrudCollection from '@/shared/data-table/CrudCollection';
-import { dateFilter, optionsFrom, type ListFilter } from '@/shared/data-table/FilterBar';
+import { DATE_OPTIONS } from '@/shared/data-table/FilterBar';
+import { useRemoteList, type RemoteFilter } from '@/shared/data-table/Pagination';
 import type { FieldSchema, FormValues } from '@/shared/data-table/RecordDrawer';
 import { assets } from '@/assets/assets';
 import type { Enrollment, EnrollmentInput, PaymentMethod } from '@/features/enrollments/types';
@@ -51,8 +52,9 @@ const COLUMNS: Column<Enrollment>[] = [
   },
 ];
 
-const fieldsFor = (students: Student[], courses: Course[], series: TestSeries[]): FieldSchema[] => [
-  { key: 'studentId', label: 'Student', type: 'select', required: true, options: students.map((s) => ({ value: s._id, label: s.name })) },
+const fieldsFor = (courses: Course[], series: TestSeries[]): FieldSchema[] => [
+  // Searched on the server as they type, so the form never loads every student.
+  { key: 'studentId', label: 'Student', type: 'lookup', required: true, lookup: studentLookup },
   {
     key: 'product',
     label: 'Course or test series',
@@ -76,22 +78,20 @@ const fieldsFor = (students: Student[], courses: Course[], series: TestSeries[])
   },
 ];
 
-// Editing shows the student's numbers as they are; a new enrollment starts them blank (what's typed is added).
-const formValuesFor =
-  (students: Student[]) =>
-  (row: Enrollment | null): Partial<FormValues> => {
-    if (!row) return { amount: 0, method: 'upi', expiresAt: '', phone: '', otherPhones: '' };
-    const student = students.find((s) => s._id === row.studentId);
-    return {
-      studentId: row.studentId,
-      product: productOf(row).value,
-      amount: row.payment?.amount ?? 0,
-      method: row.payment?.method ?? 'upi',
-      expiresAt: toDay(row.expiresAt),
-      phone: readablePhone(student?.phone),
-      otherPhones: phonesToText(student?.otherPhones ?? []),
-    };
-  };
+// Editing shows the student's numbers as they are (they come with the row); a new enrollment starts them
+// blank (what's typed is added).
+const formValues = (row: Enrollment | null): Partial<FormValues> =>
+  row
+    ? {
+        studentId: row.studentId,
+        product: productOf(row).value,
+        amount: row.payment?.amount ?? 0,
+        method: row.payment?.method ?? 'upi',
+        expiresAt: toDay(row.expiresAt),
+        phone: readablePhone(row.studentPhones.phone),
+        otherPhones: phonesToText(row.studentPhones.otherPhones),
+      }
+    : { amount: 0, method: 'upi', expiresAt: '', phone: '', otherPhones: '' };
 
 // The end date is sent only when the admin set or changed it, so saving other edits never moves it.
 function toInput(values: FormValues, row?: Enrollment): EnrollmentInput {
@@ -111,12 +111,12 @@ function toInput(values: FormValues, row?: Enrollment): EnrollmentInput {
   };
 }
 
-const filtersFor = (enrollments: Enrollment[]): ListFilter<Enrollment>[] => [
+// Applied by the server (src/server/adminEnrollments.ts listEnrollmentsPage), which pages through them all.
+const filtersFor = (courses: Course[], series: TestSeries[]): RemoteFilter[] => [
   {
     id: 'course',
     label: 'All courses and series',
-    options: optionsFrom(enrollments, productOf),
-    test: (row, v) => productOf(row).value === v,
+    options: [...courses.map((c) => ({ value: c._id, label: c.courseTitle })), ...series.map((s) => ({ value: `${SERIES}${s._id}`, label: `${s.title} (test series)` }))],
   },
   {
     id: 'kind',
@@ -125,7 +125,6 @@ const filtersFor = (enrollments: Enrollment[]): ListFilter<Enrollment>[] => [
       { value: 'course', label: 'Courses' },
       { value: 'testSeries', label: 'Test series' },
     ],
-    test: (row, v) => row.kind === v,
   },
   {
     id: 'payment',
@@ -137,38 +136,33 @@ const filtersFor = (enrollments: Enrollment[]): ListFilter<Enrollment>[] => [
       { value: 'failed', label: 'Failed' },
       { value: 'none', label: 'No payment (added by hand)' },
     ],
-    test: (row, v) => (v === 'none' ? !row.paymentStatus : row.paymentStatus === v),
   },
-  dateFilter((row) => row.enrolledAt, 'Enrolled any time'),
+  { id: 'date', label: 'Enrolled any time', options: DATE_OPTIONS },
 ];
 
 export default function EnrollmentsView() {
-  const enrollmentsQuery = useEnrollments();
-  const studentsQuery = useStudents();
   const coursesQuery = useCourses();
   const seriesQuery = useTestSeriesList();
+  const list = useRemoteList(filtersFor(coursesQuery.data ?? [], seriesQuery.data ?? []));
+  const pageQuery = useEnrollmentsPage(list.params);
   const createEnrollment = useCreateEnrollment();
   const updateEnrollment = useUpdateEnrollment();
   const deleteEnrollment = useDeleteEnrollment();
 
   return (
-    <QueryState queries={[enrollmentsQuery, studentsQuery, coursesQuery, seriesQuery]}>
-      {(enrollments, students, courses, series) => (
+    <QueryState queries={[pageQuery, coursesQuery, seriesQuery]}>
+      {(page, courses, series) => (
         <CrudCollection
           noun="Enrollment"
-          rows={enrollments}
+          rows={page.rows}
+          remote={{ list, total: page.total, all: page.all, isFetching: pageQuery.isPlaceholderData }}
           columns={COLUMNS}
-          fields={fieldsFor(students, courses, series)}
-          formValues={formValuesFor(students)}
-          searchText={(row) => {
-            const student = students.find((s) => s._id === row.studentId);
-            return `${row.student?.name ?? ''} ${productOf(row).label} ${student ? allPhonesText(student) : ''}`;
-          }}
-          filters={filtersFor(enrollments)}
-          searchPlaceholder="Search student, course or series…"
+          fields={fieldsFor(courses, series)}
+          formValues={formValues}
+          searchPlaceholder="Search student, phone, course or series…"
           emptyLabel="No enrollments yet."
           onCreate={(values) => createEnrollment.mutateAsync(toInput(values))}
-          onUpdate={(id, values) => updateEnrollment.mutateAsync({ id, input: toInput(values, enrollments.find((e) => e._id === id)) })}
+          onUpdate={(id, values) => updateEnrollment.mutateAsync({ id, input: toInput(values, page.rows.find((e) => e._id === id)) })}
           onDelete={(id) => deleteEnrollment.mutateAsync(id)}
           deleteText={{
             label: 'Remove',

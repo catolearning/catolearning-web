@@ -29,6 +29,7 @@ export const keys = {
   students: {
     all: ['students'] as const,
     list: ['students', 'list'] as const,
+    page: (params: object) => ['students', 'page', params] as const,
   },
   colleges: {
     all: ['colleges'] as const,
@@ -50,11 +51,14 @@ export const keys = {
   enrollments: {
     all: ['enrollments'] as const,
     list: ['enrollments', 'list'] as const,
+    page: (params: object) => ['enrollments', 'page', params] as const,
     mine: (userId: string | undefined) => ['enrollments', 'mine', userId] as const,
   },
   payments: {
     all: ['payments'] as const,
     list: ['payments', 'list'] as const,
+    /** One page of the admin list, by its search, filters and page. */
+    page: (params: object) => ['payments', 'page', params] as const,
   },
   dashboard: {
     all: ['dashboard'] as const,
@@ -189,6 +193,8 @@ export const keys = {
   messages: {
     all: ['messages'] as const,
     overview: ['messages', 'overview'] as const,
+    /** One page of the messages sent. */
+    sent: (params: object) => ['messages', 'sent', params] as const,
     /** One sent email's content. */
     email: (id: string) => ['messages', 'email', id] as const,
     templates: ['messages', 'templates'] as const,

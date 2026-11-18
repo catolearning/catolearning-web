@@ -66,6 +66,9 @@ export default function EnrollmentEmails() {
           return (
             <>
               <CollectionTable
+                // Its own page in the address, apart from People with access above.
+                pageKey="alertsPage"
+                noun="admins"
                 columns={columns}
                 rows={alerts}
                 searchKeys={['name', 'email']}

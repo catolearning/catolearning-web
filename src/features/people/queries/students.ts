@@ -1,4 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import type { RemoteParams } from '@/shared/data-table/Pagination';
 import * as studentsService from '@/features/people/services/students';
 import type { StudentInput } from '@/features/people/types';
 import { keys } from '@/shared/query/keys';
@@ -9,6 +10,10 @@ import { useApiMutation } from '@/shared/query/useApiMutation';
 const AFFECTED = [keys.students.all, keys.enrollments.all, keys.payments.all, keys.dashboard.all, keys.colleges.all];
 
 export const useStudents = () => useQuery({ queryKey: keys.students.list, queryFn: studentsService.listStudents });
+
+// The page stays on screen while the next one loads.
+export const useStudentsPage = (params: RemoteParams) =>
+  useQuery({ queryKey: keys.students.page(params), queryFn: () => studentsService.listStudentsPage(params), placeholderData: keepPreviousData });
 
 export const useCreateStudent = () => useApiMutation((input: StudentInput) => studentsService.createStudent(input), AFFECTED);
 

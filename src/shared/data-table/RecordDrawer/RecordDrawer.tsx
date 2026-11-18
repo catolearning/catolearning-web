@@ -11,6 +11,7 @@ import Select from '@/shared/ui/Select';
 import Textarea from '@/shared/ui/Textarea';
 import Toggle from '@/shared/ui/Toggle';
 import styles from './RecordDrawer.module.css';
+import LookupInput, { type LookupOption } from '@/shared/ui/LookupInput';
 
 export type FieldValue = string | number | boolean;
 export type FormValues = Record<string, FieldValue>;
@@ -20,7 +21,8 @@ export interface FieldSchema {
   label: string;
   /** 'checklist': several options, kept as ids joined by commas in the order they were ticked. */
   /** 'datetime-local': a date and time in the admin's own time zone ("2026-11-20T10:00"). */
-  type?: 'text' | 'email' | 'number' | 'date' | 'datetime-local' | 'textarea' | 'select' | 'toggle' | 'image' | 'checklist';
+  /** 'lookup': type to search, for picking one of thousands (a student) without loading them all. */
+  type?: 'text' | 'email' | 'number' | 'date' | 'datetime-local' | 'textarea' | 'select' | 'toggle' | 'image' | 'checklist' | 'lookup';
   required?: boolean;
   /** For type 'select' and 'checklist'. */
   options?: { value: string; label: string }[];
@@ -28,6 +30,8 @@ export interface FieldSchema {
   upload?: (file: File) => Promise<string>;
   /** For 'image': the shape it's adjusted to (default a square photo, shown round). */
   crop?: { aspect: number; width: number };
+  /** For 'lookup': the search, and the label of a value already picked. */
+  lookup?: { search: (query: string) => Promise<LookupOption[]>; labelOf: (value: string) => Promise<string>; placeholder?: string; requiredMessage?: string };
 }
 
 interface FieldControlProps {
@@ -68,6 +72,19 @@ function FieldControl({ field, value, onChange, autoFocus }: FieldControlProps) 
         </div>
       );
     }
+    case 'lookup':
+      return (
+        <LookupInput
+          value={String(value ?? '')}
+          onChange={onChange}
+          search={field.lookup!.search}
+          labelOf={field.lookup!.labelOf}
+          placeholder={field.lookup!.placeholder}
+          requiredMessage={field.lookup!.requiredMessage}
+          required={field.required}
+          autoFocus={autoFocus}
+        />
+      );
     case 'textarea':
       return <Textarea value={String(value)} required={field.required} onChange={(e) => onChange(e.target.value)} rows={4} autoFocus={autoFocus} />;
     case 'toggle':

@@ -153,8 +153,6 @@ export interface MessagesOverview {
   /** Students who asked for updates, and how many of them gave a phone number. */
   optedIn: number;
   optedInWithPhone: number;
-  /** The latest 200. */
-  messages: OutboundMessage[];
 }
 
 export interface AnnouncementInput {

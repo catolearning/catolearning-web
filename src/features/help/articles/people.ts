@@ -42,7 +42,7 @@ export const PEOPLE_ARTICLES: HelpArticle[] = [
       {
         title: 'Give a student a course by hand',
         steps: [
-          'Press **New Enrollment**, pick the **Student** and the **Course or test series**.',
+          'Press **New Enrollment**. In **Student**, type part of their name, email or phone number and pick them from the list, then choose the **Course or test series**.',
           'Enter the **Amount paid in ₹** (0 for a free place); it’s recorded as a paid payment, so the records match.',
           'Leave **Access until** blank to use the course’s own validity, or set a date.',
           'Optionally add the student’s phone numbers (main, and others like a parent’s). On a new enrollment they’re added to the numbers the student already has.',

@@ -195,3 +195,9 @@
   text-align: right;
   color: var(--color-gray-700);
 }
+
+/* A server-paged list fetching its next page: the old one dims rather than vanishing. */
+.fetching {
+  opacity: 0.6;
+  transition: opacity var(--duration) var(--ease);
+}

@@ -1,4 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import type { RemoteParams } from '@/shared/data-table/Pagination';
 import * as enrollmentsService from '@/features/enrollments/services/enrollments';
 import type { EnrollmentInput, PaymentMethod } from '@/features/enrollments/types';
 import { useAuth } from '@/features/auth';
@@ -13,6 +14,10 @@ import { useApiMutation } from '@/shared/query/useApiMutation';
 export const ENROLLMENT_AFFECTED = [keys.enrollments.all, keys.payments.all, keys.students.all, keys.courses.all, keys.dashboard.all, keys.bundles.all, keys.mockTests.all, keys.testSeries.all];
 
 export const useEnrollments = () => useQuery({ queryKey: keys.enrollments.list, queryFn: enrollmentsService.listEnrollments });
+
+// The page stays on screen while the next one loads.
+export const useEnrollmentsPage = (params: RemoteParams) =>
+  useQuery({ queryKey: keys.enrollments.page(params), queryFn: () => enrollmentsService.listEnrollmentsPage(params), placeholderData: keepPreviousData });
 
 export const useCreateEnrollment = () => useApiMutation((input: EnrollmentInput) => enrollmentsService.createEnrollment(input), ENROLLMENT_AFFECTED);
 

@@ -3,21 +3,22 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { useColleges } from '@/features/people/queries/colleges';
-import { useCreateStudent, useDeleteStudent, useStudents, useUpdateStudent } from '@/features/people/queries/students';
+import { useCreateStudent, useDeleteStudent, useStudentsPage, useUpdateStudent } from '@/features/people/queries/students';
 import { formatDate } from '@/shared/lib/format';
 import QueryState from '@/shared/ui/QueryState';
 import PersonCell from '@/shared/data-table/PersonCell';
 import type { Column } from '@/shared/data-table/CollectionTable';
 import CrudCollection from '@/shared/data-table/CrudCollection';
-import { dateFilter, optionsFrom, type ListFilter } from '@/shared/data-table/FilterBar';
+import { DATE_OPTIONS } from '@/shared/data-table/FilterBar';
+import { useRemoteList, type RemoteFilter } from '@/shared/data-table/Pagination';
 import type { FieldSchema, FormValues } from '@/shared/data-table/RecordDrawer';
 import { assets } from '@/assets/assets';
 import { useImageUpload } from '@/features/media';
 import type { College, Student, StudentInput } from '@/features/people/types';
 import styles from './StudentsView.module.css';
-import { PHONE_FIELDS, allPhonesText, phonesToText, readablePhone } from '@/features/people/lib/phones';
+import { PHONE_FIELDS, phonesToText, readablePhone } from '@/features/people/lib/phones';
 
-const NO_COLLEGE = '__none';
+const NO_COLLEGE = 'none';
 
 const fieldsFor = (upload: (file: File) => Promise<string>, colleges: College[]): FieldSchema[] => [
   { key: 'name', label: 'Name', type: 'text', required: true },
@@ -40,12 +41,12 @@ const COLUMNS: Column<Student>[] = [
   { key: 'enrollments', label: 'Enrollments', render: (row) => row.enrollmentCount },
 ];
 
-const filtersFor = (students: Student[]): ListFilter<Student>[] => [
+// Applied by the server (src/app/api/students/route.ts), which pages through every student.
+const filtersFor = (colleges: College[]): RemoteFilter[] => [
   {
     id: 'college',
     label: 'Any college',
-    options: [{ value: NO_COLLEGE, label: 'No college' }, ...optionsFrom(students, (row) => (row.college ? { value: row.college._id, label: row.college.name } : null))],
-    test: (row, v) => (v === NO_COLLEGE ? !row.college : row.college?._id === v),
+    options: [{ value: NO_COLLEGE, label: 'No college' }, ...colleges.map((c) => ({ value: c._id, label: c.place ? `${c.name}, ${c.place}` : c.name }))],
   },
   {
     id: 'enrolled',
@@ -54,9 +55,8 @@ const filtersFor = (students: Student[]): ListFilter<Student>[] => [
       { value: 'yes', label: 'Enrolled in a course' },
       { value: 'no', label: 'Not enrolled yet' },
     ],
-    test: (row, v) => (v === 'yes' ? row.enrollmentCount > 0 : row.enrollmentCount === 0),
   },
-  dateFilter((row) => row.joinedAt, 'Joined any time'),
+  { id: 'date', label: 'Joined any time', options: DATE_OPTIONS },
 ];
 
 // No photo is saved as empty; the generic avatar is shown instead.
@@ -71,7 +71,6 @@ const toInput = (values: FormValues): StudentInput => ({
 
 // The Colleges page links here with ?college=<id> to show one college's students.
 export default function StudentsView({ collegeId = null }: { collegeId?: string | null }) {
-  const studentsQuery = useStudents();
   const collegesQuery = useColleges();
   const createStudent = useCreateStudent();
   const updateStudent = useUpdateStudent();
@@ -80,6 +79,10 @@ export default function StudentsView({ collegeId = null }: { collegeId?: string 
   const upload = async (file: File) => (await imageUpload.mutateAsync(file)).url;
   const [onlyCollege, setOnlyCollege] = useState(collegeId);
   const colleges = collegesQuery.data ?? [];
+  const list = useRemoteList(filtersFor(colleges));
+  // From the Colleges page (?college=<id>): that college's students, until another college is picked.
+  const params = onlyCollege && !list.values.college ? { ...list.params, college: onlyCollege } : list.params;
+  const pageQuery = useStudentsPage(params);
 
   const showAll = () => {
     setOnlyCollege(null);
@@ -87,10 +90,9 @@ export default function StudentsView({ collegeId = null }: { collegeId?: string 
   };
 
   return (
-    <QueryState queries={[studentsQuery]}>
-      {(students) => {
+    <QueryState queries={[pageQuery]}>
+      {(page) => {
         const college = onlyCollege ? colleges.find((c) => c._id === onlyCollege) : undefined;
-        const rows = onlyCollege ? students.filter((s) => s.college?._id === onlyCollege) : students;
         return (
           <>
             {onlyCollege && (
@@ -104,12 +106,10 @@ export default function StudentsView({ collegeId = null }: { collegeId?: string 
             )}
             <CrudCollection
               noun="Student"
-              rows={rows}
+              rows={page.rows}
+              remote={{ list, total: page.total, all: page.all, isFetching: pageQuery.isPlaceholderData }}
               columns={COLUMNS}
               fields={fieldsFor(upload, colleges)}
-              searchKeys={['name', 'email']}
-              searchText={(row) => `${row.college?.name ?? ''} ${allPhonesText(row)}`}
-              filters={filtersFor(students)}
               searchPlaceholder="Search name, email, phone or college…"
               emptyLabel={onlyCollege ? 'No students from this college yet.' : 'No students yet.'}
               formValues={(record) =>

@@ -36,9 +36,10 @@ export interface ActivityPerson {
 
 export interface ActivityPage {
   items: ActivityEntry[];
-  nextCursor: string | null;
-  /** Everyone with activity in the range, for the person filter (first page only). */
-  people?: ActivityPerson[];
+  /** How many changes match the filters, over all pages. */
+  total: number;
+  /** Everyone with activity in the range, for the person filter. */
+  people: ActivityPerson[];
 }
 
 export type ActivityRange = '24h' | '7d' | '30d' | '365d';

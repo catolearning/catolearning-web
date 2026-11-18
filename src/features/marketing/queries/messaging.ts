@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import * as messagingService from '@/features/marketing/services/messaging';
 import { useAuth } from '@/features/auth';
+import type { RemoteParams } from '@/shared/data-table/Pagination';
 import type { AnnouncementInput, ContactInput, TemplateFields, TemplateKind } from '@/features/marketing/types';
 import { keys } from '@/shared/query/keys';
 import { useApiMutation } from '@/shared/query/useApiMutation';
@@ -24,6 +25,10 @@ export const useFollowUps = (days: string) =>
 export const useSendReminder = () => useApiMutation(messagingService.sendReminder, [keys.followUps.all, keys.messages.all]);
 
 export const useMessages = () => useQuery({ queryKey: keys.messages.overview, queryFn: messagingService.getMessages, refetchOnMount: 'always' });
+
+// The page stays on screen while the next one loads.
+export const useSentMessages = (params: RemoteParams) =>
+  useQuery({ queryKey: keys.messages.sent(params), queryFn: () => messagingService.getSentMessages(params), placeholderData: keepPreviousData, refetchOnMount: 'always' });
 
 export const useAnnounceCourse = () => useApiMutation((input: AnnouncementInput) => messagingService.announceCourse(input), [keys.messages.all]);
 

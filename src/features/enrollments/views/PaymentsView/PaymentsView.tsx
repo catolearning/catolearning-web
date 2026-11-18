@@ -1,15 +1,17 @@
 'use client';
 
 import { useBundles, useCourses, type Bundle, type Course } from '@/features/courses';
-import { useCreatePayment, useDeletePayment, usePayments, useUpdatePayment } from '@/features/enrollments/queries/payments';
-import { useStudents, type Student } from '@/features/people';
+import { useState } from 'react';
+import { useCreatePayment, useDeletePayment, usePaymentsPage, useUpdatePayment } from '@/features/enrollments/queries/payments';
+import { studentLookup } from '@/features/people';
 import { useLiveSeriesList, useTestSeriesList, type LiveSeries, type TestSeries } from '@/features/tests';
 import { formatCurrency, formatDate } from '@/shared/lib/format';
 import QueryState from '@/shared/ui/QueryState';
 import PaymentStatusBadge from '@/features/enrollments/components/PaymentStatusBadge';
 import type { Column } from '@/shared/data-table/CollectionTable';
 import CrudCollection from '@/shared/data-table/CrudCollection';
-import { dateFilter, optionsFrom, type ListFilter } from '@/shared/data-table/FilterBar';
+import { DATE_OPTIONS } from '@/shared/data-table/FilterBar';
+import { useRemoteList, type RemoteFilter } from '@/shared/data-table/Pagination';
 import type { FieldSchema, FormValues } from '@/shared/data-table/RecordDrawer';
 import type { Payment, PaymentInput, PaymentMethod, PaymentStatus } from '@/features/enrollments/types';
 import styles from './PaymentsView.module.css';
@@ -80,29 +82,27 @@ function productOf(row: Payment) {
   return { value: row.courseId, label: row.course?.courseTitle ?? 'Unknown course' };
 }
 
-const filtersFor = (payments: Payment[]): ListFilter<Payment>[] => [
-  { id: 'status', label: 'Any status', options: STATUS_OPTIONS, test: (row, v) => row.status === v },
-  { id: 'course', label: 'Anything bought', options: optionsFrom(payments, productOf), test: (row, v) => productOf(row).value === v },
-  { id: 'method', label: 'Any method', options: METHOD_OPTIONS, test: (row, v) => row.method === v },
+// Applied by the server (src/app/api/payments/route.ts), which pages through every payment.
+const filtersFor = (products: { value: string; label: string }[], couponCodes: string[]): RemoteFilter[] => [
+  { id: 'status', label: 'Any status', options: STATUS_OPTIONS },
+  { id: 'course', label: 'Anything bought', options: products },
+  { id: 'method', label: 'Any method', options: METHOD_OPTIONS },
   {
     id: 'coupon',
     label: 'With or without coupon',
-    options: [{ value: 'yes', label: 'Used a coupon' }, { value: 'no', label: 'No coupon' }, ...optionsFrom(payments, (row) => row.couponCode)],
-    test: (row, v) => (v === 'yes' ? Boolean(row.couponCode) : v === 'no' ? !row.couponCode : row.couponCode === v),
+    options: [{ value: 'yes', label: 'Used a coupon' }, { value: 'no', label: 'No coupon' }, ...couponCodes.map((c) => ({ value: c, label: c }))],
   },
-  dateFilter((row) => row.createdAt),
+  { id: 'date', label: 'Any time', options: DATE_OPTIONS },
 ];
-
-const searchText = (row: Payment) =>
-  [row.student?.name, row.payerContact, row.payerEmail, productOf(row).label, row.couponCode, row.razorpayPaymentId, row.paymentDetail, row.amount].join(' ');
 
 // Bundles and (live) test series are picked in the same list; their values are "bundle:<id>", "series:<id>" and "live:<id>".
 const BUNDLE = 'bundle:';
 const SERIES = 'series:';
 const LIVE = 'live:';
 
-const fieldsFor = (students: Student[], courses: Course[], bundles: Bundle[], series: TestSeries[], liveSeries: LiveSeries[]): FieldSchema[] => [
-  { key: 'studentId', label: 'Student', type: 'select', required: true, options: students.map((s) => ({ value: s._id, label: s.name })) },
+const fieldsFor = (courses: Course[], bundles: Bundle[], series: TestSeries[], liveSeries: LiveSeries[]): FieldSchema[] => [
+  // Searched on the server as they type, so the form never loads every student.
+  { key: 'studentId', label: 'Student', type: 'lookup', required: true, lookup: studentLookup },
   {
     key: 'courseId',
     label: 'What was bought (a paid bundle enrolls the student in each of its courses; a paid test series unlocks its tests)',
@@ -136,8 +136,7 @@ const toInput = (values: FormValues): PaymentInput => ({
 });
 
 export default function PaymentsView() {
-  const paymentsQuery = usePayments();
-  const studentsQuery = useStudents();
+  const [couponCodes, setCouponCodes] = useState<string[]>([]);
   const coursesQuery = useCourses();
   const bundlesQuery = useBundles();
   const seriesQuery = useTestSeriesList();
@@ -145,19 +144,29 @@ export default function PaymentsView() {
   const createPayment = useCreatePayment();
   const updatePayment = useUpdatePayment();
   const deletePayment = useDeletePayment();
+  const products = [
+    ...(coursesQuery.data ?? []).map((c) => ({ value: c._id, label: c.courseTitle })),
+    ...(bundlesQuery.data ?? []).map((b) => ({ value: `${BUNDLE}${b._id}`, label: `${b.title} (bundle)` })),
+    ...(seriesQuery.data ?? []).map((s) => ({ value: `${SERIES}${s._id}`, label: `${s.title} (test series)` })),
+    ...(liveSeriesQuery.data ?? []).map((s) => ({ value: `${LIVE}${s._id}`, label: `${s.title} (live test series)` })),
+  ];
+  const list = useRemoteList(filtersFor(products, couponCodes));
+  const pageQuery = usePaymentsPage(list.params);
+  // The coupon codes ever used, for the filter (they come with every page).
+  const codes = pageQuery.data?.couponCodes;
+  if (codes && codes.join() !== couponCodes.join()) setCouponCodes(codes);
 
   return (
-    <QueryState queries={[paymentsQuery, studentsQuery, coursesQuery, bundlesQuery, seriesQuery, liveSeriesQuery]}>
-      {(payments, students, courses, bundles, series, liveSeries) => (
+    <QueryState queries={[pageQuery, coursesQuery, bundlesQuery, seriesQuery, liveSeriesQuery]}>
+      {(page, courses, bundles, series, liveSeries) => (
         <CrudCollection
           noun="Payment"
-          rows={payments}
+          rows={page.rows}
+          remote={{ list, total: page.total, all: page.all, isFetching: pageQuery.isPlaceholderData }}
           columns={COLUMNS}
-          fields={fieldsFor(students, courses, bundles, series, liveSeries)}
+          fields={fieldsFor(courses, bundles, series, liveSeries)}
           formValues={(p) => (p ? { courseId: productOf(p).value } : {})}
-          searchText={searchText}
-          filters={filtersFor(payments)}
-          searchPlaceholder="Search student, phone, email, course, payment id…"
+          searchPlaceholder="Search student, phone, email, course, coupon, payment id…"
           emptyLabel="No payments yet."
           onCreate={(values) => createPayment.mutateAsync(toInput(values))}
           onUpdate={(id, values) => updatePayment.mutateAsync({ id, input: toInput(values) })}

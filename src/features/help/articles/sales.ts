@@ -12,7 +12,7 @@ export const SALES_ARTICLES: HelpArticle[] = [
       {
         title: 'Record a payment made outside the site',
         steps: [
-          'Press **New Payment**, pick the **Student** and **What was bought** (a course, bundle, test series or live test series).',
+          'Press **New Payment**. In **Student**, type part of their name, email or phone number and pick them from the list. Then choose **What was bought** (a course, bundle, test series or live test series).',
           'Enter the **Amount**, **Method** and set **Status** to **Paid**. A paid bundle enrolls the student in each of its courses; a paid test series unlocks its tests.',
         ],
       },

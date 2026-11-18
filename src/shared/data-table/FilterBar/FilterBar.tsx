@@ -7,7 +7,8 @@ import type { ListSearchState } from './filtering';
 import styles from './FilterBar.module.css';
 
 interface FilterBarProps<T> {
-  state: ListSearchState<T>;
+  /** `shown`: how many match, when that isn't `filtered.length` (a server-paged list has one page here). */
+  state: ListSearchState<T> & { shown?: number };
   placeholder?: string;
   /** Buttons on the right (New, Upload…). */
   actions?: ReactNode;
@@ -48,7 +49,7 @@ export default function FilterBar<T>({ state, placeholder = 'Search…', actions
         ))}
         {isFiltering && (
           <span className={styles.count} role="status">
-            {filtered.length} of {total}
+            {(state.shown ?? filtered.length).toLocaleString('en-IN')} of {total.toLocaleString('en-IN')}
             <button type="button" onClick={clear} className={styles.clear}>
               Clear
             </button>

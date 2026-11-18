@@ -134,13 +134,15 @@
   color: var(--color-gray-600);
 }
 
-.more {
-  display: flex;
-  justify-content: center;
-}
 
 @media (min-width: 768px) {
   .search {
     flex: 1 1 280px;
   }
+}
+
+/* The page showing dims while the next one loads. */
+.fetching {
+  opacity: 0.6;
+  transition: opacity var(--duration) var(--ease);
 }

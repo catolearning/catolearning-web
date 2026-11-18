@@ -23,18 +23,21 @@ export interface ListSearch<T> {
 
 const DAY = 86_400_000;
 
+/** The "When" choices, shared with server-paged lists (src/server/paging.ts `since`). */
+export const DATE_OPTIONS: FilterOption[] = [
+  { value: '1', label: 'Last 24 hours' },
+  { value: '7', label: 'Last 7 days' },
+  { value: '30', label: 'Last 30 days' },
+  { value: '90', label: 'Last 90 days' },
+  { value: '365', label: 'Last year' },
+];
+
 /** A "When" filter over a date field: last 7, 30, 90 or 365 days. */
 export function dateFilter<T>(get: (row: T) => string | null | undefined, label = 'Any time'): ListFilter<T> {
   return {
     id: 'date',
     label,
-    options: [
-      { value: '1', label: 'Last 24 hours' },
-      { value: '7', label: 'Last 7 days' },
-      { value: '30', label: 'Last 30 days' },
-      { value: '90', label: 'Last 90 days' },
-      { value: '365', label: 'Last year' },
-    ],
+    options: DATE_OPTIONS,
     test: (row, days) => {
       const at = get(row);
       return Boolean(at) && Date.now() - new Date(at as string).getTime() <= Number(days) * DAY;
@@ -58,7 +61,7 @@ const fold = (text: string) => text.toLowerCase().normalize('NFKD').replace(/[̀
 
 // Search and dropdown state for one list. Every word typed must appear
 // somewhere in the row, so "anu paid" finds Anu's rows in any order.
-export function useListSearch<T>(rows: T[], { searchKeys = [], searchText, filters = [] }: ListSearch<T>) {
+export function useListSearch<T>(rows: T[], { searchKeys = [], searchText, filters = [] }: ListSearch<T>): ListSearchState<T> {
   const [query, setQuery] = useState('');
   const [values, setValues] = useState<Record<string, string>>({});
 
@@ -92,4 +95,16 @@ export function useListSearch<T>(rows: T[], { searchKeys = [], searchText, filte
   };
 }
 
-export type ListSearchState<T> = ReturnType<typeof useListSearch<T>>;
+/** What FilterBar shows and changes: the search, the dropdowns and what they let through. */
+export interface ListSearchState<T> {
+  query: string;
+  setQuery: (query: string) => void;
+  values: Record<string, string>;
+  setValue: (id: string, value: string) => void;
+  clear: () => void;
+  isFiltering: boolean;
+  hasSearch: boolean;
+  filters: ListFilter<T>[];
+  filtered: T[];
+  total: number;
+}

@@ -1,17 +1,18 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Avatar } from '@/features/activity/components/PresenceAvatars';
 import { describeValue, fieldLabel, linkFor, pageLabel, sentence } from '@/features/activity/lib/describe';
 import { useActivity } from '@/features/activity/queries/activity';
 import type { ActivityEntry, ActivityFilters, ActivityRange } from '@/features/activity/types';
 import { ADMIN_PAGES } from '@/shared/permissions';
-import Button from '@/shared/ui/Button';
 import QueryState from '@/shared/ui/QueryState';
 import SearchInput from '@/shared/ui/SearchInput';
 import Select from '@/shared/ui/Select';
 import styles from './ActivityView.module.css';
+import Pagination, { usePaging } from '@/shared/data-table/Pagination';
+import cx from '@/shared/lib/cx';
 
 const ACTIONS = ['created', 'updated', 'deleted', 'restored', 'imported', 'reordered'];
 
@@ -77,15 +78,27 @@ export default function ActivityView() {
   const [searchText, setSearchText] = useState('');
   const [filters, setFilters] = useState<ActivityFilters>({ search: '', userId: '', page: '', action: '', range: '7d' });
 
-  // Waits for a pause in typing before querying.
-  useEffect(() => {
-    const timer = setTimeout(() => setFilters((f) => (f.search === searchText.trim() ? f : { ...f, search: searchText.trim() })), 300);
-    return () => clearTimeout(timer);
-  }, [searchText]);
+  // The results' page, in the address as ?pageNo= (`page` names the admin-page filter here).
+  const paging = usePaging('pageNo');
+  const topRef = useRef<HTMLDivElement>(null);
+  const { setPage } = paging;
 
-  const query = useActivity(filters);
-  const people = query.data?.pages[0]?.people ?? [];
-  const set = (patch: Partial<ActivityFilters>) => setFilters((f) => ({ ...f, ...patch }));
+  // Waits for a pause in typing before querying; a new search starts at page 1.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (filters.search === searchText.trim()) return;
+      setFilters((f) => ({ ...f, search: searchText.trim() }));
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchText, filters.search, setPage]);
+
+  const query = useActivity(filters, paging.page, paging.pageSize);
+  const people = query.data?.people ?? [];
+  const set = (patch: Partial<ActivityFilters>) => {
+    setFilters((f) => ({ ...f, ...patch }));
+    setPage(1);
+  };
 
   return (
     <div className={styles.page}>
@@ -126,7 +139,7 @@ export default function ActivityView() {
 
       <QueryState queries={[query]}>
         {(data) => {
-          const entries = data.pages.flatMap((page) => page.items);
+          const entries = data.items;
           if (!entries.length) return <p className={styles.empty}>No changes match these filters.</p>;
           const days: { day: string; entries: ActivityEntry[] }[] = [];
           for (const entry of entries) {
@@ -135,7 +148,7 @@ export default function ActivityView() {
             else days.push({ day, entries: [entry] });
           }
           return (
-            <>
+            <div ref={topRef} className={cx(query.isPlaceholderData && styles.fetching)}>
               {days.map((d) => (
                 <section key={d.day} className={styles.day} aria-label={d.day}>
                   <h2 className={styles.dayTitle}>{d.day}</h2>
@@ -146,14 +159,8 @@ export default function ActivityView() {
                   </ul>
                 </section>
               ))}
-              {query.hasNextPage && (
-                <div className={styles.more}>
-                  <Button variant="secondary" onClick={() => query.fetchNextPage()} disabled={query.isFetchingNextPage}>
-                    {query.isFetchingNextPage ? 'Loading…' : 'Load more'}
-                  </Button>
-                </div>
-              )}
-            </>
+              <Pagination total={data.total} page={paging.page} pageSize={paging.pageSize} onPage={paging.setPage} onPageSize={paging.setPageSize} noun="changes" topRef={topRef} />
+            </div>
           );
         }}
       </QueryState>

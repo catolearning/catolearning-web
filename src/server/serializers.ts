@@ -211,15 +211,20 @@ type EnrollmentRow = Prisma.EnrollmentGetPayload<{ include: typeof enrollmentInc
 // course: one for the course itself, or for a bundle that included it.
 export async function toEnrollments(rows: EnrollmentRow[]): Promise<Enrollment[]> {
   const studentIds = [...new Set(rows.map((e) => e.studentId))];
-  const payments = rows.length
-    ? await prisma.payment.findMany({
-        where: {
-          OR: [...rows.map((e) => ({ studentId: e.studentId, courseId: e.courseId })), { studentId: { in: studentIds }, bundleId: { not: null } }],
-        },
-        orderBy: { createdAt: 'asc' },
-        select: { id: true, studentId: true, courseId: true, bundleCourseIds: true, status: true, amount: true, method: true },
-      })
-    : [];
+  // These students' course and bundle payments, a few hundred students per query (one condition per
+  // enrollment would pass SQLite's limit on query parameters once there are many), matched below.
+  const wanted = new Set(rows.map((e) => `${e.studentId}:${e.courseId}`));
+  const payments = [];
+  for (let i = 0; i < studentIds.length; i += 500) {
+    const batch = await prisma.payment.findMany({
+      where: { studentId: { in: studentIds.slice(i, i + 500) }, OR: [{ courseId: { not: null } }, { bundleId: { not: null } }] },
+      orderBy: { createdAt: 'asc' },
+      select: { id: true, studentId: true, courseId: true, bundleId: true, bundleCourseIds: true, status: true, amount: true, method: true, createdAt: true },
+    });
+    payments.push(...batch.filter((p) => p.bundleId || wanted.has(`${p.studentId}:${p.courseId}`)));
+  }
+  // Oldest first across batches, so the latest payment for a course wins below.
+  payments.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
   const statusOf = new Map<string, PaymentStatus>();
   const directOf = new Map<string, { _id: string; amount: number; method: PaymentMethod }>();
   for (const p of payments) {
@@ -233,6 +238,7 @@ export async function toEnrollments(rows: EnrollmentRow[]): Promise<Enrollment[]
     enrolledAt: row.enrolledAt.toISOString(),
     expiresAt: row.expiresAt?.toISOString() ?? null,
     student: person(row.student),
+    studentPhones: { phone: row.student.phone, otherPhones: otherPhonesOf(row.student.otherPhones) },
     course: courseSummary(row.course),
     paymentStatus: statusOf.get(`${row.studentId}:${row.courseId}`) ?? null,
     kind: 'course' as const,
@@ -251,6 +257,7 @@ export const toSeriesEnrollment = (row: Prisma.PaymentGetPayload<{ include: type
   enrolledAt: row.createdAt.toISOString(),
   expiresAt: null,
   student: person(row.student),
+  studentPhones: { phone: row.student?.phone ?? null, otherPhones: otherPhonesOf(row.student?.otherPhones) },
   course: null,
   paymentStatus: row.status as PaymentStatus,
   kind: 'testSeries',

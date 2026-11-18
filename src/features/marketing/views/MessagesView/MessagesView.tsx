@@ -2,12 +2,13 @@
 
 import { useState } from 'react';
 import { useCourses, type Course } from '@/features/courses';
-import { useAnnounceCourse, useMessages, useSentEmail } from '@/features/marketing/queries/messaging';
+import { useAnnounceCourse, useMessages, useSentEmail, useSentMessages } from '@/features/marketing/queries/messaging';
 import Link from 'next/link';
 import Modal, { ModalHeader } from '@/shared/ui/Modal';
 import type { MessageKind, MessagesOverview, OutboundMessage } from '@/features/marketing/types';
 import CollectionTable, { type Column } from '@/shared/data-table/CollectionTable';
-import { optionsFrom } from '@/shared/data-table/FilterBar';
+import { DATE_OPTIONS } from '@/shared/data-table/FilterBar';
+import { useRemoteList } from '@/shared/data-table/Pagination';
 import { formatDateTime, formatNumber } from '@/shared/lib/format';
 import Badge from '@/shared/ui/Badge';
 import Button from '@/shared/ui/Button';
@@ -201,6 +202,47 @@ function Announce({ overview, courses }: { overview: MessagesOverview; courses: 
   );
 }
 
+// Every message sent, a page at a time: the server searches and filters them all (./sent).
+function SentMessages({ courses, onView }: { courses: Course[]; onView: (id: string) => void }) {
+  const list = useRemoteList([
+    { id: 'kind', label: 'Any kind', options: Object.entries(KIND_LABEL).map(([value, label]) => ({ value, label })) },
+    {
+      id: 'channel',
+      label: 'Email or WhatsApp',
+      options: [
+        { value: 'email', label: 'Email' },
+        { value: 'whatsapp', label: 'WhatsApp' },
+      ],
+    },
+    {
+      id: 'status',
+      label: 'Any status',
+      options: [
+        { value: 'sent', label: 'Sent' },
+        { value: 'failed', label: 'Failed' },
+        { value: 'skipped', label: 'Skipped (no number)' },
+      ],
+    },
+    { id: 'course', label: 'Any course', options: courses.map((c) => ({ value: c._id, label: c.courseTitle })) },
+    { id: 'date', label: 'Any time', options: DATE_OPTIONS },
+  ]);
+  const sentQuery = useSentMessages(list.params);
+  return (
+    <QueryState queries={[sentQuery]}>
+      {(page) => (
+        <CollectionTable
+          columns={columnsFor(onView)}
+          rows={page.rows.map((m) => ({ ...m, studentName: m.student?.name ?? '', kindLabel: KIND_LABEL[m.kind] ?? m.kind }))}
+          remote={{ list, total: page.total, all: page.all, isFetching: sentQuery.isPlaceholderData }}
+          noun="messages"
+          searchPlaceholder="Search student, address, subject, course or error…"
+          emptyLabel="Nothing sent yet."
+        />
+      )}
+    </QueryState>
+  );
+}
+
 // Email and WhatsApp: which channels are set up, a course announcement, and every message sent.
 export default function MessagesView() {
   const [viewing, setViewing] = useState<string | null>(null);
@@ -226,36 +268,7 @@ export default function MessagesView() {
               </Link>
               .
             </p>
-            <CollectionTable
-              columns={columnsFor(setViewing)}
-              rows={overview.messages.map((m) => ({ ...m, studentName: m.student?.name ?? '', kindLabel: KIND_LABEL[m.kind] ?? m.kind }))}
-              searchKeys={['studentName', 'to', 'kindLabel', 'courseTitle', 'error', 'subject']}
-              filters={[
-                { id: 'kind', label: 'Any kind', options: Object.entries(KIND_LABEL).map(([value, label]) => ({ value, label })), test: (row, v) => row.kind === v },
-                {
-                  id: 'channel',
-                  label: 'Email or WhatsApp',
-                  options: [
-                    { value: 'email', label: 'Email' },
-                    { value: 'whatsapp', label: 'WhatsApp' },
-                  ],
-                  test: (row, v) => row.channel === v,
-                },
-                {
-                  id: 'status',
-                  label: 'Any status',
-                  options: [
-                    { value: 'sent', label: 'Sent' },
-                    { value: 'failed', label: 'Failed' },
-                    { value: 'skipped', label: 'Skipped (no number)' },
-                  ],
-                  test: (row, v) => row.status === v,
-                },
-                { id: 'course', label: 'Any course', options: optionsFrom(overview.messages, (m) => m.courseTitle), test: (row, v) => row.courseTitle === v },
-              ]}
-              searchPlaceholder="Search student, address, course or error…"
-              emptyLabel="Nothing sent yet."
-            />
+            <SentMessages courses={courses} onView={setViewing} />
           </section>
           {viewing && <SentEmail id={viewing} onClose={() => setViewing(null)} />}
         </div>
