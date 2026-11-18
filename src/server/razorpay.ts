@@ -8,7 +8,7 @@ import { prisma } from './db';
 import { coursesGrantedBy, paymentGrantsSomething } from './bundles';
 import { syncReferralReward } from './coupons';
 import { grantCourses } from './validity';
-import { sendReceipt } from './messaging';
+import { notifyEnrollment, sendReceipt } from './messaging';
 
 function config() {
   const keyId = process.env.RAZORPAY_KEY_ID;
@@ -105,6 +105,8 @@ export async function completeOrder(orderId: string, paymentId: string) {
   const enrollment = await fulfilOrder(orderId, paymentId, payer);
   // Sent once per payment (it claims receiptSentAt), so the callback and the webhook can both call this.
   void sendReceipt(existing.id);
+  // Admins who asked hear about it (once per payment, like the receipt).
+  void notifyEnrollment(existing.id, 'checkout');
   return enrollment;
 }
 

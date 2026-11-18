@@ -21,6 +21,8 @@ interface KindInfo {
 }
 
 const NAME: TemplateVariable = { key: 'name', label: 'First name', sample: 'Anjali' };
+/** The admin it goes to, in emails to admins. */
+const ADMIN_NAME: TemplateVariable = { key: 'name', label: 'Admin’s first name', sample: 'Priya' };
 
 export const TEMPLATE_KINDS: Record<TemplateKind, KindInfo> = {
   receipt: {
@@ -90,6 +92,42 @@ export const TEMPLATE_KINDS: Record<TemplateKind, KindInfo> = {
       heading: '{{liveTest}} starts at {{time}}',
       body: 'Hi {{name}},\n\nYou asked us to remind you: {{liveTest}} starts today at {{time}}.\n\nJoin from the button below once it begins. Entry closes {{entryMinutes}} minutes after the start, and everyone finishes at the same time, just like the real exam.\n\nYou’ll see your score and answers as soon as you submit, and your rank when the live test ends. All the best!',
       buttonLabel: 'Open the live test',
+    },
+  },
+  enrollment_alert: {
+    label: 'New enrollment (to admins)',
+    sentWhen: 'To admins set to “Instantly” under Staff & roles → Enrollment emails, each time a student enrolls.',
+    isMarketing: false,
+    variables: [
+      ADMIN_NAME,
+      { key: 'student', label: 'Student', sample: 'Anjali Menon' },
+      { key: 'product', label: 'What they bought', sample: 'UGC NET/JRF Economics' },
+      { key: 'amount', label: 'Amount paid', sample: '₹8,000' },
+    ],
+    defaults: {
+      subject: 'New enrollment: {{student}} in {{product}}',
+      preheader: '{{amount}} · {{product}}',
+      heading: '{{student}} enrolled',
+      body: 'Hi {{name}},\n\n{{student}} just enrolled in {{product}} ({{amount}}). The details are below.',
+      buttonLabel: 'Open Payments',
+    },
+  },
+  enrollment_digest: {
+    label: 'Daily enrollment summary (to admins)',
+    sentWhen: 'Around 8 pm India time, to admins set to “Daily summary”, when there were enrollments that day.',
+    isMarketing: false,
+    variables: [
+      ADMIN_NAME,
+      { key: 'count', label: 'How many, in words', sample: '3 new enrollments' },
+      { key: 'total', label: 'Amount paid in all', sample: '₹19,500' },
+      { key: 'date', label: 'Date', sample: '18/11/2026' },
+    ],
+    defaults: {
+      subject: '{{count}} today on catolearning',
+      preheader: '{{total}} in all on {{date}}',
+      heading: '{{count}} today',
+      body: 'Hi {{name}},\n\nHere’s who enrolled since the last summary, {{total}} in all.',
+      buttonLabel: 'Open Enrollments',
     },
   },
 };
@@ -255,6 +293,19 @@ export const SAMPLE_DETAILS: Partial<Record<TemplateKind, [string, string][]>> =
   live_reminder: [
     ['Starts', 'Today, 10:00 am'],
     ['Entry closes', '15 minutes after the start'],
+  ],
+  enrollment_alert: [
+    ['Student', 'Anjali Menon'],
+    ['Email', 'anjali@example.com'],
+    ['Course', 'UGC NET/JRF Economics'],
+    ['Amount paid', '₹8,000 (coupon SET500)'],
+    ['Came from', 'instagram · june-launch'],
+    ['How', 'Online checkout'],
+  ],
+  enrollment_digest: [
+    ['Anjali Menon', 'UGC NET/JRF Economics · ₹8,000'],
+    ['Rahul K.', 'Kerala SET Economics · ₹6,500'],
+    ['Fathima S.', 'UGC NET Paper 1 Test Series · ₹5,000'],
   ],
 };
 

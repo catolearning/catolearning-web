@@ -143,12 +143,23 @@ export const PEOPLE_ARTICLES: HelpArticle[] = [
           'They get the panel the next time they open it. Change their access later with **Edit**, or take it away with **Remove access**: they become a student again, keeping their account and purchases.',
         ],
       },
+      {
+        title: 'Choose who gets enrollment emails',
+        steps: [
+          'Under **Enrollment emails**, click a person.',
+          'Set **Emails** to **Instantly (one email per enrollment)**, **Daily summary (around 8 pm India time)** or **Off**.',
+          'Tick courses to hear only about those (a bundle counts through its courses), or tick none for every purchase, test and live series included.',
+          'Save. Each enrollment is announced once, whether it was bought online or added on Enrollments or Payments.',
+        ],
+      },
     ],
     notes: [
       'People listed in the server’s settings (ADMIN_EMAILS) are always full admins and show as **Set on the server**.',
       'Nobody can change their own access, and a role still in use can’t be deleted.',
       'The server checks every request against the role, so a page that’s closed is closed, not just hidden.',
       'Help is open to everyone in the panel, showing articles for the pages their role opens.',
+      'Enrollment emails go to admins only, never educators (they don’t see enrollment numbers). A daily summary isn’t sent on a day without enrollments.',
+      'Reword them on **Email Templates** (“New enrollment” and “Daily enrollment summary”).',
     ],
     related: ['activity'],
   },

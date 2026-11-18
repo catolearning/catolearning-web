@@ -12,7 +12,7 @@ import { assertStaffAccess } from './permissions';
 import { auth } from './auth';
 import { purgeBinSoon } from './bin';
 import { recordRequest } from './logs';
-import { sendLiveRemindersSoon, sendRemindersSoon } from './messaging';
+import { sendEnrollmentDigestsSoon, sendLiveRemindersSoon, sendRemindersSoon } from './messaging';
 import { forgetMockTestCaches } from './mockTestCache';
 import { forgetPublicCaches } from './publicCache';
 import { cachedCaller, forgetCallers, rememberCaller } from './sessionCache';
@@ -107,6 +107,8 @@ export function route<P = Record<string, never>>(
     sendRemindersSoon();
     // Students who tapped "Remind me" hear from us in the hour before a live mock test.
     sendLiveRemindersSoon();
+    // Admins on "Daily summary" get the day's enrollments after 8 pm India time.
+    sendEnrollmentDigestsSoon();
     importProviderExpensesSoon();
     checkBunnyBalanceSoon();
     return response;

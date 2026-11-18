@@ -118,7 +118,7 @@ export interface FollowUpList {
   followUps: FollowUp[];
 }
 
-export type MessageKind = 'receipt' | 'checkout_reminder' | 'announcement' | 'live_reminder' | 'admin_alert';
+export type MessageKind = 'receipt' | 'checkout_reminder' | 'announcement' | 'live_reminder' | 'admin_alert' | 'enrollment_alert' | 'enrollment_digest';
 
 export interface OutboundMessage {
   _id: Id;
@@ -219,7 +219,7 @@ export type ProductKind = 'course' | 'bundle' | 'testSeries' | 'liveSeries';
 // ---- Email templates -------------------------------------------------------------
 
 /** The emails the site sends. */
-export type TemplateKind = 'receipt' | 'checkout_reminder' | 'announcement' | 'live_reminder';
+export type TemplateKind = 'receipt' | 'checkout_reminder' | 'announcement' | 'live_reminder' | 'enrollment_alert' | 'enrollment_digest';
 
 /** The parts of an email an admin can word. `{{name}}`-style placeholders are filled in per student. */
 export interface TemplateFields {

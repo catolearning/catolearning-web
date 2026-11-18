@@ -61,6 +61,7 @@ const NOUNS: Record<string, string> = {
   bin: 'bin item',
   tickets: 'ticket',
   comments: 'comment',
+  'enrollment-alerts': 'enrollment email setting',
   captions: 'caption',
   chapters: 'chapter',
 };

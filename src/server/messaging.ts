@@ -366,3 +366,164 @@ export function sendLiveRemindersSoon() {
     }
   })().catch((error) => console.error('live test reminders failed', error));
 }
+
+// ---- Enrollment emails to admins -------------------------------------------------------------
+// Admins chosen under Staff & roles → Enrollment emails hear about each paid enrollment (course,
+// bundle, test series, live series; by checkout or added by an admin): at once, or in a summary
+// around 8 pm India time. Every payment is stamped once it's paid (adminNotifiedAt) whether or not
+// anyone is told, so it's never announced twice and each summary lists payments by that time.
+// Educators are never told (they don't see enrollment numbers).
+
+const DIGEST_CHECK_MS = 10 * 60 * 1000;
+const DIGEST_HOUR = 20;
+const IST_OFFSET_MS = 5.5 * HOUR_MS;
+let lastDigestCheck = 0;
+
+type AlertRow = { userId: string; courseIds: Prisma.JsonValue; user: { email: string; name: string | null } };
+type PaidPayment = Prisma.PaymentGetPayload<{ include: { student: true } }>;
+
+/** Whether an admin's choice of courses covers these (no choice: every purchase, series included). */
+const wants = (alert: { courseIds: Prisma.JsonValue }, courseIds: string[]) => {
+  const chosen = idList(alert.courseIds);
+  return !chosen.length || courseIds.some((id) => chosen.includes(id));
+};
+
+/** "instagram · june-launch" from where the buyer came from, or "". */
+function cameFrom(source: Prisma.JsonValue | null) {
+  if (!source || typeof source !== 'object' || Array.isArray(source)) return '';
+  const s = source as Record<string, unknown>;
+  return [s.source, s.campaign].filter((x): x is string => typeof x === 'string' && x !== '').join(' · ');
+}
+
+/** What an enrollment email says about one payment. */
+async function enrollmentOf(payment: PaidPayment) {
+  const product = await productOf(payment);
+  if (!product || !payment.student) return null;
+  // A bundle: the courses it gave at the time, not as it is now.
+  const courseIds = product.bundleId && idList(payment.bundleCourseIds).length ? idList(payment.bundleCourseIds) : product.courseIds;
+  const kind = product.liveSeries ? 'Live test series' : product.series ? 'Test series' : product.bundleId ? 'Bundle' : 'Course';
+  return {
+    student: payment.student.name || payment.student.email,
+    email: payment.student.email,
+    product,
+    kind,
+    courseIds,
+    amount: `${formatCurrency(payment.amount)}${payment.couponCode ? ` (coupon ${payment.couponCode})` : ''}`,
+    paid: payment.amount,
+    source: cameFrom(payment.source),
+  };
+}
+
+/**
+ * A payment just became paid: stamp it, and email the admins who asked to hear at once. Call it after
+ * the payment is saved, without awaiting; it never throws. Repeat calls (the checkout callback and
+ * Razorpay's webhook) find it stamped and do nothing.
+ */
+export async function notifyEnrollment(paymentId: string, how: 'checkout' | 'admin') {
+  try {
+    const claimed = await prisma.payment.updateMany({ where: { id: paymentId, status: 'paid', adminNotifiedAt: null }, data: { adminNotifiedAt: new Date() } });
+    if (!claimed.count || !emailReady()) return;
+    const alerts: AlertRow[] = await prisma.enrollmentAlert.findMany({
+      where: { mode: 'instant', user: { role: 'admin' } },
+      select: { userId: true, courseIds: true, user: { select: { email: true, name: true } } },
+    });
+    if (!alerts.length) return;
+    const payment = await prisma.payment.findUnique({ where: { id: paymentId }, include: { student: true } });
+    const enrollment = payment && (await enrollmentOf(payment));
+    if (!enrollment) return;
+    const to = alerts.filter((a) => wants(a, enrollment.courseIds));
+    if (!to.length) return;
+    const fields = await templateFor('enrollment_alert');
+    const details: [string, string][] = [
+      ['Student', enrollment.student],
+      ['Email', enrollment.email],
+      [enrollment.kind, enrollment.product.title],
+      ['Amount paid', enrollment.amount],
+      ...(enrollment.source ? [['Came from', enrollment.source] as [string, string]] : []),
+      ['How', how === 'checkout' ? 'Online checkout' : 'Added by an admin'],
+    ];
+    const emails = to.map((a) =>
+      renderEmail(a.user.email, {
+        kind: 'enrollment_alert',
+        fields,
+        vars: { name: greetName(a.user.name), student: enrollment.student, product: enrollment.product.title, amount: enrollment.amount },
+        button: { href: `${siteUrl()}/admin/payments` },
+        details,
+      })
+    );
+    const results = await Promise.all(emails.map((email) => sendEmail(email)));
+    await log(
+      to.map((a, i) => ({
+        channel: 'email' as const,
+        kind: 'enrollment_alert',
+        to: a.user.email,
+        userId: a.userId,
+        paymentId,
+        courseId: enrollment.product.courseId,
+        bundleId: enrollment.product.bundleId,
+        ...sentAs(emails[i]),
+        ...outcome(results[i]),
+      }))
+    );
+  } catch (error) {
+    console.error('enrollment email failed', error);
+  }
+}
+
+/** 8 pm India time today, as a moment. */
+function todaysDigestTime(now: number) {
+  const india = new Date(now + IST_OFFSET_MS);
+  return Date.UTC(india.getUTCFullYear(), india.getUTCMonth(), india.getUTCDate(), DIGEST_HOUR) - IST_OFFSET_MS;
+}
+
+const DIGEST_MAX_ROWS = 60;
+
+/**
+ * Sends the evening summaries that are due: after 8 pm India time, to each admin on "Daily summary"
+ * who hasn't had today's, listing the enrollments since their last one (at most a day back). Runs after
+ * requests at most every 10 minutes, like the checkout reminders, so there's no cron. No enrollments: no email.
+ */
+export function sendEnrollmentDigestsSoon() {
+  const now = Date.now();
+  if (now - lastDigestCheck < DIGEST_CHECK_MS || !emailReady()) return;
+  lastDigestCheck = now;
+  const dueAt = todaysDigestTime(now);
+  if (now < dueAt) return;
+  void (async () => {
+    const due = await prisma.enrollmentAlert.findMany({
+      where: { mode: 'daily', user: { role: 'admin' }, OR: [{ lastDigestAt: null }, { lastDigestAt: { lt: new Date(dueAt) } }] },
+      include: { user: { select: { email: true, name: true } } },
+    });
+    for (const alert of due) {
+      // Claimed first, so two requests at once can't both send it.
+      const claimed = await prisma.enrollmentAlert.updateMany({ where: { userId: alert.userId, lastDigestAt: alert.lastDigestAt }, data: { lastDigestAt: new Date(now) } });
+      if (!claimed.count) continue;
+      const dayBack = new Date(dueAt - 24 * HOUR_MS);
+      const since = alert.lastDigestAt && alert.lastDigestAt > dayBack ? alert.lastDigestAt : dayBack;
+      const payments = await prisma.payment.findMany({
+        where: { status: 'paid', adminNotifiedAt: { gt: since, lte: new Date(now) } },
+        include: { student: true },
+        orderBy: { adminNotifiedAt: 'asc' },
+      });
+      const enrollments = (await Promise.all(payments.map(enrollmentOf))).filter((e): e is NonNullable<typeof e> => e != null && wants(alert, e.courseIds));
+      if (!enrollments.length) continue;
+      const count = `${enrollments.length} new enrollment${enrollments.length === 1 ? '' : 's'}`;
+      const details: [string, string][] = enrollments.slice(0, DIGEST_MAX_ROWS).map((e) => [e.student, `${e.product.title} · ${e.amount}`]);
+      if (enrollments.length > DIGEST_MAX_ROWS) details.push(['…', `and ${enrollments.length - DIGEST_MAX_ROWS} more on the Enrollments page`]);
+      const email = renderEmail(alert.user.email, {
+        kind: 'enrollment_digest',
+        fields: await templateFor('enrollment_digest'),
+        vars: {
+          name: greetName(alert.user.name),
+          count,
+          total: formatCurrency(enrollments.reduce((sum, e) => sum + e.paid, 0)),
+          date: new Date(now).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' }),
+        },
+        button: { href: `${siteUrl()}/admin/enrollments` },
+        details,
+      });
+      const result = await sendEmail(email);
+      await log([{ channel: 'email', kind: 'enrollment_digest', to: alert.user.email, userId: alert.userId, ...sentAs(email), ...outcome(result) }]);
+    }
+  })().catch((error) => console.error('enrollment summaries failed', error));
+}

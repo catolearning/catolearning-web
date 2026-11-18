@@ -185,7 +185,7 @@ export const SALES_ARTICLES: HelpArticle[] = [
     title: 'Email Templates',
     group: 'Marketing',
     page: 'email-templates',
-    summary: 'The wording of every email the site sends (receipts, checkout reminders, announcements, live test reminders), with a live preview.',
+    summary: 'The wording of every email the site sends (receipts, checkout reminders, announcements, live test reminders, and the enrollment emails to admins), with a live preview.',
     tasks: [
       {
         title: 'Reword an email',

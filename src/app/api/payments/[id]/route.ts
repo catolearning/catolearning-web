@@ -4,6 +4,7 @@ import { prisma } from '@/server/db';
 import { parseBody, route } from '@/server/guard';
 import { paymentPatch } from '@/server/schemas';
 import { paymentInclude, toPayment } from '@/server/serializers';
+import { notifyEnrollment } from '@/server/messaging';
 
 type Params = { id: string };
 
@@ -19,6 +20,8 @@ export const PATCH = route<Params>(
       if (payment.status !== before.status) await syncAccessForPayment(tx, payment);
       return payment;
     });
+    // Set to paid: an enrollment, so admins who asked hear about it (once per payment).
+    if (row.status === 'paid') void notifyEnrollment(row.id, 'admin');
     return toPayment(row);
   },
   { roles: ['admin'] }

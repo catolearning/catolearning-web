@@ -1,4 +1,4 @@
-import type { Admin, StaffRole, StaffRoleInput } from '@/features/people/types';
+import type { Admin, EnrollmentAlert, EnrollmentAlerts, StaffRole, StaffRoleInput } from '@/features/people/types';
 import { http } from '@/api/http';
 
 export const listAdmins = () => http.get<Admin[]>('/admins');
@@ -20,3 +20,8 @@ export const updateStaffRole = (id: string, input: StaffRoleInput) => http.patch
 
 /** 409 while someone has the role. */
 export const deleteStaffRole = (id: string) => http.delete(`/staff-roles/${id}`);
+
+/** Staff & roles → Enrollment emails: each admin and how they hear about new enrollments. */
+export const listEnrollmentAlerts = () => http.get<EnrollmentAlerts>('/enrollment-alerts');
+
+export const setEnrollmentAlert = (userId: string, input: Pick<EnrollmentAlert, 'mode' | 'courseIds'>) => http.put(`/enrollment-alerts/${userId}`, input);

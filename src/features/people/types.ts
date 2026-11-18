@@ -91,3 +91,16 @@ export type StaffRoleInput = Pick<StaffRole, 'name' | 'description' | 'permissio
 /** `signInEmail`: '' removes sign-in access; left out keeps it. `abilities`: their library switches. */
 export type EducatorInput = Omit<Educator, '_id' | 'courseCount' | 'account' | 'abilities'> & { signInEmail?: string; abilities?: Partial<Educator['abilities']> };
 export type StudentInput = Omit<Student, '_id' | 'joinedAt' | 'enrollmentCount' | 'college' | 'collegeJoinedAt'> & { collegeId?: Id | null };
+
+/** Staff & roles → Enrollment emails: one row per admin. */
+export interface EnrollmentAlert {
+  _id: Id;
+  name: string;
+  email: string;
+  imageUrl: string;
+  /** off, each enrollment at once, or a summary around 8 pm India time. */
+  mode: 'off' | 'instant' | 'daily';
+  /** Only these courses (a bundle counts through its courses); empty: every purchase. */
+  courseIds: Id[];
+}
+export type EnrollmentAlerts = EnrollmentAlert[];

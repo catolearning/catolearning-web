@@ -25,9 +25,9 @@ export interface FieldSchema {
   /** For type 'select' and 'checklist'. */
   options?: { value: string; label: string }[];
   /** For type 'image': uploads the file and resolves to its URL. */
+  upload?: (file: File) => Promise<string>;
   /** For 'image': the shape it's adjusted to (default a square photo, shown round). */
   crop?: { aspect: number; width: number };
-  upload?: (file: File) => Promise<string>;
 }
 
 interface FieldControlProps {

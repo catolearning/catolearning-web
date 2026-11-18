@@ -5,6 +5,7 @@ import type { PaymentMethod } from '@/features/enrollments/types';
 import { seriesPrice } from '@/features/tests/lib/series';
 import { syncAccessForPayment } from './access';
 import { prisma } from './db';
+import { notifyEnrollment } from './messaging';
 import { ownedSeriesIds } from './mockTestAccess';
 import { activeEnrollment } from './validity';
 import { enrollmentInclude, seriesEnrollmentInclude, toEnrollment, toEnrollments, toSeriesEnrollment } from './serializers';
@@ -41,6 +42,8 @@ export async function createEnrollment(input: Input) {
       data: { studentId, testSeriesId: series.id, amount, method, status: 'paid', listPrice: seriesPrice(series) },
       include: seriesEnrollmentInclude,
     });
+    // Admins who asked hear about it.
+    void notifyEnrollment(payment.id, 'admin');
     return toSeriesEnrollment(payment);
   }
 
@@ -48,13 +51,16 @@ export async function createEnrollment(input: Input) {
   if (!course) throw new ApiError(400, 'That course no longer exists');
   // An ended enrollment can be renewed this way; an active one can't be added twice.
   if (await prisma.enrollment.findFirst({ where: { studentId, courseId: course.id, ...activeEnrollment() } })) throw new ApiError(409, 'This student is already enrolled');
-  await prisma.$transaction(async (tx) => {
+  const paymentId = await prisma.$transaction(async (tx) => {
     const payment = await tx.payment.create({ data: { studentId, courseId: course.id, amount, method, status: 'paid', listPrice: discountedPrice(course) } });
     await syncAccessForPayment(tx, payment);
     if (input.expiresAt !== undefined) {
       await tx.enrollment.update({ where: { studentId_courseId: { studentId, courseId: course.id } }, data: { expiresAt: input.expiresAt && new Date(input.expiresAt) } });
     }
+    return payment.id;
   });
+  // After the transaction, so the email never waits on it: admins who asked hear about it.
+  void notifyEnrollment(paymentId, 'admin');
   return toEnrollment(await prisma.enrollment.findUniqueOrThrow({ where: { studentId_courseId: { studentId, courseId: course.id } }, include: enrollmentInclude }));
 }
 

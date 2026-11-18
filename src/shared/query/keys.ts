@@ -42,6 +42,8 @@ export const keys = {
     all: ['admins'] as const,
     list: ['admins', 'list'] as const,
     roles: ['admins', 'roles'] as const,
+    /** Who gets enrollment emails, and how. */
+    alerts: ['admins', 'alerts'] as const,
   },
   enrollments: {
     all: ['enrollments'] as const,

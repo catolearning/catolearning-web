@@ -24,6 +24,8 @@ const KIND_LABEL: Record<MessageKind, string> = {
   announcement: 'Announcement',
   live_reminder: 'Live test reminder',
   admin_alert: 'Alert to admins',
+  enrollment_alert: 'New enrollment (to admins)',
+  enrollment_digest: 'Daily enrollment summary',
 };
 const STATUS_TONE = { sent: 'success', failed: 'danger', skipped: 'neutral' } as const;
 

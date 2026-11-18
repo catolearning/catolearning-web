@@ -86,6 +86,7 @@ model User {
   assignedTickets Ticket[]        @relation("TicketAssignee")
   ticketComments  TicketComment[]
   ticketEvents    TicketEvent[]
+  enrollmentAlert EnrollmentAlert?
 
   // The Students and Admins pages list one role, newest or oldest first.
   @@index([role, createdAt])
@@ -293,6 +294,9 @@ model Payment {
   // Set when the receipt email went out / when the unfinished-checkout reminder went out (each sent once).
   receiptSentAt     DateTime?
   reminderSentAt    DateTime?
+  /// When this payment's enrollment was announced to admins (set once it's paid, whatever happens to the
+  /// emails), so it's announced once; the daily summaries list payments by this time.
+  adminNotifiedAt   DateTime?
   createdAt         DateTime      @default(now())
 
   couponId String?
@@ -1022,4 +1026,20 @@ model TicketEvent {
   createdAt DateTime @default(now())
 
   @@index([ticketId, createdAt])
+}
+
+/// An admin who gets an email when a student enrolls (Staff & roles → Enrollment emails): each one
+/// at once, or a daily summary in the evening. No row: no emails.
+model EnrollmentAlert {
+  userId       String    @id
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// instant | daily
+  mode         String
+  /// Only enrollments in these courses (a bundle counts through its courses); [] means every purchase,
+  /// test series and live series included.
+  courseIds    Json      @default("[]")
+  /// The last daily summary sent, so each enrollment is in one summary.
+  lastDigestAt DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 }

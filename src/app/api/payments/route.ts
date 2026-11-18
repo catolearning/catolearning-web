@@ -1,4 +1,5 @@
 import { syncAccessForPayment } from '@/server/access';
+import { notifyEnrollment } from '@/server/messaging';
 import { paymentProduct } from '@/server/bundles';
 import { prisma } from '@/server/db';
 import { parseBody, route } from '@/server/guard';
@@ -24,6 +25,8 @@ export const POST = route(
       await syncAccessForPayment(tx, payment);
       return payment;
     });
+    // A paid record is an enrollment: admins who asked hear about it.
+    if (row.status === 'paid') void notifyEnrollment(row.id, 'admin');
     return toPayment(row);
   },
   { roles: ['admin'] }

@@ -760,3 +760,9 @@ export const ticketInput = z.object({
 export const ticketPatch = z.object(ticketFields).partial();
 export const ticketCommentInput = z.object({ body: z.string().trim().min(1, 'Write something first').max(5000) });
 export const ticketMove = z.object({ status: ticketFields.status, index: z.number().int().min(0).max(100_000) });
+
+// Staff & roles → Enrollment emails, for one admin. No courses: every purchase.
+export const enrollmentAlertInput = z.object({
+  mode: z.enum(['off', 'instant', 'daily']),
+  courseIds: z.array(z.string().min(1)).max(500).default([]),
+});

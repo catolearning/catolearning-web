@@ -1,0 +1,15 @@
+.title {
+  margin-bottom: 4px;
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.intro {
+  max-width: 48rem;
+  margin-bottom: 20px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-600);
+}

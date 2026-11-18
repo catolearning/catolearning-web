@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import * as adminsService from '@/features/people/services/admins';
-import type { StaffRoleInput } from '@/features/people/types';
+import type { EnrollmentAlert, StaffRoleInput } from '@/features/people/types';
 import { keys } from '@/shared/query/keys';
 import { useApiMutation } from '@/shared/query/useApiMutation';
 
@@ -24,3 +24,8 @@ export const useUpdateStaffRole = () =>
   useApiMutation(({ id, input }: { id: string; input: StaffRoleInput }) => adminsService.updateStaffRole(id, input), [keys.admins.all]);
 
 export const useDeleteStaffRole = () => useApiMutation((id: string) => adminsService.deleteStaffRole(id), [keys.admins.all]);
+
+export const useEnrollmentAlerts = () => useQuery({ queryKey: keys.admins.alerts, queryFn: adminsService.listEnrollmentAlerts });
+
+export const useSetEnrollmentAlert = () =>
+  useApiMutation(({ userId, input }: { userId: string; input: Pick<EnrollmentAlert, 'mode' | 'courseIds'> }) => adminsService.setEnrollmentAlert(userId, input), [keys.admins.alerts]);

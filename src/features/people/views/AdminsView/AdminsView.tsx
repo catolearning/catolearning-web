@@ -25,6 +25,7 @@ import PersonCell from '@/shared/data-table/PersonCell';
 import CollectionTable, { type Column } from '@/shared/data-table/CollectionTable';
 import RecordDrawer, { type FieldSchema, type FormValues } from '@/shared/data-table/RecordDrawer';
 import styles from './AdminsView.module.css';
+import EnrollmentEmails from '@/features/people/components/EnrollmentEmails';
 
 const FULL = 'full';
 
@@ -225,6 +226,8 @@ export default function AdminsView() {
                 <p className={styles.empty}>No roles yet. Create one, e.g. “Content editor” with Courses, Video Library and Mock Tests.</p>
               )}
             </section>
+
+            <EnrollmentEmails />
 
             {adding && (
               <RecordDrawer
