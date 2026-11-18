@@ -297,13 +297,15 @@ export const SAMPLE_DETAILS: Partial<Record<TemplateKind, [string, string][]>> =
   enrollment_alert: [
     ['Student', 'Anjali Menon'],
     ['Email', 'anjali@example.com'],
+    ['Phone', '+91 98470 12345'],
+    ['Other numbers', 'Mother: +91 94470 67890'],
     ['Course', 'UGC NET/JRF Economics'],
     ['Amount paid', '₹8,000 (coupon SET500)'],
     ['Came from', 'instagram · june-launch'],
     ['How', 'Online checkout'],
   ],
   enrollment_digest: [
-    ['Anjali Menon', 'UGC NET/JRF Economics · ₹8,000'],
+    ['Anjali Menon · +91 98470 12345', 'UGC NET/JRF Economics · ₹8,000'],
     ['Rahul K.', 'Kerala SET Economics · ₹6,500'],
     ['Fathima S.', 'UGC NET Paper 1 Test Series · ₹5,000'],
   ],

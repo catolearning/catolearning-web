@@ -8,6 +8,7 @@ import { ownedLiveSeriesIds, ownedSeriesIds } from './mockTestAccess';
 import { emailReady, sendEmail, sendEmails, type Email } from './email';
 import { renderEmail, siteUrl, templateFor } from './emailTemplates';
 import { sendWhatsApp, whatsappReady } from './whatsapp';
+import { otherPhonesOf } from './phones';
 import { activeEnrollment } from './validity';
 import { firstName } from '@/shared/lib/names';
 
@@ -395,6 +396,9 @@ function cameFrom(source: Prisma.JsonValue | null) {
   return [s.source, s.campaign].filter((x): x is string => typeof x === 'string' && x !== '').join(' · ');
 }
 
+/** "+91 98470 12345" from a saved "+919847012345"; other countries' numbers as saved. */
+const readablePhone = (phone: string | null) => (phone && /^\+91\d{10}$/.test(phone) ? `+91 ${phone.slice(3, 8)} ${phone.slice(8)}` : (phone ?? ''));
+
 /** What an enrollment email says about one payment. */
 async function enrollmentOf(payment: PaidPayment) {
   const product = await productOf(payment);
@@ -405,6 +409,10 @@ async function enrollmentOf(payment: PaidPayment) {
   return {
     student: payment.student.name || payment.student.email,
     email: payment.student.email,
+    // Given at checkout; not every student has one.
+    phone: readablePhone(payment.student.phone),
+    // Added by admins, e.g. a parent's: "Mother: +91 98470 12345".
+    otherPhones: otherPhonesOf(payment.student.otherPhones).map((p) => (p.label ? `${p.label}: ${readablePhone(p.number)}` : readablePhone(p.number))),
     product,
     kind,
     courseIds,
@@ -437,6 +445,8 @@ export async function notifyEnrollment(paymentId: string, how: 'checkout' | 'adm
     const details: [string, string][] = [
       ['Student', enrollment.student],
       ['Email', enrollment.email],
+      ...(enrollment.phone ? [['Phone', enrollment.phone] as [string, string]] : []),
+      ...(enrollment.otherPhones.length ? [['Other numbers', enrollment.otherPhones.join(', ')] as [string, string]] : []),
       [enrollment.kind, enrollment.product.title],
       ['Amount paid', enrollment.amount],
       ...(enrollment.source ? [['Came from', enrollment.source] as [string, string]] : []),
@@ -508,7 +518,12 @@ export function sendEnrollmentDigestsSoon() {
       const enrollments = (await Promise.all(payments.map(enrollmentOf))).filter((e): e is NonNullable<typeof e> => e != null && wants(alert, e.courseIds));
       if (!enrollments.length) continue;
       const count = `${enrollments.length} new enrollment${enrollments.length === 1 ? '' : 's'}`;
-      const details: [string, string][] = enrollments.slice(0, DIGEST_MAX_ROWS).map((e) => [e.student, `${e.product.title} · ${e.amount}`]);
+      const details: [string, string][] = enrollments
+        .slice(0, DIGEST_MAX_ROWS)
+        .map((e) => {
+          const phones = [e.phone, ...e.otherPhones].filter(Boolean).join(', ');
+          return [phones ? `${e.student} · ${phones}` : e.student, `${e.product.title} · ${e.amount}`];
+        });
       if (enrollments.length > DIGEST_MAX_ROWS) details.push(['…', `and ${enrollments.length - DIGEST_MAX_ROWS} more on the Enrollments page`]);
       const email = renderEmail(alert.user.email, {
         kind: 'enrollment_digest',

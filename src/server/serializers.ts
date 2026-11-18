@@ -24,6 +24,7 @@ import { idList, prisma } from './db';
 import { cachedMockTest } from './mockTestCache';
 import { liveEndOf, liveRankings, type SeriesLiveRow } from './liveTests';
 import { answerMap, optionList, orderQuestions, percentileOf, rankings, sectionList, sectionScoreList, testComparison, timeTaken, totalMarks, type RankedAttempt } from './mockTests';
+import { otherPhonesOf } from './phones';
 
 // Database rows -> the response shapes in each feature's types.ts. Each
 // `*Include` is the Prisma include its serializer needs.
@@ -187,6 +188,8 @@ export const toStudent = (row: Prisma.UserGetPayload<{ include: typeof studentIn
   enrollmentCount: row._count.enrollments,
   college: row.college ? { _id: row.college.id, name: row.college.name } : null,
   collegeJoinedAt: row.collegeJoinedAt?.toISOString() ?? null,
+  phone: row.phone,
+  otherPhones: otherPhonesOf(row.otherPhones),
 });
 
 export const toCollege = (row: Prisma.CollegeGetPayload<{ include: typeof collegeInclude }>): College => ({

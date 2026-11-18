@@ -12,8 +12,16 @@ export const PEOPLE_ARTICLES: HelpArticle[] = [
       {
         title: 'Find or change a student',
         steps: [
-          'Search by name or email, or filter by college or by whether they’re enrolled in a course.',
-          'Click a row to edit their name, email, photo or college.',
+          'Search by name, email or phone number, or filter by college or by whether they’re enrolled in a course.',
+          'Click a row to edit their name, email, photo, college or phone numbers.',
+        ],
+      },
+      {
+        title: 'Save more than one phone number',
+        steps: [
+          '**Phone** is their main number (given at checkout, used for WhatsApp updates).',
+          'Under **Other phone numbers**, add more, one per line, saying whose, e.g. “Mother: 98470 12345”.',
+          'The same fields are on each enrollment on the Enrollments page. All the numbers appear in the enrollment emails to admins.',
         ],
       },
     ],
@@ -37,6 +45,7 @@ export const PEOPLE_ARTICLES: HelpArticle[] = [
           'Press **New Enrollment**, pick the **Student** and the **Course or test series**.',
           'Enter the **Amount paid in ₹** (0 for a free place); it’s recorded as a paid payment, so the records match.',
           'Leave **Access until** blank to use the course’s own validity, or set a date.',
+          'Optionally add the student’s phone numbers (main, and others like a parent’s). On a new enrollment they’re added to the numbers the student already has.',
         ],
       },
       {

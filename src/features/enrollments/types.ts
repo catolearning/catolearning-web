@@ -27,7 +27,18 @@ export interface Enrollment {
 }
 
 /** An admin enrolling a student: a course or a test series, recorded as a paid payment of `amount` (0 = free). */
-export type EnrollmentInput = { studentId: Id; courseId?: Id; testSeriesId?: Id; amount: number; method: PaymentMethod; expiresAt?: ISODate | null };
+export type EnrollmentInput = {
+  studentId: Id;
+  courseId?: Id;
+  testSeriesId?: Id;
+  amount: number;
+  method: PaymentMethod;
+  expiresAt?: ISODate | null;
+  /** The student's main number as typed. A new enrollment adds the numbers to theirs; an edit replaces them. */
+  phone?: string;
+  /** Other numbers, one per line, each optionally "Who: number". */
+  otherPhones?: string;
+};
 
 export const PAYMENT_STATUSES = ['paid', 'pending', 'refunded', 'failed'] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];

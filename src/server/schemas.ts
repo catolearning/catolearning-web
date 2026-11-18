@@ -183,6 +183,39 @@ export const educatorProfileInput = z.object({
   imageUrl: personInput.imageUrl,
   bio: z.string().trim().max(1500, 'Keep the bio under 1500 characters'),
 });
+// A student's main phone number as typed; empty clears it. Saved normalised (+919847012345).
+const phoneField = z
+  .string()
+  .trim()
+  .max(30)
+  .transform((value, ctx) => {
+    if (!value) return null;
+    const phone = normalizePhone(value);
+    if (!phone) ctx.addIssue({ code: 'custom', message: `“${value}” isn’t a phone number` });
+    return phone ?? z.NEVER;
+  });
+// Other numbers, one per line, each optionally "Who: number" (e.g. "Mother: 98470 12345").
+const otherPhonesField = z
+  .string()
+  .max(3000)
+  .transform((text, ctx) => {
+    const entries: { number: string; label: string }[] = [];
+    for (const [i, raw] of text.split('\n').entries()) {
+      const line = raw.trim();
+      if (!line) continue;
+      const colon = line.indexOf(':');
+      const label = colon > 0 ? line.slice(0, colon).trim().slice(0, 40) : '';
+      const number = normalizePhone(colon > 0 ? line.slice(colon + 1) : line);
+      if (!number) {
+        ctx.addIssue({ code: 'custom', message: `Line ${i + 1}, “${line}”, isn’t a phone number` });
+        continue;
+      }
+      if (!entries.some((e) => e.number === number)) entries.push({ number, label });
+    }
+    if (entries.length > 10) ctx.addIssue({ code: 'custom', message: 'Up to 10 other numbers' });
+    return entries;
+  });
+
 export const studentInput = z.object(personInput);
 // An admin's edit of a student: their details, and the college they're grouped under (null: none).
 // No defaults here: zod fills a field's default even inside .partial(), so a partial edit would wipe
@@ -192,6 +225,8 @@ export const studentPatch = z.object({
   email: personInput.email.optional(),
   imageUrl: imageSrc.optional(),
   collegeId: z.string().min(1).nullable().optional(),
+  phone: phoneField.optional(),
+  otherPhones: otherPhonesField.optional(),
 });
 
 // A college's join code: capital letters and digits, as typed (lowercase is raised).
@@ -386,6 +421,9 @@ const enrollmentFields = {
   // A course enrollment's end of access set by hand (null: no end date). Left out, a new
   // enrollment follows the course's validity and an edit keeps the current end.
   expiresAt: z.iso.datetime({ offset: true }).nullable().optional(),
+  // The student's numbers: a new enrollment adds them to what the student has; an edit replaces them.
+  phone: phoneField.optional(),
+  otherPhones: otherPhonesField.optional(),
 };
 export const enrollmentInput = z
   .object(enrollmentFields)

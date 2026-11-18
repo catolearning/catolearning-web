@@ -58,6 +58,9 @@ model User {
   signupSource     Json?
   /// Mobile number for WhatsApp updates, as the student typed it (digits, optional +country code).
   phone            String?
+  /// More numbers for the student (a parent's, another of theirs), set by admins on Enrollments or
+  /// Students: [{ number, label }], numbers saved like `phone` (+919847012345). Shown in enrollment emails.
+  otherPhones      Json       @default("[]")
   /// Opted in to reminders and new-course updates by email and WhatsApp (receipts are always sent).
   marketingOptIn   Boolean    @default(false)
   marketingOptInAt DateTime?

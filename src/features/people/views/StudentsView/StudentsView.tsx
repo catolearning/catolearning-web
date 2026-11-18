@@ -15,6 +15,7 @@ import { assets } from '@/assets/assets';
 import { useImageUpload } from '@/features/media';
 import type { College, Student, StudentInput } from '@/features/people/types';
 import styles from './StudentsView.module.css';
+import { PHONE_FIELDS, allPhonesText, phonesToText, readablePhone } from '@/features/people/lib/phones';
 
 const NO_COLLEGE = '__none';
 
@@ -28,6 +29,7 @@ const fieldsFor = (upload: (file: File) => Promise<string>, colleges: College[])
     type: 'select',
     options: [{ value: '', label: 'No college' }, ...colleges.map((c) => ({ value: c._id, label: c.place ? `${c.name}, ${c.place}` : c.name }))],
   },
+  ...PHONE_FIELDS,
 ];
 
 const COLUMNS: Column<Student>[] = [
@@ -63,6 +65,8 @@ const toInput = (values: FormValues): StudentInput => ({
   email: String(values.email),
   imageUrl: values.imageUrl && values.imageUrl !== assets.default_avatar ? String(values.imageUrl) : '',
   collegeId: values.collegeId ? String(values.collegeId) : null,
+  phone: String(values.phone ?? ''),
+  otherPhones: String(values.otherPhones ?? ''),
 });
 
 // The Colleges page links here with ?college=<id> to show one college's students.
@@ -104,13 +108,20 @@ export default function StudentsView({ collegeId = null }: { collegeId?: string 
               columns={COLUMNS}
               fields={fieldsFor(upload, colleges)}
               searchKeys={['name', 'email']}
-              searchText={(row) => row.college?.name ?? ''}
+              searchText={(row) => `${row.college?.name ?? ''} ${allPhonesText(row)}`}
               filters={filtersFor(students)}
-              searchPlaceholder="Search name, email or college…"
+              searchPlaceholder="Search name, email, phone or college…"
               emptyLabel={onlyCollege ? 'No students from this college yet.' : 'No students yet.'}
               formValues={(record) =>
                 record
-                  ? { name: record.name, email: record.email, imageUrl: record.imageUrl, collegeId: record.college?._id ?? '' }
+                  ? {
+                      name: record.name,
+                      email: record.email,
+                      imageUrl: record.imageUrl,
+                      collegeId: record.college?._id ?? '',
+                      phone: readablePhone(record.phone),
+                      otherPhones: phonesToText(record.otherPhones),
+                    }
                   : { collegeId: onlyCollege ?? '' }
               }
               onCreate={(values) => createStudent.mutateAsync(toInput(values))}

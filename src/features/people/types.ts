@@ -20,6 +20,10 @@ export interface Student extends User {
   /** The college they joined through its link, if any. */
   college: { _id: Id; name: string } | null;
   collegeJoinedAt: ISODate | null;
+  /** The main number (from checkout, used for WhatsApp), saved like +919847012345. */
+  phone: string | null;
+  /** More numbers an admin added, e.g. a parent's. */
+  otherPhones: { number: string; label: string }[];
 }
 
 /** A college whose students are grouped together (they join through /join/<code>). */
@@ -90,7 +94,13 @@ export type StaffRoleInput = Pick<StaffRole, 'name' | 'description' | 'permissio
 /** `signInEmail`: '' removes sign-in access; left out keeps it as it is. */
 /** `signInEmail`: '' removes sign-in access; left out keeps it. `abilities`: their library switches. */
 export type EducatorInput = Omit<Educator, '_id' | 'courseCount' | 'account' | 'abilities'> & { signInEmail?: string; abilities?: Partial<Educator['abilities']> };
-export type StudentInput = Omit<Student, '_id' | 'joinedAt' | 'enrollmentCount' | 'college' | 'collegeJoinedAt'> & { collegeId?: Id | null };
+export type StudentInput = Omit<Student, '_id' | 'joinedAt' | 'enrollmentCount' | 'college' | 'collegeJoinedAt' | 'phone' | 'otherPhones'> & {
+  collegeId?: Id | null;
+  /** As typed; empty clears it. */
+  phone?: string;
+  /** One per line, each optionally "Who: number". */
+  otherPhones?: string;
+};
 
 /** Staff & roles → Enrollment emails: one row per admin. */
 export interface EnrollmentAlert {

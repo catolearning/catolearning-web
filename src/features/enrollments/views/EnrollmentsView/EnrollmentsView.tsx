@@ -3,7 +3,7 @@
 import { hasEnded, useCourses, type Course } from '@/features/courses';
 import { fromDay, toDay } from '@/features/marketing';
 import { useCreateEnrollment, useDeleteEnrollment, useEnrollments, useUpdateEnrollment } from '@/features/enrollments/queries/enrollments';
-import { useStudents, type Student } from '@/features/people';
+import { allPhonesText, phonesToText, readablePhone, useStudents, type Student } from '@/features/people';
 import { formatCurrency, formatDate } from '@/shared/lib/format';
 import QueryState from '@/shared/ui/QueryState';
 import PersonCell from '@/shared/data-table/PersonCell';
@@ -67,12 +67,31 @@ const fieldsFor = (students: Student[], courses: Course[], series: TestSeries[])
   { key: 'method', label: 'Paid by', type: 'select', required: true, options: METHOD_OPTIONS },
   // Courses only. Blank on a new enrollment follows the course's validity; blank on an edit means no end date.
   { key: 'expiresAt', label: 'Access until (courses only; leave blank on a new enrollment to use the course’s validity)', type: 'date' },
+  // The student's numbers (they're the student's, so Students shows the same ones).
+  { key: 'phone', label: 'Student’s phone (their main number, used for WhatsApp updates)', type: 'text' },
+  {
+    key: 'otherPhones',
+    label: 'Student’s other phone numbers (one per line; say whose, e.g. “Mother: 98470 12345”). On a new enrollment they’re added to the student’s own.',
+    type: 'textarea',
+  },
 ];
 
-const formValues = (row: Enrollment | null): Partial<FormValues> =>
-  row
-    ? { studentId: row.studentId, product: productOf(row).value, amount: row.payment?.amount ?? 0, method: row.payment?.method ?? 'upi', expiresAt: toDay(row.expiresAt) }
-    : { amount: 0, method: 'upi', expiresAt: '' };
+// Editing shows the student's numbers as they are; a new enrollment starts them blank (what's typed is added).
+const formValuesFor =
+  (students: Student[]) =>
+  (row: Enrollment | null): Partial<FormValues> => {
+    if (!row) return { amount: 0, method: 'upi', expiresAt: '', phone: '', otherPhones: '' };
+    const student = students.find((s) => s._id === row.studentId);
+    return {
+      studentId: row.studentId,
+      product: productOf(row).value,
+      amount: row.payment?.amount ?? 0,
+      method: row.payment?.method ?? 'upi',
+      expiresAt: toDay(row.expiresAt),
+      phone: readablePhone(student?.phone),
+      otherPhones: phonesToText(student?.otherPhones ?? []),
+    };
+  };
 
 // The end date is sent only when the admin set or changed it, so saving other edits never moves it.
 function toInput(values: FormValues, row?: Enrollment): EnrollmentInput {
@@ -86,6 +105,9 @@ function toInput(values: FormValues, row?: Enrollment): EnrollmentInput {
     amount: Math.max(0, Number(values.amount) || 0),
     method: values.method as PaymentMethod,
     ...(!isSeries && changed && { expiresAt: fromDay(day, true) }),
+    // An edit always sends them (they replace the student's); a new enrollment only what was typed.
+    ...((row || String(values.phone ?? '').trim()) && { phone: String(values.phone ?? '') }),
+    ...((row || String(values.otherPhones ?? '').trim()) && { otherPhones: String(values.otherPhones ?? '') }),
   };
 }
 
@@ -137,8 +159,11 @@ export default function EnrollmentsView() {
           rows={enrollments}
           columns={COLUMNS}
           fields={fieldsFor(students, courses, series)}
-          formValues={formValues}
-          searchText={(row) => `${row.student?.name ?? ''} ${productOf(row).label}`}
+          formValues={formValuesFor(students)}
+          searchText={(row) => {
+            const student = students.find((s) => s._id === row.studentId);
+            return `${row.student?.name ?? ''} ${productOf(row).label} ${student ? allPhonesText(student) : ''}`;
+          }}
           filters={filtersFor(enrollments)}
           searchPlaceholder="Search student, course or series…"
           emptyLabel="No enrollments yet."

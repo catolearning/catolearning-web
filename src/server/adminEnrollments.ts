@@ -7,6 +7,7 @@ import { syncAccessForPayment } from './access';
 import { prisma } from './db';
 import { notifyEnrollment } from './messaging';
 import { ownedSeriesIds } from './mockTestAccess';
+import { savePhones, type PhoneEntry } from './phones';
 import { activeEnrollment } from './validity';
 import { enrollmentInclude, seriesEnrollmentInclude, toEnrollment, toEnrollments, toSeriesEnrollment } from './serializers';
 
@@ -18,7 +19,17 @@ import { enrollmentInclude, seriesEnrollmentInclude, toEnrollment, toEnrollments
 const SERIES_PREFIX = 'series_';
 export const seriesPaymentId = (id: string) => (id.startsWith(SERIES_PREFIX) ? id.slice(SERIES_PREFIX.length) : null);
 
-type Input = { studentId: string; courseId?: string; testSeriesId?: string; amount: number; method: PaymentMethod; expiresAt?: string | null };
+type Input = {
+  studentId: string;
+  courseId?: string;
+  testSeriesId?: string;
+  amount: number;
+  method: PaymentMethod;
+  expiresAt?: string | null;
+  /** The student's numbers (normalised): added to theirs on a new enrollment, replacing them on an edit. */
+  phone?: string | null;
+  otherPhones?: PhoneEntry[];
+};
 
 /** Course enrollments and paid test series, oldest first. */
 export async function listEnrollments() {
@@ -42,7 +53,8 @@ export async function createEnrollment(input: Input) {
       data: { studentId, testSeriesId: series.id, amount, method, status: 'paid', listPrice: seriesPrice(series) },
       include: seriesEnrollmentInclude,
     });
-    // Admins who asked hear about it.
+    await savePhones(prisma, studentId, input, 'add');
+    // Admins who asked hear about it (after the numbers are saved, so the email shows them).
     void notifyEnrollment(payment.id, 'admin');
     return toSeriesEnrollment(payment);
   }
@@ -59,7 +71,8 @@ export async function createEnrollment(input: Input) {
     }
     return payment.id;
   });
-  // After the transaction, so the email never waits on it: admins who asked hear about it.
+  await savePhones(prisma, studentId, input, 'add');
+  // After the transaction (and the numbers), so the email never waits on it: admins who asked hear about it.
   void notifyEnrollment(paymentId, 'admin');
   return toEnrollment(await prisma.enrollment.findUniqueOrThrow({ where: { studentId_courseId: { studentId, courseId: course.id } }, include: enrollmentInclude }));
 }
@@ -78,6 +91,7 @@ export async function updateEnrollment(id: string, input: Partial<Input>) {
       data: { studentId: input.studentId, testSeriesId: input.testSeriesId, amount: input.amount, method: input.method },
       include: seriesEnrollmentInclude,
     });
+    if (payment.studentId) await savePhones(prisma, payment.studentId, input, 'replace');
     return toSeriesEnrollment(payment);
   }
 
@@ -98,6 +112,7 @@ export async function updateEnrollment(id: string, input: Partial<Input>) {
       await tx.payment.create({ data: { studentId, courseId, amount: input.amount, method: input.method, status: 'paid', listPrice: discountedPrice(course) } });
     }
   });
+  await savePhones(prisma, studentId, input, 'replace');
   return toEnrollment(await prisma.enrollment.findUniqueOrThrow({ where: { id }, include: enrollmentInclude }));
 }
 
