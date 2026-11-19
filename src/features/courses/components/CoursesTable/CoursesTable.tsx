@@ -6,7 +6,8 @@ import { useToast } from '@/shared/ui/Toast';
 import Badge from '@/shared/ui/Badge';
 import CollectionTable, { type Column } from '@/shared/data-table/CollectionTable';
 import { dateFilter, optionsFrom, type ListFilter } from '@/shared/data-table/FilterBar';
-import { useDeleteCourse } from '@/features/courses/queries/courses';
+import { useDeleteCourse, useSaveCourseOrder } from '@/features/courses/queries/courses';
+import OrderButton from '@/shared/data-table/OrderButton';
 import { calculateRating, courseStatus, discountedPrice } from '@/features/courses/lib/courseStats';
 import { formatCurrency } from '@/shared/lib/format';
 import type { Course } from '@/features/courses/types';
@@ -73,6 +74,7 @@ export default function CoursesTable({ rows, emptyLabel }: CoursesTableProps) {
   const toast = useToast();
   const undoDelete = useUndoDelete();
   const router = useRouter();
+  const saveOrder = useSaveCourseOrder();
 
   const columns: Column<Course>[] = [
     {
@@ -127,6 +129,14 @@ export default function CoursesTable({ rows, emptyLabel }: CoursesTableProps) {
       searchPlaceholder="Search course or educator…"
       newHref={`${BASE_PATH}/new`}
       newLabel="New Course"
+      actions={
+        <OrderButton
+          noun="courses"
+          hint="This is the order on the home page (its first 6) and the Courses page."
+          items={rows.map((c) => ({ id: c._id, title: c.courseTitle, imageUrl: c.courseThumbnail, note: courseStatus(c).label }))}
+          onSave={(ids) => saveOrder.mutateAsync(ids)}
+        />
+      }
       onEdit={(row) => router.push(`${BASE_PATH}/${row._id}`)}
       onDelete={handleDelete}
       deleteText={{ label: 'Delete', title: 'Delete this course?', message: 'It moves to the Bin, where you can restore it for 7 days.', confirm: 'Delete' }}

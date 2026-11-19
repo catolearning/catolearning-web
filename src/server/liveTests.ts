@@ -8,6 +8,7 @@ import { assertCanTakeTest, ownedLiveSeriesIds } from './mockTestAccess';
 import { cachedMockTest } from './mockTestCache';
 import { orderQuestions, sectionList, totalMarks as marksOf, type RankedAttempt } from './mockTests';
 import { cachedPublic } from './publicCache';
+import { LIST_ORDER } from './listOrder';
 
 // Live mock tests, held like the real exam (see the LiveTest model). Everything here keys off the
 // start time and the test's duration, so there's no cron job: the state is worked out per request.
@@ -209,12 +210,12 @@ export function seriesLiveRankings(seriesId: string) {
 // ---- Live test series (the product) --------------------------------------------
 
 /** Published live series rows (cached like other public rows; any admin write clears it). */
-export const publishedLiveSeries = () => cachedPublic('liveSeries', () => prisma.liveSeries.findMany({ where: { isPublished: true }, orderBy: { createdAt: 'asc' } }));
+export const publishedLiveSeries = () => cachedPublic('liveSeries', () => prisma.liveSeries.findMany({ where: { isPublished: true }, orderBy: LIST_ORDER }));
 
 /** Live series as the API returns them: the public sees published ones; admins all, with counts. */
 export async function listLiveSeries(caller: Caller | null, onlyId?: string) {
   const admin = isContentAdmin(caller, TEST_PAGES);
-  let rows = admin ? await prisma.liveSeries.findMany({ orderBy: { createdAt: 'asc' } }) : await publishedLiveSeries();
+  let rows = admin ? await prisma.liveSeries.findMany({ orderBy: LIST_ORDER }) : await publishedLiveSeries();
   if (onlyId) rows = rows.filter((r) => r.id === onlyId);
   if (!rows.length) return [];
   const lives = (await listLiveTests(caller)).filter((l) => l.series && rows.some((r) => r.id === l.series!._id));

@@ -35,6 +35,9 @@ export const useSaveCourse = () =>
 
 export const useDeleteCourse = () => useApiMutation(coursesService.deleteCourse, AFFECTED);
 
+// The order shows on the home page and the course list too (both read courses).
+export const useSaveCourseOrder = () => useApiMutation(coursesService.saveCourseOrder, [keys.courses.all]);
+
 // Reviewing changes the course, the educator's panel (its status) and, once applied, the site.
 export const useReviewCourse = () =>
   useApiMutation(

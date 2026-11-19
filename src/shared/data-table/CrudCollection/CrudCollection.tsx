@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useToast } from '@/shared/ui/Toast';
 import CollectionTable, { type Column } from '@/shared/data-table/CollectionTable';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import RecordDrawer, { type FieldSchema, type FormValues } from '../RecordDrawer';
 
 interface CrudCollectionProps<T extends { _id: string }> {
@@ -32,6 +32,8 @@ interface CrudCollectionProps<T extends { _id: string }> {
   pluralNoun?: string;
   /** The address key for its page, when lists on one page should keep separate pages. */
   pageKey?: string;
+  /** More buttons beside New (see CollectionTable). */
+  actions?: ReactNode;
   /** A list the server pages through (see CollectionTable). */
   remote?: ComponentProps<typeof CollectionTable<T>>['remote'];
 }
@@ -59,6 +61,7 @@ export default function CrudCollection<T extends { _id: string }>({
   messages = {},
   pluralNoun,
   pageKey,
+  actions,
   remote,
 }: CrudCollectionProps<T>) {
   const toast = useToast();
@@ -119,6 +122,7 @@ export default function CrudCollection<T extends { _id: string }>({
         emptyLabel={emptyLabel}
         noun={pluralNoun ?? `${noun.toLowerCase()}s`}
         pageKey={pageKey}
+        actions={actions}
         remote={remote}
       />
 

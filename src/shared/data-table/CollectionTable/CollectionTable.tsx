@@ -87,6 +87,8 @@ interface CollectionTableProps<T extends Row> {
    * live in `list` (useRemoteList), which the view sends to its API. Without it, every row is here
    * and is searched, filtered and paged in the browser.
    */
+  /** More buttons beside New (Change order); shown only to those who may change the list. */
+  actions?: ReactNode;
   remote?: { list: RemoteList; total: number; all: number; isFetching?: boolean };
 }
 
@@ -107,6 +109,7 @@ export default function CollectionTable<T extends Row>({
   emptyLabel = 'No records yet.',
   noun,
   pageKey = 'page',
+  actions,
   remote,
 }: CollectionTableProps<T>) {
   // A view-only role sees the list without Add, Edit or Delete.
@@ -181,7 +184,16 @@ export default function CollectionTable<T extends Row>({
       <FilterBar
         state={list}
         placeholder={searchPlaceholder}
-        actions={newButton}
+        actions={
+          canChange && actions ? (
+            <>
+              {actions}
+              {newButton}
+            </>
+          ) : (
+            newButton
+          )
+        }
       />
 
       {/* Desktop: full table */}

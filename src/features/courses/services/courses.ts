@@ -20,6 +20,9 @@ export const updateCourse = (id: string, input: CourseInput) => http.patch<Cours
 
 export const deleteCourse = (id: string) => http.delete(`/courses/${id}`);
 
+/** Every course's id in the order an admin set (Change order). */
+export const saveCourseOrder = (ids: string[]) => http.put<void>('/courses/order', { ids });
+
 // Site-wide aggregates for the homepage's social-proof numbers.
 export const getPlatformStats = () => http.get<PlatformStats>('/stats/platform');
 

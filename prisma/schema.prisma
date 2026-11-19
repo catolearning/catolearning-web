@@ -237,6 +237,8 @@ model Course {
   coEducators CourseCoEducator[]
   /// Bumped by every save, so an educator's save over a co-educator's newer one is refused (educatorCourses.ts).
   updatedAt  DateTime @default(now()) @updatedAt
+  /// Its place in every list (admin and public), set by dragging in the admin panel's Change order; new ones go last.
+  position          Int      @default(0)
 
   ratings     CourseRating[]
   enrollments Enrollment[]
@@ -888,6 +890,8 @@ model TestSeries {
   courseIds   Json     @default("[]")
   isPublished Boolean  @default(false)
   createdAt   DateTime @default(now())
+  /// Its place in every list (admin and public), set by dragging in the admin panel's Change order; new ones go last.
+  position    Int      @default(0)
 
   payments Payment[]
 }
@@ -912,6 +916,8 @@ model LiveSeries {
   courseIds   Json     @default("[]")
   isPublished Boolean  @default(false)
   createdAt   DateTime @default(now())
+  /// Its place in every list (admin and public), set by dragging in the admin panel's Change order; new ones go last.
+  position    Int      @default(0)
 
   liveTests LiveTest[]
   payments  Payment[]

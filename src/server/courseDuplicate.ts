@@ -5,6 +5,7 @@ import type { Module } from '@/features/courses/types';
 import { courseSlug } from './courseSlug';
 import { courseFieldsFrom, pendingEditOf } from './courseReview';
 import { idList, prisma } from './db';
+import { nextPosition } from './listOrder';
 
 // "Duplicate" a course: a new draft with the same content, to change freely. Lessons point at the same
 // Video and File Library items (nothing is copied on Bunny), so a lesson's own settings are the copy's,
@@ -57,12 +58,15 @@ export async function duplicateCourse(sourceId: string, { title, by }: Options) 
   });
   const slug = await courseSlug({ courseTitle: title });
   const series = by.admin && by.includeSeries ? await seriesIncluding(source.id) : null;
+  // Last in the list, like any new course.
+  const position = await nextPosition('course');
 
   return prisma.$transaction(async (tx) => {
     const copy = await tx.course.create({
       data: {
         ...fields,
         slug,
+        position,
         coursePrice: by.admin ? source.coursePrice : 0,
         discount: by.admin ? source.discount : 0,
         validityMonths: by.admin ? source.validityMonths : null,

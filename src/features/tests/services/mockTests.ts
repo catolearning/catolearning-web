@@ -75,6 +75,8 @@ export const updateTestSeries = (id: string, input: Partial<TestSeriesInput>) =>
 
 export const deleteTestSeries = (id: string) => http.delete<BinReceipt>(`/test-series/${id}`);
 
+export const saveTestSeriesOrder = (ids: string[]) => http.put<void>('/test-series/order', { ids });
+
 export const listLiveTests = () => http.get<LiveTest[]>('/live-tests');
 
 /** Null when there's no such live test (or it isn't published). */
@@ -112,6 +114,8 @@ export const createLiveSeries = (input: LiveSeriesInput) => http.post<LiveSeries
 export const updateLiveSeries = (id: string, input: Partial<LiveSeriesInput>) => http.patch<LiveSeries>(`/live-series/${id}`, input);
 
 export const deleteLiveSeries = (id: string) => http.delete<BinReceipt>(`/live-series/${id}`);
+
+export const saveLiveSeriesOrder = (ids: string[]) => http.put<void>('/live-series/order', { ids });
 
 // ---- Educators' tests and their review ----------------------------------
 

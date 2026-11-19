@@ -62,6 +62,14 @@ export const CONTENT_ARTICLES: HelpArticle[] = [
         ],
       },
       {
+        title: 'Choose the order courses show in',
+        steps: [
+          'Press **Change order** beside **New Course**.',
+          'Drag a course by its handle (⠿), or press ⤒ / ⤓ to send it to the top or bottom.',
+          'Press **Save order**. The home page shows the first 6 published or coming-soon courses in this order, and the Courses page (**Recommended**) lists them all in it.',
+        ],
+      },
+      {
         title: 'Duplicate a course',
         steps: [
           'Press **Duplicate** on the course’s row (the **Copy** column), or at the top of its editor.',
@@ -96,6 +104,7 @@ export const CONTENT_ARTICLES: HelpArticle[] = [
       'An educator’s video or PDF can’t be used in a lesson until it’s approved (Video Library → Upload approvals).',
       'A copy uses the same videos and PDFs from the libraries (nothing is copied on Bunny). Changing which video a lesson uses affects only that course, but a video’s chapters, captions or thumbnail, or a PDF’s title, are set in the library and show in every course using it.',
       'Students, payments, ratings and bundles stay with the original; add the copy to a bundle yourself if you want it there.',
+      'Coming-soon courses sit wherever you put them in the order (only the price and newest sorts on the Courses page move them last). New, duplicated and restored courses go to the end of the order.',
       'Educators can duplicate courses they teach, too: their copy is their own draft, free until you price it, and comes to you for review like any of theirs.',
     ],
     related: ['bundles', 'video-library', 'file-library', 'educators', 'guide-launch-course'],

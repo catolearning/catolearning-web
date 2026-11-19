@@ -321,7 +321,9 @@ const restorers: Record<BinKind, (s: Snapshot, tx: Tx) => Promise<void>> = {
       throw new ApiError(409, `Another course now uses the URL /course/${course.slug}. Change that course's URL first`);
     if (!(await tx.educator.findUnique({ where: { id: course.educatorId }, select: { id: true } })))
       throw new ApiError(409, "This course's educator was deleted. Restore the educator from the Bin first");
-    await tx.course.create({ data: fromSnapshot(course, ['pendingEdit']) as Prisma.CourseUncheckedCreateInput });
+    // A restored course goes last in the list (its old place may have been filled since).
+    const coursePlace = ((await tx.course.aggregate({ _max: { position: true } }))._max.position ?? -1) + 1;
+    await tx.course.create({ data: { ...(fromSnapshot(course, ['pendingEdit']) as Prisma.CourseUncheckedCreateInput), position: coursePlace } });
     const ratings = s.ratings as Row[];
     if (ratings.length) await tx.courseRating.createMany({ data: ratings as unknown as Prisma.CourseRatingCreateManyInput[] });
     const progress = s.progress as (Row & { studentId: string })[];
@@ -480,13 +482,15 @@ const restorers: Record<BinKind, (s: Snapshot, tx: Tx) => Promise<void>> = {
   async testSeries(s, tx) {
     const series = s.series as Row & { id: string; slug: string };
     if (await tx.testSeries.findUnique({ where: { slug: series.slug }, select: { id: true } })) throw new ApiError(409, `Another test series now uses the URL ${series.slug}`);
-    await tx.testSeries.create({ data: fromSnapshot(series) as unknown as Prisma.TestSeriesUncheckedCreateInput });
+    const place = ((await tx.testSeries.aggregate({ _max: { position: true } }))._max.position ?? -1) + 1;
+    await tx.testSeries.create({ data: { ...(fromSnapshot(series) as unknown as Prisma.TestSeriesUncheckedCreateInput), position: place } });
     await tx.payment.updateMany({ where: { id: { in: s.paymentIds as string[] }, testSeriesId: null }, data: { testSeriesId: series.id } });
   },
   async liveSeries(s, tx) {
     const series = s.series as Row & { id: string; slug: string };
     if (await tx.liveSeries.findUnique({ where: { slug: series.slug }, select: { id: true } })) throw new ApiError(409, `Another live test series now uses the URL ${series.slug}`);
-    await tx.liveSeries.create({ data: fromSnapshot(series) as unknown as Prisma.LiveSeriesUncheckedCreateInput });
+    const place = ((await tx.liveSeries.aggregate({ _max: { position: true } }))._max.position ?? -1) + 1;
+    await tx.liveSeries.create({ data: { ...(fromSnapshot(series) as unknown as Prisma.LiveSeriesUncheckedCreateInput), position: place } });
     await tx.payment.updateMany({ where: { id: { in: s.paymentIds as string[] }, liveSeriesId: null }, data: { liveSeriesId: series.id } });
     await tx.liveTest.updateMany({ where: { id: { in: s.liveTestIds as string[] }, liveSeriesId: null }, data: { liveSeriesId: series.id } });
   },

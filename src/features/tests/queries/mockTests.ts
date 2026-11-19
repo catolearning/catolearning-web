@@ -131,6 +131,8 @@ export const useUpdateTestSeries = () =>
 
 export const useDeleteTestSeries = () => useApiMutation((id: string) => service.deleteTestSeries(id), [...SERIES_AFFECTED, keys.bin.all]);
 
+export const useSaveTestSeriesOrder = () => useApiMutation((ids: string[]) => service.saveTestSeriesOrder(ids), [keys.testSeries.all]);
+
 
 // ---- Live mock tests ------------------------------------------------------------
 
@@ -200,6 +202,8 @@ export const useUpdateLiveSeries = () =>
   useApiMutation(({ id, input }: { id: string; input: Partial<LiveSeriesInput> }) => service.updateLiveSeries(id, input), LIVE_SERIES_AFFECTED);
 
 export const useDeleteLiveSeries = () => useApiMutation((id: string) => service.deleteLiveSeries(id), [...LIVE_SERIES_AFFECTED, keys.bin.all]);
+
+export const useSaveLiveSeriesOrder = () => useApiMutation((ids: string[]) => service.saveLiveSeriesOrder(ids), [keys.liveSeries.all]);
 
 // ---- Educators' tests and their review ----------------------------------
 

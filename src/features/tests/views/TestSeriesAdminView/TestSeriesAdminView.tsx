@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useUndoDelete } from '@/features/bin';
-import { useCreateTestSeries, useDeleteTestSeries, useTestSeriesList, useUpdateTestSeries } from '@/features/tests/queries/mockTests';
+import { useCreateTestSeries, useDeleteTestSeries, useSaveTestSeriesOrder, useTestSeriesList, useUpdateTestSeries } from '@/features/tests/queries/mockTests';
+import OrderButton from '@/shared/data-table/OrderButton';
 import { seriesItems, seriesPrice } from '@/features/tests/lib/series';
 import type { TestSeries, TestSeriesInput } from '@/features/tests/types';
 import type { Column } from '@/shared/data-table/CollectionTable';
@@ -68,6 +69,7 @@ export default function TestSeriesAdminView() {
   const createSeries = useCreateTestSeries();
   const updateSeries = useUpdateTestSeries();
   const deleteSeries = useDeleteTestSeries();
+  const saveOrder = useSaveTestSeriesOrder();
   const undoDelete = useUndoDelete();
 
   return (
@@ -81,6 +83,14 @@ export default function TestSeriesAdminView() {
           <CrudCollection
             noun="Test series"
             rows={series}
+            actions={
+              <OrderButton
+                noun="test series"
+                hint="This is the order on the Mock tests page (within each exam's tab; the exams follow their first series) and the home page (its first 6 paid ones)."
+                items={series.map((s) => ({ id: s._id, title: s.title, imageUrl: s.thumbnail || undefined, note: [s.isPublished ? 'Published' : 'Draft', s.exam].filter(Boolean).join(' · ') }))}
+                onSave={(ids) => saveOrder.mutateAsync(ids)}
+              />
+            }
             columns={COLUMNS}
             fields={FIELDS}
             formValues={formValues}

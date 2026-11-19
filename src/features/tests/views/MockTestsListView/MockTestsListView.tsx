@@ -5,7 +5,6 @@ import { useMemo, useState } from 'react';
 import { useAuth, useSignInModal } from '@/features/auth';
 import { useMyAttempts } from '@/features/tests/queries/attempts';
 import { useLiveSeriesList, useLiveTests, useMockTests, useTestSeriesList } from '@/features/tests/queries/mockTests';
-import { liveStateOf } from '@/features/tests/lib/live';
 import LiveTestCard from '@/features/tests/components/LiveTestCard';
 import LiveSeriesCard from '@/features/tests/components/LiveTestCard/LiveSeriesCard';
 import FreeTests, { freeTests } from '@/features/tests/components/FreeTests';
@@ -26,16 +25,8 @@ type Heading = 'h2' | 'h3';
 
 /** Live tests shown: running or upcoming, and ones that ended in the last week (their results). */
 const RECENT_MS = 7 * 24 * 60 * 60 * 1000;
-/** Live test series with live tests, the one live now first, then by their next start; finished ones last. */
-function liveSeriesToShow(series: LiveSeries[]) {
-  const now = Date.now();
-  const rank = (s: LiveSeries) => {
-    const next = s.lives.find((l) => liveStateOf(l, now) !== 'ended');
-    if (!next) return [2, 0];
-    return [liveStateOf(next, now) === 'scheduled' ? 1 : 0, Date.parse(next.startsAt)];
-  };
-  return series.filter((s) => s.lives.length).sort((a, b) => rank(a)[0] - rank(b)[0] || rank(a)[1] - rank(b)[1]);
-}
+/** Live test series with live tests, in the order admins set (Change order on Live Test Series). */
+const liveSeriesToShow = (series: LiveSeries[]) => series.filter((s) => s.lives.length);
 
 /** One-off live tests (not in a live series). */
 function liveToShow(lives: LiveTest[]) {
@@ -46,7 +37,8 @@ function liveToShow(lives: LiveTest[]) {
 
 type Group = { exam: string; series: TestSeries[] };
 
-// One section per exam (the admin's exam label); unlabelled series come last.
+// One section per exam (the admin's exam label), in the order of each exam's first series in the admins'
+// order (Change order on Test Series); unlabelled series come last.
 function groupByExam(series: TestSeries[]): Group[] {
   const groups = new Map<string, Group>();
   const groupFor = (exam: string) => {
@@ -55,7 +47,7 @@ function groupByExam(series: TestSeries[]): Group[] {
     return groups.get(key)!;
   };
   for (const s of series) groupFor(s.exam).series.push(s);
-  return [...groups.values()].sort((a, b) => Number(a.exam === OTHER) - Number(b.exam === OTHER) || a.exam.localeCompare(b.exam));
+  return [...groups.values()].sort((a, b) => Number(a.exam === OTHER) - Number(b.exam === OTHER));
 }
 
 /** Signed out: what to do first. Signed in with results: a summary and the latest result. */

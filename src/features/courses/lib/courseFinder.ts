@@ -30,7 +30,8 @@ const searchText = (course: Course) =>
 
 const minutesOf = (course: Course) => lessonsOf(course).reduce((total, l) => total + l.lessonDuration, 0);
 
-/** The courses matching every filter, sorted; coming-soon courses always go last (they can't be bought yet). */
+/** The courses matching every filter, sorted. Recommended is the admins' order as it is (coming soon wherever they put them);
+ * the other sorts put coming-soon courses last, since they can't be bought yet. */
 export function findCourses(courses: Course[], { query, educatorId, previewOnly, sort }: Filters): Course[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const matched = courses.filter((course) => {
@@ -42,12 +43,13 @@ export function findCourses(courses: Course[], { query, educatorId, previewOnly,
   });
 
   const compare: Record<SortKey, (a: Course, b: Course) => number> = {
-    // The server's order: the catalogue as admins arranged it.
+    // The server's order: the catalogue as admins arranged it (Change order).
     recommended: () => 0,
     newest: (a, b) => b.createdAt.localeCompare(a.createdAt),
     'price-low': (a, b) => discountedPrice(a) - discountedPrice(b),
     'price-high': (a, b) => discountedPrice(b) - discountedPrice(a),
     longest: (a, b) => minutesOf(b) - minutesOf(a),
   };
+  if (sort === 'recommended') return matched;
   return [...matched].sort((a, b) => Number(a.isComingSoon) - Number(b.isComingSoon) || compare[sort](a, b));
 }

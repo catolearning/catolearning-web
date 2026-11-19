@@ -6,7 +6,8 @@ import { useCourses, type Course } from '@/features/courses';
 import { useImageUpload } from '@/features/media';
 import { liveStateOf } from '@/features/tests/lib/live';
 import { seriesPrice } from '@/features/tests/lib/series';
-import { useCreateLiveSeries, useDeleteLiveSeries, useLiveSeriesList, useUpdateLiveSeries } from '@/features/tests/queries/mockTests';
+import { useCreateLiveSeries, useDeleteLiveSeries, useSaveLiveSeriesOrder, useLiveSeriesList, useUpdateLiveSeries } from '@/features/tests/queries/mockTests';
+import OrderButton from '@/shared/data-table/OrderButton';
 import type { LiveSeries, LiveSeriesInput } from '@/features/tests/types';
 import type { Column } from '@/shared/data-table/CollectionTable';
 import CrudCollection from '@/shared/data-table/CrudCollection';
@@ -132,6 +133,7 @@ export default function LiveSeriesAdminView() {
   const createSeries = useCreateLiveSeries();
   const updateSeries = useUpdateLiveSeries();
   const deleteSeries = useDeleteLiveSeries();
+  const saveOrder = useSaveLiveSeriesOrder();
   const undoDelete = useUndoDelete();
   const imageUpload = useImageUpload();
   const upload = async (file: File) => (await imageUpload.mutateAsync(file)).url;
@@ -152,6 +154,14 @@ export default function LiveSeriesAdminView() {
           <CrudCollection
             noun="Live test series"
             rows={series}
+            actions={
+              <OrderButton
+                noun="live test series"
+                hint="This is the order of the live test series on the Mock tests page."
+                items={series.map((s) => ({ id: s._id, title: s.title, imageUrl: s.thumbnail || undefined, note: [s.isPublished ? 'Published' : 'Draft', s.exam].filter(Boolean).join(' · ') }))}
+                onSave={(ids) => saveOrder.mutateAsync(ids)}
+              />
+            }
             columns={COLUMNS}
             fields={fieldsFor(courses, upload)}
             formValues={formValues}
