@@ -10,6 +10,7 @@ import type { Role } from '@/shared/types';
 import PanelSidebar, { type NavItem } from '../PanelSidebar';
 import QuickJump from '../QuickJump';
 import Topbar from '../Topbar';
+import { useApplyPanelTheme, usePanelTheme } from '../panelTheme';
 import styles from './PanelShell.module.css';
 
 // Panel chrome: role gate, sidebar (persistent rail on desktop, off-canvas
@@ -56,6 +57,8 @@ export default function PanelShell({ role, navItems: allNavItems, titleFor, hint
   useEffect(() => {
     if (landing) router.replace(landing);
   }, [landing, router]);
+  // Light or dark (the top bar's button), on <html> while the panel is open.
+  useApplyPanelTheme(usePanelTheme().theme);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [jumpOpen, setJumpOpen] = useState(false);
   const title = titleFor(pathname);

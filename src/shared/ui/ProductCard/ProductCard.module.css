@@ -94,7 +94,7 @@
   right: 6px;
   padding: 1px 8px;
   border-radius: var(--radius-full);
-  background: var(--color-white);
+  background: var(--color-surface);
   color: var(--color-slate-900);
   font-size: 11px;
   line-height: 16px;

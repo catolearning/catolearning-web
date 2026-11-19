@@ -88,7 +88,7 @@
   width: 10rem;
   margin-top: 8px;
   overflow: hidden;
-  background: var(--color-white);
+  background: var(--color-surface);
   border: 1px solid var(--color-gray-200);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-lg);

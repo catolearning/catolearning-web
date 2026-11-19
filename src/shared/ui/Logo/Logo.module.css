@@ -10,7 +10,7 @@
   font-weight: 800;
   letter-spacing: -0.025em;
   text-transform: lowercase;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .dark {

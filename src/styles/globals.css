@@ -29,7 +29,7 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--color-white);
+  background: var(--color-surface);
   font-size: var(--text-default);
   line-height: var(--leading-default);
 }

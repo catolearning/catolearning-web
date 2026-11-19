@@ -10,7 +10,7 @@
   margin-bottom: 4px;
   font-size: var(--text-caption);
   line-height: var(--leading-caption);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .back:hover {
@@ -97,7 +97,7 @@
   font-size: var(--text-caption);
   line-height: var(--leading-caption);
   font-weight: 500;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .addModule:hover {

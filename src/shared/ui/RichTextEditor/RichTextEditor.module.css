@@ -34,7 +34,7 @@
 
 .active {
   background: var(--color-primary-soft);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .content {
@@ -71,7 +71,7 @@
 }
 
 .content a {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   text-decoration: underline;
 }
 

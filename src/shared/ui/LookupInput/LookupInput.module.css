@@ -5,7 +5,7 @@
 /* Looks like the site's other text boxes (Input). */
 .input {
   composes: control md from '../Input/Input.module.css';
-  background: var(--color-white);
+  background: var(--color-surface);
 }
 
 .list {
@@ -19,7 +19,7 @@
   padding: 4px;
   border: 1px solid var(--color-gray-200);
   border-radius: var(--radius-md);
-  background: var(--color-white);
+  background: var(--color-surface);
   box-shadow: var(--shadow-lg);
   list-style: none;
 }

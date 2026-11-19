@@ -212,7 +212,7 @@
 }
 
 .dot[aria-current='true']::before {
-  background: var(--color-white);
+  background: var(--color-surface);
   transform: scale(1.25);
 }
 
@@ -229,7 +229,7 @@
   gap: 4px;
   padding: 4px 12px;
   border-radius: var(--radius-full);
-  background: var(--color-white);
+  background: var(--color-surface);
   color: var(--color-slate-900);
   font-size: var(--text-xs);
   line-height: var(--leading-xs);

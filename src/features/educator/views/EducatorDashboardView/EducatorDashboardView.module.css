@@ -24,7 +24,7 @@
   border: 3px solid rgb(255 255 255 / 0.6);
   border-radius: var(--radius-full);
   object-fit: cover;
-  background: var(--color-white);
+  background: var(--color-surface);
 }
 
 .welcome {
@@ -111,7 +111,7 @@
 }
 
 .newCourse:hover {
-  background: var(--color-blue-700);
+  background: var(--color-primary-hover);
 }
 
 .empty a {

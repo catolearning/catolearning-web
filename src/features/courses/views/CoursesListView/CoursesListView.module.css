@@ -74,7 +74,7 @@
   padding: 14px 48px;
   border: 1px solid var(--color-gray-300);
   border-radius: var(--radius-full);
-  background: var(--color-white);
+  background: var(--color-surface);
   box-shadow: var(--shadow-sm);
   /* 16px or more: smaller text makes iPhones zoom the page in on focus. */
   font-size: var(--text-base);
@@ -143,7 +143,7 @@
   padding: 0 4px 0 14px;
   border: 1px solid var(--color-gray-300);
   border-radius: var(--radius-full);
-  background: var(--color-white);
+  background: var(--color-surface);
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
   color: var(--color-gray-800);
@@ -176,7 +176,7 @@
   padding: 7px 14px;
   border: 1px solid var(--color-gray-300);
   border-radius: var(--radius-full);
-  background: var(--color-white);
+  background: var(--color-surface);
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
   font-weight: 500;
@@ -237,7 +237,7 @@
   overflow: hidden;
   border: 1px solid var(--color-gray-200);
   border-radius: var(--radius-lg);
-  background: var(--color-white);
+  background: var(--color-surface);
 }
 
 .skeletonThumb,

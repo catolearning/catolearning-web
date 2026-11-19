@@ -19,7 +19,7 @@
 }
 
 .link:hover {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   transform: translateY(-2px);
 }
 

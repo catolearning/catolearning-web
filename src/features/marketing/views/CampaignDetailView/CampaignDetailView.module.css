@@ -70,7 +70,7 @@
 
 .tile {
   padding: 14px 16px;
-  background: var(--color-white);
+  background: var(--color-surface);
   border: 1px solid var(--color-gray-200);
   border-radius: var(--radius-lg);
 }
@@ -100,7 +100,7 @@
 
 .panel {
   overflow: hidden;
-  background: var(--color-white);
+  background: var(--color-surface);
   border: 1px solid var(--color-gray-200);
   border-radius: var(--radius-lg);
 }

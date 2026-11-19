@@ -16,7 +16,7 @@
 .panel {
   position: relative;
   width: 100%;
-  background: var(--color-white);
+  background: var(--color-surface);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-xl);
 }

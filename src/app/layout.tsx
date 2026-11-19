@@ -27,7 +27,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={outfit.variable}>
+    // The panels' theme script sets data-panel-theme on <html> before React loads (panelThemeScript.ts).
+    <html lang="en" className={outfit.variable} suppressHydrationWarning>
       <body>
         <AppProviders>{children}</AppProviders>
       </body>

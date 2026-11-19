@@ -1,6 +1,6 @@
 .card {
   padding: 8px;
-  background: var(--color-white);
+  background: var(--color-surface);
   border: 1px solid var(--color-gray-200);
   border-radius: var(--radius-lg);
   transition: border-color var(--duration) var(--ease);
@@ -92,7 +92,7 @@
 }
 
 .manage:hover {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .delete:hover {

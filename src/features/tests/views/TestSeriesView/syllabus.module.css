@@ -74,7 +74,7 @@
   padding: 8px 36px;
   border: 1px solid var(--color-gray-300);
   border-radius: var(--radius-full);
-  background: var(--color-white);
+  background: var(--color-surface);
   /* 16px: smaller text makes iPhones zoom the page in on focus. */
   font-size: var(--text-base);
   line-height: var(--leading-sm);
@@ -160,7 +160,7 @@
   overflow: hidden;
   border: 1px solid var(--color-gray-200);
   border-radius: var(--radius-xl);
-  background: var(--color-white);
+  background: var(--color-surface);
   box-shadow: var(--shadow-sm);
 }
 

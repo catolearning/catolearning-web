@@ -3,7 +3,7 @@
 .footer {
   width: 100%;
   margin-top: 40px;
-  background: var(--color-white);
+  background: var(--color-surface);
 }
 
 .columns {
@@ -59,7 +59,7 @@
 
 .links a:hover,
 .contact a:hover {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .copyright {

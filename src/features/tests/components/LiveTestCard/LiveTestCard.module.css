@@ -10,7 +10,7 @@
   margin-bottom: auto;
   padding: 2px 8px;
   border-radius: var(--radius-full);
-  background: var(--color-white);
+  background: var(--color-surface);
   color: var(--color-slate-900);
   font-size: var(--text-xs);
   line-height: var(--leading-xs);

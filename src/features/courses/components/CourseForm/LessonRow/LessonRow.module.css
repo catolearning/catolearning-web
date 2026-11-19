@@ -1,7 +1,7 @@
 .row {
   padding: 6px 8px;
   border-radius: var(--radius-sm);
-  background: var(--color-white);
+  background: var(--color-surface);
   transition: background-color var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
 }
 

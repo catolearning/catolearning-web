@@ -32,7 +32,7 @@
   padding: 6px 16px 6px 6px;
   border: 1px solid var(--color-gray-300);
   border-radius: var(--radius-full);
-  background: var(--color-white);
+  background: var(--color-surface);
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
   color: var(--color-gray-800);
@@ -103,7 +103,7 @@
   padding: 12px 32px;
   border: 1px solid var(--color-gray-300);
   border-radius: var(--radius-full);
-  background: var(--color-white);
+  background: var(--color-surface);
   font-size: var(--text-base);
   line-height: var(--leading-base);
   font-weight: 600;

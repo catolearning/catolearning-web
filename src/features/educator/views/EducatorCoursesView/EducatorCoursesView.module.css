@@ -30,7 +30,7 @@
 }
 
 .newCourse:hover {
-  background: var(--color-blue-700);
+  background: var(--color-primary-hover);
 }
 
 .list {

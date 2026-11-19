@@ -72,7 +72,7 @@
   padding: 6px 12px;
   border: 1px solid var(--nta-btn-border);
   border-radius: 2px;
-  background: var(--color-white);
+  background: var(--color-surface);
   font-size: 14px;
   color: var(--nta-text);
 }
@@ -297,7 +297,7 @@
 
 .btnDefault {
   border-color: var(--nta-btn-border);
-  background: var(--color-white);
+  background: var(--color-surface);
   color: var(--nta-btn-text);
 }
 

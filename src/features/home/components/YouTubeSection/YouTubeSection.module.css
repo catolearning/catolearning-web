@@ -91,7 +91,7 @@
   width: 44px;
   height: 44px;
   border-radius: var(--radius-full);
-  background: var(--color-white);
+  background: var(--color-surface);
 }
 
 .channelText {
@@ -164,7 +164,7 @@
 .shelfActive,
 .shelfActive:hover {
   border-color: var(--color-white);
-  background: var(--color-white);
+  background: var(--color-surface);
   color: var(--color-slate-900);
 }
 
@@ -314,7 +314,7 @@
   max-width: 440px;
   padding: 8px 16px 8px 8px;
   border-radius: var(--radius-full);
-  background: var(--color-white);
+  background: var(--color-surface);
   text-align: left;
   color: var(--color-slate-900);
   transition: var(--transition);
@@ -600,7 +600,7 @@
   align-self: flex-start;
   padding: 12px 24px;
   border-radius: var(--radius-full);
-  background: var(--color-white);
+  background: var(--color-surface);
   font-size: var(--text-base);
   line-height: var(--leading-base);
   font-weight: 600;

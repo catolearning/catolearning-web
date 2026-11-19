@@ -185,3 +185,80 @@
   --max-w-course-card: 424px;
   --section-height: 500px;
 }
+
+/* ---- Panel dark mode ------------------------------------------------------------------
+   The admin and educator panels' dark look (PanelShell sets data-panel-theme on <html> while a
+   panel is open, from the top bar's sun/moon button or the device's setting). Declared on the root
+   itself, so the semantic tokens above (text, border, success…) follow the re-pointed scale.
+   White stays white: it's the text on coloured buttons; surfaces use --color-surface.
+   Text pairs are checked for 4.5:1 on the cards' surface. */
+html[data-panel-theme='dark'] {
+  color-scheme: dark;
+
+  --color-surface: #1b1e24;
+  --color-surface-muted: #16181d;
+
+  /* Page grey sits under the cards; the rest of the scale is flipped, light text at the top end. */
+  --color-gray-50: #14161b;
+  --color-gray-100: #23272f;
+  --color-gray-200: #2e333c;
+  --color-gray-300: #3d434e;
+  --color-gray-400: #6b7380;
+  --color-gray-500: #9aa3b0;
+  --color-gray-600: #b4bcc7;
+  --color-gray-700: #cbd2db;
+  --color-gray-800: #e2e6eb;
+  --color-gray-900: #f3f5f7;
+  --color-slate-50: #16181d;
+  --color-slate-500: #9aa3b0;
+  --color-slate-600: #b4bcc7;
+  --color-slate-700: #cbd2db;
+  --color-slate-800: #e2e6eb;
+
+  --color-primary-text: #82b4ff;
+  --color-primary-soft: #1c2a44;
+  --color-blue-50: #172238;
+  --color-blue-100: #1e2c48;
+  --color-blue-200: #2a4170;
+  --color-blue-600: #82b4ff;
+  --color-blue-700: #9cc3ff;
+  --color-cyan-200: #155e75;
+
+  --color-green-50: #13291c;
+  --color-green-200: #24533a;
+  --color-green-300: #2f6b49;
+  --color-green-700: #4ade80;
+  --color-red-50: #2c1517;
+  --color-red-200: #5c2a2e;
+  --color-red-300: #7a3438;
+  --color-red-700: #f8a5a5;
+  --color-yellow-50: #2a2412;
+  --color-yellow-700: #facc15;
+  --color-orange-700: #fb923c;
+  --color-purple-50: #241a33;
+  --color-purple-700: #c4a2f5;
+
+  /* Buttons keep a strong red behind their white text. */
+  --color-danger-hover: #b91c1c;
+
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.5), 0 1px 2px -1px rgb(0 0 0 / 0.5);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.55), 0 4px 6px -4px rgb(0 0 0 / 0.55);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.6), 0 8px 10px -6px rgb(0 0 0 / 0.6);
+  --shadow-card: 0px 4px 15px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* So an overscroll bounce, or a page shorter than the screen, doesn't flash white. */
+html[data-panel-theme='dark'] body {
+  background: var(--color-gray-50);
+  color: var(--color-text);
+}
+
+/* Form fields that don't set a background (most don't: white was the browser's default) would get the
+   browser's own dark grey; they take the cards' surface instead. :where() keeps this at zero
+   specificity, so any component that styles its own field still wins. */
+:where(html[data-panel-theme='dark']) :where(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']), select, textarea) {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}

@@ -33,7 +33,7 @@
 .state {
   padding: 2px 10px;
   border-radius: var(--radius-full);
-  background: var(--color-white);
+  background: var(--color-surface);
   color: var(--color-slate-900);
   font-size: var(--text-xs);
   font-weight: 700;

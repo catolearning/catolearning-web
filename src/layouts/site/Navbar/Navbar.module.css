@@ -8,7 +8,7 @@
 }
 
 .plain {
-  background: var(--color-white);
+  background: var(--color-surface);
 }
 
 /* Home page: out of the flow, over the hero's video (which darkens its top for these white links). */
@@ -40,7 +40,7 @@
 
 /* Sign in matches the hero's own white pill instead of a blue one on the blue wall. */
 .overHero .signIn {
-  background: var(--color-white);
+  background: var(--color-surface);
   color: var(--color-slate-900);
 }
 
@@ -105,7 +105,7 @@
 }
 
 .link:hover {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .account {
@@ -161,7 +161,7 @@
 }
 
 .linkMobile:hover {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .overHero .linkMobile {

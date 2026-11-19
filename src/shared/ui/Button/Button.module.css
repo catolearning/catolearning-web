@@ -83,5 +83,5 @@
 
 .dashed:not(:disabled):hover {
   border-color: var(--color-blue-400);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }

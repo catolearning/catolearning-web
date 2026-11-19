@@ -6,7 +6,7 @@
   z-index: 50;
   display: flex;
   align-items: stretch;
-  background: var(--color-white);
+  background: var(--color-surface);
   border-top: 1px solid var(--color-gray-200);
   transition: transform 0.25s var(--ease);
 }
@@ -47,7 +47,7 @@
 }
 
 .active {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .icon {

@@ -22,7 +22,7 @@
 }
 
 .primary {
-  background: var(--color-white);
+  background: var(--color-surface);
   color: var(--color-slate-900);
 }
 

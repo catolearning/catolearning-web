@@ -18,7 +18,7 @@
   display: inline-block;
   font-size: var(--text-caption);
   line-height: var(--leading-caption);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .back:hover {

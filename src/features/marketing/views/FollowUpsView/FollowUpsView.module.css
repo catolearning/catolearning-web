@@ -34,7 +34,7 @@
   padding: 12px 16px;
   border: 1px solid var(--color-gray-200);
   border-radius: var(--radius-lg);
-  background: var(--color-white);
+  background: var(--color-surface);
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
   color: var(--color-gray-800);
