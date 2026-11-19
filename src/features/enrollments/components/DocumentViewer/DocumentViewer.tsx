@@ -26,7 +26,9 @@ let workerFailed: Promise<never> | null = null;
 async function loadPdfJs() {
   const pdfjs = await import('pdfjs-dist');
   if (!pdfjs.GlobalWorkerOptions.workerPort) {
-    const worker = new Worker(new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url), { type: 'module' });
+    // A plain file in public/ named by version (scripts/copy-pdf-worker.mjs), not a bundled one, so a
+    // browser's saved copy can never outlive a fix.
+    const worker = new Worker(`/pdfjs/pdf.worker-${pdfjs.version}.min.mjs`, { type: 'module' });
     workerFailed = new Promise((_, reject) =>
       worker.addEventListener('error', () => reject(new Error("The document viewer couldn't start. Reload the page to try again.")), { once: true })
     );

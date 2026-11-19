@@ -65,7 +65,7 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   ...boundaries,
-  globalIgnores(['.next/**', '.next-security/**', 'out/**', 'build/**', 'next-env.d.ts', 'src/generated/**']),
+  globalIgnores(['.next/**', '.next-security/**', 'out/**', 'build/**', 'next-env.d.ts', 'src/generated/**', 'public/pdfjs/**']),
 ]);
 
 export default eslintConfig;
