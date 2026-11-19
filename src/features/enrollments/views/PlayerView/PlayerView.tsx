@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { useToast } from '@/shared/ui/Toast';
 import { RequireRole, useAuth } from '@/features/auth';
-import { LINK_REFRESH_MS, RateCourse, useCourse, type Course, type LessonAttachment } from '@/features/courses';
+import { LINK_REFRESH_MS, RateCourse, useCourse, type Course } from '@/features/courses';
 import type { EmbedControls } from '@/shared/ui/LessonEmbed';
 import Button from '@/shared/ui/Button';
 import QueryState from '@/shared/ui/QueryState';
@@ -15,6 +15,7 @@ import cx from '@/shared/lib/cx';
 import { IconChevronLeft, IconMoon, IconSun } from '@/shared/ui/icons';
 import LessonPlayer from '@/features/enrollments/components/LessonPlayer';
 import CourseContents from '@/features/enrollments/components/CourseContents';
+import LessonNotes from '@/features/enrollments/components/LessonNotes';
 import UpNext from '@/features/enrollments/components/UpNext';
 import ProgressRing from '@/features/enrollments/components/ProgressRing';
 import { useMyEnrollments } from '@/features/enrollments/queries/enrollments';
@@ -341,6 +342,18 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
                     Next →
                   </Button>
                   <div className={styles.tools}>
+                    {/* With the lesson list hidden (theater mode), the notes are here instead. */}
+                    {!!current.attachments?.length && (
+                      <LessonNotes
+                        key={current.lessonId}
+                        variant="menu"
+                        className={styles.toolbarNotes}
+                        courseId={course._id}
+                        lessonId={current.lessonId}
+                        documents={current.attachments}
+                        locked={!isEnrolled}
+                      />
+                    )}
                     <span className={styles.autoplay}>
                       <span id="autoplay-label">Autoplay next</span>
                       <Toggle checked={autoplay} onChange={changeAutoplay} aria-labelledby="autoplay-label" />
@@ -351,15 +364,6 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
                 {chapters.length > 0 && (
                   <ChapterChips chapters={chapters} active={activeChapter} onSeek={seekToChapter} />
                 )}
-
-                {!!current.attachments?.length &&
-                  (isEnrolled ? (
-                    <LessonDocuments courseId={course._id} lessonId={current.lessonId} documents={current.attachments} />
-                  ) : (
-                    <p className={styles.notesLocked}>
-                      🔒 This lesson has {current.attachments.length} PDF{current.attachments.length === 1 ? '' : 's'} of notes and slides, for enrolled students.
-                    </p>
-                  ))}
               </>
             ) : (
               <p className={styles.empty}>The lessons for this course are on their way. Check back soon.</p>
@@ -368,6 +372,8 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
 
           <CourseContents
             className={styles.contents}
+            courseId={course._id}
+            notesLocked={!isEnrolled}
             lessons={lessons}
             modules={course.courseContent.map((m) => m.moduleTitle)}
             currentId={current?.lessonId ?? null}
@@ -401,38 +407,6 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
   );
 }
 
-// The lesson's PDFs (notes, slides). Each opens in its own tab, in the
-// protected reader (/read/...), so the video here keeps its place; there's
-// no download link anywhere.
-function LessonDocuments({ courseId, lessonId, documents }: { courseId: string; lessonId: string; documents: LessonAttachment[] }) {
-  return (
-    <section className={styles.chapters} aria-labelledby="documents-heading">
-      <h2 id="documents-heading" className={styles.sectionTitle}>
-        Notes &amp; slides <span className={styles.count}>{documents.length}</span>
-      </h2>
-      <ul className={styles.chapterList}>
-        {documents.map((doc) => (
-          <li key={doc.documentId}>
-            <a
-              href={`/read/${courseId}/${encodeURIComponent(lessonId)}/${doc.documentId}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.chip}
-              title={`${doc.title} (opens in a new tab)`}
-            >
-              <span className={styles.pdfBadge}>PDF</span>
-              <span className={styles.chipLabel}>{doc.title}</span>
-              <span className={styles.newTab} aria-hidden>
-                ↗
-              </span>
-              <span className="sr-only">(opens in a new tab)</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
 
 // The lesson's chapters as a row of chips: wrapping on wide screens, one
 // swipeable line on phones. The one being watched is highlighted (and kept

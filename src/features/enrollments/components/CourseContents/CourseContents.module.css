@@ -163,9 +163,20 @@
   background: var(--color-green-700);
 }
 
-.lessonButton {
+.lessonBody {
   flex: 1;
   min-width: 0;
+}
+
+/* Lined up under the lesson's title. */
+.notes {
+  padding: 0 16px 10px 12px;
+  margin-top: -4px;
+}
+
+.lessonButton {
+  display: block;
+  width: 100%;
   padding: 10px 16px 10px 12px;
   text-align: left;
 }

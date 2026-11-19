@@ -1,0 +1,133 @@
+/* Tokens only (surface, grays, primary): the player's light and dark looks re-point them. */
+
+.root {
+  position: relative;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 600;
+  color: var(--color-gray-700);
+  transition: var(--transition);
+}
+
+.toggle:hover {
+  border-color: var(--color-gray-400);
+  background: var(--color-gray-50);
+  color: var(--color-gray-900);
+}
+
+.toggle:focus-visible,
+.link:focus-visible {
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+
+.toggle[aria-expanded='true'] {
+  border-color: var(--color-primary);
+  color: var(--color-primary-text);
+}
+
+.icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.count {
+  font-weight: 400;
+  color: var(--color-gray-500);
+}
+
+.chevron {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  transition: transform var(--duration) var(--ease);
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.panel {
+  margin-top: 6px;
+}
+
+/* The toolbar's copy drops down over the page instead of pushing it. */
+.menu .panel {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 30;
+  width: min(340px, calc(100vw - 32px));
+  padding: 6px;
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.list {
+  display: grid;
+  gap: 2px;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 8px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-800);
+  transition: var(--transition);
+}
+
+.link:hover {
+  background: var(--color-gray-100);
+  color: var(--color-gray-900);
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pdfBadge {
+  flex-shrink: 0;
+  padding: 1px 5px;
+  border-radius: var(--radius-sm);
+  background: var(--color-red-600);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  color: var(--color-white);
+}
+
+.newTab {
+  flex-shrink: 0;
+  font-size: var(--text-xs);
+  color: var(--color-gray-500);
+}
+
+.locked {
+  padding: 6px 8px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-600);
+}

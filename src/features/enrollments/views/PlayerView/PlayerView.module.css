@@ -261,6 +261,11 @@
   gap: 8px;
 }
 
+/* Only in theater mode, on wide screens: otherwise each lesson's notes are in the course content. */
+.toolbarNotes {
+  display: none;
+}
+
 .autoplay {
   display: inline-flex;
   align-items: center;
@@ -398,28 +403,6 @@
   white-space: nowrap;
 }
 
-.pdfBadge {
-  flex-shrink: 0;
-  padding: 1px 5px;
-  border-radius: var(--radius-sm);
-  background: var(--color-red-600);
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 16px;
-  color: var(--color-white);
-}
-
-.notesLocked {
-  margin-top: 12px;
-  font-size: var(--text-sm);
-  color: var(--color-gray-600);
-}
-
-.newTab {
-  flex-shrink: 0;
-  font-size: var(--text-xs);
-  color: var(--color-gray-500);
-}
 
 .empty {
   color: var(--color-gray-600);
@@ -669,6 +652,10 @@
 
   .theater .contents {
     display: none;
+  }
+
+  .theater .toolbarNotes {
+    display: block;
   }
 }
 
