@@ -41,6 +41,7 @@ const RULES: Rule[] = [
   r('/api/courses/:id/analytics', ['courses'], null),
   r('/api/courses', 'any', 'courses'),
   r('/api/bundles', 'any', 'bundles'),
+  r('/api/study-materials', 'any', 'study-materials'),
   // Educators' uploads waiting for approval (videos for the Video Library page, PDFs for the File Library).
   r('/api/library-approvals', ['library', 'files'], null),
   r('/api/libraries', ['library', 'courses'], 'library'),
@@ -121,8 +122,10 @@ export function assertStaffAccess(permissions: Permissions, method: string, path
 
 /** Pages whose staff may see test drafts and answers, and take any test or live test. */
 export const TEST_PAGES: AdminPageKey[] = ['mock-tests', 'test-series', 'live-tests', 'live-series'];
-/** Pages whose staff may see course drafts and watch every lesson (videos and PDFs). */
+/** Pages whose staff may see course drafts and watch every lesson. */
 export const COURSE_PAGES: AdminPageKey[] = ['courses', 'bundles', 'library', 'files'];
+/** Pages whose staff may see study material drafts and read every PDF in them without buying. */
+export const MATERIAL_PAGES: AdminPageKey[] = ['study-materials', 'files'];
 
 /**
  * Whether the caller gets an admin's extra powers for this kind of content (drafts, answers,

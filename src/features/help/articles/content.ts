@@ -49,7 +49,6 @@ export const CONTENT_ARTICLES: HelpArticle[] = [
           'Press **Next: Modules, Submodules & Lessons →**.',
           'Use **Add module**, then **Add submodule** and **Add lesson** inside it. Drag the handles to reorder.',
           'Give each lesson a video: drag one from the **Video pool** onto a lesson (or onto a submodule to make a new lesson with it), or choose it in the lesson.',
-          'Attach notes or slides from the **File pool** the same way, or with **Add notes or slides from File Library** in a lesson.',
           'Tick **Free preview** on a lesson anyone may watch without buying.',
         ],
       },
@@ -101,13 +100,14 @@ export const CONTENT_ARTICLES: HelpArticle[] = [
       'A course with students can’t be deleted. Unpublish it instead. Deleting one without students sends it to the Bin for 7 days.',
       'Changing **Validity (months)** only affects new purchases; people who already bought keep their end date.',
       'The **Course URL** follows the title while it’s a draft and stays fixed once it’s listed, unless you type a new one.',
-      'An educator’s video or PDF can’t be used in a lesson until it’s approved (Video Library → Upload approvals).',
-      'A copy uses the same videos and PDFs from the libraries (nothing is copied on Bunny). Changing which video a lesson uses affects only that course, but a video’s chapters, captions or thumbnail, or a PDF’s title, are set in the library and show in every course using it.',
+      'An educator’s video can’t be used in a lesson until it’s approved (Video Library → Upload approvals).',
+      'Courses have no PDF notes: notes and slides are sold on their own as **Study Materials**, and you can include one with a course there.',
+      'A copy uses the same videos from the library (nothing is copied on Bunny). Changing which video a lesson uses affects only that course, but a video’s chapters, captions or thumbnail are set in the library and show in every course using it.',
       'Students, payments, ratings and bundles stay with the original; add the copy to a bundle yourself if you want it there.',
       'Coming-soon courses sit wherever you put them in the order (only the price and newest sorts on the Courses page move them last). New, duplicated and restored courses go to the end of the order.',
       'Educators can duplicate courses they teach, too: their copy is their own draft, free until you price it, and comes to you for review like any of theirs.',
     ],
-    related: ['bundles', 'video-library', 'file-library', 'educators', 'guide-launch-course'],
+    related: ['bundles', 'video-library', 'study-materials', 'educators', 'guide-launch-course'],
   },
   {
     slug: 'bundles',
@@ -181,21 +181,21 @@ export const CONTENT_ARTICLES: HelpArticle[] = [
     group: 'Content',
     page: 'library',
     paths: ['/admin/library/approvals'],
-    summary: 'Videos and PDFs uploaded by educators wait here until you approve them. Until then nobody can use them in a lesson, not even in a draft.',
+    summary: 'Videos and PDFs uploaded by educators wait here until you approve them. Until then nobody can use them in a lesson or a study material, not even in a draft.',
     tasks: [
       {
         title: 'Approve or reject an upload',
         steps: [
           'When something waits, the Video Library and File Library show a yellow note: press **Review them**.',
           'Use **Open in …** to watch or read it in its collection first.',
-          'Press **Approve**, and it can go into lessons straight away.',
+          'Press **Approve**, and it can go into lessons (videos) or study materials (PDFs) straight away.',
           'Or press **Reject**, say why, and confirm. The educator sees your note beside the upload and can delete it.',
         ],
       },
     ],
     notes: [
       'A video can only be approved once Bunny has finished processing it.',
-      'Something already used in a lesson can’t be rejected: take it off the lesson first.',
+      'Something already used in a lesson or a study material can’t be rejected: take it out of there first.',
       'An educator whose **Library: uploads need an admin’s approval** switch is off skips this queue.',
     ],
     related: ['video-library', 'file-library', 'educators'],
@@ -205,7 +205,7 @@ export const CONTENT_ARTICLES: HelpArticle[] = [
     title: 'File Library',
     group: 'Content',
     page: 'files',
-    summary: 'PDF notes and slides that lessons attach, kept on Bunny Storage. Students read them in the course and can’t download them.',
+    summary: 'The PDF notes and slides that study materials are made of, kept on Bunny Storage. Students read them on the site and can’t download them.',
     tasks: [
       {
         title: 'Upload PDFs',
@@ -216,25 +216,58 @@ export const CONTENT_ARTICLES: HelpArticle[] = [
         ],
       },
       {
-        title: 'Attach a PDF to a lesson',
+        title: 'Sell PDFs to students',
         steps: [
-          'In the course editor, drag a PDF from the **File pool** onto a lesson to attach it, or onto a submodule to make a new lesson with it.',
-          'Or, in a lesson, use **Add notes or slides from File Library**.',
+          'Upload them here, then open **Study Materials** and add them to a study material’s sections with **Add PDFs**.',
         ],
       },
       {
         title: 'Rename a PDF or share a collection',
         steps: [
-          'Click a file’s card (**Manage file**) to change its **Title**; lessons using it follow the rename.',
+          'Click a file’s card (**Manage file**) to change its **Title**; study materials using it show the new name.',
           'Share a collection with educators the same way as videos, under **Educators who can use this collection**.',
         ],
       },
     ],
     notes: [
-      'A PDF used by a lesson can’t be deleted. Deleting a collection sends it, with its files, to the Bin.',
-      'Unlike videos, a free-preview lesson’s notes stay locked: only enrolled students read them.',
+      'A PDF in a study material can’t be deleted. Deleting a collection sends it, with its files, to the Bin.',
       'Files added on the bunny.net dashboard don’t appear here; upload through this page.',
     ],
-    related: ['video-library', 'upload-approvals', 'courses'],
+    related: ['study-materials', 'video-library', 'upload-approvals'],
+  },
+  {
+    slug: 'study-materials',
+    title: 'Study Materials',
+    group: 'Content',
+    page: 'study-materials',
+    summary: 'PDF notes and slides sold as their own product, like a course or a test series: sections of PDFs from the File Library, with a page, a price and checkout. Students read them on the site only.',
+    tasks: [
+      {
+        title: 'Make a study material',
+        steps: [
+          'Press **New Study material**: a title, the exam and a price. It opens in its editor.',
+          'Under **2. PDFs**, start a section (pick a common name like **Unit-wise notes** or make your own), then **Add PDFs** to it from the File Library.',
+          'Switch **Free** on a PDF or two so students can see what they get before buying.',
+          'Add a **Thumbnail** (16:9; **Design with text** makes one), a description, the **Discount %**, and under **4. Included with courses** the courses whose students get it free.',
+          'Press **Save changes**, then **Publish** (or **Save and publish**). The checklist shows what’s missing.',
+        ],
+      },
+      {
+        title: 'Choose the order they show in',
+        steps: [
+          'Press **Change order** beside **New Study material**, drag rows or use ⤒ / ⤓, then **Save order**.',
+          'The Study materials page and the home page show them in this order (within each exam).',
+        ],
+      },
+    ],
+    notes: [
+      'Students read the PDFs only in the protected reader: no download or print, and their name and email over the pages.',
+      'A free PDF still needs the student to sign in; everything else needs the study material, bought or with one of its courses.',
+      'Buyers get every PDF it holds now, so PDFs you add later reach past buyers too.',
+      'Deleting it sends it to the Bin; its buyers lose access until it’s restored. Its PDFs stay in the File Library.',
+      'Record a sale made outside the site on **Payments** (pick the study material); a paid payment opens it.',
+      'New and restored study materials go to the end of the order.',
+    ],
+    related: ['file-library', 'payments', 'coupons'],
   },
 ];

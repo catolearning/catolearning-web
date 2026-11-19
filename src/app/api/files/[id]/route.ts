@@ -1,5 +1,5 @@
 import { prisma } from '@/server/db';
-import { assertFileUnused, fileUsage, refreshLessonsUsingFile } from '@/server/fileLibrary';
+import { assertFileUnused, fileUsage } from '@/server/fileLibrary';
 import { parseBody, route } from '@/server/guard';
 import { libraryFilePatch } from '@/server/schemas';
 import { libraryFileInclude, toLibraryFile } from '@/server/serializers';
@@ -19,7 +19,6 @@ export const PATCH = route<Params>(
       position = (last._max.position ?? -1) + 1;
     }
     const row = await prisma.libraryFile.update({ where: { id: params.id }, data: { ...input, position }, include: libraryFileInclude });
-    if (input.title) await refreshLessonsUsingFile(row);
     return toLibraryFile(row, await fileUsage());
   },
   { roles: ['admin'] }

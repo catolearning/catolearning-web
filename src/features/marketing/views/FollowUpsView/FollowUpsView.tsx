@@ -13,7 +13,7 @@ import { useToast } from '@/shared/ui/Toast';
 import styles from './FollowUpsView.module.css';
 import { firstName } from '@/shared/lib/names';
 
-const KIND_NOTE = { course: '', bundle: ' (bundle)', testSeries: ' (test series)', liveSeries: ' (live test series)' } as const;
+const KIND_NOTE = { course: '', bundle: ' (bundle)', testSeries: ' (test series)', liveSeries: ' (live test series)', studyMaterial: ' (study material)' } as const;
 const productLabel = (p: FollowUp['product']) => `${p.title}${KIND_NOTE[p.kind]}`;
 
 const PERIODS = [

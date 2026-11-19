@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLibraries, useVideos, type Library, type Video } from '@/features/library';
-import type { FileCollection, LibraryFile } from '@/features/files';
 import QueryState from '@/shared/ui/QueryState';
 import type { Course, CourseInput } from '@/features/courses/types';
 import type { Educator } from '@/features/people';
@@ -31,8 +30,8 @@ interface CourseFormProps {
   isSaving?: boolean;
   /** 'educator': the educator panel's editor, without what stays with admins (see formMode.ts). */
   mode?: CourseFormMode;
-  /** Educator mode: their own videos and PDFs, offered in the pools beside the lessons. */
-  pool?: { libraries: Library[]; videos: Video[]; fileCollections: FileCollection[]; files: LibraryFile[] };
+  /** Educator mode: their own videos, offered in the pool beside the lessons. */
+  pool?: { libraries: Library[]; videos: Video[] };
 }
 
 // Full course editor for /admin/courses/new and /admin/courses/[id]. No real upload backend exists, so the
@@ -128,7 +127,7 @@ export default function CourseForm({
             curriculum={curriculum}
             poolLibraries={pool?.libraries ?? []}
             videos={pool?.videos ?? []}
-            filePool={pool && { collections: pool.fileCollections, files: pool.files }}
+            educatorPool={Boolean(pool)}
             isSaving={isSaving}
             onBack={() => setStep(1)}
             onCancel={onCancel}

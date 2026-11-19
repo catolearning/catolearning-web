@@ -15,6 +15,7 @@ export const ADMIN_PAGES = [
   { key: 'bundles', label: 'Bundles', group: 'Content', path: '/admin/bundles' },
   { key: 'library', label: 'Video Library', group: 'Content', path: '/admin/library' },
   { key: 'files', label: 'File Library', group: 'Content', path: '/admin/files' },
+  { key: 'study-materials', label: 'Study Materials', group: 'Content', path: '/admin/study-materials' },
   { key: 'mock-tests', label: 'Mock Tests', group: 'Mock tests', path: '/admin/mock-tests' },
   { key: 'test-series', label: 'Test Series', group: 'Mock tests', path: '/admin/test-series' },
   { key: 'live-tests', label: 'Live Mock Tests', group: 'Mock tests', path: '/admin/live-tests' },

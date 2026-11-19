@@ -29,6 +29,7 @@ function paymentsWhere({ words, get }: PageRequest): Prisma.PaymentWhereInput {
           { bundle: { title: contains(w) } },
           { testSeries: { title: contains(w) } },
           { liveSeries: { title: contains(w) } },
+          { studyMaterial: { title: contains(w) } },
         ],
       })),
       get('status') ? { status: get('status') as Prisma.EnumPaymentStatusFilter['equals'] } : {},
@@ -39,7 +40,9 @@ function paymentsWhere({ words, get }: PageRequest): Prisma.PaymentWhereInput {
           ? { testSeriesId: product.slice(7) }
           : product.startsWith('live:')
             ? { liveSeriesId: product.slice(5) }
-            : product
+            : product.startsWith('material:')
+              ? { studyMaterialId: product.slice(9) }
+              : product
               ? { courseId: product }
               : {},
       coupon === 'yes' ? { couponCode: { not: null } } : coupon === 'no' ? { couponCode: null } : coupon ? { couponCode: coupon } : {},
@@ -69,8 +72,8 @@ export const GET = route(
 // Checkout payments are created by /me/checkout. A paid record enrolls the student.
 export const POST = route(
   async (req) => {
-    const { courseId, bundleId, testSeriesId, liveSeriesId, ...input } = await parseBody(req, paymentInput);
-    const product = await paymentProduct({ courseId, bundleId, testSeriesId, liveSeriesId });
+    const { courseId, bundleId, testSeriesId, liveSeriesId, studyMaterialId, ...input } = await parseBody(req, paymentInput);
+    const product = await paymentProduct({ courseId, bundleId, testSeriesId, liveSeriesId, studyMaterialId });
     const row = await prisma.$transaction(async (tx) => {
       const payment = await tx.payment.create({ data: { ...input, ...product }, include: paymentInclude });
       await syncAccessForPayment(tx, payment);

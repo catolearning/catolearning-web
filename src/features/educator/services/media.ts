@@ -32,5 +32,5 @@ export function uploadFile(collectionId: string, file: File, onProgress: (percen
 
 export const renameFile = (id: string, title: string) => http.patch<LibraryFile>(`/educator/files/${id}`, { title });
 
-/** Refused while a lesson shows it. */
+/** Refused while a study material uses it. */
 export const deleteFile = (id: string) => http.delete(`/educator/files/${id}`);

@@ -51,5 +51,5 @@ export function useMyEnrollments() {
 export const useCheckout = () =>
   useApiMutation(
     ({ item, method, couponCode }: { item: ProductRef; method: PaymentMethod; couponCode?: string }) => enrollmentsService.checkout(item, method, couponCode),
-    [...ENROLLMENT_AFFECTED, keys.coupons.all, keys.bundles.all, keys.mockTests.all, keys.testSeries.all, keys.liveSeries.all, keys.liveTests.all]
+    [...ENROLLMENT_AFFECTED, keys.coupons.all, keys.bundles.all, keys.mockTests.all, keys.testSeries.all, keys.liveSeries.all, keys.liveTests.all, keys.studyMaterials.all]
   );

@@ -12,8 +12,8 @@ export const SALES_ARTICLES: HelpArticle[] = [
       {
         title: 'Record a payment made outside the site',
         steps: [
-          'Press **New Payment**. In **Student**, type part of their name, email or phone number and pick them from the list. Then choose **What was bought** (a course, bundle, test series or live test series).',
-          'Enter the **Amount**, **Method** and set **Status** to **Paid**. A paid bundle enrolls the student in each of its courses; a paid test series unlocks its tests.',
+          'Press **New Payment**. In **Student**, type part of their name, email or phone number and pick them from the list. Then choose **What was bought** (a course, bundle, test series, live test series or study material).',
+          'Enter the **Amount**, **Method** and set **Status** to **Paid**. A paid bundle enrolls the student in each of its courses; a paid test series unlocks its tests; a paid study material opens its PDFs.',
         ],
       },
       {
@@ -44,7 +44,7 @@ export const SALES_ARTICLES: HelpArticle[] = [
           'On **Your codes**, press **New Coupon**.',
           'Type the **Code** (letters, numbers, - and _; students can type it in any case).',
           'Choose **Percent off** or **Rupees off** and the amount; it applies after the course’s own discount and never brings a price below ₹1.',
-          'Choose what it **Works for** (every course, bundle and series, or a list), optional start and end dates, **Total uses allowed** and **Once per student**.',
+          'Choose what it **Works for** (everything, or a list of courses, bundles, series and study materials), optional start and end dates, **Total uses allowed** and **Once per student**.',
         ],
       },
       {

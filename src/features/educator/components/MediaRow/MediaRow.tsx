@@ -23,7 +23,7 @@ interface MediaRowProps {
   noun: 'video' | 'PDF';
 }
 
-// One of an educator's own videos or PDFs: its name (renamed in place, lessons using it follow) and a
+// One of an educator's own videos or PDFs: its name (renamed in place, lessons or study materials using it follow) and a
 // delete that asks first. The server refuses deleting one a lesson uses, and says so.
 export default function MediaRow({ title, meta, thumbnail, note, approval, approvalNote, onRename, onDelete, noun }: MediaRowProps) {
   const [editing, setEditing] = useState(false);

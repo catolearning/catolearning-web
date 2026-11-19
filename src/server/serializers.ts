@@ -13,6 +13,7 @@ import type { Campaign, CampaignStats, Coupon } from '@/features/marketing/types
 import type { BinEntry, BinKind } from '@/features/bin/types';
 import type { FileCollection, LibraryFile } from '@/features/files/types';
 import type { AdminAttempt, AdminQuestion, AttemptDetail, AttemptSummary, ExamQuestion, LeaderboardEntry, MockTestSummary, ReviewQuestion, SeriesContentInput, SeriesLiveEntry, SeriesSection, TestSeries, LiveTest, LiveSeries, ImagePosition } from '@/features/tests/types';
+import type { MaterialSection, StudyMaterial } from '@/features/materials/types';
 import type { LogEntry } from '@/features/logs/types';
 import type { ActivityChange, ActivityEntry } from '@/features/activity/types';
 import type { Admin, College, Educator, Student, StaffRole } from '@/features/people/types';
@@ -55,6 +56,13 @@ export const courseInclude = {
 
 type CourseRow = Prisma.CourseGetPayload<{ include: typeof courseInclude }>;
 
+/** Notes once attached to lessons (`attachments`, before study materials) are never sent. */
+function withoutNotes(lesson: Lesson): Lesson {
+  const copy: Lesson & { attachments?: unknown } = { ...lesson };
+  delete copy.attachments;
+  return copy;
+}
+
 // Playback URLs are built per request: Bunny lessons get a fresh signed
 // embed URL, and paid lessons only reach callers who can watch the course —
 // everyone else sees free previews only (none before a course launches).
@@ -77,7 +85,7 @@ function withLessonUrls(content: Module[], canWatch: boolean, previewsOpen: bool
       ...sub,
       // Locked lessons also lose videoMeta: its Bunny GUID is all an
       // unsigned embed link needs if token auth is ever off in Bunny.
-      submoduleContent: sub.submoduleContent.map((lesson) =>
+      submoduleContent: sub.submoduleContent.map(withoutNotes).map((lesson) =>
         locked(lesson) ? { ...lesson, videoMeta: undefined, lessonUrl: null } : { ...lesson, lessonUrl: lessonUrl(lesson) }
       ),
     })),
@@ -273,6 +281,7 @@ export const paymentInclude = {
   bundle: { select: { id: true, title: true } },
   testSeries: { select: { id: true, title: true } },
   liveSeries: { select: { id: true, title: true } },
+  studyMaterial: { select: { id: true, title: true } },
 } satisfies Prisma.PaymentInclude;
 
 export const toPayment = (row: Prisma.PaymentGetPayload<{ include: typeof paymentInclude }>): Payment => ({
@@ -298,6 +307,8 @@ export const toPayment = (row: Prisma.PaymentGetPayload<{ include: typeof paymen
   testSeries: row.testSeries ? { _id: row.testSeries.id, title: row.testSeries.title } : null,
   liveSeriesId: row.liveSeriesId,
   liveSeries: row.liveSeries ? { _id: row.liveSeries.id, title: row.liveSeries.title } : null,
+  studyMaterialId: row.studyMaterialId,
+  studyMaterial: row.studyMaterial ? { _id: row.studyMaterial.id, title: row.studyMaterial.title } : null,
 });
 
 // uses and revenue come from paid payments (see couponStats in the coupons routes).
@@ -729,6 +740,43 @@ export function toTestSeries(row: Prisma.TestSeriesGetPayload<object>, tests: Ma
     discount: row.discount,
     content,
     tests: ordered,
+    courseIds: idList(row.courseIds),
+    isPublished: row.isPublished,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+// ---- Study materials ------------------------------------------------------------
+
+/** A study material's stored sections → PDFs, read defensively. */
+export function materialContentOf(value: Prisma.JsonValue): MaterialSection[] {
+  if (!Array.isArray(value)) return [];
+  return (value as unknown as MaterialSection[]).map((s) => ({
+    sectionId: String(s.sectionId),
+    title: String(s.title ?? ''),
+    items: (Array.isArray(s.items) ? s.items : []).map((i) => ({ documentId: String(i.documentId), isPreviewFree: Boolean(i.isPreviewFree) })),
+  }));
+}
+
+/**
+ * `files` holds the File Library PDFs it uses (title, size). The public gets only PDFs that still exist
+ * (and no empty sections); admins get every item, with no title for a deleted file.
+ */
+export function toStudyMaterial(row: Prisma.StudyMaterialGetPayload<object>, files: Map<string, { title: string; sizeBytes: number }>, admin = false): StudyMaterial {
+  const content = materialContentOf(row.content)
+    .map((s) => ({ ...s, items: s.items.map((i) => ({ ...i, ...files.get(i.documentId) })).filter((i) => admin || i.title !== undefined) }))
+    .filter((s) => admin || s.items.length);
+  return {
+    _id: row.id,
+    title: row.title,
+    slug: row.slug,
+    description: row.description,
+    exam: row.exam,
+    thumbnail: row.thumbnail,
+    price: row.price,
+    discount: row.discount,
+    content,
+    documentCount: content.reduce((n, s) => n + s.items.length, 0),
     courseIds: idList(row.courseIds),
     isPublished: row.isPublished,
     createdAt: row.createdAt.toISOString(),

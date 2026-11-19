@@ -5,6 +5,7 @@ import { formatCurrency } from '@/shared/lib/format';
 import type { MessageChannel, Prisma } from '@/generated/prisma/client';
 import { idList, prisma } from './db';
 import { ownedLiveSeriesIds, ownedSeriesIds } from './mockTestAccess';
+import { ownedMaterialIds } from './studyMaterials';
 import { emailReady, sendEmail, sendEmails, type Email } from './email';
 import { renderEmail, siteUrl, templateFor } from './emailTemplates';
 import { normalizePhone, sendWhatsApp, whatsappReady } from './whatsapp';
@@ -35,7 +36,7 @@ function pageLink(path: string, channel: MessageChannel, medium: string, extra: 
 const courseLink = (slug: string, channel: MessageChannel, medium: string, extra: Record<string, string> = {}) =>
   pageLink(`/course/${slug}`, channel, medium, extra);
 
-type ProductRef = { courseId: string | null; bundleId: string | null; testSeriesId?: string | null; liveSeriesId?: string | null };
+type ProductRef = { courseId: string | null; bundleId: string | null; testSeriesId?: string | null; liveSeriesId?: string | null; studyMaterialId?: string | null };
 type Product = {
   title: string;
   path: string;
@@ -44,9 +45,10 @@ type Product = {
   courseIds: string[];
   series?: { id: string; courseIds: Prisma.JsonValue };
   liveSeries?: { id: string; courseIds: Prisma.JsonValue; price: number };
+  material?: { id: string; courseIds: Prisma.JsonValue };
 };
 
-// What a payment was for: a course, a bundle (with the courses it gives) or a test series.
+// What a payment was for: a course, a bundle (with the courses it gives), a (live) test series or a study material.
 async function productOf(payment: ProductRef & { bundleCourseIds?: Prisma.JsonValue | null }): Promise<Product | null> {
   if (payment.courseId) {
     const course = await prisma.course.findUnique({ where: { id: payment.courseId }, select: { id: true, courseTitle: true, slug: true } });
@@ -60,6 +62,10 @@ async function productOf(payment: ProductRef & { bundleCourseIds?: Prisma.JsonVa
     const live = await prisma.liveSeries.findUnique({ where: { id: payment.liveSeriesId }, select: { id: true, title: true, slug: true, courseIds: true, price: true } });
     return live && { title: live.title, path: `/mock-tests/live-series/${live.slug}`, courseId: null, bundleId: null, courseIds: [], liveSeries: live };
   }
+  if (payment.studyMaterialId) {
+    const material = await prisma.studyMaterial.findUnique({ where: { id: payment.studyMaterialId }, select: { id: true, title: true, slug: true, courseIds: true } });
+    return material && { title: material.title, path: `/study-materials/${material.slug}`, courseId: null, bundleId: null, courseIds: [], material };
+  }
   if (!payment.bundleId) return null;
   const bundle = await prisma.bundle.findUnique({ where: { id: payment.bundleId }, select: { id: true, title: true, slug: true, courseIds: true } });
   return bundle && { title: bundle.title, path: `/bundles/${bundle.slug}`, courseId: null, bundleId: bundle.id, courseIds: idList(bundle.courseIds) };
@@ -69,9 +75,11 @@ async function productOf(payment: ProductRef & { bundleCourseIds?: Prisma.JsonVa
 async function hasAll(studentId: string, product: Product) {
   if (product.series) return (await ownedSeriesIds(studentId, [product.series])).size > 0;
   if (product.liveSeries) return (await ownedLiveSeriesIds(studentId, [product.liveSeries])).size > 0;
+  if (product.material) return (await ownedMaterialIds(studentId, [product.material])).size > 0;
   return (await prisma.enrollment.count({ where: { studentId, courseId: { in: product.courseIds }, ...activeEnrollment() } })) === product.courseIds.length;
 }
-const isTest = (product: Product) => Boolean(product.series || product.liveSeries);
+/** Opened from its own page (tests, materials) rather than My Enrollments. */
+const isTest = (product: Product) => Boolean(product.series || product.liveSeries || product.material);
 
 // ---- Unsubscribe ------------------------------------------------------------
 
@@ -125,17 +133,19 @@ export async function sendReceipt(paymentId: string) {
     const product = payment && (await productOf(payment));
     if (!payment?.student || !product) return;
     const { student } = payment;
-    const access = product.liveSeries
-      ? 'You can join its live tests from the live series page.'
-      : product.series
-        ? 'Every test in the series is ready for you to take.'
-        : product.bundleId
-          ? `Its ${product.courseIds.length} courses are ready for you in My Enrollments.`
-          : 'The course is ready for you in My Enrollments.';
+    const access = product.material
+      ? 'Every PDF in it is ready for you to read on its page.'
+      : product.liveSeries
+        ? 'You can join its live tests from the live series page.'
+        : product.series
+          ? 'Every test in the series is ready for you to take.'
+          : product.bundleId
+            ? `Its ${product.courseIds.length} courses are ready for you in My Enrollments.`
+            : 'The course is ready for you in My Enrollments.';
     const amount = `${formatCurrency(payment.amount)}${payment.couponCode ? ` (coupon ${payment.couponCode})` : ''}`;
     const paymentRef = payment.razorpayPaymentId ?? payment.id;
     const date = payment.createdAt.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' });
-    const kindLabel = product.liveSeries ? 'Live test series' : product.series ? 'Test series' : product.bundleId ? 'Bundle' : 'Course';
+    const kindLabel = product.material ? 'Study material' : product.liveSeries ? 'Live test series' : product.series ? 'Test series' : product.bundleId ? 'Bundle' : 'Course';
     const email = renderEmail(student.email, {
       kind: 'receipt',
       fields: await templateFor('receipt'),
@@ -194,6 +204,7 @@ const sameProduct = (p: Unpaid) => ({
   bundleId: p.bundleId,
   testSeriesId: p.testSeriesId ?? null,
   liveSeriesId: p.liveSeriesId ?? null,
+  studyMaterialId: p.studyMaterialId ?? null,
 });
 const unpaidOf = (p: ProductRef & { id: string; studentId: string }): Unpaid => ({
   id: p.id,
@@ -202,6 +213,7 @@ const unpaidOf = (p: ProductRef & { id: string; studentId: string }): Unpaid => 
   bundleId: p.bundleId,
   testSeriesId: p.testSeriesId ?? null,
   liveSeriesId: p.liveSeriesId ?? null,
+  studyMaterialId: p.studyMaterialId ?? null,
 });
 
 /** For the admin's "Send reminder" button: one unpaid checkout, now. */
@@ -234,11 +246,11 @@ export function sendRemindersSoon() {
         reminderSentAt: null,
         createdAt: { gte: new Date(now - REMIND_WITHIN), lte: new Date(now - REMIND_AFTER) },
         student: { marketingOptIn: true },
-        OR: [{ courseId: { not: null } }, { bundleId: { not: null } }, { testSeriesId: { not: null } }, { liveSeriesId: { not: null } }],
+        OR: [{ courseId: { not: null } }, { bundleId: { not: null } }, { testSeriesId: { not: null } }, { liveSeriesId: { not: null } }, { studyMaterialId: { not: null } }],
       },
       orderBy: { createdAt: 'desc' },
       take: 25,
-      select: { id: true, studentId: true, courseId: true, bundleId: true, bundleCourseIds: true, testSeriesId: true, liveSeriesId: true },
+      select: { id: true, studentId: true, courseId: true, bundleId: true, bundleCourseIds: true, testSeriesId: true, liveSeriesId: true, studyMaterialId: true },
     });
     for (const payment of due) {
       if (!payment.studentId) continue;
@@ -413,7 +425,7 @@ async function enrollmentOf(payment: PaidPayment) {
   if (!product || !payment.student) return null;
   // A bundle: the courses it gave at the time, not as it is now.
   const courseIds = product.bundleId && idList(payment.bundleCourseIds).length ? idList(payment.bundleCourseIds) : product.courseIds;
-  const kind = product.liveSeries ? 'Live test series' : product.series ? 'Test series' : product.bundleId ? 'Bundle' : 'Course';
+  const kind = product.material ? 'Study material' : product.liveSeries ? 'Live test series' : product.series ? 'Test series' : product.bundleId ? 'Bundle' : 'Course';
   return {
     student: payment.student.name || payment.student.email,
     email: payment.student.email,

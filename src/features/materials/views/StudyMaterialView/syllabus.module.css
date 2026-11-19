@@ -1,0 +1,378 @@
+.syllabus {
+  color: var(--color-gray-800);
+}
+
+/* ---- Heading and summary ------------------------------------------------ */
+
+.heading {
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
+  font-weight: 600;
+  color: var(--color-gray-900);
+}
+
+/* "4 sections · 52 lessons · 31h 24m total · 1 free preview" */
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 0;
+  margin-top: 6px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-600);
+}
+
+.summary > span + span:not(.summaryPreview)::before {
+  content: '·';
+  margin: 0 8px;
+  color: var(--color-gray-400);
+}
+
+/* A pill, not a "·" item, so a wrapped line never starts with a dot. */
+.summaryPreview {
+  margin-left: 10px;
+  padding: 0 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-blue-50);
+  font-size: var(--text-xs);
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--color-blue-700);
+}
+
+/* ---- Search and Expand all ---------------------------------------------- */
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 16px;
+}
+
+.search {
+  position: relative;
+  display: flex;
+  flex: 1 1 220px;
+  align-items: center;
+  max-width: 320px;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 12px;
+  width: 16px;
+  height: 16px;
+  color: var(--color-gray-500);
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  padding: 8px 36px;
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  /* 16px: smaller text makes iPhones zoom the page in on focus. */
+  font-size: var(--text-base);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-900);
+  transition: var(--transition);
+}
+
+.searchInput::placeholder {
+  color: var(--color-gray-500);
+}
+
+/* Our own clear button replaces the browser's. */
+.searchInput::-webkit-search-cancel-button {
+  display: none;
+}
+
+.searchInput:focus {
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+
+.clear {
+  position: absolute;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  color: var(--color-gray-600);
+}
+
+.clear:hover {
+  background: var(--color-gray-100);
+}
+
+.clear svg {
+  width: 14px;
+  height: 14px;
+}
+
+.expandAll {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 600;
+  color: var(--color-blue-600);
+}
+
+.expandAll:hover {
+  text-decoration: underline;
+}
+
+.matchCount {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-600);
+}
+
+.empty {
+  margin-top: 16px;
+  padding: 24px 16px;
+  border: 1px dashed var(--color-gray-300);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  text-align: center;
+  color: var(--color-gray-600);
+}
+
+.expandAll:focus-visible,
+.moduleHeader:focus-visible,
+.playable:focus-visible,
+.clear:focus-visible {
+  box-shadow: inset var(--focus-ring);
+  outline: none;
+}
+
+/* ---- Sections ----------------------------------------------------------- */
+
+.modules {
+  margin-top: 12px;
+  overflow: hidden;
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.module + .module {
+  border-top: 1px solid var(--color-gray-200);
+}
+
+.moduleHeading {
+  font-size: inherit;
+}
+
+.moduleHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  text-align: left;
+  transition: var(--transition);
+}
+
+.moduleHeader:not(:disabled):hover {
+  background: var(--color-gray-50);
+}
+
+.moduleHeader:disabled {
+  cursor: default;
+}
+
+.moduleOpen .moduleHeader {
+  background: var(--color-gray-50);
+}
+
+/* The section's number in a soft blue circle. */
+.moduleNumber {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background: var(--color-blue-50);
+  font-size: var(--text-sm);
+  line-height: 1;
+  font-weight: 700;
+  color: var(--color-blue-700);
+}
+
+.moduleText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.moduleTitle {
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: 600;
+  color: var(--color-gray-900);
+}
+
+.moduleMeta {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-gray-600);
+}
+
+.chevron {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  color: var(--color-gray-500);
+  transition: transform var(--duration) var(--ease);
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+/* Opens to its full height; only fades in (no layout animation). */
+.panel {
+  padding-bottom: 8px;
+  border-top: 1px solid var(--color-gray-200);
+  animation: reveal 200ms var(--ease);
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* Topic labels, aligned with the lesson titles. */
+.submoduleTitle {
+  padding: 14px 16px 4px 56px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-gray-500);
+}
+
+/* ---- Lesson rows -------------------------------------------------------- */
+
+.lesson {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 16px 9px 20px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  text-align: left;
+}
+
+.playable {
+  transition: var(--transition);
+}
+
+.playable:hover {
+  background: var(--color-blue-50);
+}
+
+.lessonIcon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 24px;
+  height: 20px;
+  color: var(--color-gray-500);
+}
+
+.lessonIcon svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* A free preview: a blue play button instead of the plain video icon. */
+.lessonIconPlay svg {
+  width: 20px;
+  height: 20px;
+  padding: 5px 4px 5px 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+.lessonMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.lessonTitle {
+  color: var(--color-gray-800);
+}
+
+.lessonTitle mark {
+  border-radius: 2px;
+  background: var(--color-yellow-300);
+  color: inherit;
+}
+
+.playable .lessonTitle {
+  font-weight: 500;
+  color: var(--color-gray-900);
+}
+
+.previewPill {
+  padding: 0 8px;
+  border: 1px solid var(--color-blue-200);
+  border-radius: var(--radius-full);
+  background: var(--color-blue-50);
+  font-size: var(--text-xs);
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--color-blue-700);
+}
+
+.lessonTime {
+  flex-shrink: 0;
+  font-size: var(--text-xs);
+  line-height: var(--leading-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-gray-600);
+}
+
+@media (min-width: 640px) {
+  .moduleText {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .moduleMeta {
+    flex-shrink: 0;
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+  }
+}
+
+@media (min-width: 768px) {
+  .lesson {
+    font-size: var(--text-default);
+    line-height: var(--leading-default);
+  }
+}

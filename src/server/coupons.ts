@@ -27,7 +27,7 @@ export const normalizeCode = (code: string | null | undefined) => (code ?? '').t
 type Priced = { listPrice: number; amount: number; coupon: Coupon | null };
 
 /** What's being bought: a course at its own price, or a bundle (at its price for this student). */
-export type PricedItem = { kind: 'course' | 'bundle' | 'test series' | 'live test series'; id: string; listPrice: number };
+export type PricedItem = { kind: 'course' | 'bundle' | 'test series' | 'live test series' | 'study material'; id: string; listPrice: number };
 export const courseItem = (course: { id: string; coursePrice: number; discount: number }): PricedItem => ({ kind: 'course', id: course.id, listPrice: discountedPrice(course) });
 
 export async function priceWithCoupon(
@@ -49,7 +49,7 @@ export async function priceWithCoupon(
   if (studentId && coupon.referrerId === studentId) throw new ApiError(400, 'Share your referral code with friends; it can’t be used on your own purchases');
   if (coupon.startsAt && coupon.startsAt > now) throw new ApiError(400, `${code} isn't active yet`);
   if (coupon.expiresAt && coupon.expiresAt < now) throw new ApiError(400, `${code} has expired`);
-  // A coupon's list can name courses, bundles and (live) test series; empty means everything.
+  // A coupon's list can name courses, bundles, (live) test series and study materials; empty means everything.
   const courseIds = idList(coupon.courseIds);
   if (courseIds.length && !courseIds.includes(item.id)) throw new ApiError(400, `${code} doesn't apply to this ${item.kind}`);
 

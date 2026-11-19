@@ -12,7 +12,7 @@ export interface FileCollection {
 }
 
 export interface LibraryFile {
-  /** Also the id lessons store in `attachments[].documentId`. */
+  /** Also the id study materials store as `documentId`. */
   _id: string;
   title: string;
   /** The name it was uploaded with. */
@@ -23,7 +23,7 @@ export interface LibraryFile {
   collectionId: string;
   collectionName: string;
   createdAt: string;
-  /** How many lessons show it. In-use files can't be deleted. */
+  /** How many study materials use it. In-use files can't be deleted. */
   usedIn: number;
   /** The educator who uploaded it, and its approval, like a video's. */
   uploadedById: string | null;

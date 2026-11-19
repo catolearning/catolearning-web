@@ -35,6 +35,8 @@ export const FOOTER_SECTIONS = [
     title: 'Learn',
     links: [
       { href: '/course-list', label: 'All courses' },
+      { href: '/mock-tests', label: 'Mock tests' },
+      { href: '/study-materials', label: 'Study materials' },
       { href: '/my-enrollments', label: 'My learning' },
     ],
   },

@@ -7,8 +7,10 @@ import { courseItem, type PricedItem } from './coupons';
 import { prisma } from './db';
 import { activeEnrollment } from './validity';
 import { ownedLiveSeriesIds, ownedSeriesIds } from './mockTestAccess';
+import { ownedMaterialIds } from './studyMaterials';
+import { materialPrice } from '@/features/materials/lib/materials';
 
-// What can be bought: a course, a bundle, a test series or a live test series. Checkout and
+// What can be bought: a course, a bundle, a test series, a live test series or a study material. Checkout and
 // the coupon preview read the same body and price it the same way (server prices only).
 
 export const productFields = {
@@ -16,13 +18,14 @@ export const productFields = {
   bundleId: z.string().optional(),
   testSeriesId: z.string().optional(),
   liveSeriesId: z.string().optional(),
+  studyMaterialId: z.string().optional(),
 };
-export type ProductInput = { courseId?: string; bundleId?: string; testSeriesId?: string; liveSeriesId?: string };
-export const oneProduct = (b: ProductInput) => [b.courseId, b.bundleId, b.testSeriesId, b.liveSeriesId].filter(Boolean).length === 1;
+export type ProductInput = { courseId?: string; bundleId?: string; testSeriesId?: string; liveSeriesId?: string; studyMaterialId?: string };
+export const oneProduct = (b: ProductInput) => [b.courseId, b.bundleId, b.testSeriesId, b.liveSeriesId, b.studyMaterialId].filter(Boolean).length === 1;
 
 /** The payment columns saying what was bought. */
-export type Grants = { courseId: string | null; bundleId: string | null; testSeriesId: string | null; liveSeriesId: string | null; bundleCourseIds?: string[] };
-const NONE: Grants = { courseId: null, bundleId: null, testSeriesId: null, liveSeriesId: null };
+export type Grants = { courseId: string | null; bundleId: string | null; testSeriesId: string | null; liveSeriesId: string | null; studyMaterialId: string | null; bundleCourseIds?: string[] };
+const NONE: Grants = { courseId: null, bundleId: null, testSeriesId: null, liveSeriesId: null, studyMaterialId: null };
 
 /**
  * Prices a product. With a student and `forCheckout`, also refuses what they can't buy
@@ -53,6 +56,13 @@ export async function pricedProduct(input: ProductInput, studentId: string | nul
     if (series.price === 0) throw new ApiError(400, 'This live test series is free: just join its live tests');
     if (forCheckout && studentId && (await ownedLiveSeriesIds(studentId, [series])).size) throw new ApiError(409, 'You already have this live test series');
     return { item: { kind: 'live test series', id: series.id, listPrice: seriesPrice(series) }, title: series.title, grants: { ...NONE, liveSeriesId: series.id } };
+  }
+
+  if (input.studyMaterialId) {
+    const material = await prisma.studyMaterial.findUnique({ where: { id: input.studyMaterialId, isPublished: true } });
+    if (!material) throw new ApiError(404, 'Study material not found');
+    if (forCheckout && studentId && (await ownedMaterialIds(studentId, [material])).size) throw new ApiError(409, 'You already have this study material');
+    return { item: { kind: 'study material', id: material.id, listPrice: materialPrice(material) }, title: material.title, grants: { ...NONE, studyMaterialId: material.id } };
   }
 
   const course = await prisma.course.findUnique({ where: { id: input.courseId, isPublished: true } });

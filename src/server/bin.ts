@@ -17,7 +17,7 @@ import type { Caller } from './guard';
 export const BIN_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export type BinKind = 'course' | 'mockTest' | 'mockSection' | 'mockQuestion' | 'video' | 'videoCollection' | 'file' | 'fileCollection' | 'educator' | 'testimonial' | 'coupon' | 'campaign' | 'bundle' | 'testSeries' | 'liveTest' | 'liveSeries' | 'expense' | 'college' | 'ticket';
+export type BinKind = 'course' | 'mockTest' | 'mockSection' | 'mockQuestion' | 'video' | 'videoCollection' | 'file' | 'fileCollection' | 'educator' | 'testimonial' | 'coupon' | 'campaign' | 'bundle' | 'testSeries' | 'liveTest' | 'liveSeries' | 'studyMaterial' | 'expense' | 'college' | 'ticket';
 
 type Tx = Prisma.TransactionClient;
 type Row = Record<string, unknown>;
@@ -248,6 +248,16 @@ export async function binTestSeries(id: string, caller: Caller | null) {
   return prisma.$transaction(async (tx) => {
     await tx.testSeries.delete({ where: { id } });
     return putInBin(tx, caller, { kind: 'testSeries', label: series.title, detail: 'Test series', snapshot: { series, paymentIds: payments.map((p) => p.id) } });
+  });
+}
+
+/** A study material; its payments keep their record and link back on restore. Its PDFs stay in the File Library. */
+export async function binStudyMaterial(id: string, caller: Caller | null) {
+  const material = await prisma.studyMaterial.findUniqueOrThrow({ where: { id } });
+  const payments = await prisma.payment.findMany({ where: { studyMaterialId: id }, select: { id: true } });
+  return prisma.$transaction(async (tx) => {
+    await tx.studyMaterial.delete({ where: { id } });
+    return putInBin(tx, caller, { kind: 'studyMaterial', label: material.title, detail: 'Study material', snapshot: { material, paymentIds: payments.map((p) => p.id) } });
   });
 }
 
@@ -485,6 +495,13 @@ const restorers: Record<BinKind, (s: Snapshot, tx: Tx) => Promise<void>> = {
     const place = ((await tx.testSeries.aggregate({ _max: { position: true } }))._max.position ?? -1) + 1;
     await tx.testSeries.create({ data: { ...(fromSnapshot(series) as unknown as Prisma.TestSeriesUncheckedCreateInput), position: place } });
     await tx.payment.updateMany({ where: { id: { in: s.paymentIds as string[] }, testSeriesId: null }, data: { testSeriesId: series.id } });
+  },
+  async studyMaterial(s, tx) {
+    const material = s.material as Row & { id: string; slug: string };
+    if (await tx.studyMaterial.findUnique({ where: { slug: material.slug }, select: { id: true } })) throw new ApiError(409, `Another study material now uses the URL ${material.slug}`);
+    const place = ((await tx.studyMaterial.aggregate({ _max: { position: true } }))._max.position ?? -1) + 1;
+    await tx.studyMaterial.create({ data: { ...(fromSnapshot(material) as unknown as Prisma.StudyMaterialUncheckedCreateInput), position: place } });
+    await tx.payment.updateMany({ where: { id: { in: s.paymentIds as string[] }, studyMaterialId: null }, data: { studyMaterialId: material.id } });
   },
   async liveSeries(s, tx) {
     const series = s.series as Row & { id: string; slug: string };

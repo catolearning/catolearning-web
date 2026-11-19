@@ -30,7 +30,7 @@ const FILE_FILTERS: ListFilter<LibraryFile>[] = [
     id: 'used',
     label: 'Used or unused',
     options: [
-      { value: 'yes', label: 'Used in a lesson' },
+      { value: 'yes', label: 'Used in a study material' },
       { value: 'no', label: 'Not used yet' },
     ],
     test: (f, value) => f.usedIn > 0 === (value === 'yes'),
@@ -176,7 +176,7 @@ function CollectionPage({ collection, files, libraryName }: { collection: FileCo
           title="Delete this file?"
           message={
             pendingDeleteFile.usedIn
-              ? `It's attached to ${pendingDeleteFile.usedIn} lesson${pendingDeleteFile.usedIn === 1 ? '' : 's'}. Remove it from those lessons first.`
+              ? `It's in ${pendingDeleteFile.usedIn} study material${pendingDeleteFile.usedIn === 1 ? '' : 's'}. Remove it from there first.`
               : `"${pendingDeleteFile.title}" moves to the Bin, where you can restore it for 7 days. After that it's deleted from Bunny Storage too.`
           }
           onCancel={() => setPendingDeleteFile(null)}
@@ -187,7 +187,7 @@ function CollectionPage({ collection, files, libraryName }: { collection: FileCo
       {confirmingDelete && (
         <ConfirmDialog
           title="Delete this collection?"
-          message={`Its ${items.length} PDF${items.length === 1 ? '' : 's'} go${items.length === 1 ? 'es' : ''} with it. You can restore it all from the Bin for 7 days. It's refused while a course lesson still uses one of them.`}
+          message={`Its ${items.length} PDF${items.length === 1 ? '' : 's'} go${items.length === 1 ? 'es' : ''} with it. You can restore it all from the Bin for 7 days. It's refused while a study material still uses one of them.`}
           onCancel={() => setConfirmingDelete(false)}
           onConfirm={handleDeleteCollection}
         />

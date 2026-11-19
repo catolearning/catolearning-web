@@ -12,7 +12,7 @@ const body = z
   .refine(oneProduct, { message: 'Buy a course, a bundle or a series' });
 
 // Razorpay notes name what was bought, for its dashboard.
-const NOTE = { course: 'course', bundle: 'bundle', 'test series': 'test_series', 'live test series': 'live_series' } as const;
+const NOTE = { course: 'course', bundle: 'bundle', 'test series': 'test_series', 'live test series': 'live_series', 'study material': 'study_material' } as const;
 
 // Step 1 of checkout: price the course, bundle or test series here (never trust
 // the client) and open a Razorpay order backed by a pending payment. The browser

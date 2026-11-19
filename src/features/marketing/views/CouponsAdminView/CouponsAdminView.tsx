@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useBundles, useCourses, type Bundle, type Course } from '@/features/courses';
 import { useLiveSeriesList, useTestSeriesList, type LiveSeries, type TestSeries } from '@/features/tests';
+import { useStudyMaterials, type StudyMaterial } from '@/features/materials';
 import { useUndoDelete } from '@/features/bin';
 import { useCoupons, useCreateCoupon, useDeleteCoupon, useUpdateCoupon } from '@/features/marketing/queries/coupons';
 import type { Coupon, CouponInput, CouponType } from '@/features/marketing/types';
@@ -53,12 +54,13 @@ const USED_FILTER: ListFilter<Coupon> = {
 
 type Product = { value: string; label: string };
 
-// Everything a coupon can be limited to: courses, bundles, test series and live test series.
-const productsOf = (courses: Course[], bundles: Bundle[], series: TestSeries[], liveSeries: LiveSeries[]): Product[] => [
+// Everything a coupon can be limited to: courses, bundles, test series, live test series and study materials.
+const productsOf = (courses: Course[], bundles: Bundle[], series: TestSeries[], liveSeries: LiveSeries[], materials: StudyMaterial[]): Product[] => [
   ...courses.map((c) => ({ value: c._id, label: c.courseTitle })),
   ...bundles.map((b) => ({ value: b._id, label: `${b.title} (bundle)` })),
   ...series.map((s) => ({ value: s._id, label: `${s.title} (test series)` })),
   ...liveSeries.map((s) => ({ value: s._id, label: `${s.title} (live test series)` })),
+  ...materials.map((m) => ({ value: m._id, label: `${m.title} (study material)` })),
 ];
 
 // A coupon's list can name any of them by id, shown by title.
@@ -113,7 +115,7 @@ const fieldsFor = (products: Product[]): FieldSchema[] => [
     key: 'courseId',
     label: 'Works for',
     type: 'select',
-    options: [{ value: ALL_COURSES, label: 'Every course, bundle and series' }, ...products],
+    options: [{ value: ALL_COURSES, label: 'Everything: every course, bundle, series and study material' }, ...products],
   },
   // A text field so blank can mean unlimited (number fields start at 0).
   { key: 'maxUses', label: 'Total uses allowed (blank for unlimited)', type: 'text' },
@@ -266,15 +268,16 @@ function CampaignCoupons() {
   const bundlesQuery = useBundles();
   const seriesQuery = useTestSeriesList();
   const liveSeriesQuery = useLiveSeriesList();
+  const materialsQuery = useStudyMaterials();
   const createCoupon = useCreateCoupon();
   const updateCoupon = useUpdateCoupon();
   const deleteCoupon = useDeleteCoupon();
   const undoDelete = useUndoDelete();
 
   return (
-    <QueryState queries={[couponsQuery, coursesQuery, bundlesQuery, seriesQuery, liveSeriesQuery]}>
-      {(coupons, courses, bundles, series, liveSeries) => {
-        const products = productsOf(courses, bundles, series, liveSeries);
+    <QueryState queries={[couponsQuery, coursesQuery, bundlesQuery, seriesQuery, liveSeriesQuery, materialsQuery]}>
+      {(coupons, courses, bundles, series, liveSeries, materials) => {
+        const products = productsOf(courses, bundles, series, liveSeries, materials);
         return (
           <>
             <p className={styles.intro}>

@@ -32,7 +32,7 @@ export default function EducatorLibraryView({ kind }: { kind: CollectionKind }) 
             <p className={styles.lead}>
               {kind === 'video'
                 ? 'The collections of lesson videos you can use. Approved videos can go into your lessons from the course editor.'
-                : 'The collections of notes and slides you can use. Approved PDFs can go into your lessons from the course editor.'}
+                : 'The collections of notes and slides you can use. Admins put approved PDFs into study materials, which students buy and read on the site.'}
               {library.abilities.uploadsNeedApproval && library.abilities.canUpload && ' What you upload waits for an admin’s approval first.'}
             </p>
             {library.abilities.canCreateCollections && <NewCollection kind={kind} />}

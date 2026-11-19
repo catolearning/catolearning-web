@@ -3,7 +3,6 @@
 import { useMemo } from 'react';
 import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { FilePoolPanel, PoolFileCard, type FileCollection, type LibraryFile } from '@/features/files';
 import { VideoPoolPanel, PoolVideoCard, type Library, type Video } from '@/features/library';
 import Button from '@/shared/ui/Button';
 import cx from '@/shared/lib/cx';
@@ -15,9 +14,9 @@ import ModuleCard from '../ModuleCard';
 import { useCourseFormMode } from '../formMode';
 import styles from './CurriculumStep.module.css';
 
-// Step 2 of the course wizard: the draggable video and file pools beside the
-// module > submodule > lesson tree. One DndContext covers both so a pool
-// video or PDF can be dropped straight onto a submodule (a new lesson) or a lesson. The submit
+// Step 2 of the course wizard: the draggable video pool beside the module > submodule > lesson
+// tree. One DndContext covers both so a pool video can be dropped straight onto a submodule
+// (a new lesson) or a lesson. (PDF notes are sold separately, as study materials.) The submit
 // buttons carry which one was clicked (draft, coming soon or publish) as their value.
 // Coming soon needs no lessons yet: the course is listed but can't be bought.
 interface CurriculumStepProps {
@@ -28,12 +27,12 @@ interface CurriculumStepProps {
   isSaving: boolean;
   onBack: () => void;
   onCancel: () => void;
-  /** Educator mode: their own PDFs for the file pool (their videos come in poolLibraries/videos). */
-  filePool?: { collections: FileCollection[]; files: LibraryFile[] };
+  /** Educator mode: whether their videos came (in poolLibraries/videos), so the pool shows. */
+  educatorPool?: boolean;
 }
 
-export default function CurriculumStep({ curriculum, poolLibraries, videos, isSaving, onBack, onCancel, filePool }: CurriculumStepProps) {
-  const { modules, actions, activeDragItem, activeDragFile, handleDragStart, handleDragEnd, handleDragCancel } = curriculum;
+export default function CurriculumStep({ curriculum, poolLibraries, videos, isSaving, onBack, onCancel, educatorPool }: CurriculumStepProps) {
+  const { modules, actions, activeDragItem, handleDragStart, handleDragEnd, handleDragCancel } = curriculum;
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
   // Educators save drafts and submit them for review; publishing, and the shared libraries, are admins'.
   const isAdmin = useCourseFormMode() === 'admin';
@@ -55,13 +54,6 @@ export default function CurriculumStep({ curriculum, poolLibraries, videos, isSa
     );
     return new Set(videos.filter((v) => usedBunnyVideoIds.has(v.videoId)).map((v) => v._id));
   }, [modules, videos]);
-
-  // Library PDFs already attached to a lesson: they empty out of the file
-  // pool the same way, and come back when no lesson here uses them.
-  const usedPoolFileIds = useMemo(
-    () => new Set(modules.flatMap((mod) => mod.submodules.flatMap((sub) => sub.lessons.flatMap((l) => l.attachments?.map((a) => a.documentId) ?? [])))),
-    [modules],
-  );
 
   return (
     <Card as="section" padding="md" className={styles.card}>
@@ -110,15 +102,14 @@ export default function CurriculumStep({ curriculum, poolLibraries, videos, isSa
         onDragEnd={handleDragEnd}
         onDragCancel={handleDragCancel}
       >
-        <div className={cx(styles.layout, !isAdmin && !filePool && styles.layoutSolo)}>
-          {/* Both pools share one sticky column, so either is a drag away on a long course. */}
+        <div className={cx(styles.layout, !isAdmin && !educatorPool && styles.layoutSolo)}>
+          {/* The pool sits in a sticky column, so it's a drag away on a long course. */}
           {isAdmin ? (
             <div className={styles.pools}>
               <VideoPoolPanel libraries={poolLibraries} videos={videos} excludeVideoIds={usedPoolVideoIds} className={styles.pool} />
-              <FilePoolPanel excludeFileIds={usedPoolFileIds} className={styles.pool} />
             </div>
           ) : (
-            filePool && (
+            educatorPool && (
               <div className={styles.pools}>
                 <VideoPoolPanel
                   libraries={poolLibraries}
@@ -126,12 +117,6 @@ export default function CurriculumStep({ curriculum, poolLibraries, videos, isSa
                   excludeVideoIds={usedPoolVideoIds}
                   className={styles.pool}
                   emptyHint="No videos yet. Upload them on your Videos page, then drag them onto lessons here."
-                />
-                <FilePoolPanel
-                  excludeFileIds={usedPoolFileIds}
-                  className={styles.pool}
-                  source={filePool}
-                  emptyHint="No PDFs yet. Upload notes and slides on your PDFs page, then drag them onto lessons here."
                 />
               </div>
             )
@@ -147,7 +132,6 @@ export default function CurriculumStep({ curriculum, poolLibraries, videos, isSa
                     index={modIndex}
                     actions={actions}
                     isDraggingPoolVideo={Boolean(activeDragItem)}
-                    isDraggingPoolFile={Boolean(activeDragFile)}
                   />
                 ))}
               </div>
@@ -159,7 +143,7 @@ export default function CurriculumStep({ curriculum, poolLibraries, videos, isSa
         </div>
 
         <DragOverlay>
-          {activeDragItem ? <PoolVideoCard video={activeDragItem} dragging /> : activeDragFile ? <PoolFileCard file={activeDragFile} dragging /> : null}
+          {activeDragItem ? <PoolVideoCard video={activeDragItem} dragging /> : null}
         </DragOverlay>
       </DndContext>
     </Card>

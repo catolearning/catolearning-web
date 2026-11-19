@@ -2,7 +2,6 @@ import type { Prisma } from '@/generated/prisma/client';
 import { COURSE_PAGES, isContentAdmin } from '@/server/permissions';
 import { courseSlug } from '@/server/courseSlug';
 import { prisma } from '@/server/db';
-import { withCurrentFileSettings } from '@/server/fileLibrary';
 import { withCurrentVideoSettings } from '@/server/library';
 import { parseBody, route, searchParams } from '@/server/guard';
 import { cachedPublic } from '@/server/publicCache';
@@ -45,7 +44,7 @@ export const POST = route(
     const slug = await courseSlug(input);
     const position = await nextPosition('course');
     await assertApprovedMedia(input.courseContent);
-    const courseContent = await withCurrentFileSettings(await withCurrentVideoSettings(input.courseContent));
+    const courseContent = await withCurrentVideoSettings(input.courseContent);
     const row = await prisma.$transaction(async (tx) => {
       const created = await tx.course.create({ data: { ...input, slug, position, courseContent: courseContent as unknown as Prisma.InputJsonValue } });
       await setCoEducators(tx, created.id, input.educatorId, coEducatorIds);

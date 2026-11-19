@@ -9,7 +9,7 @@ import styles from './SortableFileCard.module.css';
 
 // SortableVideoCard for PDFs: the page thumbnail with its position and size
 // in the corners (click it to manage), the title below, wrapped rather than
-// truncated, and how many lessons use it. Drag the grip to reorder.
+// truncated, and how many study materials use it. Drag the grip to reorder.
 interface SortableFileCardProps {
   file: LibraryFile;
   /** Position within the whole collection (not just the filtered view). */
@@ -30,9 +30,9 @@ export default function SortableFileCard({ file, index, onManage, onDelete }: So
         </div>
       </FileThumbnail>
       <p className={styles.name}>{file.title}</p>
-      {/* An educator's upload: nobody can use it in a lesson until it's approved. */}
+      {/* An educator's upload: nobody can use it in a study material until it's approved. */}
       {file.approval !== 'approved' && <p className={styles.approval}>{file.approval === 'pending' ? 'Waiting for approval' : 'Rejected'}</p>}
-      <p className={styles.size}>{file.usedIn ? `In ${file.usedIn} lesson${file.usedIn === 1 ? '' : 's'}` : 'Not in a lesson yet'}</p>
+      <p className={styles.size}>{file.usedIn ? `In ${file.usedIn} study material${file.usedIn === 1 ? '' : 's'}` : 'Not in a study material yet'}</p>
       <div className={styles.actions}>
         <button type="button" {...attributes} {...listeners} className={styles.grip} aria-label="Drag to reorder">
           <IconGrip className={styles.icon} />

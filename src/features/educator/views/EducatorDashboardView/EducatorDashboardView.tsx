@@ -72,8 +72,8 @@ function Dashboard({ overview, as }: { overview: EducatorOverview; as?: string }
       </section>
 
       <p className={styles.next}>
-        Upload your lesson videos and PDFs on the Videos and PDFs pages, then drag them onto lessons in your course editor. Write mock tests on the Mock
-        tests page.
+        Upload your lesson videos on the Videos page, then drag them onto lessons in your course editor. Notes and slides go on the PDFs page, for
+        study materials. Write mock tests on the Mock tests page.
       </p>
     </div>
   );

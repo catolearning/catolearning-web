@@ -12,7 +12,7 @@ import styles from './SubmoduleCard.module.css';
 
 // Submodules are a step down from modules: an outlined (not filled) numbered
 // badge, medium-weight title field — visually between a module's bold
-// header and a lesson's light row. Also a drop target: a pool video or PDF
+// header and a lesson's light row. Also a drop target: a pool video
 // dropped here (not on a specific lesson) appends a new lesson.
 interface SubmoduleCardProps {
   submodule: EditorSubmodule;
@@ -20,17 +20,15 @@ interface SubmoduleCardProps {
   moduleId: string;
   actions: CurriculumActions;
   isDraggingPoolVideo: boolean;
-  /** A file-pool PDF is being dragged: like a video, dropping it here adds a lesson. */
-  isDraggingPoolFile: boolean;
 }
 
-export default function SubmoduleCard({ submodule, index, moduleId, actions, isDraggingPoolVideo, isDraggingPoolFile }: SubmoduleCardProps) {
+export default function SubmoduleCard({ submodule, index, moduleId, actions, isDraggingPoolVideo }: SubmoduleCardProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging, isOver } = useSortable({
     id: submodule.submoduleId,
     data: { type: 'submodule', moduleId },
   });
   const style = { transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1 };
-  const dropTarget = (isDraggingPoolVideo || isDraggingPoolFile) && isOver;
+  const dropTarget = isDraggingPoolVideo && isOver;
   // Closed until clicked; only a still-empty (just added) submodule opens, ready to fill in.
   const [expanded, setExpanded] = useState(() => submodule.lessons.length === 0);
   const stats = submoduleStats(submodule);
@@ -75,7 +73,6 @@ export default function SubmoduleCard({ submodule, index, moduleId, actions, isD
               submoduleId={submoduleId}
               actions={actions}
               isDraggingPoolVideo={isDraggingPoolVideo}
-                isDraggingPoolFile={isDraggingPoolFile}
             />
           ))}
         </SortableContext>

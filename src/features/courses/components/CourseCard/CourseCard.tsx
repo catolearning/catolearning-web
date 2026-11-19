@@ -1,7 +1,7 @@
 import { calculateRating, discountedPrice } from '@/features/courses/lib/courseStats';
 import { formatDurationShort } from '@/shared/lib/format';
 import type { Course } from '@/features/courses/types';
-import { IconClock, IconFile, IconVideo } from '@/shared/ui/icons';
+import { IconClock, IconVideo } from '@/shared/ui/icons';
 import ProductCard, { type ProductFact } from '@/shared/ui/ProductCard';
 import { educatorsOf, namesOf } from '@/features/courses/lib/educators';
 
@@ -13,19 +13,17 @@ interface CourseCardProps {
   priority?: boolean;
 }
 
-// A course in the shared ProductCard: who teaches it, how much there is (lessons, hours, PDFs), its
+// A course in the shared ProductCard: who teaches it, how much there is (lessons, hours), its
 // rating ("New" rather than zero stars) and the price. Everything shown is computed from the course.
 const CourseCard = ({ course, headingLevel = 3, priority = false }: CourseCardProps) => {
   const lessons = course.courseContent.flatMap((m) => m.moduleContent.flatMap((s) => s.submoduleContent));
   const minutes = lessons.reduce((total, lesson) => total + lesson.lessonDuration, 0);
-  const pdfs = lessons.reduce((total, lesson) => total + (lesson.attachments?.length ?? 0), 0);
   // Coming-soon courses keep their previews closed until launch.
   const hasPreview = !course.isComingSoon && lessons.some((lesson) => lesson.isPreviewFree);
 
   const facts: ProductFact[] = [];
   if (lessons.length) facts.push({ icon: <IconVideo />, label: `${lessons.length} lesson${lessons.length === 1 ? '' : 's'}` });
   if (minutes) facts.push({ icon: <IconClock />, label: formatDurationShort(minutes) });
-  if (pdfs) facts.push({ icon: <IconFile />, label: `${pdfs} PDF${pdfs === 1 ? '' : 's'}` });
 
   return (
     <ProductCard

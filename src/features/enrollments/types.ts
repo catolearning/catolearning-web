@@ -74,10 +74,12 @@ export interface Payment {
   testSeries: { _id: Id; title: string } | null;
   liveSeriesId: Id | null;
   liveSeries: { _id: Id; title: string } | null;
+  studyMaterialId: Id | null;
+  studyMaterial: { _id: Id; title: string } | null;
 }
 
 /** An admin's record: for a course, a bundle or a test series. */
-export type PaymentInput = Pick<Payment, 'studentId' | 'amount' | 'status' | 'method'> & { courseId?: Id; bundleId?: Id; testSeriesId?: Id; liveSeriesId?: Id };
+export type PaymentInput = Pick<Payment, 'studentId' | 'amount' | 'status' | 'method'> & { courseId?: Id; bundleId?: Id; testSeriesId?: Id; liveSeriesId?: Id; studyMaterialId?: Id };
 
 export interface CourseProgress {
   courseId: Id;

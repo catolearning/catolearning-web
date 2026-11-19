@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { arrayMove } from '@dnd-kit/sortable';
 import type { DragEndEvent, DragStartEvent } from '@dnd-kit/core';
 import { snapshotVideo, type Video, type VideoMeta } from '@/features/library';
-import type { LibraryFile } from '@/features/files';
 import type { Course } from '@/features/courses/types';
 import {
   genModuleId,
@@ -27,8 +26,6 @@ export function useCurriculum(initialCourse: Course | undefined, initialModules?
   // drives both the DragOverlay preview and the submodule/lesson drop
   // highlighting, which only makes sense while a pool video is in flight.
   const [activeDragItem, setActiveDragItem] = useState<Video | null>(null);
-  // A PDF being dragged from the file pool (onto a lesson, to attach it).
-  const [activeDragFile, setActiveDragFile] = useState<LibraryFile | null>(null);
 
   // "Add module" sits below the last module, so a new one appends there —
   // right where the button is — instead of jumping away to the top.
@@ -146,55 +143,24 @@ export function useCurriculum(initialCourse: Course | undefined, initialModules?
     updateSubmoduleLessons(moduleId, submoduleId, (lessons) => [...lessons, newLesson]);
   };
 
-  // A PDF dropped on a submodule: a new lesson named after it, with it attached
-  // (its video is picked next, as publishing needs one).
-  const addLessonFromFile = (moduleId: string, submoduleId: string, file: LibraryFile) => {
-    const newLesson: EditorLesson = {
-      lessonKey: genLessonKey(),
-      lessonTitle: file.title,
-      lessonDuration: 10,
-      isPreviewFree: false,
-      bunnyVideo: null,
-      lessonUrl: null,
-      attachments: [{ documentId: file._id, title: file.title, sizeBytes: file.sizeBytes }],
-    };
-    updateSubmoduleLessons(moduleId, submoduleId, (lessons) => [...lessons, newLesson]);
-  };
-
-  // Adds a library PDF to a lesson; a file already on it isn't added twice.
-  const attachFile = (moduleId: string, submoduleId: string, lessonKey: string, file: LibraryFile) => {
-    updateSubmoduleLessons(moduleId, submoduleId, (lessons) =>
-      lessons.map((l) =>
-        l.lessonKey !== lessonKey || l.attachments?.some((a) => a.documentId === file._id)
-          ? l
-          : { ...l, attachments: [...(l.attachments ?? []), { documentId: file._id, title: file.title, sizeBytes: file.sizeBytes }] },
-      ),
-    );
-  };
-
   const handleDragStart = (event: DragStartEvent) => {
     if (event.active.data.current?.type === 'pool-video') {
       setActiveDragItem(event.active.data.current.video);
-    } else if (event.active.data.current?.type === 'pool-file') {
-      setActiveDragFile(event.active.data.current.file);
     }
   };
 
   const handleDragCancel = () => {
     setActiveDragItem(null);
-    setActiveDragFile(null);
   };
 
   // Single handler for every kind of drag in this form — module reorder,
   // submodule reorder (within its own module), lesson reorder (within its
   // own submodule), a pool video dropped onto either a lesson
-  // (fills/replaces its video) or a submodule (adds a new lesson), and a pool
-  // file dropped onto a lesson (attaches the PDF) — routed
+  // (fills/replaces its video) or a submodule (adds a new lesson) — routed
   // by the active/over item's `type`.
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     setActiveDragItem(null);
-    setActiveDragFile(null);
     if (!over) return;
 
     const activeData = active.data.current ?? {};
@@ -234,12 +200,6 @@ export function useCurriculum(initialCourse: Course | undefined, initialModules?
       return;
     }
 
-    if (activeType === 'pool-file') {
-      if (overType === 'lesson') attachFile(overData.moduleId, overData.submoduleId, String(over.id), activeData.file);
-      else if (overType === 'submodule') addLessonFromFile(overData.moduleId, String(over.id), activeData.file);
-      return;
-    }
-
     if (activeType === 'pool-video') {
       const video: Video = activeData.video;
       if (overType === 'lesson') {
@@ -263,7 +223,7 @@ export function useCurriculum(initialCourse: Course | undefined, initialModules?
     setLessonVideo,
   };
 
-  return { modules, actions, activeDragItem, activeDragFile, handleDragStart, handleDragEnd, handleDragCancel };
+  return { modules, actions, activeDragItem, handleDragStart, handleDragEnd, handleDragCancel };
 }
 
 export type Curriculum = ReturnType<typeof useCurriculum>;

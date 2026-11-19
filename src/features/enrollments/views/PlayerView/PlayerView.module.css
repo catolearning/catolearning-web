@@ -261,11 +261,6 @@
   gap: 8px;
 }
 
-/* Only in theater mode, on wide screens: otherwise each lesson's notes are in the course content. */
-.toolbarNotes {
-  display: none;
-}
-
 .autoplay {
   display: inline-flex;
   align-items: center;
@@ -652,10 +647,6 @@
 
   .theater .contents {
     display: none;
-  }
-
-  .theater .toolbarNotes {
-    display: block;
   }
 }
 

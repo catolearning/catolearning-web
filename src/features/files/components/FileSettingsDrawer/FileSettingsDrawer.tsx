@@ -20,7 +20,7 @@ interface FileSettingsDrawerProps {
 }
 
 // A PDF's settings, like VideoSettingsDrawer: edits a local copy and saves it
-// once, on close. The title is what lessons show (they follow a rename);
+// once, on close. The title is what study materials show (they follow a rename);
 // moving it to another collection puts it at the end there.
 export default function FileSettingsDrawer({ file, onClose }: FileSettingsDrawerProps) {
   const [title, setTitle] = useState(file.title);
@@ -61,7 +61,7 @@ export default function FileSettingsDrawer({ file, onClose }: FileSettingsDrawer
         <DrawerBody className={styles.body}>
           <FileThumbnail as="button" type="button" sizeBytes={file.sizeBytes} onClick={() => setPreviewing(true)} aria-label="Preview" className={styles.preview} />
 
-          <FormField label="Title" htmlFor="file-title" hint="Students see this in the lesson. Lessons using the file follow a rename.">
+          <FormField label="Title" htmlFor="file-title" hint="Students see this in the study material. Study materials using the file follow a rename.">
             <Input id="file-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />
           </FormField>
 
@@ -81,7 +81,7 @@ export default function FileSettingsDrawer({ file, onClose }: FileSettingsDrawer
             <dt>Uploaded</dt>
             <dd>{formatDate(file.createdAt)}</dd>
             <dt>Used in</dt>
-            <dd>{file.usedIn ? `${file.usedIn} lesson${file.usedIn === 1 ? '' : 's'}` : 'No lessons yet'}</dd>
+            <dd>{file.usedIn ? `${file.usedIn} study material${file.usedIn === 1 ? '' : 's'}` : 'No study materials yet'}</dd>
           </dl>
         </DrawerBody>
 

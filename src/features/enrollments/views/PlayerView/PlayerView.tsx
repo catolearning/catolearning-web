@@ -15,10 +15,8 @@ import cx from '@/shared/lib/cx';
 import { IconChevronLeft, IconMoon, IconSun } from '@/shared/ui/icons';
 import LessonPlayer from '@/features/enrollments/components/LessonPlayer';
 import CourseContents from '@/features/enrollments/components/CourseContents';
-import LessonNotes from '@/features/enrollments/components/LessonNotes';
 import UpNext from '@/features/enrollments/components/UpNext';
 import ProgressRing from '@/features/enrollments/components/ProgressRing';
-import { useMyEnrollments } from '@/features/enrollments/queries/enrollments';
 import { useMyProgress, useSetLessonComplete } from '@/features/enrollments/queries/progress';
 import { clock, outlineOf, secondsOf, type OutlineLesson } from '@/features/enrollments/lib/courseOutline';
 import { autoplayNext, lastLesson, playerTheme, recentCourse, savedPosition, theaterMode } from '@/features/enrollments/lib/playerMemory';
@@ -109,8 +107,6 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
   const autoMarked = useRef(new Set<string>());
 
   const current = playing?.lesson ?? null;
-  // Lesson notes are for enrolled students only, even on a free-preview lesson.
-  const isEnrolled = useMyEnrollments().isEnrolledIn(course._id);
   const index = current ? playable.findIndex((l) => l.lessonId === current.lessonId) : -1;
   const previous = index > 0 ? playable[index - 1] : null;
   const next = index >= 0 && index < playable.length - 1 ? playable[index + 1] : null;
@@ -342,18 +338,6 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
                     Next →
                   </Button>
                   <div className={styles.tools}>
-                    {/* With the lesson list hidden (theater mode), the notes are here instead. */}
-                    {!!current.attachments?.length && (
-                      <LessonNotes
-                        key={current.lessonId}
-                        variant="menu"
-                        className={styles.toolbarNotes}
-                        courseId={course._id}
-                        lessonId={current.lessonId}
-                        documents={current.attachments}
-                        locked={!isEnrolled}
-                      />
-                    )}
                     <span className={styles.autoplay}>
                       <span id="autoplay-label">Autoplay next</span>
                       <Toggle checked={autoplay} onChange={changeAutoplay} aria-labelledby="autoplay-label" />
@@ -372,8 +356,6 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
 
           <CourseContents
             className={styles.contents}
-            courseId={course._id}
-            notesLocked={!isEnrolled}
             lessons={lessons}
             modules={course.courseContent.map((m) => m.moduleTitle)}
             currentId={current?.lessonId ?? null}

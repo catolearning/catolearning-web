@@ -10,13 +10,13 @@ import { formatFileSize } from '@/shared/lib/format';
 import styles from './FilePickerModal.module.css';
 
 interface FilePickerModalProps {
-  /** Files the lesson already has; shown as added. */
+  /** Files already where they're being added (a study material's section); shown as added. */
   selectedIds: string[];
   onPick: (files: LibraryFile[]) => void;
   onClose: () => void;
 }
 
-// Picks PDFs from the File Library for a lesson: filter by collection,
+// Picks PDFs from the File Library for a study material: filter by collection,
 // search by title, tick several and add them at once.
 export default function FilePickerModal({ selectedIds, onPick, onClose }: FilePickerModalProps) {
   const filesQuery = useFiles();

@@ -2,10 +2,10 @@ import 'server-only';
 import { ApiError } from '@/api/errors';
 import { prisma } from './db';
 
-// Courses, test series and live test series are listed in the order admins set (Change order on
+// Courses, test series, live test series and study materials are listed in the order admins set (Change order on
 // their admin pages): `position` ascending everywhere, admin lists and the site alike. New ones go last.
 
-export type OrderedList = 'course' | 'testSeries' | 'liveSeries';
+export type OrderedList = 'course' | 'testSeries' | 'liveSeries' | 'studyMaterial';
 
 /** Every list query sorts by this; ties (rows from before positions, or restored from the Bin) fall back to age. */
 export const LIST_ORDER = [{ position: 'asc' as const }, { createdAt: 'asc' as const }];
@@ -15,7 +15,9 @@ const positionsOf = (list: OrderedList) =>
     ? prisma.course.findMany({ select: { id: true, position: true } })
     : list === 'testSeries'
       ? prisma.testSeries.findMany({ select: { id: true, position: true } })
-      : prisma.liveSeries.findMany({ select: { id: true, position: true } });
+      : list === 'liveSeries'
+        ? prisma.liveSeries.findMany({ select: { id: true, position: true } })
+        : prisma.studyMaterial.findMany({ select: { id: true, position: true } });
 
 /** The place for a new one: after every other. */
 export async function nextPosition(list: OrderedList) {
@@ -36,6 +38,8 @@ export async function saveOrder(list: OrderedList, ids: string[]) {
       ? prisma.$executeRaw`UPDATE "Course" SET "position" = ${position} WHERE "id" = ${id}`
       : list === 'testSeries'
         ? prisma.$executeRaw`UPDATE "TestSeries" SET "position" = ${position} WHERE "id" = ${id}`
-        : prisma.$executeRaw`UPDATE "LiveSeries" SET "position" = ${position} WHERE "id" = ${id}`;
+        : list === 'liveSeries'
+          ? prisma.$executeRaw`UPDATE "LiveSeries" SET "position" = ${position} WHERE "id" = ${id}`
+          : prisma.$executeRaw`UPDATE "StudyMaterial" SET "position" = ${position} WHERE "id" = ${id}`;
   await prisma.$transaction(ids.map((id, position) => update(id, position)));
 }

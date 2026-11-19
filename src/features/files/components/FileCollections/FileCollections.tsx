@@ -68,7 +68,7 @@ export default function FileCollections() {
         <div>
           <h2 className={styles.title}>{libraryQuery.data?.name ?? 'Bunny Storage'}</h2>
           <p className={styles.intro}>
-            Collections of lesson PDFs in this Bunny Storage zone. Create one here, then upload PDFs into it on its own page. Save PowerPoint
+            Collections of PDFs for study materials in this Bunny Storage zone. Create one here, then upload PDFs into it on its own page. Save PowerPoint
             slides as PDF before uploading.
           </p>
         </div>
@@ -131,7 +131,7 @@ export default function FileCollections() {
       {pendingDelete && (
         <ConfirmDialog
           title="Delete this collection?"
-          message={`Its ${pendingDelete.fileCount} PDF${pendingDelete.fileCount === 1 ? '' : 's'} go with it, and you can restore it all from the Bin for 7 days. It's refused while a course lesson still uses one of them.`}
+          message={`Its ${pendingDelete.fileCount} PDF${pendingDelete.fileCount === 1 ? '' : 's'} go with it, and you can restore it all from the Bin for 7 days. It's refused while a study material still uses one of them.`}
           onCancel={() => setPendingDelete(null)}
           onConfirm={() => handleDelete(pendingDelete)}
         />

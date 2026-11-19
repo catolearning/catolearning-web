@@ -21,8 +21,8 @@ export default function FileLibrary() {
       <div>
         <h2 className={styles.title}>Libraries</h2>
         <p className={styles.intro}>
-          Your Bunny Storage zone for lesson PDFs (notes and slides). Open it to see its collections and upload PDFs. Students can only read them
-          in the course player, never download them.
+          Your Bunny Storage zone for the PDFs (notes and slides) that make up study materials. Open it to see its collections and upload PDFs.
+          Students can only read them in the protected reader, never download them.
         </p>
       </div>
 

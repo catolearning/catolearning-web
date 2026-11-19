@@ -6,14 +6,6 @@ import type { ISODate, Id, PersonSummary } from '@/shared/types';
 
 // Course content is three levels deep: modules > submodules > lessons. Every
 // lesson lives inside a submodule; none attach straight to a module.
-/** A PDF (notes, or slides saved as PDF) shown with a lesson. Stored privately on Bunny Storage and only ever viewed in the player, never downloaded. */
-export interface LessonAttachment {
-  /** 32 hex characters: the file's name on Bunny Storage. */
-  documentId: string;
-  title: string;
-  sizeBytes: number;
-}
-
 export interface Lesson {
   lessonId: Id;
   lessonOrder: number;
@@ -24,7 +16,6 @@ export interface Lesson {
   lessonUrl: string | null;
   isPreviewFree: boolean;
   videoMeta?: VideoMeta;
-  attachments?: LessonAttachment[];
 }
 
 export interface Submodule {

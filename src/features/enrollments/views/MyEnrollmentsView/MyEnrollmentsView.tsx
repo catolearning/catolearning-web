@@ -16,6 +16,7 @@ import type { CourseProgress } from '@/features/enrollments/types';
 import styles from './MyEnrollmentsView.module.css';
 import { ReferralCard, UpdatesOptIn, WhatsAppPrompt } from '@/features/marketing';
 import { MyTests, useMyTests } from '@/features/tests';
+import { MaterialCards, useMyStudyMaterials, useStudyMaterials } from '@/features/materials';
 import { firstName } from '@/shared/lib/names';
 
 /** "Explore more courses" shows at most this many. */
@@ -55,7 +56,7 @@ export default function MyEnrollmentsView() {
 
 // The student's learning home: a greeting with their totals, the lesson to
 // pick up next, their courses (filterable by where they stand), their test
-// series and latest test results, and courses they don't have yet. Someone with no courses gets a way to find one.
+// series and latest test results, their study materials, and courses they don't have yet. Someone with no courses gets a way to find one.
 function MyEnrollments() {
   const { user } = useAuth();
   const enrollmentsQuery = useMyEnrollments();
@@ -63,12 +64,16 @@ function MyEnrollments() {
   const progressQuery = useMyProgress();
   // Loaded with the courses, so the test series section never pushes the page down as it arrives.
   const myTestsQuery = useMyTests();
+  // Study materials they have (bought, or with a course), the same way.
+  const materialsQuery = useStudyMaterials();
+  const myMaterialsQuery = useMyStudyMaterials();
   const [filter, setFilter] = useState<Filter>('all');
   const first = firstName(user?.name);
 
   return (
-    <QueryState queries={[enrollmentsQuery, coursesQuery, progressQuery, myTestsQuery]}>
-      {(enrollments, courses, progress, myTests) => {
+    <QueryState queries={[enrollmentsQuery, coursesQuery, progressQuery, myTestsQuery, materialsQuery, myMaterialsQuery]}>
+      {(enrollments, courses, progress, myTests, materials, myMaterials) => {
+        const ownedMaterials = materials.filter((m) => myMaterials.materialIds.includes(m._id));
         const enrolledIds = new Set(enrollments.map((e) => e.courseId));
         const expiresOf = new Map(enrollments.map((e) => [e.courseId, e.expiresAt]));
         const rows = rowsFor(
@@ -145,6 +150,20 @@ function MyEnrollments() {
             )}
 
             <MyTests data={myTests} courseTitles={new Map(rows.map((r) => [r.course._id, r.course.courseTitle]))} />
+
+            {ownedMaterials.length > 0 && (
+              <section className={styles.section} aria-labelledby="my-materials">
+                <div className={styles.sectionHead}>
+                  <h2 id="my-materials" className={styles.sectionTitle}>
+                    Your study materials
+                  </h2>
+                  <Link href="/study-materials" className={styles.seeAll}>
+                    See all study materials
+                  </Link>
+                </div>
+                <MaterialCards materials={ownedMaterials} Title="h3" />
+              </section>
+            )}
 
             <ReferralCard className={styles.section} />
             <UpdatesOptIn variant="card" className={styles.section} />

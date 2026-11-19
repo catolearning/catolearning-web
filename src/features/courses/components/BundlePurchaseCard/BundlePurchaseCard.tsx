@@ -37,7 +37,6 @@ export default function BundlePurchaseCard({ bundle, onEnroll, ctaRef, coupon, c
 
   const lessons = bundle.courses.flatMap((c) => c.courseContent.flatMap((m) => m.moduleContent.flatMap((s) => s.submoduleContent)));
   const minutes = lessons.reduce((total, lesson) => total + lesson.lessonDuration, 0);
-  const documents = lessons.reduce((total, lesson) => total + (lesson.attachments?.length ?? 0), 0);
   // Stated only when every course has the same limit; mixed or no limits say nothing.
   const validities = new Set(bundle.courses.map((c) => c.validityMonths));
   const validity = validities.size === 1 ? [...validities][0] : null;
@@ -45,7 +44,6 @@ export default function BundlePurchaseCard({ bundle, onEnroll, ctaRef, coupon, c
     `${bundle.courses.length} complete courses`,
     lessons.length > 0 && `${formatDurationShort(minutes)} of on-demand video`,
     lessons.length > 0 && `${lessons.length} lessons`,
-    documents > 0 && `${documents} PDF${documents === 1 ? '' : 's'} of notes and slides`,
     validity && `${validityLabel(validity)} of access to every course`,
     'Watch on phone, tablet or laptop',
   ].filter(Boolean) as string[];

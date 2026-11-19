@@ -5,13 +5,9 @@ import { IconChevronDown, IconClose, IconPlay } from '@/shared/ui/icons';
 import cx from '@/shared/lib/cx';
 import { formatDurationShort } from '@/shared/lib/format';
 import type { OutlineLesson } from '@/features/enrollments/lib/courseOutline';
-import LessonNotes from '@/features/enrollments/components/LessonNotes';
 import styles from './CourseContents.module.css';
 
 interface CourseContentsProps {
-  courseId: string;
-  /** Not enrolled (watching free previews): lessons' notes show locked. */
-  notesLocked: boolean;
   lessons: OutlineLesson[];
   modules: string[];
   currentId: string | null;
@@ -31,9 +27,8 @@ const Check = () => (
 
 // The course's lessons beside the video: one collapsible section per module
 // (the playing lesson's opens by itself), a tick per lesson that marks it
-// done or not, a Notes & slides button under each lesson with PDFs (any
-// lesson's, without playing it), and the playing lesson highlighted and kept in view.
-export default function CourseContents({ courseId, notesLocked, lessons, modules, currentId, completed, onPlay, onToggleComplete, onClose, className }: CourseContentsProps) {
+// done or not, and the playing lesson highlighted and kept in view.
+export default function CourseContents({ lessons, modules, currentId, completed, onPlay, onToggleComplete, onClose, className }: CourseContentsProps) {
   const current = lessons.find((l) => l.lessonId === currentId);
   // Sections the student opened or closed themselves; the rest follow the playing lesson.
   const [toggled, setToggled] = useState<Record<number, boolean>>({});
@@ -131,16 +126,6 @@ export default function CourseContents({ courseId, notesLocked, lessons, modules
                               )}
                             </span>
                           </button>
-                          {!!lesson.attachments?.length && (
-                            <LessonNotes
-                              variant="row"
-                              className={styles.notes}
-                              courseId={courseId}
-                              lessonId={lesson.lessonId}
-                              documents={lesson.attachments}
-                              locked={notesLocked}
-                            />
-                          )}
                         </div>
                       </div>
                     </li>

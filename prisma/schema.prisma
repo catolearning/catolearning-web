@@ -327,10 +327,14 @@ model Payment {
   // A live test series (its live exams, and their papers for practice afterwards).
   liveSeriesId String?
   liveSeries   LiveSeries? @relation(fields: [liveSeriesId], references: [id], onDelete: SetNull)
+  // A study material (its PDFs, read in the protected viewer).
+  studyMaterialId String?
+  studyMaterial   StudyMaterial? @relation(fields: [studyMaterialId], references: [id], onDelete: SetNull)
 
   @@index([studentId, courseId])
   @@index([studentId, testSeriesId])
   @@index([studentId, liveSeriesId])
+  @@index([studentId, studyMaterialId])
   // The admin Payments page lists them by date.
   @@index([createdAt])
   @@index([couponId, status])
@@ -887,6 +891,34 @@ model TestSeries {
   /// [{ sectionId, title, subsections: [{ subsectionId, title, items: [{ testId, isPreviewFree }] }] }]
   content     Json     @default("[]")
   /// Courses whose students get the whole series (ids, read with idList).
+  courseIds   Json     @default("[]")
+  isPublished Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  /// Its place in every list (admin and public), set by dragging in the admin panel's Change order; new ones go last.
+  position    Int      @default(0)
+
+  payments Payment[]
+}
+
+/// Study materials: PDF notes sold as a product of their own, like a test series: sections of PDFs
+/// from the File Library, read only in the protected viewer (no download or print, watermarked).
+/// Buyers, students of its courses (courseIds) and anyone for a free-preview PDF can read.
+model StudyMaterial {
+  id          String   @id @default(cuid())
+  title       String
+  /// The readable part of its URL (/study-materials/<slug>).
+  slug        String   @unique
+  /// Rich text (sanitized HTML), like a course description.
+  description String   @default("")
+  /// The exam it prepares for; the study materials page groups by it.
+  exam        String   @default("")
+  /// 16:9, like a test series thumbnail.
+  thumbnail   String   @default("")
+  price       Float
+  discount    Float    @default(0)
+  /// [{ sectionId, title, items: [{ documentId, isPreviewFree }] }]; documentId is a LibraryFile id.
+  content     Json     @default("[]")
+  /// Courses whose students get it (ids, read with idList).
   courseIds   Json     @default("[]")
   isPublished Boolean  @default(false)
   createdAt   DateTime @default(now())

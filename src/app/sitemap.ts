@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
-const STATIC_PAGES = ['', '/course-list', '/mock-tests', '/about', '/contact', '/privacy', '/terms', '/refund-policy'];
+const STATIC_PAGES = ['', '/course-list', '/mock-tests', '/study-materials', '/about', '/contact', '/privacy', '/terms', '/refund-policy'];
 
 // Built per request (courses cached for an hour): published courses come from our own
 // public API, which isn't running yet at build time.
@@ -43,7 +43,8 @@ async function bundleSlugs(): Promise<string[]> {
   }
 }
 
-// The test series pages are what sells the tests, so they rank above single tests.
+// The test series pages are what sells the tests, so they rank above single tests. (Also reads the
+// live series and study materials lists, which have the same shape.)
 async function testSeriesSlugs(path = 'test-series'): Promise<string[]> {
   const port = process.env.PORT || 3000;
   try {
@@ -57,12 +58,13 @@ async function testSeriesSlugs(path = 'test-series'): Promise<string[]> {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [courseSlugs, testSlugs, bundles, series, liveSeries] = await Promise.all([
+  const [courseSlugs, testSlugs, bundles, series, liveSeries, materials] = await Promise.all([
     listedCourseSlugs(),
     mockTestSlugs(),
     bundleSlugs(),
     testSeriesSlugs(),
     testSeriesSlugs('live-series'),
+    testSeriesSlugs('study-materials'),
   ]);
   return [
     ...STATIC_PAGES.map((path) => ({ url: `${SITE_URL}${path}`, changeFrequency: 'weekly' as const, priority: path ? 0.5 : 1 })),
@@ -70,6 +72,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...bundles.map((slug) => ({ url: `${SITE_URL}/bundles/${slug}`, changeFrequency: 'weekly' as const, priority: 0.8 })),
     ...series.map((slug) => ({ url: `${SITE_URL}/mock-tests/series/${slug}`, changeFrequency: 'weekly' as const, priority: 0.8 })),
     ...liveSeries.map((slug) => ({ url: `${SITE_URL}/mock-tests/live-series/${slug}`, changeFrequency: 'weekly' as const, priority: 0.8 })),
+    ...materials.map((slug) => ({ url: `${SITE_URL}/study-materials/${slug}`, changeFrequency: 'weekly' as const, priority: 0.8 })),
     ...testSlugs.map((slug) => ({ url: `${SITE_URL}/mock-tests/${slug}`, changeFrequency: 'weekly' as const, priority: 0.6 })),
   ];
 }

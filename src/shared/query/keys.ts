@@ -125,6 +125,14 @@ export const keys = {
     list: (role: string | null | undefined) => ['liveSeries', 'list', role] as const,
     detail: (idOrSlug: string, role: string | null | undefined) => ['liveSeries', 'detail', idOrSlug, role] as const,
   },
+  studyMaterials: {
+    all: ['studyMaterials'] as const,
+    /** Admins see drafts and files that are gone, so the role is in the key. */
+    list: (role: string | null | undefined) => ['studyMaterials', 'list', role] as const,
+    detail: (idOrSlug: string, role: string | null | undefined) => ['studyMaterials', 'detail', idOrSlug, role] as const,
+    /** The ones the signed-in student has. */
+    mine: (userId: string | undefined) => ['studyMaterials', 'mine', userId] as const,
+  },
   testSeries: {
     all: ['testSeries'] as const,
     list: ['testSeries', 'list'] as const,

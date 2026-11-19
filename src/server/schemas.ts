@@ -19,12 +19,6 @@ const videoMeta = z.object({
   captions: z.array(z.object({ language: z.string(), label: z.string() })),
 });
 
-const lessonAttachment = z.object({
-  documentId: z.string().regex(/^[a-f0-9]{32}$/),
-  title: z.string().trim().min(1, 'Give each document a title').max(200),
-  sizeBytes: z.number().int().nonnegative(),
-});
-
 const lesson = z.object({
   lessonId: z.string(),
   lessonOrder: z.number().int(),
@@ -33,7 +27,8 @@ const lesson = z.object({
   lessonUrl: z.string().nullable(),
   isPreviewFree: z.boolean(),
   videoMeta: videoMeta.optional(),
-  attachments: z.array(lessonAttachment).max(20, 'A lesson can have at most 20 documents').optional(),
+  // PDF notes are sold as study materials now; a lesson's old `attachments` are dropped (zod strips
+  // unknown keys), so each course loses them on its next save.
 });
 
 const courseContent = z.array(
@@ -435,24 +430,25 @@ export const enrollmentPatch = z
   .partial()
   .refine((e) => !(e.courseId && e.testSeriesId), { message: 'Pick a course or a test series' });
 
-// A payment is for one thing: a course, a bundle, a mock test or a test series.
+// A payment is for one thing: a course, a bundle, a test series, a live test series or a study material.
 const paymentFields = {
   studentId: z.string(),
   courseId: z.string().min(1).optional(),
   bundleId: z.string().min(1).optional(),
   testSeriesId: z.string().min(1).optional(),
   liveSeriesId: z.string().min(1).optional(),
+  studyMaterialId: z.string().min(1).optional(),
   amount: z.number().nonnegative(),
   status: z.enum(['paid', 'pending', 'refunded', 'failed']),
   method: z.enum(['card', 'upi', 'netbanking']),
 };
-const productCount = (p: { courseId?: string; bundleId?: string; testSeriesId?: string; liveSeriesId?: string }) =>
-  [p.courseId, p.bundleId, p.testSeriesId, p.liveSeriesId].filter(Boolean).length;
-export const paymentInput = z.object(paymentFields).refine((p) => productCount(p) === 1, { message: 'Pick a course, bundle, test series or live test series' });
+const productCount = (p: { courseId?: string; bundleId?: string; testSeriesId?: string; liveSeriesId?: string; studyMaterialId?: string }) =>
+  [p.courseId, p.bundleId, p.testSeriesId, p.liveSeriesId, p.studyMaterialId].filter(Boolean).length;
+export const paymentInput = z.object(paymentFields).refine((p) => productCount(p) === 1, { message: 'Pick a course, bundle, test series, live test series or study material' });
 export const paymentPatch = z
   .object(paymentFields)
   .partial()
-  .refine((p) => productCount(p) <= 1, { message: 'Pick a course, bundle, test series or live test series' });
+  .refine((p) => productCount(p) <= 1, { message: 'Pick a course, bundle, test series, live test series or study material' });
 
 // Several courses sold together. Publishing needs at least two published courses (checked in the route).
 const bundleSlug = z
@@ -521,6 +517,42 @@ export const testSeriesInput = z.object({
   isPublished: testSeriesFields.isPublished.default(false),
 });
 export const testSeriesPatch = z.object(testSeriesFields).partial();
+
+// Study materials: PDF notes sold like a test series, in sections of File Library PDFs.
+// Publishing needs a PDF in it (checked in the route).
+const materialContent = z
+  .array(
+    z.object({
+      sectionId: z.string().min(1),
+      title: seriesTitle,
+      items: z.array(z.object({ documentId: z.string().regex(/^[a-f0-9]{32}$/, 'Pick PDFs from the File Library'), isPreviewFree: z.boolean() })).max(300),
+    })
+  )
+  .max(50);
+const studyMaterialFields = {
+  title: z.string().trim().min(1, 'Give the study material a title').max(120),
+  slug: bundleSlug,
+  description: z.string().max(20_000).transform(sanitizeDescription),
+  exam: z.string().trim().max(80),
+  thumbnail: imageSrc,
+  price: z.number().positive('The study material needs a price').max(1e7),
+  discount: z.number().min(0).max(100),
+  content: materialContent,
+  courseIds: z.array(z.string()).max(50),
+  isPublished: z.boolean(),
+};
+export const studyMaterialInput = z.object({
+  ...studyMaterialFields,
+  slug: studyMaterialFields.slug.optional(),
+  description: studyMaterialFields.description.default(''),
+  exam: studyMaterialFields.exam.default(''),
+  thumbnail: studyMaterialFields.thumbnail.default(''),
+  discount: studyMaterialFields.discount.default(0),
+  content: studyMaterialFields.content.default([]),
+  courseIds: studyMaterialFields.courseIds.default([]),
+  isPublished: studyMaterialFields.isPublished.default(false),
+});
+export const studyMaterialPatch = z.object(studyMaterialFields).partial();
 
 export const libraryInput = z.object({ name: z.string().trim().min(1) });
 export const libraryPatch = z.object({ name: z.string().trim().min(1), videoIds: z.array(z.string()) }).partial();

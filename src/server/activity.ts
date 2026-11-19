@@ -39,6 +39,7 @@ const NOUNS: Record<string, string> = {
   'test-series': 'test series',
   'live-tests': 'live test',
   'live-series': 'live series',
+  'study-materials': 'study material',
   students: 'student',
   enrollments: 'enrollment',
   educators: 'educator',

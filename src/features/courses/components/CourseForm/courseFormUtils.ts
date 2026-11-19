@@ -2,7 +2,7 @@ import { pointerWithin, closestCenter, type CollisionDetection } from '@dnd-kit/
 import { assets } from '@/assets/assets';
 import type { VideoMeta } from '@/features/library';
 import { formatDuration } from '@/shared/lib/format';
-import type { Course, Lesson, LessonAttachment } from '@/features/courses/types';
+import type { Course, Lesson } from '@/features/courses/types';
 
 // Helpers for the course editor: id generation, default-title
 // renumbering, saved-course <-> editor-state mapping, and header stats.
@@ -19,8 +19,6 @@ export interface EditorLesson {
   bunnyVideo: VideoMeta | null;
   /** A non-Bunny URL from older (seed) lessons, kept as is until a video is picked. */
   lessonUrl: string | null;
-  /** PDFs shown with the lesson. Optional: drafts saved before documents existed lack it. */
-  attachments?: LessonAttachment[];
 }
 
 export interface EditorSubmodule {
@@ -75,7 +73,6 @@ export const serializeLesson = (lesson: EditorLesson, order: number): Lesson => 
     lessonUrl,
     isPreviewFree: Boolean(lesson.isPreviewFree),
     videoMeta: lesson.bunnyVideo ?? undefined,
-    ...(lesson.attachments?.length && { attachments: lesson.attachments }),
   };
 };
 
@@ -105,7 +102,6 @@ export const mapSavedLesson = (l: Lesson): EditorLesson => ({
   // playback/chapters/captions) round-trips from the last save.
   bunnyVideo: l.videoMeta ?? null,
   lessonUrl: l.videoMeta?.videoId ? null : l.lessonUrl,
-  attachments: l.attachments ?? [],
 });
 
 export function modulesFromCourse(course: Course | undefined): EditorModule[] {

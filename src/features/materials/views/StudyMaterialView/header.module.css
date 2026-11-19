@@ -1,0 +1,130 @@
+.header {
+  color: var(--color-gray-700);
+}
+
+/* Courses › Title */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-gray-600);
+}
+
+.breadcrumb a {
+  flex-shrink: 0;
+  font-weight: 500;
+  color: var(--color-blue-700);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.crumbCurrent {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.badges:empty {
+  display: none;
+}
+
+.title {
+  margin-top: 12px;
+  font-family: var(--font-sans);
+  letter-spacing: -0.01em;
+  font-size: var(--text-h1-sm);
+  line-height: var(--leading-h1-sm);
+  font-weight: 700;
+  color: var(--color-gray-900);
+}
+
+.subtitle {
+  margin-top: 12px;
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  color: var(--color-gray-700);
+}
+
+/* Rating · students · educator */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin-top: 16px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rating strong {
+  color: var(--color-gray-900);
+}
+
+.byline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.byline a {
+  font-weight: 600;
+  color: var(--color-blue-700);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  object-fit: cover;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 12px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.facts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.factIcon {
+  width: 16px;
+  height: 16px;
+  color: var(--color-gray-500);
+}
+
+@media (min-width: 768px) {
+  .title {
+    font-size: var(--text-h1);
+    line-height: var(--leading-h1);
+  }
+
+  .subtitle {
+    font-size: var(--text-body-lg);
+    line-height: var(--leading-body-lg);
+  }
+}

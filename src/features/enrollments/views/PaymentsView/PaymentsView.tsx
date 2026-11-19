@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useCreatePayment, useDeletePayment, usePaymentsPage, useUpdatePayment } from '@/features/enrollments/queries/payments';
 import { studentLookup } from '@/features/people';
 import { useLiveSeriesList, useTestSeriesList, type LiveSeries, type TestSeries } from '@/features/tests';
+import { useStudyMaterials, type StudyMaterial } from '@/features/materials';
 import { formatCurrency, formatDate } from '@/shared/lib/format';
 import QueryState from '@/shared/ui/QueryState';
 import PaymentStatusBadge from '@/features/enrollments/components/PaymentStatusBadge';
@@ -79,6 +80,7 @@ function productOf(row: Payment) {
   if (row.bundleId) return { value: `${BUNDLE}${row.bundleId}`, label: `${row.bundle?.title ?? 'Deleted bundle'} (bundle)` };
   if (row.testSeriesId) return { value: `${SERIES}${row.testSeriesId}`, label: `${row.testSeries?.title ?? 'Deleted test series'} (test series)` };
   if (row.liveSeriesId) return { value: `${LIVE}${row.liveSeriesId}`, label: `${row.liveSeries?.title ?? 'Deleted live test series'} (live test series)` };
+  if (row.studyMaterialId) return { value: `${MATERIAL}${row.studyMaterialId}`, label: `${row.studyMaterial?.title ?? 'Deleted study material'} (study material)` };
   return { value: row.courseId, label: row.course?.courseTitle ?? 'Unknown course' };
 }
 
@@ -95,17 +97,19 @@ const filtersFor = (products: { value: string; label: string }[], couponCodes: s
   { id: 'date', label: 'Any time', options: DATE_OPTIONS },
 ];
 
-// Bundles and (live) test series are picked in the same list; their values are "bundle:<id>", "series:<id>" and "live:<id>".
+// Bundles, (live) test series and study materials are picked in the same list; their values are "bundle:<id>",
+// "series:<id>", "live:<id>" and "material:<id>".
 const BUNDLE = 'bundle:';
 const SERIES = 'series:';
 const LIVE = 'live:';
+const MATERIAL = 'material:';
 
-const fieldsFor = (courses: Course[], bundles: Bundle[], series: TestSeries[], liveSeries: LiveSeries[]): FieldSchema[] => [
+const fieldsFor = (courses: Course[], bundles: Bundle[], series: TestSeries[], liveSeries: LiveSeries[], materials: StudyMaterial[]): FieldSchema[] => [
   // Searched on the server as they type, so the form never loads every student.
   { key: 'studentId', label: 'Student', type: 'lookup', required: true, lookup: studentLookup },
   {
     key: 'courseId',
-    label: 'What was bought (a paid bundle enrolls the student in each of its courses; a paid test series unlocks its tests)',
+    label: 'What was bought (a paid bundle enrolls the student in each of its courses; a paid test series unlocks its tests; a paid study material opens its PDFs)',
     type: 'select',
     required: true,
     options: [
@@ -113,6 +117,7 @@ const fieldsFor = (courses: Course[], bundles: Bundle[], series: TestSeries[], l
       ...bundles.map((b) => ({ value: `${BUNDLE}${b._id}`, label: `${b.title} (bundle)` })),
       ...series.map((s) => ({ value: `${SERIES}${s._id}`, label: `${s.title} (test series)` })),
       ...liveSeries.map((s) => ({ value: `${LIVE}${s._id}`, label: `${s.title} (live test series)` })),
+      ...materials.map((m) => ({ value: `${MATERIAL}${m._id}`, label: `${m.title} (study material)` })),
     ],
   },
   { key: 'amount', label: 'Amount', type: 'number', required: true },
@@ -124,6 +129,7 @@ function productInput(value: string) {
   if (value.startsWith(BUNDLE)) return { bundleId: value.slice(BUNDLE.length) };
   if (value.startsWith(SERIES)) return { testSeriesId: value.slice(SERIES.length) };
   if (value.startsWith(LIVE)) return { liveSeriesId: value.slice(LIVE.length) };
+  if (value.startsWith(MATERIAL)) return { studyMaterialId: value.slice(MATERIAL.length) };
   return { courseId: value };
 }
 
@@ -141,6 +147,7 @@ export default function PaymentsView() {
   const bundlesQuery = useBundles();
   const seriesQuery = useTestSeriesList();
   const liveSeriesQuery = useLiveSeriesList();
+  const materialsQuery = useStudyMaterials();
   const createPayment = useCreatePayment();
   const updatePayment = useUpdatePayment();
   const deletePayment = useDeletePayment();
@@ -149,6 +156,7 @@ export default function PaymentsView() {
     ...(bundlesQuery.data ?? []).map((b) => ({ value: `${BUNDLE}${b._id}`, label: `${b.title} (bundle)` })),
     ...(seriesQuery.data ?? []).map((s) => ({ value: `${SERIES}${s._id}`, label: `${s.title} (test series)` })),
     ...(liveSeriesQuery.data ?? []).map((s) => ({ value: `${LIVE}${s._id}`, label: `${s.title} (live test series)` })),
+    ...(materialsQuery.data ?? []).map((m) => ({ value: `${MATERIAL}${m._id}`, label: `${m.title} (study material)` })),
   ];
   const list = useRemoteList(filtersFor(products, couponCodes));
   const pageQuery = usePaymentsPage(list.params);
@@ -157,14 +165,14 @@ export default function PaymentsView() {
   if (codes && codes.join() !== couponCodes.join()) setCouponCodes(codes);
 
   return (
-    <QueryState queries={[pageQuery, coursesQuery, bundlesQuery, seriesQuery, liveSeriesQuery]}>
-      {(page, courses, bundles, series, liveSeries) => (
+    <QueryState queries={[pageQuery, coursesQuery, bundlesQuery, seriesQuery, liveSeriesQuery, materialsQuery]}>
+      {(page, courses, bundles, series, liveSeries, materials) => (
         <CrudCollection
           noun="Payment"
           rows={page.rows}
           remote={{ list, total: page.total, all: page.all, isFetching: pageQuery.isPlaceholderData }}
           columns={COLUMNS}
-          fields={fieldsFor(courses, bundles, series, liveSeries)}
+          fields={fieldsFor(courses, bundles, series, liveSeries, materials)}
           formValues={(p) => (p ? { courseId: productOf(p).value } : {})}
           searchPlaceholder="Search student, phone, email, course, coupon, payment id…"
           emptyLabel="No payments yet."

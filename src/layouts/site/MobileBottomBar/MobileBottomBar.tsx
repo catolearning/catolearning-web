@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { assets } from '@/assets/assets';
 import { useAuth } from '@/features/auth';
-import { IconDashboard, IconTests, type IconComponent } from '@/shared/ui/icons';
+import { IconDashboard, IconFile, IconTests, type IconComponent } from '@/shared/ui/icons';
 import cx from '@/shared/lib/cx';
 import type { Role } from '@/shared/types';
 import styles from './MobileBottomBar.module.css';
@@ -24,6 +24,7 @@ const BASE_TABS: Tab[] = [
   { name: 'Home', href: '/', icon: assets.home_icon },
   { name: 'Courses', href: '/course-list', icon: assets.search_icon },
   { name: 'Tests', href: '/mock-tests', Icon: IconTests },
+  { name: 'Notes', href: '/study-materials', Icon: IconFile },
 ];
 
 // Third tab mirrors the desktop navbar's role link (My Enrollments / Admin

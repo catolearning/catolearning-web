@@ -1,0 +1,57 @@
+// Study materials as the frontend receives them from the API: PDF notes sold as a product of their
+// own, in sections of PDFs from the File Library. Part of the contract the backend must satisfy.
+
+import type { ISODate, Id } from '@/shared/types';
+
+/** A PDF in a section. `title` and `sizeBytes` come from the File Library (absent for admins when the file is gone). */
+export interface MaterialItem {
+  documentId: Id;
+  isPreviewFree: boolean;
+  title?: string;
+  sizeBytes?: number;
+}
+
+export interface MaterialSection {
+  sectionId: string;
+  title: string;
+  items: MaterialItem[];
+}
+
+export interface StudyMaterial {
+  _id: Id;
+  title: string;
+  slug: string;
+  /** Rich text (sanitized HTML). */
+  description: string;
+  exam: string;
+  thumbnail: string;
+  price: number;
+  /** Percent off the price. */
+  discount: number;
+  content: MaterialSection[];
+  /** How many PDFs it has (those the caller can see listed). */
+  documentCount: number;
+  /** Courses whose students get it included. */
+  courseIds: Id[];
+  isPublished: boolean;
+  createdAt: ISODate;
+}
+
+/** What admins send: everything but ids and counts. */
+export type StudyMaterialInput = {
+  title: string;
+  slug?: string;
+  description?: string;
+  exam?: string;
+  thumbnail?: string;
+  price: number;
+  discount?: number;
+  content?: { sectionId: string; title: string; items: { documentId: Id; isPreviewFree: boolean }[] }[];
+  courseIds?: Id[];
+  isPublished?: boolean;
+};
+
+/** The published study materials the signed-in student has (bought, or with one of its courses). */
+export interface MaterialAccess {
+  materialIds: Id[];
+}

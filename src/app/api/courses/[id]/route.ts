@@ -3,7 +3,6 @@ import { COURSE_PAGES, isContentAdmin } from '@/server/permissions';
 import type { Prisma } from '@/generated/prisma/client';
 import { courseSlug, courseWhere } from '@/server/courseSlug';
 import { prisma } from '@/server/db';
-import { withCurrentFileSettings } from '@/server/fileLibrary';
 import { withCurrentVideoSettings } from '@/server/library';
 import { parseBody, route } from '@/server/guard';
 import { cachedPublic } from '@/server/publicCache';
@@ -45,7 +44,7 @@ export const PATCH = route<Params>(
     });
     const slug = await courseSlug(input, current);
     await assertApprovedMedia(input.courseContent);
-    const courseContent = await withCurrentFileSettings(await withCurrentVideoSettings(input.courseContent));
+    const courseContent = await withCurrentVideoSettings(input.courseContent);
     // Publishing (or listing) an educator's draft is the admin's approval: its review is done.
     const approved = !isListed(current) && isListed(input);
     const row = await prisma.$transaction(async (tx) => {
