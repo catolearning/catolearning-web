@@ -8,8 +8,8 @@ import styles from './PaidTestsSection.module.css';
 /** The home page shows this many; the mock tests page has the rest. */
 const SHOWN = 3;
 
-// "Practice with mock tests": the test series on sale, under the courses, as the mock tests page shows
-// them. Free series are left to "Try a free mock test" below. Hidden when none is on sale.
+// "Practice with mock tests": the test series on sale, after "Try a free mock test" (which has the free
+// ones), as the mock tests page shows them. Hidden when none is on sale.
 export default function PaidTestsSection() {
   const series = (useTestSeriesList().data ?? []).filter((s) => s.isPublished && s.price > 0);
   if (!series.length) return null;
