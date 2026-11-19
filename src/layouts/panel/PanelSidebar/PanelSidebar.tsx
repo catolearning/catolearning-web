@@ -1,10 +1,10 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useSyncExternalStore, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Logo from '@/shared/ui/Logo';
-import { IconClose, type IconComponent } from '@/shared/ui/icons';
+import { IconChevronLeft, IconClose, type IconComponent } from '@/shared/ui/icons';
 import cx from '@/shared/lib/cx';
 import styles from './PanelSidebar.module.css';
 
@@ -25,9 +25,35 @@ interface NavLinksProps {
   navItems: NavItem[];
   isActive: (path: string, exact?: boolean) => boolean;
   onNavigate?: () => void;
+  /** Icons only: each link's name is its tooltip (and stays for screen readers). */
+  collapsed?: boolean;
 }
 
-function NavLinks({ navItems, isActive, onNavigate }: NavLinksProps) {
+// The rail's collapsed state, remembered in this browser and shared by every mounted sidebar.
+const COLLAPSED_KEY = 'panel:sidebar-collapsed';
+const listeners = new Set<() => void>();
+const readCollapsed = () => {
+  try {
+    return localStorage.getItem(COLLAPSED_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+const setCollapsed = (on: boolean) => {
+  try {
+    if (on) localStorage.setItem(COLLAPSED_KEY, '1');
+    else localStorage.removeItem(COLLAPSED_KEY);
+  } catch {}
+  listeners.forEach((l) => l());
+};
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => listeners.delete(l);
+};
+// Server render: expanded (the saved choice applies on the client).
+const useCollapsed = () => useSyncExternalStore(subscribe, readCollapsed, () => false);
+
+function NavLinks({ navItems, isActive, onNavigate, collapsed }: NavLinksProps) {
   const groups: { name?: string; items: NavItem[] }[] = [];
   for (const item of navItems) {
     const last = groups[groups.length - 1];
@@ -36,7 +62,7 @@ function NavLinks({ navItems, isActive, onNavigate }: NavLinksProps) {
   }
   return groups.map((g) => (
     <div key={g.name ?? 'main'} className={styles.group}>
-      {g.name && <p className={styles.groupName}>{g.name}</p>}
+      {g.name && !collapsed && <p className={styles.groupName}>{g.name}</p>}
       {g.items.map(({ name, path, icon: Icon, exact }) => (
         <Link
           key={path}
@@ -44,18 +70,19 @@ function NavLinks({ navItems, isActive, onNavigate }: NavLinksProps) {
           onClick={onNavigate}
           aria-current={isActive(path, exact) ? 'page' : undefined}
           className={cx(styles.link, isActive(path, exact) && styles.active)}
+          title={collapsed ? name : undefined}
         >
           <Icon className={styles.icon} />
-          <span>{name}</span>
+          <span className={collapsed ? 'sr-only' : undefined}>{name}</span>
         </Link>
       ))}
     </div>
   ));
 }
 
-// Desktop gets a persistent rail; mobile gets none by default (full width
-// for content) and this same nav slides in as an off-canvas overlay when
-// the Topbar's hamburger button opens it.
+// Desktop gets a persistent rail, which collapses to icons (the button at its top, remembered per
+// browser) for more room; mobile gets none by default (full width for content) and this same nav
+// slides in as an off-canvas overlay when the Topbar's hamburger button opens it.
 interface PanelSidebarProps {
   navItems: NavItem[];
   footer?: ReactNode;
@@ -67,17 +94,28 @@ export default function PanelSidebar({ navItems, footer, mobileOpen, onMobileClo
   const pathname = usePathname();
   // A prefix match on whole segments, so /admin/test-series never lights up a /admin/test page.
   const isActive = (path: string, exact?: boolean) => (exact ? pathname === path : pathname === path || pathname.startsWith(`${path}/`));
+  const collapsed = useCollapsed();
 
   return (
     <>
-      <aside className={styles.rail}>
+      <aside className={cx(styles.rail, collapsed && styles.collapsed)}>
         <div className={styles.brand}>
-          <Logo />
+          {!collapsed && <Logo />}
+          <button
+            type="button"
+            className={styles.toggle}
+            onClick={() => setCollapsed(!collapsed)}
+            aria-expanded={!collapsed}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            <IconChevronLeft className={styles.toggleIcon} />
+          </button>
         </div>
         <nav className={styles.nav}>
-          <NavLinks navItems={navItems} isActive={isActive} />
+          <NavLinks navItems={navItems} isActive={isActive} collapsed={collapsed} />
         </nav>
-        {footer}
+        {!collapsed && footer}
       </aside>
 
       {mobileOpen && (
