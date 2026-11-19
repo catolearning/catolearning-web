@@ -20,10 +20,18 @@ const ZOOMS = [0.75, 1, 1.25, 1.5, 2];
 
 // pdf.js runs its parser in a worker. Loaded on first use only, so the
 // player doesn't carry it until someone opens a document.
+// pdf.js waits forever for a worker that fails to start (a blocked script),
+// so its failure is caught here and shown instead of an endless spinner.
+let workerFailed: Promise<never> | null = null;
 async function loadPdfJs() {
   const pdfjs = await import('pdfjs-dist');
   if (!pdfjs.GlobalWorkerOptions.workerPort) {
-    pdfjs.GlobalWorkerOptions.workerPort = new Worker(new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url), { type: 'module' });
+    const worker = new Worker(new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url), { type: 'module' });
+    workerFailed = new Promise((_, reject) =>
+      worker.addEventListener('error', () => reject(new Error("The document viewer couldn't start. Reload the page to try again.")), { once: true })
+    );
+    workerFailed.catch(() => {});
+    pdfjs.GlobalWorkerOptions.workerPort = worker;
   }
   return pdfjs;
 }
@@ -99,7 +107,7 @@ export default function DocumentViewer({ load, title, onClose, variant = 'overla
         if (cancelled) return;
         const loading = pdfjs.getDocument({ data: new Uint8Array(bytes), useSystemFonts: true });
         task = loading;
-        const doc = await loading.promise;
+        const doc = await (workerFailed ? Promise.race([loading.promise, workerFailed]) : loading.promise);
         if (!cancelled) setPdf(doc);
       } catch (e) {
         if (!cancelled) setError(e instanceof Error ? e.message : "Couldn't open this document");
