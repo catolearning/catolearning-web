@@ -33,7 +33,7 @@ const COLUMNS: Column<StudyMaterial>[] = [
         <Link href={`${PATH}/${row._id}`} className={styles.link}>
           {row.title}
         </Link>
-        <span className={styles.secondary}>{row.content.map((s) => s.title).join(' · ') || 'No sections yet'}</span>
+        <span className={styles.secondary}>{row.content.map((m) => m.title).join(' · ') || 'No modules yet'}</span>
       </span>
     ),
   },
@@ -60,7 +60,7 @@ const COLUMNS: Column<StudyMaterial>[] = [
   { key: 'isPublished', label: 'Status', render: (row) => <Badge tone={row.isPublished ? 'success' : 'neutral'}>{row.isPublished ? 'Published' : 'Draft'}</Badge> },
 ];
 
-// The quick fields; sections, PDFs, thumbnail and description are in the editor.
+// The quick fields; modules, PDFs, thumbnail and description are in the editor.
 const FIELDS: FieldSchema[] = [
   { key: 'title', label: 'Title (e.g. "UGC NET Economics – Complete Notes")', type: 'text', required: true },
   { key: 'exam', label: 'Exam (groups it on the study materials page, e.g. "UGC NET Economics")', type: 'text' },
@@ -85,7 +85,7 @@ export default function StudyMaterialsAdminView() {
       {(materials) => (
         <>
           <p className={styles.intro}>
-            Sell notes and slides like a course: sections such as Unit 1 – Microeconomics, each holding PDFs from the File Library. Buyers (and students of
+            Sell notes and slides like a course: modules such as Unit 1 – Microeconomics, split into submodules of PDFs from the File Library. Buyers (and students of
             the courses you include it with) read them on the site only, with no download or print and their name over the pages. PDFs you mark as free
             previews are open to anyone signed in.
           </p>
@@ -109,7 +109,7 @@ export default function StudyMaterialsAdminView() {
             fields={FIELDS}
             formValues={formValues}
             searchKeys={['title', 'slug', 'exam']}
-            searchText={(row) => row.content.flatMap((s) => [s.title, ...s.items.map((i) => i.title ?? '')]).join(' ')}
+            searchText={(row) => row.content.flatMap((m) => [m.title, ...m.submodules.flatMap((s) => [s.title, ...s.items.map((i) => i.title ?? '')])]).join(' ')}
             filters={[
               {
                 id: 'status',
@@ -130,8 +130,8 @@ export default function StudyMaterialsAdminView() {
                 test: (row, v) => row.exam === v,
               },
             ]}
-            searchPlaceholder="Search study material, section or PDF…"
-            emptyLabel="No study materials yet. Add one, then build its sections in the editor."
+            searchPlaceholder="Search study material, module or PDF…"
+            emptyLabel="No study materials yet. Add one, then build its modules in the editor."
             onCreate={async (values) => {
               const created = await createMaterial.mutateAsync(toInput(values));
               router.push(`${PATH}/${created._id}`);

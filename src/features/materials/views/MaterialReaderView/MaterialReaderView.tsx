@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect } from 'react';
 import { DocumentViewer } from '@/features/enrollments';
-import { materialPath } from '@/features/materials/lib/materials';
+import { materialItems, materialPath } from '@/features/materials/lib/materials';
 import { materialDocumentLoader, useStudyMaterial } from '@/features/materials/queries/materials';
 import QueryState from '@/shared/ui/QueryState';
 import styles from './MaterialReaderView.module.css';
@@ -13,7 +13,7 @@ import styles from './MaterialReaderView.module.css';
 export default function MaterialReaderView({ slug, documentId }: { slug: string; documentId: string }) {
   const query = useStudyMaterial(slug);
   const material = query.data;
-  const doc = material?.content.flatMap((s) => s.items).find((i) => i.documentId === documentId);
+  const doc = material && materialItems(material.content).find((i) => i.documentId === documentId);
   const back = material ? materialPath(material) : '/study-materials';
 
   useEffect(() => {

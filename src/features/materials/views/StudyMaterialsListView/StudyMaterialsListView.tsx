@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import MaterialCards from '@/features/materials/components/MaterialCards';
+import { materialItems } from '@/features/materials/lib/materials';
 import { useStudyMaterials } from '@/features/materials/queries/materials';
 import type { StudyMaterial } from '@/features/materials/types';
 import cx from '@/shared/lib/cx';
@@ -51,7 +52,7 @@ export default function StudyMaterialsListView() {
           const grouped = groups.length > 1;
           const shown = groups.filter((g) => !exam || g.exam === exam);
           // Said only when it's true: at least one PDF is a free preview.
-          const hasFree = published.some((m) => m.content.some((s) => s.items.some((i) => i.isPreviewFree)));
+          const hasFree = published.some((m) => materialItems(m.content).some((i) => i.isPreviewFree));
           return (
             <>
               {hasFree && <p className={styles.lead}>Some PDFs are free to read: look for the “free to read” tag.</p>}

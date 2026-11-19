@@ -11,10 +11,17 @@ export interface MaterialItem {
   sizeBytes?: number;
 }
 
-export interface MaterialSection {
-  sectionId: string;
+/** Like a course's: modules hold submodules, which hold PDFs. */
+export interface MaterialSubmodule {
+  submoduleId: string;
   title: string;
   items: MaterialItem[];
+}
+
+export interface MaterialModule {
+  moduleId: string;
+  title: string;
+  submodules: MaterialSubmodule[];
 }
 
 export interface StudyMaterial {
@@ -28,7 +35,7 @@ export interface StudyMaterial {
   price: number;
   /** Percent off the price. */
   discount: number;
-  content: MaterialSection[];
+  content: MaterialModule[];
   /** How many PDFs it has (those the caller can see listed). */
   documentCount: number;
   /** Courses whose students get it included. */
@@ -46,7 +53,7 @@ export type StudyMaterialInput = {
   thumbnail?: string;
   price: number;
   discount?: number;
-  content?: { sectionId: string; title: string; items: { documentId: Id; isPreviewFree: boolean }[] }[];
+  content?: { moduleId: string; title: string; submodules: { submoduleId: string; title: string; items: { documentId: Id; isPreviewFree: boolean }[] }[] }[];
   courseIds?: Id[];
   isPublished?: boolean;
 };

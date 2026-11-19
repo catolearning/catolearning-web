@@ -518,14 +518,23 @@ export const testSeriesInput = z.object({
 });
 export const testSeriesPatch = z.object(testSeriesFields).partial();
 
-// Study materials: PDF notes sold like a test series, in sections of File Library PDFs.
+// Study materials: PDF notes sold like a course, in modules → submodules of File Library PDFs.
 // Publishing needs a PDF in it (checked in the route).
+const materialTitle = z.string().trim().min(1, 'Give every module and submodule a title').max(120);
 const materialContent = z
   .array(
     z.object({
-      sectionId: z.string().min(1),
-      title: seriesTitle,
-      items: z.array(z.object({ documentId: z.string().regex(/^[a-f0-9]{32}$/, 'Pick PDFs from the File Library'), isPreviewFree: z.boolean() })).max(300),
+      moduleId: z.string().min(1),
+      title: materialTitle,
+      submodules: z
+        .array(
+          z.object({
+            submoduleId: z.string().min(1),
+            title: materialTitle,
+            items: z.array(z.object({ documentId: z.string().regex(/^[a-f0-9]{32}$/, 'Pick PDFs from the File Library'), isPreviewFree: z.boolean() })).max(300),
+          })
+        )
+        .max(100),
     })
   )
   .max(50);

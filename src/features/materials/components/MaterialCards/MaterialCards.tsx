@@ -9,7 +9,7 @@ import ProductCard, { ProductCover, type ProductFact } from '@/shared/ui/Product
 import styles from '@/features/materials/views/StudyMaterialsListView/StudyMaterialsListView.module.css';
 
 // A study material in the shared ProductCard, like a test series: the exam, what's inside (PDFs,
-// sections by name), whether a PDF can be read free, and the price or "You have this".
+// modules by name), whether a PDF can be read free, and the price or "You have this".
 function MaterialCard({ material, Title }: { material: StudyMaterial; Title: 'h2' | 'h3' }) {
   const mine = useMyStudyMaterials();
   const owned = mine.owns(material._id);
@@ -17,7 +17,7 @@ function MaterialCard({ material, Title }: { material: StudyMaterial; Title: 'h2
   const pdfs = material.documentCount;
   const free = materialItems(material.content).filter((i) => i.isPreviewFree).length;
   const facts: ProductFact[] = [{ icon: <IconFile />, label: `${pdfs} PDF${pdfs === 1 ? '' : 's'}` }];
-  if (material.content.length > 1) facts.push({ icon: <IconCourses />, label: `${material.content.length} sections` });
+  if (material.content.length > 1) facts.push({ icon: <IconCourses />, label: `${material.content.length} modules` });
 
   return (
     <li>
@@ -28,7 +28,7 @@ function MaterialCard({ material, Title }: { material: StudyMaterial; Title: 'h2
         kind="Study material"
         eyebrow={material.exam || undefined}
         image={material.thumbnail ? { src: material.thumbnail } : undefined}
-        cover={<ProductCover stat={pdfs} unit={pdfs === 1 ? 'PDF' : 'PDFs'} line={`${material.content.length} section${material.content.length === 1 ? '' : 's'}`} />}
+        cover={<ProductCover stat={pdfs} unit={pdfs === 1 ? 'PDF' : 'PDFs'} line={`${material.content.length} module${material.content.length === 1 ? '' : 's'}`} />}
         tag={owned ? { label: 'Yours', tone: 'owned' } : free ? { label: `${free} free to read`, tone: 'free' } : undefined}
         byline={material.content.length ? { text: material.content.map((s) => s.title).join(' · ') } : undefined}
         facts={facts}

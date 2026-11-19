@@ -5,40 +5,30 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { isNotFound } from '@/api/errors';
 import { useCourses, type Course } from '@/features/courses';
-import { FilePickerModal } from '@/features/files';
 import { useImageUpload } from '@/features/media';
 import { MATERIAL_THUMBNAIL, materialItems, materialPath, materialPrice } from '@/features/materials/lib/materials';
 import { useStudyMaterial, useStudyMaterials, useUpdateStudyMaterial } from '@/features/materials/queries/materials';
+import MaterialCurriculum, { type FileInfo, type MaterialContent } from '@/features/materials/components/MaterialCurriculum';
 import type { StudyMaterial, StudyMaterialInput } from '@/features/materials/types';
 import cx from '@/shared/lib/cx';
-import { formatFileSize, formatPrice } from '@/shared/lib/format';
+import { formatPrice } from '@/shared/lib/format';
 import Badge from '@/shared/ui/Badge';
 import Button from '@/shared/ui/Button';
 import Card from '@/shared/ui/Card';
-import ConfirmDialog from '@/shared/ui/ConfirmDialog';
 import FormField from '@/shared/ui/FormField';
-import { IconCheck, IconChevronDown, IconChevronUp, IconPlus, IconTrash } from '@/shared/ui/icons';
+import { IconCheck } from '@/shared/ui/icons';
 import ImageField from '@/shared/ui/ImageField';
 import Input from '@/shared/ui/Input';
 import QueryState from '@/shared/ui/QueryState';
 import ThumbnailDesigner, { NamedThumbnails } from '@/shared/ui/ThumbnailDesigner';
-import Toggle from '@/shared/ui/Toggle';
 import { useToast } from '@/shared/ui/Toast';
 import styles from './StudyMaterialEditorView.module.css';
 
 // The editor (TipTap, ~125 KB) loads only on this page, client-side.
 const RichTextEditor = dynamic(() => import('@/shared/ui/RichTextEditor'), { ssr: false, loading: () => <div className={styles.editorLoading} /> });
 
-type Content = NonNullable<StudyMaterialInput['content']>;
-type Section = Content[number];
-type Draft = Required<Omit<StudyMaterialInput, 'content'>> & { content: Content };
-/** What the editor knows about each PDF: from the server, or from the picker for ones just added. */
-type FileInfo = { title: string; sizeBytes: number };
+type Draft = Required<Omit<StudyMaterialInput, 'content'>> & { content: MaterialContent };
 
-// One click starts a section with a common name; the admin can rename it.
-const SECTION_IDEAS = ['Unit-wise notes', 'Short notes for revision', 'Previous year questions, solved', 'Slides'];
-
-const newId = () => Math.random().toString(36).slice(2, 10);
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 const draftOf = (m: StudyMaterial): Draft => ({
@@ -51,29 +41,31 @@ const draftOf = (m: StudyMaterial): Draft => ({
   discount: m.discount,
   courseIds: m.courseIds,
   isPublished: m.isPublished,
-  content: m.content.map((s) => ({ sectionId: s.sectionId, title: s.title, items: s.items.map(({ documentId, isPreviewFree }) => ({ documentId, isPreviewFree })) })),
+  content: m.content.map((mod) => ({
+    moduleId: mod.moduleId,
+    title: mod.title,
+    submodules: mod.submodules.map((sub) => ({
+      submoduleId: sub.submoduleId,
+      title: sub.title,
+      items: sub.items.map(({ documentId, isPreviewFree }) => ({ documentId, isPreviewFree })),
+    })),
+  })),
 });
 
 const filesOf = (m: StudyMaterial) =>
-  new Map<string, FileInfo>(m.content.flatMap((s) => s.items.flatMap((i) => (i.title !== undefined ? [[i.documentId, { title: i.title, sizeBytes: i.sizeBytes ?? 0 }] as const] : []))));
-
-/** Moves the item at `index` one place up (-1) or down (+1). */
-function move<T>(list: T[], index: number, by: -1 | 1) {
-  const to = index + by;
-  if (to < 0 || to >= list.length) return list;
-  const next = [...list];
-  [next[index], next[to]] = [next[to], next[index]];
-  return next;
-}
+  new Map<string, FileInfo>(materialItems(m.content).flatMap((i) => (i.title !== undefined ? [[i.documentId, { title: i.title, sizeBytes: i.sizeBytes ?? 0 }] as const] : [])));
 
 // What the server would refuse, worded for the admin, checked before sending.
 function saveProblems(draft: Draft, files: Map<string, FileInfo>) {
   const problems: string[] = [];
   if (!draft.title.trim()) problems.push('Give the study material a title.');
   if (!(draft.price > 0)) problems.push('Set a price above ₹0.');
-  draft.content.forEach((sec, s) => {
-    if (!sec.title.trim()) problems.push(`Name section ${s + 1}.`);
-    if (sec.items.some((i) => !files.has(i.documentId))) problems.push(`Remove the deleted PDF from “${sec.title.trim() || `section ${s + 1}`}”.`);
+  draft.content.forEach((mod, s) => {
+    if (!mod.title.trim()) problems.push(`Name module ${s + 1}.`);
+    mod.submodules.forEach((sub, k) => {
+      if (!sub.title.trim()) problems.push(`Name submodule ${k + 1} in “${mod.title.trim() || `module ${s + 1}`}”.`);
+      if (sub.items.some((i) => !files.has(i.documentId))) problems.push(`Remove the deleted PDF from “${sub.title.trim() || `submodule ${k + 1}`}”.`);
+    });
   });
   return problems;
 }
@@ -89,188 +81,6 @@ function publishChecklist(draft: Draft) {
     { label: 'A thumbnail', done: Boolean(draft.thumbnail), required: false },
     { label: 'A description', done: Boolean(draft.description.replace(/<[^>]*>/g, '').trim()), required: false },
   ];
-}
-
-function MoveButtons({ index, length, onMove, onRemove, label }: { index: number; length: number; onMove: (by: -1 | 1) => void; onRemove: () => void; label: string }) {
-  return (
-    <span className={styles.rowActions}>
-      <button type="button" className={styles.iconButton} onClick={() => onMove(-1)} disabled={index === 0} aria-label={`Move ${label} up`} title="Move up">
-        <IconChevronUp />
-      </button>
-      <button type="button" className={styles.iconButton} onClick={() => onMove(1)} disabled={index === length - 1} aria-label={`Move ${label} down`} title="Move down">
-        <IconChevronDown />
-      </button>
-      <button type="button" className={cx(styles.iconButton, styles.removeButton)} onClick={onRemove} aria-label={`Remove ${label}`} title="Remove">
-        <IconTrash />
-      </button>
-    </span>
-  );
-}
-
-// Sections ("Unit 1 – Microeconomics") → PDFs from the File Library. A PDF can be in several
-// sections and study materials.
-function ContentEditor({
-  content,
-  files,
-  showErrors,
-  onChange,
-  onFiles,
-}: {
-  content: Content;
-  files: Map<string, FileInfo>;
-  showErrors: boolean;
-  onChange: (content: Content) => void;
-  onFiles: (added: [string, FileInfo][]) => void;
-}) {
-  const [picking, setPicking] = useState<number | null>(null);
-  const [confirm, setConfirm] = useState<{ title: string; message: string; run: () => void } | null>(null);
-  const [focusId, setFocusId] = useState<string | null>(null);
-  const setSection = (s: number, change: Partial<Section>) => onChange(content.map((sec, i) => (i === s ? { ...sec, ...change } : sec)));
-
-  const addSection = (title = '') => {
-    const section: Section = { sectionId: newId(), title, items: [] };
-    onChange([...content, section]);
-    if (!title) setFocusId(section.sectionId);
-  };
-
-  if (!content.length) {
-    return (
-      <div className={styles.emptyContent}>
-        <p className={styles.emptyTitle}>No sections yet</p>
-        <p className={styles.hint}>Start with a section. Pick a common one or make your own; you can rename it any time.</p>
-        <div className={styles.ideas}>
-          {SECTION_IDEAS.map((idea) => (
-            <Button key={idea} variant="secondary" size="sm" onClick={() => addSection(idea)}>
-              <IconPlus /> {idea}
-            </Button>
-          ))}
-          <Button variant="ghost" size="sm" onClick={() => addSection()}>
-            <IconPlus /> Empty section
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className={styles.content}>
-      {content.map((section, s) => {
-        const setItems = (items: Section['items']) => setSection(s, { items });
-        const free = section.items.filter((i) => i.isPreviewFree).length;
-        const allFree = section.items.length > 0 && free === section.items.length;
-        const invalid = showErrors && !section.title.trim();
-        return (
-          <div key={section.sectionId} className={styles.section}>
-            <div className={styles.sectionHead}>
-              <span className={styles.sectionNumber}>{s + 1}</span>
-              <Input
-                value={section.title}
-                onChange={(e) => setSection(s, { title: e.target.value })}
-                placeholder="Section name, e.g. Unit 1 – Microeconomics"
-                aria-label="Section name"
-                aria-invalid={invalid || undefined}
-                className={cx(styles.titleInput, invalid && styles.invalid)}
-                autoFocus={focusId === section.sectionId}
-                onFocus={() => focusId === section.sectionId && setFocusId(null)}
-              />
-              <MoveButtons
-                label="section"
-                index={s}
-                length={content.length}
-                onMove={(by) => onChange(move(content, s, by))}
-                onRemove={() => {
-                  const run = () => onChange(content.filter((_, i) => i !== s));
-                  if (!section.items.length) return run();
-                  setConfirm({
-                    title: 'Remove this section?',
-                    message: `Its ${plural(section.items.length, 'PDF')} come out of the study material (the files stay in the File Library). Nothing is saved until you press Save.`,
-                    run,
-                  });
-                }}
-              />
-            </div>
-            <p className={styles.sectionSummary}>{[plural(section.items.length, 'PDF'), free ? `${free} free` : ''].filter(Boolean).join(' · ')}</p>
-
-            {section.items.length ? (
-              <ul className={styles.items}>
-                {section.items.map((item, j) => {
-                  const file = files.get(item.documentId);
-                  return (
-                    <li key={item.documentId} className={cx(styles.item, !file && styles.itemMissing)}>
-                      <span className={styles.itemNumber}>{j + 1}</span>
-                      <span className={styles.itemText}>
-                        <span className={styles.itemTitle}>{file?.title ?? 'Deleted PDF'}</span>
-                        <span className={styles.itemMeta}>{file ? `PDF · ${formatFileSize(file.sizeBytes)}` : 'This PDF is no longer in the File Library. Remove it.'}</span>
-                      </span>
-                      <label className={styles.preview}>
-                        <Toggle
-                          checked={item.isPreviewFree}
-                          onChange={(on) => setItems(section.items.map((x, i) => (i === j ? { ...x, isPreviewFree: on } : x)))}
-                          aria-label={`Free preview: ${file?.title ?? 'deleted PDF'}`}
-                        />
-                        <span>Free</span>
-                      </label>
-                      <MoveButtons
-                        label="PDF"
-                        index={j}
-                        length={section.items.length}
-                        onMove={(by) => setItems(move(section.items, j, by))}
-                        onRemove={() => setItems(section.items.filter((_, i) => i !== j))}
-                      />
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <p className={styles.noTests}>No PDFs here yet.</p>
-            )}
-
-            <div className={styles.subFooter}>
-              <Button variant="secondary" size="sm" onClick={() => setPicking(s)}>
-                <IconPlus /> Add PDFs
-              </Button>
-              {section.items.length > 1 && (
-                <button type="button" className={styles.textButton} onClick={() => setItems(section.items.map((x) => ({ ...x, isPreviewFree: !allFree })))}>
-                  {allFree ? 'Make none free' : 'Make all free'}
-                </button>
-              )}
-            </div>
-          </div>
-        );
-      })}
-
-      <Button variant="secondary" onClick={() => addSection()}>
-        <IconPlus /> Add a section
-      </Button>
-
-      {picking !== null && (
-        <FilePickerModal
-          selectedIds={content[picking].items.map((i) => i.documentId)}
-          onPick={(picked) => {
-            onFiles(picked.map((f) => [f._id, { title: f.title, sizeBytes: f.sizeBytes }]));
-            const have = new Set(content[picking].items.map((i) => i.documentId));
-            const added = picked.filter((f) => !have.has(f._id)).map((f) => ({ documentId: f._id, isPreviewFree: false }));
-            setSection(picking, { items: [...content[picking].items, ...added] });
-            setPicking(null);
-          }}
-          onClose={() => setPicking(null)}
-        />
-      )}
-
-      {confirm && (
-        <ConfirmDialog
-          title={confirm.title}
-          message={confirm.message}
-          confirmLabel="Remove"
-          onConfirm={() => {
-            confirm.run();
-            setConfirm(null);
-          }}
-          onCancel={() => setConfirm(null)}
-        />
-      )}
-    </div>
-  );
 }
 
 function CourseChecks({ courses, value, onChange }: { courses: Course[]; value: string[]; onChange: (ids: string[]) => void }) {
@@ -481,12 +291,13 @@ function Editor({ material, courses, exams }: { material: StudyMaterial; courses
       </Card>
 
       <Card padding="md">
-        <h2 className={styles.cardTitle}>2. PDFs</h2>
+        <h2 className={styles.cardTitle}>2. Modules &amp; PDFs</h2>
         <p className={styles.hint}>
-          Sections hold PDFs from the File Library: e.g. Unit 1 – Microeconomics → Consumer theory notes. Students read them on the site only, with no download or print.
-          Once it&apos;s published, only its buyers can read them, except the ones switched to <strong>Free</strong>. PDFs you add later reach past buyers too.
+          Like a course: modules hold submodules, which hold PDFs from the File Library (e.g. Unit 1 – Microeconomics → Consumer theory → your notes). Students read
+          them on the site only, with no download or print. Once it&apos;s published, only its buyers can read them, except the ones switched to <strong>Free</strong>.
+          PDFs you add later reach past buyers too.
         </p>
-        <ContentEditor
+        <MaterialCurriculum
           content={draft.content}
           files={files}
           showErrors={showErrors}

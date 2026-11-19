@@ -16,7 +16,8 @@ import { activeEnrollment } from './validity';
 /** Published rows, cached like the course list (any admin write clears it). Also used for access. */
 export const publishedMaterials = () => cachedPublic('studyMaterials', () => prisma.studyMaterial.findMany({ where: { isPublished: true }, orderBy: LIST_ORDER }));
 
-export const materialDocumentIds = (row: { content: unknown }) => materialContentOf(row.content as never).flatMap((s) => s.items.map((i) => i.documentId));
+const itemsIn = (content: unknown) => materialContentOf(content as never).flatMap((m) => m.submodules.flatMap((s) => s.items));
+export const materialDocumentIds = (row: { content: unknown }) => itemsIn(row.content).map((i) => i.documentId);
 export const materialCourseIds = (row: { courseIds: unknown }) => idList(row.courseIds as never);
 
 const filesFor = async (ids: string[]) => {
@@ -39,16 +40,16 @@ export async function listStudyMaterials(caller: Caller | null, onlyId?: string)
 export const existingCourseIds = async (ids: string[]) =>
   (await prisma.course.findMany({ where: { id: { in: [...new Set(ids)] } }, select: { id: true } })).map((c) => c.id);
 
-// Its URL must be free, its PDFs must exist (and be approved), each once per section, and a
+// Its URL must be free, its PDFs must exist (and be approved), each once per submodule, and a
 // published one needs a PDF in it.
 export async function checkStudyMaterial(material: { slug: string; content: unknown; isPublished: boolean }, id: string | null) {
   const clash = await prisma.studyMaterial.findUnique({ where: { slug: material.slug }, select: { id: true } });
   if (clash && clash.id !== id) throw new ApiError(409, `Another study material already uses the URL ${material.slug}`);
   const content = materialContentOf(material.content as never);
-  for (const section of content) {
-    if (new Set(section.items.map((i) => i.documentId)).size !== section.items.length) throw new ApiError(400, `A PDF is in “${section.title}” twice`);
+  for (const sub of content.flatMap((m) => m.submodules)) {
+    if (new Set(sub.items.map((i) => i.documentId)).size !== sub.items.length) throw new ApiError(400, `A PDF is in “${sub.title}” twice`);
   }
-  const ids = [...new Set(content.flatMap((s) => s.items.map((i) => i.documentId)))];
+  const ids = [...new Set(materialDocumentIds(material))];
   const files = await prisma.libraryFile.findMany({ where: { id: { in: ids } }, select: { id: true, approval: true } });
   if (files.length !== ids.length) throw new ApiError(400, 'A PDF in the study material is no longer in the File Library');
   if (files.some((f) => f.approval !== 'approved')) throw new ApiError(400, 'A PDF in the study material is waiting for approval or was rejected');
@@ -79,7 +80,7 @@ export const materialsOwnedBy = async (studentId: string) => [...(await ownedMat
 export async function assertCanReadMaterialDocument(caller: Caller | null, materialId: string, documentId: string) {
   const admin = isContentAdmin(caller, MATERIAL_PAGES);
   const material = admin ? await prisma.studyMaterial.findUnique({ where: { id: materialId } }) : (await publishedMaterials()).find((m) => m.id === materialId);
-  const item = material && materialContentOf(material.content).flatMap((s) => s.items).find((i) => i.documentId === documentId);
+  const item = material && itemsIn(material.content).find((i) => i.documentId === documentId);
   if (!material || !item) throw new ApiError(404, 'Not found');
   if (admin) return;
   if (!caller) throw new ApiError(401, 'Sign in to read this');

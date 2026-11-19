@@ -13,7 +13,7 @@ import type { Campaign, CampaignStats, Coupon } from '@/features/marketing/types
 import type { BinEntry, BinKind } from '@/features/bin/types';
 import type { FileCollection, LibraryFile } from '@/features/files/types';
 import type { AdminAttempt, AdminQuestion, AttemptDetail, AttemptSummary, ExamQuestion, LeaderboardEntry, MockTestSummary, ReviewQuestion, SeriesContentInput, SeriesLiveEntry, SeriesSection, TestSeries, LiveTest, LiveSeries, ImagePosition } from '@/features/tests/types';
-import type { MaterialSection, StudyMaterial } from '@/features/materials/types';
+import type { MaterialModule, StudyMaterial } from '@/features/materials/types';
 import type { LogEntry } from '@/features/logs/types';
 import type { ActivityChange, ActivityEntry } from '@/features/activity/types';
 import type { Admin, College, Educator, Student, StaffRole } from '@/features/people/types';
@@ -748,24 +748,45 @@ export function toTestSeries(row: Prisma.TestSeriesGetPayload<object>, tests: Ma
 
 // ---- Study materials ------------------------------------------------------------
 
-/** A study material's stored sections → PDFs, read defensively. */
-export function materialContentOf(value: Prisma.JsonValue): MaterialSection[] {
+type StoredItem = { documentId?: unknown; isPreviewFree?: unknown };
+const itemsOf = (items: unknown) =>
+  (Array.isArray(items) ? (items as StoredItem[]) : []).map((i) => ({ documentId: String(i.documentId), isPreviewFree: Boolean(i.isPreviewFree) }));
+
+/**
+ * A study material's stored modules → submodules → PDFs, read defensively. The first study materials
+ * were one level (sections → PDFs, `{ sectionId, title, items }`): each reads as a module with one
+ * submodule of the same name, until the material is next saved.
+ */
+export function materialContentOf(value: Prisma.JsonValue): MaterialModule[] {
   if (!Array.isArray(value)) return [];
-  return (value as unknown as MaterialSection[]).map((s) => ({
-    sectionId: String(s.sectionId),
-    title: String(s.title ?? ''),
-    items: (Array.isArray(s.items) ? s.items : []).map((i) => ({ documentId: String(i.documentId), isPreviewFree: Boolean(i.isPreviewFree) })),
-  }));
+  return (value as Record<string, unknown>[]).map((m) =>
+    Array.isArray(m.submodules)
+      ? {
+          moduleId: String(m.moduleId),
+          title: String(m.title ?? ''),
+          submodules: (m.submodules as Record<string, unknown>[]).map((s) => ({ submoduleId: String(s.submoduleId), title: String(s.title ?? ''), items: itemsOf(s.items) })),
+        }
+      : {
+          moduleId: String(m.sectionId),
+          title: String(m.title ?? ''),
+          submodules: [{ submoduleId: `${String(m.sectionId)}-1`, title: String(m.title ?? ''), items: itemsOf(m.items) }],
+        }
+  );
 }
 
 /**
  * `files` holds the File Library PDFs it uses (title, size). The public gets only PDFs that still exist
- * (and no empty sections); admins get every item, with no title for a deleted file.
+ * (and no empty submodules or modules); admins get every item, with no title for a deleted file.
  */
 export function toStudyMaterial(row: Prisma.StudyMaterialGetPayload<object>, files: Map<string, { title: string; sizeBytes: number }>, admin = false): StudyMaterial {
   const content = materialContentOf(row.content)
-    .map((s) => ({ ...s, items: s.items.map((i) => ({ ...i, ...files.get(i.documentId) })).filter((i) => admin || i.title !== undefined) }))
-    .filter((s) => admin || s.items.length);
+    .map((m) => ({
+      ...m,
+      submodules: m.submodules
+        .map((s) => ({ ...s, items: s.items.map((i) => ({ ...i, ...files.get(i.documentId) })).filter((i) => admin || i.title !== undefined) }))
+        .filter((s) => admin || s.items.length),
+    }))
+    .filter((m) => admin || m.submodules.length);
   return {
     _id: row.id,
     title: row.title,
@@ -776,7 +797,7 @@ export function toStudyMaterial(row: Prisma.StudyMaterialGetPayload<object>, fil
     price: row.price,
     discount: row.discount,
     content,
-    documentCount: content.reduce((n, s) => n + s.items.length, 0),
+    documentCount: content.reduce((n, m) => n + m.submodules.reduce((k, s) => k + s.items.length, 0), 0),
     courseIds: idList(row.courseIds),
     isPublished: row.isPublished,
     createdAt: row.createdAt.toISOString(),

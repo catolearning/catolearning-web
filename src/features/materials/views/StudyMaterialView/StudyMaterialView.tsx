@@ -48,7 +48,7 @@ function MaterialHeader({ material, owned }: { material: StudyMaterial; owned: b
         <p className={header.facts}>
           <span>
             <IconFile className={header.factIcon} />
-            {plural(material.documentCount, 'PDF')} in {plural(material.content.length, 'section')}
+            {plural(material.documentCount, 'PDF')} in {plural(material.content.length, 'module')}
           </span>
         </p>
       )}
@@ -74,7 +74,7 @@ function MaterialPurchaseCard({ material, owned, onBuy, onRead, ctaRef, coupon, 
   const previews = materialItems(material.content).filter((i) => i.isPreviewFree).length;
   const includes = [
     plural(material.documentCount, 'PDF') + ' of notes and slides',
-    ...material.content.map((s) => `${s.title}: ${plural(s.items.length, 'PDF')}`),
+    ...material.content.map((m) => `${m.title}: ${plural(materialItems([m]).length, 'PDF')}`),
     previews > 0 && `${plural(previews, 'free preview')} to read first`,
     'PDFs added later, at no extra cost',
     'Read on the site on any device (no downloads)',
@@ -84,7 +84,16 @@ function MaterialPurchaseCard({ material, owned, onBuy, onRead, ctaRef, coupon, 
     <div className={card.card}>
       <div className={cx(card.media, page.media)}>
         {material.thumbnail ? (
-          <Image className={page.banner} src={material.thumbnail} alt="" width={1280} height={720} sizes="(min-width: 1024px) 400px, 100vw" loading="eager" fetchPriority="high" />
+          <Image
+            className={page.banner}
+            src={material.thumbnail}
+            alt=""
+            width={1280}
+            height={720}
+            sizes="(min-width: 1024px) 400px, 100vw"
+            loading="eager"
+            fetchPriority="high"
+          />
         ) : (
           <div className={page.cover} aria-hidden="true">
             <strong>{material.documentCount}</strong> {material.documentCount === 1 ? 'PDF' : 'PDFs'}
@@ -149,7 +158,7 @@ function MaterialPurchaseCard({ material, owned, onBuy, onRead, ctaRef, coupon, 
   );
 }
 
-// "Contents", like a course's: numbered sections that open, a row per PDF. Owners (and anyone for a
+// "Contents", like a course's: numbered modules that open, submodule titles, a row per PDF. Owners (and anyone for a
 // free preview) open a PDF in the protected reader, in its own tab.
 function MaterialContents({ material, owned }: { material: StudyMaterial; owned: boolean }) {
   const ids = useId();
@@ -173,7 +182,7 @@ function MaterialContents({ material, owned }: { material: StudyMaterial; owned:
           Contents
         </h2>
         <p className={syl.summary}>
-          <span>{plural(material.content.length, 'section')}</span>
+          <span>{plural(material.content.length, 'module')}</span>
           <span>{plural(material.documentCount, 'PDF')}</span>
           {previews > 0 && <span className={syl.summaryPreview}>{plural(previews, 'free preview')}</span>}
         </p>
@@ -186,64 +195,69 @@ function MaterialContents({ material, owned }: { material: StudyMaterial; owned:
         </div>
       )}
       <div className={syl.modules}>
-        {material.content.map((section, i) => {
+        {material.content.map((mod, i) => {
           const isOpen = open.has(i);
-          const panelId = `${ids}-section-${i}`;
+          const panelId = `${ids}-module-${i}`;
           return (
-            <div key={section.sectionId} className={cx(syl.module, isOpen && syl.moduleOpen)}>
+            <div key={mod.moduleId} className={cx(syl.module, isOpen && syl.moduleOpen)}>
               <h3 className={syl.moduleHeading}>
                 <button type="button" className={syl.moduleHeader} aria-expanded={isOpen} aria-controls={panelId} onClick={() => toggle(i)}>
                   <span className={syl.moduleNumber} aria-hidden="true">
                     {i + 1}
                   </span>
                   <span className={syl.moduleText}>
-                    <span className={syl.moduleTitle}>{section.title}</span>
-                    <span className={syl.moduleMeta}>{plural(section.items.length, 'PDF')}</span>
+                    <span className={syl.moduleTitle}>{mod.title}</span>
+                    <span className={syl.moduleMeta}>{plural(materialItems([mod]).length, 'PDF')}</span>
                   </span>
                   <IconChevronDown className={cx(syl.chevron, isOpen && syl.chevronOpen)} />
                 </button>
               </h3>
               <div id={panelId} hidden={!isOpen} className={syl.panel}>
-                <ul className={syl.lessons}>
-                  {section.items.map((item) => {
-                    const readable = owned || item.isPreviewFree;
-                    const content = (
-                      <>
-                        <span className={cx(syl.lessonIcon, readable && syl.lessonIconPlay)} aria-hidden="true">
-                          {readable ? <IconFile /> : <IconLock />}
-                        </span>
-                        <span className={syl.lessonMain}>
-                          <span className={syl.lessonTitle}>{item.title}</span>
-                          {!owned && item.isPreviewFree && <span className={syl.previewPill}>Free preview</span>}
-                        </span>
-                        <span className={syl.lessonTime}>{formatFileSize(item.sizeBytes)}</span>
-                      </>
-                    );
-                    return (
-                      <li key={item.documentId}>
-                        {!readable ? (
-                          <span className={syl.lesson}>{content}</span>
-                        ) : isSignedIn ? (
-                          <a
-                            href={materialReaderPath(material, item.documentId)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={cx(syl.lesson, syl.playable)}
-                            title={`${item.title} (opens in a new tab)`}
-                          >
-                            {content}
-                            <span className="sr-only">(opens in a new tab)</span>
-                          </a>
-                        ) : (
-                          // A free preview still needs an account: the reader shows the reader's name on the pages.
-                          <button type="button" className={cx(syl.lesson, syl.playable)} onClick={openSignIn}>
-                            {content}
-                          </button>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
+                {mod.submodules.map((sub) => (
+                  <div key={sub.submoduleId} className={syl.submodule}>
+                    <p className={syl.submoduleTitle}>{sub.title}</p>
+                    <ul className={syl.lessons}>
+                      {sub.items.map((item) => {
+                        const readable = owned || item.isPreviewFree;
+                        const content = (
+                          <>
+                            <span className={cx(syl.lessonIcon, readable && syl.lessonIconPlay)} aria-hidden="true">
+                              {readable ? <IconFile /> : <IconLock />}
+                            </span>
+                            <span className={syl.lessonMain}>
+                              <span className={syl.lessonTitle}>{item.title}</span>
+                              {!owned && item.isPreviewFree && <span className={syl.previewPill}>Free preview</span>}
+                            </span>
+                            <span className={syl.lessonTime}>{formatFileSize(item.sizeBytes)}</span>
+                          </>
+                        );
+                        return (
+                          <li key={item.documentId}>
+                            {!readable ? (
+                              <span className={syl.lesson}>{content}</span>
+                            ) : isSignedIn ? (
+                              <a
+                                href={materialReaderPath(material, item.documentId)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={cx(syl.lesson, syl.playable)}
+                                title={`${item.title} (opens in a new tab)`}
+                              >
+                                {content}
+                                <span className="sr-only">(opens in a new tab)</span>
+                              </a>
+                            ) : (
+                              // A free preview still needs an account: the reader shows the reader's name on the pages.
+                              <button type="button" className={cx(syl.lesson, syl.playable)} onClick={openSignIn}>
+                                {content}
+                              </button>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                ))}
               </div>
             </div>
           );
@@ -263,7 +277,9 @@ function MaterialDetails({ material }: { material: StudyMaterial }) {
   // without buying, as the server allows (MATERIAL_PAGES).
   const isStaff = role === 'admin' && (permissions === null || Boolean(permissions?.['study-materials'] || permissions?.files));
   const owned = isStaff || mine.owns(material._id);
-  const includedWith = (useCourses().data ?? []).filter((c) => material.courseIds.includes(c._id) && c.isPublished).map((c) => ({ title: c.courseTitle, slug: c.slug }));
+  const includedWith = (useCourses().data ?? [])
+    .filter((c) => material.courseIds.includes(c._id) && c.isPublished)
+    .map((c) => ({ title: c.courseTitle, slug: c.slug }));
   const [aboutOpen, setAboutOpen] = useState(false);
   const ctaRef = useRef<HTMLButtonElement>(null);
   const [showBuyBar, setShowBuyBar] = useState(false);
@@ -306,7 +322,15 @@ function MaterialDetails({ material }: { material: StudyMaterial }) {
             ctaRef={ctaRef}
             coupon={coupon}
             includedWith={includedWith}
-            couponField={<CouponField applied={coupon} error={couponState.error} isChecking={couponState.isChecking} onApply={couponState.apply} onRemove={couponState.remove} />}
+            couponField={
+              <CouponField
+                applied={coupon}
+                error={couponState.error}
+                isChecking={couponState.isChecking}
+                onApply={couponState.apply}
+                onRemove={couponState.remove}
+              />
+            }
           />
         </aside>
         <div className={page.main}>
@@ -341,6 +365,14 @@ function MaterialDetails({ material }: { material: StudyMaterial }) {
   );
 }
 
+/** What students see: no deleted PDFs, empty submodules or empty modules (admins' copies keep them, for the editor). */
+function asStudentsSee(material: StudyMaterial): StudyMaterial {
+  const content = material.content
+    .map((m) => ({ ...m, submodules: m.submodules.map((s) => ({ ...s, items: s.items.filter((i) => i.title !== undefined) })).filter((s) => s.items.length) }))
+    .filter((m) => m.submodules.length);
+  return { ...material, content, documentCount: materialItems(content).length };
+}
+
 // A study material's public page, laid out like a test series'. The ownership-dependent card waits
 // for what the student owns, so it never flips from Buy to Read.
 export default function StudyMaterialView({ slug }: { slug: string }) {
@@ -350,7 +382,7 @@ export default function StudyMaterialView({ slug }: { slug: string }) {
   const waiting = role === 'student' && mine.isPending;
   return (
     <QueryState queries={[query]} spinnerSize="lg">
-      {(material) => (!material ? notFound() : waiting ? <div className={page.page} /> : <MaterialDetails material={material} />)}
+      {(material) => (!material ? notFound() : waiting ? <div className={page.page} /> : <MaterialDetails material={asStudentsSee(material)} />)}
     </QueryState>
   );
 }

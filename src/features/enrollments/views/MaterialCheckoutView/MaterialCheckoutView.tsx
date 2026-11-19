@@ -90,14 +90,14 @@ function Checkout({ material, owned, initialCoupon }: { material: StudyMaterial;
               {material.thumbnail && <Image src={material.thumbnail} alt="" width={1280} height={720} sizes="96px" className={styles.thumbnail} />}
               <div>
                 <p className={styles.productTitle}>{material.title}</p>
-                <p className={styles.muted}>{`${plural(material.documentCount, 'PDF')} in ${plural(material.content.length, 'section')}`}</p>
+                <p className={styles.muted}>{`${plural(material.documentCount, 'PDF')} in ${plural(material.content.length, 'module')}`}</p>
               </div>
             </div>
             <ul className={styles.sections}>
-              {material.content.map((section) => (
-                <li key={section.sectionId}>
-                  <span>{section.title}</span>
-                  <span className={styles.muted}>{plural(section.items.length, 'PDF')}</span>
+              {material.content.map((mod) => (
+                <li key={mod.moduleId}>
+                  <span>{mod.title}</span>
+                  <span className={styles.muted}>{plural(mod.submodules.reduce((n, s) => n + s.items.length, 0), 'PDF')}</span>
                 </li>
               ))}
             </ul>

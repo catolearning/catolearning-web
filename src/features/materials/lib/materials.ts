@@ -1,11 +1,11 @@
-import type { MaterialItem, MaterialSection } from '@/features/materials/types';
+import type { MaterialItem } from '@/features/materials/types';
 
-// Reading a study material's sections → PDFs. Used by the API (server) and the pages.
+// Reading a study material's modules → submodules → PDFs. Used by the API (server) and the pages.
 
 /** A study material's thumbnail: 16:9, like a test series'. */
 export const MATERIAL_THUMBNAIL = { width: 1280, height: 720 } as const;
 
-export const materialItems = (content: Pick<MaterialSection, 'items'>[]): MaterialItem[] => content.flatMap((s) => s.items);
+export const materialItems = (content: { submodules: { items: MaterialItem[] }[] }[]): MaterialItem[] => content.flatMap((m) => m.submodules.flatMap((s) => s.items));
 
 /** What it costs after its own discount, rounded to the rupee. */
 export const materialPrice = (m: { price: number; discount: number }) => Math.max(0, Math.round(m.price - ((m.discount || 0) * m.price) / 100));

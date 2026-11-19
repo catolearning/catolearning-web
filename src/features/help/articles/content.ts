@@ -218,7 +218,7 @@ export const CONTENT_ARTICLES: HelpArticle[] = [
       {
         title: 'Sell PDFs to students',
         steps: [
-          'Upload them here, then open **Study Materials** and add them to a study material’s sections with **Add PDFs**.',
+          'Upload them here, then open **Study Materials** and drag them from the **File pool** into a study material’s submodules.',
         ],
       },
       {
@@ -240,13 +240,15 @@ export const CONTENT_ARTICLES: HelpArticle[] = [
     title: 'Study Materials',
     group: 'Content',
     page: 'study-materials',
-    summary: 'PDF notes and slides sold as their own product, like a course or a test series: sections of PDFs from the File Library, with a page, a price and checkout. Students read them on the site only.',
+    summary: 'PDF notes and slides sold as their own product, like a course: modules and submodules of PDFs from the File Library, with a page, a price and checkout. Students read them on the site only.',
     tasks: [
       {
         title: 'Make a study material',
         steps: [
           'Press **New Study material**: a title, the exam and a price. It opens in its editor.',
-          'Under **2. PDFs**, start a section (pick a common name like **Unit-wise notes** or make your own), then **Add PDFs** to it from the File Library.',
+          'Under **2. Modules & PDFs**, start a module (pick a common name like **Unit-wise notes**, or **Add module**). Each module starts with a submodule; **Add submodule** adds more. Rename them in place.',
+          'Pick a collection in the **File pool** on the left and drag PDFs onto a submodule (or onto a module, for its last submodule). Or use **Add PDFs** in a submodule.',
+          'Drag a PDF by its handle to change its place, even into another submodule. The arrows move modules and submodules up and down.',
           'Switch **Free** on a PDF or two so students can see what they get before buying.',
           'Add a **Thumbnail** (16:9; **Design with text** makes one), a description, the **Discount %**, and under **4. Included with courses** the courses whose students get it free.',
           'Press **Save changes**, then **Publish** (or **Save and publish**). The checklist shows what’s missing.',
