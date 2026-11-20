@@ -235,7 +235,7 @@ function Exam({ attempt, receivedAt }: { attempt: OpenAttempt; receivedAt: numbe
             <tr>
               <th scope="row">Exam Name</th>
               <td>
-                : <span className={styles.value}>UGC-NET</span>
+                : <span className={styles.value}>{test.exam || test.title}</span>
               </td>
             </tr>
             <tr>

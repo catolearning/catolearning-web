@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { notFound, useRouter } from 'next/navigation';
 import { RequireRole } from '@/features/auth';
+import { usePaymentErrors } from '@/features/enrollments/hooks/usePaymentErrors';
 import { useCheckout } from '@/features/enrollments/queries/enrollments';
 import { CouponField, UpdatesOptIn, useCouponFromLink } from '@/features/marketing';
 import { materialPath, materialPrice, useMyStudyMaterials, useStudyMaterial, type StudyMaterial } from '@/features/materials';
@@ -25,8 +26,8 @@ export default function MaterialCheckoutView({ materialId, coupon }: { materialI
   const mine = useMyStudyMaterials();
   return (
     <RequireRole role="student">
-      <QueryState queries={[query]} spinnerSize="lg">
-        {(material) => (material ? <Checkout material={material} owned={mine.isSuccess && mine.owns(material._id)} initialCoupon={coupon} /> : notFound())}
+      <QueryState queries={[query, mine]} spinnerSize="lg">
+        {(material) => (material ? <Checkout material={material} owned={mine.owns(material._id)} initialCoupon={coupon} /> : notFound())}
       </QueryState>
     </RequireRole>
   );
@@ -36,6 +37,7 @@ function Checkout({ material, owned, initialCoupon }: { material: StudyMaterial;
   const router = useRouter();
   const toast = useToast();
   const checkout = useCheckout();
+  const paymentErrors = usePaymentErrors();
   const [method, setMethod] = useState<PaymentMethod>('card');
   const price = materialPrice(material);
   const page = materialPath(material);
@@ -48,7 +50,7 @@ function Checkout({ material, owned, initialCoupon }: { material: StudyMaterial;
 
   // For ads: checkout opened (does nothing without cookie consent).
   useEffect(() => {
-    track({ name: 'begin_checkout', item: { id: material._id, name: material.title, price } });
+    if (!owned) track({ name: 'begin_checkout', item: { id: material._id, name: material.title, price } });
   }, [material._id]); // eslint-disable-line react-hooks/exhaustive-deps -- once per material
 
   if (owned) return null;
@@ -63,6 +65,7 @@ function Checkout({ material, owned, initialCoupon }: { material: StudyMaterial;
           router.replace(page);
         },
         onError: (error) => {
+          if (paymentErrors.handle(error)) return;
           toast.error(error.message);
           if (coupon && error.message.includes(coupon.code)) couponState.reject(error.message);
         },
@@ -72,6 +75,7 @@ function Checkout({ material, owned, initialCoupon }: { material: StudyMaterial;
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>Checkout</h1>
+      {paymentErrors.panel}
       <div className={styles.layout}>
         <OrderSummary
           price={material.price}

@@ -22,8 +22,22 @@ export function useMyMistakes() {
 
 // Fresh for a while, so the exam a start just returned isn't fetched again when its screen opens.
 // Safe to reuse: the screen merges in the answers the browser remembers and times the clock from dataUpdatedAt.
+// A live test's result waits for the end for its rank (`rankAt`); it's fetched again
+// a few seconds after then, so the rank appears without a reload.
+const RANK_GRACE_MS = 5_000;
+
 export const useAttempt = (id: string) =>
-  useQuery({ queryKey: keys.attempts.detail(id), queryFn: () => service.getAttempt(id), refetchOnWindowFocus: false, staleTime: 30_000 });
+  useQuery({
+    queryKey: keys.attempts.detail(id),
+    queryFn: () => service.getAttempt(id),
+    refetchOnWindowFocus: false,
+    staleTime: 30_000,
+    refetchInterval: (query) => {
+      const attempt = query.state.data;
+      if (!attempt || attempt.status !== 'submitted' || !attempt.rankAt) return false;
+      return Math.max(Date.parse(attempt.rankAt) - Date.now() + RANK_GRACE_MS, RANK_GRACE_MS);
+    },
+  });
 
 /** Starts (or resumes) a test; the exam it answers with goes straight into the cache for the exam screen. */
 export function useStartAttempt() {

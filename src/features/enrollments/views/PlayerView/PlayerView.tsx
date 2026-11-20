@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { useToast } from '@/shared/ui/Toast';
 import { RequireRole, useAuth } from '@/features/auth';
-import { LINK_REFRESH_MS, RateCourse, useCourse, type Course } from '@/features/courses';
+import { LINK_REFRESH_MS, RateCourse, hasEnded, useCourse, type Course } from '@/features/courses';
 import type { EmbedControls } from '@/shared/ui/LessonEmbed';
 import Button from '@/shared/ui/Button';
 import QueryState from '@/shared/ui/QueryState';
@@ -18,6 +18,8 @@ import CourseContents from '@/features/enrollments/components/CourseContents';
 import UpNext from '@/features/enrollments/components/UpNext';
 import ProgressRing from '@/features/enrollments/components/ProgressRing';
 import { useMyProgress, useSetLessonComplete } from '@/features/enrollments/queries/progress';
+import { useMyEnrollments } from '@/features/enrollments/queries/enrollments';
+import { formatDate } from '@/shared/lib/format';
 import { clock, outlineOf, secondsOf, type OutlineLesson } from '@/features/enrollments/lib/courseOutline';
 import { autoplayNext, lastLesson, playerTheme, recentCourse, savedPosition, theaterMode } from '@/features/enrollments/lib/playerMemory';
 import styles from './PlayerView.module.css';
@@ -46,14 +48,40 @@ export default function PlayerView({ courseId }: { courseId: string }) {
 function PlayerLoader({ courseId }: { courseId: string }) {
   const courseQuery = useCourse(courseId, { refreshEveryMs: LINK_REFRESH_MS });
   const progressQuery = useMyProgress();
+  const enrollmentsQuery = useMyEnrollments();
 
-  if ((courseQuery.isPending || progressQuery.isPending) && !courseQuery.error && !progressQuery.error) return <PlayerSkeleton />;
+  const queries = [courseQuery, progressQuery, enrollmentsQuery] as const;
+  if (queries.some((q) => q.isPending) && !queries.some((q) => q.error)) return <PlayerSkeleton />;
   return (
-    <QueryState queries={[courseQuery, progressQuery]} spinnerSize="lg">
-      {(course, progress) =>
-        course ? <Player course={course} completedIds={progress.find((p) => p.courseId === courseId)?.lessonCompleted ?? []} /> : notFound()
-      }
+    <QueryState queries={[courseQuery, progressQuery, enrollmentsQuery]} spinnerSize="lg">
+      {(course, progress) => {
+        if (!course) return notFound();
+        const enrollment = enrollmentsQuery.enrollmentIn(course._id);
+        const access: Access = !enrollment ? { kind: 'none' } : hasEnded(enrollment.expiresAt) ? { kind: 'ended', on: enrollment.expiresAt! } : { kind: 'enrolled' };
+        return <Player course={course} access={access} completedIds={progress.find((p) => p.courseId === courseId)?.lessonCompleted ?? []} />;
+      }}
     </QueryState>
+  );
+}
+
+/** Whether the student may watch every lesson: the server only sends videos they may play, so the page says why the rest are locked. */
+type Access = { kind: 'enrolled' } | { kind: 'none' } | { kind: 'ended'; on: string };
+
+// A strip above the player for students without access: free previews still play, everything else is locked.
+function AccessNote({ access, course }: { access: Access; course: Course }) {
+  if (access.kind === 'enrolled') return null;
+  const ended = access.kind === 'ended';
+  return (
+    <div className={styles.accessNote} role="status">
+      <p>
+        {ended
+          ? `Your access to this course ended on ${formatDate(access.on)}. Renew it to watch every lesson again.`
+          : 'You’re not enrolled in this course yet, so only its free previews play here.'}
+      </p>
+      <Link href={ended ? `/checkout/${course._id}` : `/course/${course.slug}`} className={styles.accessAction}>
+        {ended ? 'Renew access' : 'See the course'}
+      </Link>
+    </div>
   );
 }
 
@@ -83,7 +111,7 @@ function firstLesson(courseId: string, playable: OutlineLesson[], completed: Set
 // the lesson off at 90% and offering the next one when it ends), the lesson's
 // title, navigation and chapters, the course's lessons beside it, and the
 // course details with a rating.
-function Player({ course, completedIds }: { course: Course; completedIds: string[] }) {
+function Player({ course, access, completedIds }: { course: Course; access: Access; completedIds: string[] }) {
   const toast = useToast();
   const { mutate: setLessonComplete } = useSetLessonComplete();
   const lessons = useMemo(() => outlineOf(course), [course]);
@@ -287,6 +315,7 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
       </header>
 
       <div className={styles.page}>
+        <AccessNote access={access} course={course} />
         <div className={cx(styles.layout, theater && styles.theater)}>
           <div ref={stageRef} className={cx(styles.stage, styles.ink, autoFill && styles.autoFill)}>
             {playing ? (
@@ -350,7 +379,9 @@ function Player({ course, completedIds }: { course: Course; completedIds: string
                 )}
               </>
             ) : (
-              <p className={styles.empty}>The lessons for this course are on their way. Check back soon.</p>
+              <p className={styles.empty}>
+                {access.kind === 'enrolled' ? 'The lessons for this course are on their way. Check back soon.' : 'The lessons unlock once you have access to this course.'}
+              </p>
             )}
           </div>
 

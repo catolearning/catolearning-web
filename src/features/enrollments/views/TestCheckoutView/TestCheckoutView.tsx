@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { notFound, useRouter } from 'next/navigation';
 import { RequireRole } from '@/features/auth';
+import { usePaymentErrors } from '@/features/enrollments/hooks/usePaymentErrors';
 import { useCheckout } from '@/features/enrollments/queries/enrollments';
 import { CouponField, UpdatesOptIn, useCouponFromLink } from '@/features/marketing';
 import { seriesPrice, useLiveSeries, useMockTestAccess, useTestSeries, type LiveSeries, type TestSeries } from '@/features/tests';
@@ -11,6 +12,7 @@ import type { ProductKind } from '@/features/marketing';
 import type { ReactNode } from 'react';
 import { track } from '@/shared/lib/analytics';
 import QueryState from '@/shared/ui/QueryState';
+import Spinner from '@/shared/ui/Spinner';
 import { useToast } from '@/shared/ui/Toast';
 import OrderSummary from '@/features/enrollments/components/OrderSummary';
 import PaymentMethodPicker from '@/features/enrollments/components/PaymentMethodPicker';
@@ -26,9 +28,11 @@ export default function TestCheckoutView({ seriesId, coupon, live = false }: { s
 function SeriesCheckout({ id, coupon }: { id: string; coupon?: string }) {
   const query = useTestSeries(id);
   const access = useMockTestAccess();
+  // Wait for what the student owns, so an owner is sent on without the pay form flashing first.
+  if (access.isPending) return <Spinner size="lg" />;
   return (
     <QueryState queries={[query]} spinnerSize="lg">
-      {(series) => (series ? <Checkout kind="testSeries" series={series} page={`/mock-tests/series/${series.slug}`} owned={access.isSuccess && access.ownsSeries(series._id)} initialCoupon={coupon} details={<SeriesDetails series={series} />} /> : notFound())}
+      {(series) => (series ? <Checkout kind="testSeries" series={series} page={`/mock-tests/series/${series.slug}`} owned={access.ownsSeries(series._id)} initialCoupon={coupon} details={<SeriesDetails series={series} />} /> : notFound())}
     </QueryState>
   );
 }
@@ -36,6 +40,8 @@ function SeriesCheckout({ id, coupon }: { id: string; coupon?: string }) {
 function LiveCheckout({ id, coupon }: { id: string; coupon?: string }) {
   const query = useLiveSeries(id);
   const access = useMockTestAccess();
+  // Wait for what the student owns, so an owner is sent on without the pay form flashing first.
+  if (access.isPending) return <Spinner size="lg" />;
   return (
     <QueryState queries={[query]} spinnerSize="lg">
       {(series) =>
@@ -44,7 +50,7 @@ function LiveCheckout({ id, coupon }: { id: string; coupon?: string }) {
             kind="liveSeries"
             series={series}
             page={`/mock-tests/live-series/${series.slug}`}
-            owned={series.price === 0 || (access.isSuccess && access.ownsLiveSeries(series._id))}
+            owned={series.price === 0 || access.ownsLiveSeries(series._id)}
             initialCoupon={coupon}
             details={<LiveDetails series={series} />}
           />
@@ -90,6 +96,7 @@ function Checkout({
   const router = useRouter();
   const toast = useToast();
   const checkout = useCheckout();
+  const paymentErrors = usePaymentErrors();
   const [method, setMethod] = useState<PaymentMethod>('card');
   const price = seriesPrice(series);
   const couponState = useCouponFromLink(series._id, { enabled: !owned, linkCode: initialCoupon, kind });
@@ -101,7 +108,7 @@ function Checkout({
 
   // For ads: checkout opened (does nothing without cookie consent).
   useEffect(() => {
-    track({ name: 'begin_checkout', item: { id: series._id, name: series.title, price } });
+    if (!owned) track({ name: 'begin_checkout', item: { id: series._id, name: series.title, price } });
   }, [series._id]); // eslint-disable-line react-hooks/exhaustive-deps -- once per series
 
   if (owned) return null;
@@ -116,6 +123,7 @@ function Checkout({
           router.replace(page);
         },
         onError: (error) => {
+          if (paymentErrors.handle(error)) return;
           toast.error(error.message);
           if (coupon && error.message.includes(coupon.code)) couponState.reject(error.message);
         },
@@ -125,6 +133,7 @@ function Checkout({
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>Checkout</h1>
+      {paymentErrors.panel}
       <div className={styles.layout}>
         <OrderSummary
           price={series.price}

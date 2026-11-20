@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
 import cx from '@/shared/lib/cx';
 import styles from './Toast.module.css';
 
@@ -27,40 +27,60 @@ type ToastApi = Record<ToastType, (message: string, options?: ToastOptions) => v
 
 const ToastContext = createContext<ToastApi | null>(null);
 
-const DISMISS_AFTER_MS = 3500;
-const DISMISS_WITH_ACTION_MS = 8000;
+const DISMISS_AFTER_MS = 4000;
+// Errors and toasts with a button stay longer: they're read, not glanced at.
+const DISMISS_SLOW_MS = 8000;
 let nextId = 0;
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>());
 
   const remove = useCallback((id: number) => {
+    clearTimeout(timers.current.get(id));
+    timers.current.delete(id);
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
+
+  const schedule = useCallback(
+    (toast: Pick<ToastItem, 'id' | 'type' | 'action'>) => {
+      clearTimeout(timers.current.get(toast.id));
+      const ms = toast.action || toast.type === 'error' ? DISMISS_SLOW_MS : DISMISS_AFTER_MS;
+      timers.current.set(toast.id, setTimeout(() => remove(toast.id), ms));
+    },
+    [remove]
+  );
 
   // Stable across renders so it's safe in effect dependency lists.
   const api = useMemo<ToastApi>(() => {
     const push = (type: ToastType) => (message: string, options?: ToastOptions) => {
-      const id = ++nextId;
-      setToasts((prev) => [...prev, { id, message, type, action: options?.action }]);
-      setTimeout(() => remove(id), options?.action ? DISMISS_WITH_ACTION_MS : DISMISS_AFTER_MS);
+      const toast = { id: ++nextId, message, type, action: options?.action };
+      setToasts((prev) => [...prev, toast]);
+      schedule(toast);
     };
     return { success: push('success'), error: push('error'), warn: push('warn'), info: push('info') };
-  }, [remove]);
+  }, [schedule]);
 
   return (
     <ToastContext.Provider value={api}>
       {children}
-      <div className={styles.stack}>
+      {/* The stack announces news politely; errors and warnings interrupt (role=alert). */}
+      <div className={styles.stack} aria-live="polite">
         {toasts.map((t) => (
-          <div key={t.id} role="alert" onClick={() => remove(t.id)} className={cx(styles.toast, styles[t.type])}>
-            <span>{t.message}</span>
+          <div
+            key={t.id}
+            role={t.type === 'error' || t.type === 'warn' ? 'alert' : undefined}
+            // Hovering keeps a toast up long enough to read; leaving starts its clock again.
+            onMouseEnter={() => clearTimeout(timers.current.get(t.id))}
+            onMouseLeave={() => schedule(t)}
+            className={cx(styles.toast, styles[t.type])}
+          >
+            <span className={styles.message}>{t.message}</span>
             {t.action && (
               <button
                 type="button"
                 className={styles.action}
-                onClick={(e) => {
-                  e.stopPropagation();
+                onClick={() => {
                   remove(t.id);
                   t.action!.onClick();
                 }}
@@ -68,6 +88,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 {t.action.label}
               </button>
             )}
+            <button type="button" className={styles.close} onClick={() => remove(t.id)} aria-label="Dismiss">
+              ×
+            </button>
           </div>
         ))}
       </div>

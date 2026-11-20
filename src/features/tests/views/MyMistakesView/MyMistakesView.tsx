@@ -28,6 +28,8 @@ function MistakeCard({ mistake, number, onAnswer }: { mistake: Mistake; number: 
     setPicked(i);
     onAnswer(i === question.correctIndex);
   };
+  // Revealing isn't a try, so it doesn't count against the score on this page.
+  const revealed = picked === -1;
 
   // The image where the admin placed it: above the question, between it and the options, or below them.
   const figureAt = (at: ImagePosition) =>
@@ -74,13 +76,17 @@ function MistakeCard({ mistake, number, onAnswer }: { mistake: Mistake; number: 
       {figureAt('belowOptions')}
       {done ? (
         <div className={styles.after}>
-          <p className={picked === question.correctIndex ? styles.verdictRight : styles.verdictWrong}>
-            {picked === question.correctIndex ? 'Right this time.' : 'Not yet. The right answer is marked.'}
-          </p>
+          {revealed ? (
+            <p className={styles.verdictRight}>The right answer is marked.</p>
+          ) : (
+            <p className={picked === question.correctIndex ? styles.verdictRight : styles.verdictWrong}>
+              {picked === question.correctIndex ? 'Right this time.' : 'Not yet. The right answer is marked.'}
+            </p>
+          )}
           {question.explanation && <RichText text={question.explanation} className={styles.explanation} />}
         </div>
       ) : (
-        <button type="button" className={styles.reveal} onClick={() => pick(-1)}>
+        <button type="button" className={styles.reveal} onClick={() => setPicked(-1)}>
           Show the answer
         </button>
       )}

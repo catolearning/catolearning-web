@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { notFound, useRouter } from 'next/navigation';
 import { calculateNoOfLessons, discountedPrice, useBundle, type Bundle } from '@/features/courses';
 import { RequireRole } from '@/features/auth';
+import { usePaymentErrors } from '@/features/enrollments/hooks/usePaymentErrors';
 import { useCheckout } from '@/features/enrollments/queries/enrollments';
 import { CouponField, UpdatesOptIn, useCouponFromLink } from '@/features/marketing';
 import { track } from '@/shared/lib/analytics';
@@ -41,6 +42,7 @@ function Checkout({ bundle, initialCoupon }: { bundle: Bundle; initialCoupon?: s
   const router = useRouter();
   const toast = useToast();
   const checkout = useCheckout();
+  const paymentErrors = usePaymentErrors();
   const [method, setMethod] = useState<PaymentMethod>('card');
   const ownsAll = bundle.ownedCourseIds.length >= bundle.courses.length;
   const couponState = useCouponFromLink(bundle._id, { enabled: !ownsAll, linkCode: initialCoupon, kind: 'bundle' });
@@ -70,6 +72,7 @@ function Checkout({ bundle, initialCoupon }: { bundle: Bundle; initialCoupon?: s
           router.replace('/my-enrollments');
         },
         onError: (error) => {
+          if (paymentErrors.handle(error)) return;
           toast.error(error.message);
           if (coupon && error.message.includes(coupon.code)) couponState.reject(error.message);
         },
@@ -79,6 +82,7 @@ function Checkout({ bundle, initialCoupon }: { bundle: Bundle; initialCoupon?: s
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>Checkout</h1>
+      {paymentErrors.panel}
       <div className={styles.layout}>
         <OrderSummary
           price={bundle.separatePrice}

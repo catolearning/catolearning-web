@@ -6,6 +6,7 @@ import { useRouter, notFound } from 'next/navigation';
 import { calculateCourseDuration, calculateNoOfLessons, discountedPrice, useCourse, type Course } from '@/features/courses';
 import { track } from '@/shared/lib/analytics';
 import { RequireRole } from '@/features/auth';
+import { usePaymentErrors } from '@/features/enrollments/hooks/usePaymentErrors';
 import { useCheckout, useMyEnrollments } from '@/features/enrollments/queries/enrollments';
 import { useToast } from '@/shared/ui/Toast';
 import QueryState from '@/shared/ui/QueryState';
@@ -41,6 +42,7 @@ function CheckoutContent({ course, alreadyEnrolled, initialCoupon }: { course: C
   const router = useRouter();
   const toast = useToast();
   const checkout = useCheckout();
+  const paymentErrors = usePaymentErrors();
   const [method, setMethod] = useState<PaymentMethod>('card');
   const couponState = useCouponFromLink(course._id, { enabled: !alreadyEnrolled, linkCode: initialCoupon });
   const { coupon } = couponState;
@@ -70,6 +72,7 @@ function CheckoutContent({ course, alreadyEnrolled, initialCoupon }: { course: C
           router.replace('/my-enrollments');
         },
         onError: (error) => {
+          if (paymentErrors.handle(error)) return;
           toast.error(error.message);
           // The code may have run out meanwhile; the summary goes back to the full price.
           if (coupon && error.message.includes(coupon.code)) couponState.reject(error.message);
@@ -80,6 +83,7 @@ function CheckoutContent({ course, alreadyEnrolled, initialCoupon }: { course: C
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>Checkout</h1>
+      {paymentErrors.panel}
       <div className={styles.layout}>
         {/* Order summary + Pay button go first on mobile — it's the part that
             matters most when everything's stacked in one column. */}
