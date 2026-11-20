@@ -7,7 +7,7 @@ import StatCard, { StatGrid } from '@/features/dashboard/components/StatCard';
 import DashboardPanel, { type DashboardColumn } from '@/features/dashboard/components/DashboardPanel';
 import PersonCell from '@/shared/data-table/PersonCell';
 import { IconCourses, IconStudents, IconPayments, IconEnrollments } from '@/shared/ui/icons';
-import type { Enrollment, Payment } from '@/features/enrollments';
+import { PaymentStatusBadge, type Enrollment, type Payment } from '@/features/enrollments';
 import { AnnouncementEditor } from '@/features/home';
 import { AdminAlerts } from '@/features/system';
 import styles from './AdminDashboardView.module.css';
@@ -20,7 +20,7 @@ const enrollmentColumns: DashboardColumn<Enrollment>[] = [
 const paymentColumns: DashboardColumn<Payment>[] = [
   { key: 'student', label: 'Student', width: '40%', render: (p) => p.student?.name ?? 'Unknown' },
   { key: 'amount', label: 'Amount', width: '30%', muted: true, nowrap: true, render: (p) => formatCurrency(p.amount) },
-  { key: 'status', label: 'Status', width: '30%', muted: true, capitalize: true, render: (p) => p.status },
+  { key: 'status', label: 'Status', width: '30%', render: (p) => <PaymentStatusBadge status={p.status} /> },
 ];
 
 export default function AdminDashboardView() {
@@ -32,13 +32,11 @@ export default function AdminDashboardView() {
         <div className={styles.page}>
           <AdminAlerts />
           <StatGrid>
-            <StatCard icon={IconCourses} label="Total Courses" value={dashboard.totalCourses} />
-            <StatCard icon={IconStudents} label="Total Students" value={dashboard.totalStudents} />
-            <StatCard icon={IconPayments} label="Total Revenue" value={formatCurrency(dashboard.totalRevenue)} />
-            <StatCard icon={IconEnrollments} label="Pending Payments" value={dashboard.pendingPayments} />
+            <StatCard icon={IconCourses} label="Total courses" value={dashboard.totalCourses} href="/admin/courses" />
+            <StatCard icon={IconStudents} label="Total students" value={dashboard.totalStudents} href="/admin/students" />
+            <StatCard icon={IconPayments} label="Total revenue" value={formatCurrency(dashboard.totalRevenue)} href="/admin/payments" />
+            <StatCard icon={IconEnrollments} label="Pending payments" value={dashboard.pendingPayments} href="/admin/follow-ups" />
           </StatGrid>
-
-          <AnnouncementEditor />
 
           <div className={styles.panels}>
             <DashboardPanel
@@ -56,6 +54,9 @@ export default function AdminDashboardView() {
               emptyLabel="No payments yet."
             />
           </div>
+
+          {/* Set now and then, so below the numbers and recent activity people come here for. */}
+          <AnnouncementEditor />
         </div>
       )}
     </QueryState>

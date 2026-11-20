@@ -1,5 +1,8 @@
+'use client';
+
 import type { ComponentProps } from 'react';
 import cx from '@/shared/lib/cx';
+import { useFieldAria, useFieldId } from '../FormField/fieldId';
 import styles from './Toggle.module.css';
 
 type ToggleProps = Omit<ComponentProps<'button'>, 'onChange'> & {
@@ -7,24 +10,22 @@ type ToggleProps = Omit<ComponentProps<'button'>, 'onChange'> & {
   onChange?: (checked: boolean) => void;
 };
 
-// On/off switch. With `disabled` it renders as a greyed, non-interactive
-// placeholder (e.g. for a feature that isn't available on this plan).
-export default function Toggle({ checked = false, onChange, disabled = false, className, ...rest }: ToggleProps) {
-  if (disabled) {
-    return (
-      <span className={cx(styles.toggle, styles.disabled, className)} aria-hidden="true">
-        <span className={styles.knob} />
-      </span>
-    );
-  }
-
+// On/off switch, announced as a switch with its state. Inside a FormField it takes the
+// field's id, so the label names it. With `disabled` it's greyed and can't be changed
+// (e.g. a feature that isn't available on this plan), but still says whether it's on.
+export default function Toggle({ checked = false, onChange, disabled = false, className, id, ...rest }: ToggleProps) {
+  const aria = useFieldAria(rest);
   return (
     <button
       type="button"
+      role="switch"
+      id={useFieldId(id)}
+      aria-checked={checked}
+      disabled={disabled}
       onClick={() => onChange?.(!checked)}
-      className={cx(styles.toggle, checked && styles.on, className)}
-      aria-pressed={checked}
+      className={cx(styles.toggle, checked && styles.on, disabled && styles.disabled, className)}
       {...rest}
+      {...aria}
     >
       <span className={styles.knob} />
     </button>

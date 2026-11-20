@@ -15,5 +15,13 @@
 .hint {
   font-size: var(--text-caption);
   line-height: var(--leading-caption);
-  color: var(--color-gray-400);
+  /* gray-500: the lightest grey that keeps 4.5:1 on white. */
+  color: var(--color-gray-500);
+}
+
+.error {
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  font-weight: var(--weight-medium);
+  color: var(--color-danger);
 }

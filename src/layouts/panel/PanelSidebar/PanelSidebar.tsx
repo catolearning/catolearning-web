@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import Logo from '@/shared/ui/Logo';
 import { IconChevronLeft, IconClose, type IconComponent } from '@/shared/ui/icons';
 import cx from '@/shared/lib/cx';
+import useEscape from '@/shared/lib/useEscape';
 import styles from './PanelSidebar.module.css';
 
 export interface NavItem {
@@ -95,6 +96,8 @@ export default function PanelSidebar({ navItems, footer, mobileOpen, onMobileClo
   // A prefix match on whole segments, so /admin/test-series never lights up a /admin/test page.
   const isActive = (path: string, exact?: boolean) => (exact ? pathname === path : pathname === path || pathname.startsWith(`${path}/`));
   const collapsed = useCollapsed();
+  // The phone menu is a dialog: Escape closes it, and focus starts on its close button.
+  useEscape(onMobileClose, mobileOpen);
 
   return (
     <>
@@ -121,10 +124,10 @@ export default function PanelSidebar({ navItems, footer, mobileOpen, onMobileClo
       {mobileOpen && (
         <div className={styles.overlay}>
           <div className={styles.backdrop} onClick={onMobileClose} />
-          <aside className={styles.drawer}>
+          <aside className={styles.drawer} role="dialog" aria-modal="true" aria-label="Menu">
             <div className={styles.brand}>
               <Logo />
-              <button type="button" onClick={onMobileClose} aria-label="Close menu" className={styles.close}>
+              <button type="button" onClick={onMobileClose} aria-label="Close menu" className={styles.close} autoFocus>
                 <IconClose />
               </button>
             </div>

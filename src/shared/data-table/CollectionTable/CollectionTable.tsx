@@ -15,7 +15,24 @@ export interface Column<T> {
   label: string;
   /** Defaults to the row's value at `key`. */
   render?: (row: T) => ReactNode;
+  /**
+   * What the column sorts by when its header is clicked. Columns without `render` sort by their
+   * value; a rendered column sorts only if given this. `false` turns sorting off for the column.
+   */
+  sort?: ((row: T) => string | number | null | undefined) | false;
 }
+
+type SortState = { key: string; dir: 'asc' | 'desc' } | null;
+
+const sorterFor = <T extends Row>(col: Column<T>) =>
+  col.sort === false ? null : col.sort ?? (col.render ? null : (row: T) => (row as Record<string, unknown>)[col.key] as string | number | null | undefined);
+
+// Numbers by size, text alphabetically (2 before 10), blanks last either way.
+const compare = (a: string | number | null | undefined, b: string | number | null | undefined) => {
+  if (a == null || a === '') return b == null || b === '' ? 0 : 1;
+  if (b == null || b === '') return -1;
+  return typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
+};
 
 type Row = { _id: string };
 
@@ -119,6 +136,8 @@ export default function CollectionTable<T extends Row>({
   const onEdit = canChange ? onEditProp : undefined;
   const onDelete = canChange ? onDeleteProp : undefined;
   const [pendingDelete, setPendingDelete] = useState<T | null>(null);
+  // Click a header to sort by it; again to reverse; a third time back to the list's own order.
+  const [sort, setSort] = useState<SortState>(null);
   const local = useListSearch(rows, { searchKeys, searchText, filters: remote ? [] : filters });
   const localPaging = usePaging(pageKey);
   const topRef = useRef<HTMLDivElement>(null);
@@ -151,7 +170,12 @@ export default function CollectionTable<T extends Row>({
   // After deleting the last rows of the last page, its previous page shows.
   const pageCount = Math.max(1, Math.ceil(matching / paging.pageSize));
   const page = Math.min(paging.page, pageCount);
-  const filtered = remote ? rows : local.filtered.slice((page - 1) * paging.pageSize, page * paging.pageSize);
+  const sortCol = sort && !remote ? columns.find((c) => c.key === sort.key) : undefined;
+  const sortBy = sortCol ? sorterFor(sortCol) : null;
+  const ordered = sortBy ? [...local.filtered].sort((a, b) => compare(sortBy(a), sortBy(b)) * (sort!.dir === 'asc' ? 1 : -1)) : local.filtered;
+  const filtered = remote ? rows : ordered.slice((page - 1) * paging.pageSize, page * paging.pageSize);
+  const cycleSort = (key: string) =>
+    setSort((s) => (s?.key !== key ? { key, dir: 'asc' } : s.dir === 'asc' ? { key, dir: 'desc' } : null));
   const empty = list.isFiltering && anyRows ? 'Nothing matches. Try other words or clear the filters.' : emptyLabel;
 
   const hasActions = Boolean(onEdit || onDelete);
@@ -201,11 +225,25 @@ export default function CollectionTable<T extends Row>({
         <table className={styles.table}>
           <thead className={styles.thead}>
             <tr>
-              {columns.map((col) => (
-                <th key={col.key} className={styles.th}>
-                  {col.label}
-                </th>
-              ))}
+              {columns.map((col) => {
+                // Server-paged lists keep the server's order (newest first).
+                const sortable = !remote && Boolean(sorterFor(col));
+                const dir = sort?.key === col.key ? sort.dir : null;
+                return (
+                  <th key={col.key} className={styles.th} aria-sort={dir ? (dir === 'asc' ? 'ascending' : 'descending') : undefined}>
+                    {sortable ? (
+                      <button type="button" className={styles.sortButton} onClick={() => cycleSort(col.key)}>
+                        {col.label}
+                        <span className={cx(styles.sortMark, dir && styles.sortActive)} aria-hidden="true">
+                          {dir === 'desc' ? '↓' : dir === 'asc' ? '↑' : '↕'}
+                        </span>
+                      </button>
+                    ) : (
+                      col.label
+                    )}
+                  </th>
+                );
+              })}
               {hasActions && <th className={cx(styles.th, styles.right)}>Actions</th>}
             </tr>
           </thead>
@@ -222,7 +260,6 @@ export default function CollectionTable<T extends Row>({
                 key={row._id}
                 className={cx(styles.row, onEdit && styles.clickable)}
                 onClick={onEdit ? (e) => opensRow(e) && onEdit(row) : undefined}
-                title={onEdit ? 'Click to edit' : undefined}
               >
                 {columns.map((col) => (
                   <td key={col.key} className={styles.td}>

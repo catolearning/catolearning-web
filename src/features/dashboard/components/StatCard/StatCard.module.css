@@ -41,3 +41,11 @@
   line-height: var(--leading-caption);
   color: var(--color-gray-500);
 }
+
+.link {
+  transition: var(--transition);
+}
+
+.link:hover {
+  border-color: var(--color-primary);
+}

@@ -7,12 +7,12 @@ export const CONTENT_ARTICLES: HelpArticle[] = [
     title: 'Dashboard',
     group: 'Overview',
     page: 'dashboard',
-    summary: 'The first page of the panel: total revenue, students and courses, the latest enrollments and payments, anything that needs your attention, and the announcement on the home page.',
+    summary: 'The first page of the panel: total revenue, students and courses (each tile opens its page), the latest enrollments and payments, anything that needs your attention, and, at the bottom, the announcement on the home page.',
     tasks: [
       {
         title: 'Put a short announcement on the home page',
         steps: [
-          'Under **Home page announcement**, type one line in **Text**, e.g. “Kerala SET Economics is now open”.',
+          'At the bottom of the page, under **Home page announcement**, type one line in **Text**, e.g. “Kerala SET Economics is now open”.',
           'Optionally add a **Link** to a page on this site, starting with /, e.g. /course/kerala-set-economics.',
           'Tick **Show on the home page** and save. It appears above the home page heading with a “New” badge.',
           'Untick it when the news is old.',
@@ -29,7 +29,7 @@ export const CONTENT_ARTICLES: HelpArticle[] = [
     notes: [
       'The announcement is for real news only, like a course launch. Countdowns and fake urgency aren’t allowed on the site.',
       'Low bunny.net credit also emails the full admins (at most once a day), so videos don’t stop playing unnoticed.',
-      'Pending Payments are checkouts that were started but not paid; Follow-ups lists them by student.',
+      '**Pending payments** are checkouts that were started but not paid; its tile opens Follow-ups, which lists them by student. The other tiles open Courses, Students and Payments.',
     ],
     related: ['payments', 'follow-ups', 'bunny', 'server'],
   },

@@ -263,7 +263,7 @@ export default function BunnyVideoPanel({ video, onChange, onClose }: BunnyVideo
 
         <Section className={styles.drm}>
           <div className={styles.toggleRow}>
-            <Toggle disabled />
+            <Toggle disabled aria-label="DRM protection" />
             <span className={cx(styles.label, styles.labelMuted)}>DRM protection</span>
           </div>
           <p className={cx(styles.muted, styles.indent)}>Requires the Bunny DRM add-on (Widevine/PlayReady) — not enabled on this library.</p>

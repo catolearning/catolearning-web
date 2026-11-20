@@ -68,6 +68,7 @@ export default function CrudCollection<T extends { _id: string }>({
   const [editing, setEditing] = useState<T | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const toasts = {
     created: `${noun} added`,
@@ -78,18 +79,23 @@ export default function CrudCollection<T extends { _id: string }>({
 
   const openDrawer = (record: T | null) => {
     setEditing(record);
+    setSaveError(null);
     setDrawerOpen(true);
   };
 
   const handleSubmit = async (values: FormValues) => {
     setIsSaving(true);
+    setSaveError(null);
     try {
       if (editing) await onUpdate(editing._id, values);
       else await onCreate(values);
       toast.success(editing ? toasts.updated : toasts.created);
       setDrawerOpen(false);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : `Couldn't save ${noun.toLowerCase()}`);
+      const message = error instanceof Error ? error.message : `Couldn't save ${noun.toLowerCase()}`;
+      toast.error(message);
+      // Stays in the form too, after the toast has gone.
+      setSaveError(message);
     } finally {
       setIsSaving(false);
     }
@@ -135,6 +141,7 @@ export default function CrudCollection<T extends { _id: string }>({
           onSubmit={handleSubmit}
           onClose={() => setDrawerOpen(false)}
           isSaving={isSaving}
+          error={saveError}
         />
       )}
     </div>

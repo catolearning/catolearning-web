@@ -55,7 +55,8 @@
   white-space: nowrap;
 }
 
-@media (min-width: 1024px) {
+/* From tablets up: phones keep the bar to the title, beside Help, Report and the jumper. */
+@media (min-width: 768px) {
   .hint {
     display: block;
   }

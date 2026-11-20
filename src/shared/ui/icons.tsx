@@ -363,3 +363,74 @@ export const IconShare = (props: IconProps) => (
     <path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1" />
   </Svg>
 );
+
+// ---- Panel menu icons, so each admin page reads distinctly in the collapsed sidebar ----
+
+/** Study materials: a stack of notes. */
+export const IconNotes = (props: IconProps) => (
+  <Svg {...props}>
+    <rect x="6" y="3" width="13" height="16" rx="1.6" />
+    <path d="M9 7.5h7M9 11h7M9 14.5h4" />
+    <path d="M6 6H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h11" />
+  </Svg>
+);
+
+/** Test series: tests stacked in layers. */
+export const IconLayers = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+    <path d="m3 13 9 5 9-5" />
+  </Svg>
+);
+
+/** Live test series: a calendar with a dot for the day it's held. */
+export const IconCalendar = (props: IconProps) => (
+  <Svg {...props}>
+    <rect x="3.5" y="5" width="17" height="15.5" rx="1.8" />
+    <path d="M3.5 10h17M8 3v4M16 3v4" />
+    <circle cx="12" cy="15" r="1.6" fill="currentColor" />
+  </Svg>
+);
+
+/** Colleges: a building with columns. */
+export const IconCollege = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="m3 9 9-5 9 5" />
+    <path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8" />
+    <path d="M3 20.5h18" />
+  </Svg>
+);
+
+/** Expenses: a receipt. */
+export const IconReceipt = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z" />
+    <path d="M9 8h6M9 12h6M9 16h3" />
+  </Svg>
+);
+
+/** Email templates: a page with layout blocks. */
+export const IconTemplate = (props: IconProps) => (
+  <Svg {...props}>
+    <rect x="3.5" y="3.5" width="17" height="17" rx="1.8" />
+    <path d="M3.5 9h17M9 9v11.5" />
+  </Svg>
+);
+
+/** Server: stacked rack units. */
+export const IconServer = (props: IconProps) => (
+  <Svg {...props}>
+    <rect x="3.5" y="4" width="17" height="7" rx="1.5" />
+    <rect x="3.5" y="13" width="17" height="7" rx="1.5" />
+    <path d="M7 7.5h.01M7 16.5h.01" />
+  </Svg>
+);
+
+/** Help: a question mark in a circle. */
+export const IconHelp = (props: IconProps) => (
+  <Svg {...props}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8" />
+    <path d="M12 17h.01" />
+  </Svg>
+);

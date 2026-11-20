@@ -19,6 +19,8 @@ export type FormValues = Record<string, FieldValue>;
 export interface FieldSchema {
   key: string;
   label: string;
+  /** A line of help under the field (what it's for, the format it wants). */
+  hint?: string;
   /** 'checklist': several options, kept as ids joined by commas in the order they were ticked. */
   /** 'datetime-local': a date and time in the admin's own time zone ("2026-11-20T10:00"). */
   /** 'lookup': type to search, for picking one of thousands (a student) without loading them all. */
@@ -108,7 +110,8 @@ function FieldControl({ field, value, onChange, autoFocus }: FieldControlProps) 
           required={field.required}
           step={field.type === 'number' ? 'any' : undefined}
           autoFocus={autoFocus}
-          onChange={(e) => onChange(field.type === 'number' ? Number(e.target.value) : e.target.value)}
+          // A cleared number box stays empty while typing (it used to snap back to 0); it's saved as 0 if left empty.
+          onChange={(e) => onChange(field.type === 'number' && e.target.value !== '' ? Number(e.target.value) : e.target.value)}
         />
       );
   }
@@ -121,12 +124,14 @@ interface RecordDrawerProps {
   onSubmit: (values: FormValues) => void;
   onClose: () => void;
   isSaving?: boolean;
+  /** Why the last save failed, shown in the form (above Save) until the next try. */
+  error?: string | null;
 }
 
 // Generic slide-over create/edit form driven by a `fields` schema.
 // Callers should remount this (e.g. key={editingRecord?._id ?? 'new'}) when
 // switching between records so its internal form state resets cleanly.
-export default function RecordDrawer({ title, fields, initialValues = {}, onSubmit, onClose, isSaving = false }: RecordDrawerProps) {
+export default function RecordDrawer({ title, fields, initialValues = {}, onSubmit, onClose, isSaving = false, error }: RecordDrawerProps) {
   const [values, setValues] = useState<FormValues>(() => {
     const base: FormValues = {};
     fields.forEach((f) => {
@@ -143,7 +148,8 @@ export default function RecordDrawer({ title, fields, initialValues = {}, onSubm
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    onSubmit(values);
+    const numbers = fields.filter((f) => f.type === 'number' && values[f.key] === '');
+    onSubmit(numbers.length ? { ...values, ...Object.fromEntries(numbers.map((f) => [f.key, 0])) } : values);
   };
 
   // Closing (✕, Cancel, the backdrop or Escape) asks first when something was typed.
@@ -167,6 +173,7 @@ export default function RecordDrawer({ title, fields, initialValues = {}, onSubm
         {fields.map((f, i) => (
           <FormField
             key={f.key}
+            hint={f.hint}
             label={
               f.required ? (
                 <>
@@ -184,6 +191,11 @@ export default function RecordDrawer({ title, fields, initialValues = {}, onSubm
             <FieldControl field={f} value={values[f.key]} onChange={(val) => set(f.key, val)} autoFocus={i === 0} />
           </FormField>
         ))}
+        {error && (
+          <p className={styles.error} role="alert">
+            {`Couldn't save: ${error}`}
+          </p>
+        )}
         {fields.some((f) => f.required) && (
           <p className={styles.legend}>
             <span className={styles.required}>*</span> Required

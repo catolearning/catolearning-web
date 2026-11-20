@@ -95,7 +95,13 @@
 
 .edit,
 .delete {
+  /* 36px targets, and a ring for keyboard users. */
+  display: inline-grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 36px;
   padding: 6px;
+  border-radius: var(--radius-md);
   color: var(--color-gray-500);
   transition: var(--transition);
 }
@@ -200,4 +206,33 @@
 .fetching {
   opacity: 0.6;
   transition: opacity var(--duration) var(--ease);
+}
+
+.edit:focus-visible,
+.delete:focus-visible,
+.sortButton:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+/* A sortable column's header: the whole label is the button. */
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: inherit;
+  color: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.sortMark {
+  opacity: 0.35;
+  font-size: 0.9em;
+}
+
+.sortButton:hover .sortMark,
+.sortActive {
+  opacity: 1;
 }
