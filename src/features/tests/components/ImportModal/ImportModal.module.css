@@ -36,7 +36,7 @@
 
 .csv {
   width: 100%;
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: var(--text-xs);
 }
 
@@ -111,7 +111,7 @@
   padding: 10px;
   border-radius: var(--radius-sm);
   background: var(--color-surface-muted);
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: var(--text-xs);
   white-space: pre-wrap;
   color: var(--color-text);

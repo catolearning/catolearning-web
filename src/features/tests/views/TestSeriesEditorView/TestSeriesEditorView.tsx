@@ -26,6 +26,7 @@ import SearchInput from '@/shared/ui/SearchInput';
 import Toggle from '@/shared/ui/Toggle';
 import { useToast } from '@/shared/ui/Toast';
 import styles from './TestSeriesEditorView.module.css';
+import { LAYER } from '@/shared/lib/layers';
 
 // The editor (TipTap, ~125 KB) loads only on this page, client-side.
 const RichTextEditor = dynamic(() => import('@/shared/ui/RichTextEditor'), { ssr: false, loading: () => <div className={styles.editorLoading} /> });
@@ -140,7 +141,7 @@ function TestPicker({
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
   return (
-    <Modal onClose={onClose} zIndex={65} className={styles.picker}>
+    <Modal onClose={onClose} zIndex={LAYER.picker} className={styles.picker}>
       <ModalHeader title={`Add tests to “${target}”`} onClose={onClose} />
       <div className={styles.pickerSearch}>
         <SearchInput value={query} onChange={setQuery} placeholder="Search tests by name or exam" clearable autoFocus />

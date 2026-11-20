@@ -20,9 +20,9 @@ import Badge from '@/shared/ui/Badge';
 import { IconCheck, IconClock, IconLock, IconTests } from '@/shared/ui/icons';
 import QueryState from '@/shared/ui/QueryState';
 import { useToast } from '@/shared/ui/Toast';
-import card from '../TestSeriesView/card.module.css';
-import header from '../TestSeriesView/header.module.css';
-import page from '../TestSeriesView/page.module.css';
+import card from '@/shared/ui/ProductPage/card.module.css';
+import header from '@/shared/ui/ProductPage/header.module.css';
+import page from '@/shared/ui/ProductPage/page.module.css';
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 const when = (iso: string) => new Date(iso).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });

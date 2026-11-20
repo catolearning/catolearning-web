@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type Poin
 import Button from '@/shared/ui/Button';
 import Modal, { ModalHeader } from '@/shared/ui/Modal';
 import styles from './ImageCropper.module.css';
+import { LAYER } from '@/shared/lib/layers';
 
 interface ImageCropperProps {
   /** Object URL of a picked file, or a same-origin image URL to re-crop. */
@@ -128,7 +129,7 @@ export default function ImageCropper({ src, aspect: fixedAspect, outputWidth, on
   };
 
   return (
-    <Modal onClose={onCancel} zIndex={65} className={styles.panel}>
+    <Modal onClose={onCancel} zIndex={LAYER.picker} className={styles.panel}>
       <ModalHeader title="Adjust image" onClose={onCancel} />
       <div className={styles.body}>
         <div

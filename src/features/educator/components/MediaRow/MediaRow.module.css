@@ -23,7 +23,7 @@
   background: var(--color-blue-50);
   font-size: var(--text-xs);
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--tracking-caps);
   color: var(--color-blue-700);
 }
 

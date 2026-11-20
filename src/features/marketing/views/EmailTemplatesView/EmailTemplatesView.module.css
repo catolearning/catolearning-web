@@ -116,7 +116,7 @@
 }
 
 .chipKey {
-  font-family: var(--font-mono, monospace);
+  font-family: var(--font-mono);
   font-weight: 600;
   color: var(--color-blue-600);
 }

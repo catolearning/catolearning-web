@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import Modal, { ModalHeader } from '@/shared/ui/Modal';
 import SearchInput from '@/shared/ui/SearchInput';
 import styles from './PickerModal.module.css';
+import { LAYER } from '@/shared/lib/layers';
 
 // Generic searchable "pick one" modal — used both for picking a pool video
 // onto a lecture and for picking a library to import into a chapter.
@@ -37,7 +38,7 @@ export default function PickerModal<T extends { _id: string }>({
     : items;
 
   return (
-    <Modal onClose={onClose} zIndex={65} className={styles.panel}>
+    <Modal onClose={onClose} zIndex={LAYER.picker} className={styles.panel}>
       <ModalHeader title={title} onClose={onClose} />
 
       {searchKeys.length > 0 && (

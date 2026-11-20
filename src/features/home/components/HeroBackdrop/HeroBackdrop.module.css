@@ -179,6 +179,9 @@
   color: var(--color-white);
   white-space: nowrap;
   backdrop-filter: blur(6px);
+  /* The hero is set in the display face, and the pill never runs off a narrow phone. */
+  font-family: var(--font-display);
+  max-width: calc(100vw - 16px);
 }
 
 .dots {
@@ -217,10 +220,19 @@
 }
 
 .title {
-  min-width: 9.5em;
+  /* Phones may shrink it (with an ellipsis) so the pill fits; wider screens keep a steady width as titles change. */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
   font-weight: 600;
+}
+
+@media (min-width: 640px) {
+  .title {
+    min-width: 9.5em;
+  }
 }
 
 .next {

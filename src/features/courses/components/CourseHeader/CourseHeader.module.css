@@ -41,7 +41,7 @@
 .title {
   margin-top: 12px;
   font-family: var(--font-sans);
-  letter-spacing: -0.01em;
+  letter-spacing: var(--tracking-snug);
   font-size: var(--text-h1-sm);
   line-height: var(--leading-h1-sm);
   font-weight: 700;

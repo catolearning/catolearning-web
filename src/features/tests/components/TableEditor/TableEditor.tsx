@@ -8,6 +8,7 @@ import Button from '@/shared/ui/Button';
 import { IconClose, IconPlus } from '@/shared/ui/icons';
 import Modal, { ModalHeader } from '@/shared/ui/Modal';
 import styles from './TableEditor.module.css';
+import { LAYER } from '@/shared/lib/layers';
 
 interface TableEditorProps {
   rows: TableRows;
@@ -61,7 +62,7 @@ export default function TableEditor({ rows: initial, isNew, onSave, onClose, onR
   };
 
   return createPortal(
-    <Modal onClose={onClose} zIndex={70} className={styles.modal}>
+    <Modal onClose={onClose} zIndex={LAYER.nested} className={styles.modal}>
       <ModalHeader title={isNew ? 'Add a table' : 'Edit table'} onClose={onClose} />
       <div className={styles.body}>
         <p className={styles.hint}>The first row is the heading. Enter moves down a row; Tab moves across.</p>

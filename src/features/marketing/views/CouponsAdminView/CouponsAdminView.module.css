@@ -6,7 +6,7 @@
 }
 
 .code {
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-weight: 600;
   color: var(--color-gray-800);
 }

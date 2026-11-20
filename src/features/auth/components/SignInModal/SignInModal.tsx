@@ -12,6 +12,7 @@ import { useAuth } from '@/features/auth/authStore';
 import { signInAsDemoStudent } from '@/features/auth/services/auth';
 import { whatsappLink } from '@/features/legal';
 import styles from './SignInModal.module.css';
+import { LAYER } from '@/shared/lib/layers';
 
 export interface SignInOptions {
   /** Finishes "Sign in to …", e.g. "enroll in this course". */
@@ -92,7 +93,7 @@ export function SignInModalProvider({ children }: { children: ReactNode }) {
     <SignInModalContext.Provider value={{ isOpen, open, close }}>
       {children}
       {isOpen && (
-        <Modal onClose={close} zIndex={9998} backdropClassName={styles.backdrop} className={styles.panel}>
+        <Modal onClose={close} zIndex={LAYER.signIn} backdropClassName={styles.backdrop} className={styles.panel}>
           <button type="button" onClick={close} aria-label="Close" className={styles.close}>
             <CloseIcon />
           </button>
@@ -100,7 +101,8 @@ export function SignInModalProvider({ children }: { children: ReactNode }) {
           <h2 className={styles.title}>{`Sign in to ${options?.reason ?? 'continue'}`}</h2>
           <p className={styles.subtitle}>Use your Google account. No password to remember, and a new account is made for you if you don’t have one.</p>
 
-          <button type="button" onClick={handleSignIn} disabled={isSigningIn} className={styles.google}>
+          {/* The one thing to do here, so it takes focus rather than the close button. */}
+          <button type="button" onClick={handleSignIn} disabled={isSigningIn} className={styles.google} autoFocus>
             <GoogleLogo />
             {isSigningIn ? 'Signing in…' : 'Continue with Google'}
           </button>

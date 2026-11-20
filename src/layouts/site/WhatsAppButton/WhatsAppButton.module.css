@@ -3,7 +3,7 @@
 .button {
   position: fixed;
   right: 16px;
-  bottom: calc(57px + 16px);
+  bottom: calc(var(--tab-bar-height) + 16px);
   z-index: 44;
   display: grid;
   place-items: center;
@@ -90,7 +90,7 @@
 }
 
 :global(html[data-buy-bar]) .button {
-  bottom: calc(57px + 64px + 12px);
+  bottom: calc(var(--tab-bar-height) + 64px + 12px);
 }
 
 /* On phones it leaves with the tab bar while the home hero fills the screen (MobileBottomBar sets the
@@ -108,7 +108,7 @@
 
   .button {
     right: 24px;
-    bottom: 24px;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
     width: 56px;
     height: 56px;
   }

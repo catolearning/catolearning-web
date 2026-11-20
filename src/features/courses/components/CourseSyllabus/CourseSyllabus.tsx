@@ -5,7 +5,7 @@ import cx from '@/shared/lib/cx';
 import { formatDurationShort } from '@/shared/lib/format';
 import { IconChevronDown, IconClose, IconPlay, IconSearch, IconVideo } from '@/shared/ui/icons';
 import type { Course, Lesson, Module } from '@/features/courses/types';
-import styles from './CourseSyllabus.module.css';
+import styles from '@/shared/ui/ProductPage/syllabus.module.css';
 
 /** Courses longer than this get a lesson search. */
 const SEARCH_FROM_LESSONS = 10;

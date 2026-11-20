@@ -8,6 +8,7 @@
   align-items: stretch;
   background: var(--color-surface);
   border-top: 1px solid var(--color-gray-200);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   transition: transform 0.25s var(--ease);
 }
 

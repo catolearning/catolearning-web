@@ -53,7 +53,7 @@
   padding: 2px 8px;
   border-radius: var(--radius-sm);
   background: var(--color-gray-100);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: var(--text-xs);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--tracking-caps);
 }

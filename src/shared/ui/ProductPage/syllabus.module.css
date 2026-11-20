@@ -262,7 +262,7 @@
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--color-gray-500);
 }

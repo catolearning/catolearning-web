@@ -3,7 +3,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 16px;
-  background: rgb(165 243 252 / 0.7);
+  background: var(--color-page-wash);
   border-bottom: 1px solid var(--color-gray-500);
 }
 
@@ -23,19 +23,15 @@
   --avatar-pulse: var(--color-white);
 }
 
-/* Small and quiet, like the hero's own text. */
-.overHero .links {
-  font-size: 13px;
-  line-height: 18px;
-}
-
+/* Full white over the photo: the dimmed white the links had was too faint to read on the wall. */
 .overHero .links,
 .overHero .account {
-  color: rgb(255 255 255 / 0.7);
+  color: var(--color-white);
 }
 
 .overHero .link:hover {
-  color: var(--color-white);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 /* Sign in matches the hero's own white pill instead of a blue one on the blue wall. */
@@ -149,11 +145,18 @@
   .linksMobile {
     gap: 10px;
   }
+
+  .linkMobile {
+    font-size: 13px;
+  }
 }
 
 
 .linkMobile {
-  font-size: 13px;
+  /* 44px tall to tap, without making the bar taller. */
+  padding: 13px 0;
+  margin: -13px 0;
+  font-size: var(--text-sm);
   line-height: 18px;
   font-weight: 500;
   white-space: nowrap;
@@ -203,6 +206,7 @@
 }
 
 .signIn {
+  position: relative;
   padding: 6px 16px;
   border-radius: var(--radius-full);
   background: var(--color-primary);
@@ -213,4 +217,15 @@
 
 .signInMobile {
   padding: 4px 12px;
+}
+
+/* A 44px tall touch target around the smaller-looking pill. */
+.signIn::after {
+  content: '';
+  position: absolute;
+  inset: -6px -4px;
+}
+
+.signInMobile::after {
+  inset: -8px -4px;
 }

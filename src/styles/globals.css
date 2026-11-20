@@ -14,11 +14,8 @@
   border-color: var(--color-gray-200);
 }
 
-* {
-  font-family: var(--font-outfit), sans-serif;
-}
-
 html {
+  font-family: var(--font-sans);
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;
   tab-size: 4;
@@ -28,10 +25,13 @@ html {
 
 body {
   margin: 0;
+  /* With viewport-fit=cover, keep content clear of a notch when a phone is held sideways. */
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
   min-height: 100vh;
   background: var(--color-surface);
-  font-size: var(--text-default);
-  line-height: var(--leading-default);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 hr {
@@ -48,6 +48,41 @@ h5,
 h6 {
   font-size: inherit;
   font-weight: inherit;
+  font-family: var(--font-display);
+}
+
+/* One visible focus ring for keyboard users everywhere. :where() keeps it at zero
+   specificity, so a component's own focus style (usually --focus-ring) still wins. */
+:where(a, button, summary, [role='button'], [role='tab'], [tabindex]:not([tabindex='-1']), input[type='checkbox'], input[type='radio']):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Headings break into even lines rather than leaving one word alone; paragraphs avoid a lone last word. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+/* Prices, scores, timers and counts line up digit for digit. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The small uppercase label above a heading ("Mock tests", "Step 2"). */
+.eyebrow {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
 }
 
 a {
@@ -201,7 +236,8 @@ video {
    Sizes/weights mirror the app's h1-h3/body-lg scale (tokens.css); colors
    use the gray-900/800/700/600/500 tokens so rendered course descriptions
    match the rest of the UI instead of drifting on their own. */
-.rich-text { font-size: var(--text-body-lg); line-height: var(--leading-body-lg); color: var(--color-gray-500); }
+/* gray-700 and about 70 characters a line: course and series descriptions are read in full, not skimmed. */
+.rich-text { font-size: var(--text-body-lg); line-height: var(--leading-body-lg); color: var(--color-gray-700); max-width: 70ch; }
 
 .rich-text p { margin-bottom: 16px; }
 

@@ -11,6 +11,7 @@ import { IconClock, IconClosedCaptions, IconChart, IconTrash, IconPlus, type Ico
 import cx from '@/shared/lib/cx';
 import type { ChapterMarker, Video } from '@/features/library/types';
 import styles from './BunnyVideoPanel.module.css';
+import { LAYER } from '@/shared/lib/layers';
 
 const LANGUAGES = [
   { value: 'en', label: 'English' },
@@ -222,7 +223,7 @@ export default function BunnyVideoPanel({ video, onChange, onClose }: BunnyVideo
 
 
   return (
-    <Drawer size="lg" zIndex={70} onClose={onClose}>
+    <Drawer size="lg" zIndex={LAYER.nested} onClose={onClose}>
       <DrawerHeader onClose={onClose}>
         <DrawerTitle className={styles.title}>{video.fileName || 'Video'}</DrawerTitle>
         <p className={styles.meta}>

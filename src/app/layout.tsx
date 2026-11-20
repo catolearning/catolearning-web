@@ -1,15 +1,17 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import { Outfit } from 'next/font/google';
+import { Inter, Noto_Sans_Malayalam, Outfit } from 'next/font/google';
 import '@/styles/tokens.css';
 import '@/styles/globals.css';
 import AppProviders from './providers';
 
-const outfit = Outfit({
-  subsets: ['latin'],
-  weight: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
-  variable: '--font-outfit',
-});
+// Variable fonts: one file per family covers every weight.
+// Outfit is the display face (headings, the hero); Inter sets body text and UI, which it reads better at small sizes.
+const outfit = Outfit({ subsets: ['latin'], variable: '--font-outfit', display: 'swap' });
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+// Kerala SET/PSC content can be in Malayalam, which neither has. Not preloaded: the browser only
+// fetches it (by unicode-range) on a page that shows Malayalam text.
+const malayalam = Noto_Sans_Malayalam({ subsets: ['malayalam'], variable: '--font-malayalam', display: 'swap', preload: false });
 
 const TITLE = 'catolearning — Competitive exam prep: video courses and mock tests';
 const DESCRIPTION = 'catolearning helps aspirants prepare for India’s competitive exams with video courses and mock tests mapped to each exam’s syllabus.';
@@ -25,10 +27,14 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
 };
 
+// viewport-fit=cover lets fixed bars reach the screen's bottom edge on iPhones; they pad
+// themselves by env(safe-area-inset-bottom) so the home indicator never covers them.
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     // The panels' theme script sets data-panel-theme on <html> before React loads (panelThemeScript.ts).
-    <html lang="en" className={outfit.variable} suppressHydrationWarning>
+    <html lang="en" className={`${outfit.variable} ${inter.variable} ${malayalam.variable}`} suppressHydrationWarning>
       <body>
         <AppProviders>{children}</AppProviders>
       </body>

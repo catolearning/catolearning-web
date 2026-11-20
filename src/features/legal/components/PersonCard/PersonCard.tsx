@@ -8,6 +8,7 @@ import ShareCard from "@/features/legal/components/ShareCard";
 import Modal from "@/shared/ui/Modal";
 import { IconClose } from "@/shared/ui/icons";
 import styles from "./PersonCard.module.css";
+import { LAYER } from '@/shared/lib/layers';
 
 export interface PersonCardProps {
   /** The card's id, the anchor a shared link (/about#…) lands on. */
@@ -121,7 +122,7 @@ export default function PersonCard({
           <Modal
             onClose={() => setOpen(false)}
             className={styles.dialog}
-            zIndex={80}
+            zIndex={LAYER.viewer}
           >
             <button
               type="button"

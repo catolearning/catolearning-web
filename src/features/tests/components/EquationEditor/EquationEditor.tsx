@@ -8,6 +8,7 @@ import cx from '@/shared/lib/cx';
 import Button from '@/shared/ui/Button';
 import Modal, { ModalHeader } from '@/shared/ui/Modal';
 import styles from './EquationEditor.module.css';
+import { LAYER } from '@/shared/lib/layers';
 
 interface EquationEditorProps {
   latex: string;
@@ -47,7 +48,7 @@ export default function EquationEditor({ latex: initial, display: initialDisplay
   const pieces = EQUATION_PIECES.find((g) => g.group === group)!;
 
   return createPortal(
-    <Modal onClose={onClose} zIndex={70} className={styles.modal}>
+    <Modal onClose={onClose} zIndex={LAYER.nested} className={styles.modal}>
       <ModalHeader title={isNew ? 'Add an equation' : 'Edit equation'} onClose={onClose} />
       <div className={styles.body}>
         <div className={styles.groups} role="tablist" aria-label="Pieces">

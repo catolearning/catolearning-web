@@ -1,4 +1,9 @@
 .shell {
+  /* Panels are dense working screens: smaller body text than the student site. */
+  --text-body: 15px;
+  --leading-body: 22px;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   display: flex;
   height: 100vh;
   /* Phones: the height that excludes the browser's own bars, so there's no gap to scroll into. */

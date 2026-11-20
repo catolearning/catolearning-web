@@ -129,9 +129,29 @@
   --color-danger-soft: var(--color-red-50);
   --color-warning: var(--color-yellow-700);
   --color-warning-soft: var(--color-yellow-50);
+  /* The light cyan wash at the top of the catalogue and product pages (and the navbar above them). */
+  --color-page-wash: rgb(165 243 252 / 0.7);
+  --page-wash: linear-gradient(to bottom, var(--color-page-wash), rgb(165 243 252 / 0));
 
-  /* Fonts (variables themselves are injected by next/font in app/layout.tsx) */
-  --font-sans: var(--font-outfit), sans-serif;
+  /* Fonts (variables themselves are injected by next/font in app/layout.tsx).
+     Display: headings and the brand voice. Sans: body text and UI. Malayalam falls back to Noto. */
+  --font-display: var(--font-outfit), var(--font-malayalam), system-ui, sans-serif;
+  --font-sans: var(--font-inter), var(--font-malayalam), system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* Weights by role: body, UI labels, buttons and card titles, headings */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Letter-spacing: big headings tighten, uppercase labels open up */
+  --tracking-tight: -0.02em;
+  --tracking-snug: -0.01em;
+  --tracking-caps: 0.06em;
+
+  /* Body text: 16px with room between lines on the student site; the panels set it denser (PanelShell). */
+  --text-body: 16px;      --leading-body: 26px;
 
   /* Type scale — pairs of size / line-height */
   --text-xs: 12px;        --leading-xs: 16px;
@@ -174,6 +194,9 @@
   --transition: color var(--duration) var(--ease), background-color var(--duration) var(--ease),
     border-color var(--duration) var(--ease), opacity var(--duration) var(--ease),
     box-shadow var(--duration) var(--ease), transform var(--duration) var(--ease);
+
+  /* The phone tab bar's height, including the iPhone home indicator's strip below it */
+  --tab-bar-height: calc(57px + env(safe-area-inset-bottom, 0px));
 
   /* Layers */
   --z-drawer: 50;

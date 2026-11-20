@@ -81,7 +81,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   text-align: left;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--color-gray-800);
 }
@@ -106,7 +106,7 @@
 }
 
 .status {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-weight: 600;
 }
 

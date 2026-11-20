@@ -8,6 +8,7 @@ import Input from '@/shared/ui/Input';
 import Modal, { ModalHeader } from '@/shared/ui/Modal';
 import cx from '@/shared/lib/cx';
 import styles from './ThumbnailDesigner.module.css';
+import { LAYER } from '@/shared/lib/layers';
 
 // Same look as the ready-made thumbnails (public/assets/course_*.svg): a
 // diagonal gradient, two faint circles, a pill label, a title and a subtitle.
@@ -223,7 +224,7 @@ export default function ThumbnailDesigner({
   };
 
   return (
-    <Modal onClose={onCancel} zIndex={65} className={styles.panel}>
+    <Modal onClose={onCancel} zIndex={LAYER.picker} className={styles.panel}>
       <ModalHeader title="Design a thumbnail" onClose={onCancel} />
       <div className={styles.body}>
         <canvas ref={canvasRef} width={width} height={height} style={{ aspectRatio: `${width} / ${height}` }} className={styles.preview} role="img" aria-label={`Thumbnail preview: ${design.title}`} />

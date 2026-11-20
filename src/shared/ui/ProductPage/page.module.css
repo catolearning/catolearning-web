@@ -15,7 +15,7 @@
   z-index: -1;
   width: 100%;
   height: var(--section-height);
-  background-image: linear-gradient(to bottom, rgb(165 243 252 / 0.7), rgb(165 243 252 / 0));
+  background-image: var(--page-wash);
 }
 
 .layout {

@@ -11,7 +11,7 @@
   z-index: -1;
   width: 100%;
   height: 360px;
-  background-image: linear-gradient(to bottom, rgb(165 243 252 / 0.7), rgb(165 243 252 / 0));
+  background-image: var(--page-wash);
 }
 
 @media (min-width: 640px) {

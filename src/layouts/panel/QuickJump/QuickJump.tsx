@@ -7,6 +7,7 @@ import Modal from '@/shared/ui/Modal';
 import { IconSearch } from '@/shared/ui/icons';
 import type { NavItem } from '../PanelSidebar';
 import styles from './QuickJump.module.css';
+import { LAYER } from '@/shared/lib/layers';
 
 // Ctrl/⌘+K: type a few letters of any page (or what it's for) and press Enter.
 export default function QuickJump({ navItems, extras = [], onClose }: { navItems: NavItem[]; extras?: NavItem[]; onClose: () => void }) {
@@ -40,7 +41,7 @@ export default function QuickJump({ navItems, extras = [], onClose }: { navItems
   };
 
   return (
-    <Modal onClose={onClose} zIndex={90} className={styles.panel}>
+    <Modal onClose={onClose} zIndex={LAYER.palette} className={styles.panel}>
       <div className={styles.searchRow}>
         <IconSearch className={styles.searchIcon} />
         <input

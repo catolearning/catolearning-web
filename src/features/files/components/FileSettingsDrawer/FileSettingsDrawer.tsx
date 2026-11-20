@@ -13,6 +13,7 @@ import { useToast } from '@/shared/ui/Toast';
 import { formatDate, formatFileSize } from '@/shared/lib/format';
 import FileThumbnail from '../FileThumbnail';
 import styles from './FileSettingsDrawer.module.css';
+import { LAYER } from '@/shared/lib/layers';
 
 interface FileSettingsDrawerProps {
   file: LibraryFile;
@@ -50,7 +51,7 @@ export default function FileSettingsDrawer({ file, onClose }: FileSettingsDrawer
 
   return (
     <>
-      <Drawer size="lg" zIndex={70} onClose={close}>
+      <Drawer size="lg" zIndex={LAYER.nested} onClose={close}>
         <DrawerHeader onClose={close}>
           <DrawerTitle className={styles.title}>{file.title}</DrawerTitle>
           <p className={styles.meta}>

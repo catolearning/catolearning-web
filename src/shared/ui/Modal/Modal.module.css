@@ -15,6 +15,7 @@
 
 .panel {
   position: relative;
+  outline: none;
   width: 100%;
   background: var(--color-surface);
   border-radius: var(--radius-lg);

@@ -17,10 +17,10 @@ import Badge from '@/shared/ui/Badge';
 import { IconCheck, IconChevronDown, IconFile, IconLock } from '@/shared/ui/icons';
 import QueryState from '@/shared/ui/QueryState';
 import { useToast } from '@/shared/ui/Toast';
-import card from './card.module.css';
-import header from './header.module.css';
-import page from './page.module.css';
-import syl from './syllabus.module.css';
+import card from '@/shared/ui/ProductPage/card.module.css';
+import header from '@/shared/ui/ProductPage/header.module.css';
+import page from '@/shared/ui/ProductPage/page.module.css';
+import syl from '@/shared/ui/ProductPage/syllabus.module.css';
 
 /** The header's subtitle shows this much of the description; "About" only appears when there's more. */
 const SUBTITLE_CHARS = 220;

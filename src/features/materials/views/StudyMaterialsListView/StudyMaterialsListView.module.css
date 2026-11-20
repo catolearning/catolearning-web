@@ -12,7 +12,7 @@
   z-index: -1;
   width: 100%;
   height: 360px;
-  background-image: linear-gradient(to bottom, rgb(165 243 252 / 0.7), rgb(165 243 252 / 0));
+  background-image: var(--page-wash);
 }
 
 .breadcrumb {
@@ -34,7 +34,7 @@
 .title {
   margin-top: 12px;
   font-family: var(--font-sans);
-  letter-spacing: -0.01em;
+  letter-spacing: var(--tracking-snug);
   font-size: var(--text-h1-sm);
   line-height: var(--leading-h1-sm);
   font-weight: 700;
