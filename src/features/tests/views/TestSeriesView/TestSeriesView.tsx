@@ -296,7 +296,8 @@ function SeriesDetails({ series }: { series: TestSeries }) {
     if (role !== 'student') return toast.info('Switch to a student account to buy');
     router.push(checkout);
   };
-  const start = () => next && router.push(`/mock-tests/${next.slug}`);
+  // Owners go straight to the next test's instructions (its own page is one click too many).
+  const start = () => next && router.push(`/test/instructions/${next._id}`);
 
   return (
     <div className={page.page}>

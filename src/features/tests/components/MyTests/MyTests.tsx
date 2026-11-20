@@ -71,7 +71,7 @@ function SeriesProgressCard({ series, attempts, includedWith }: { series: TestSe
   const best = submitted.length ? Math.max(...submitted.map(percentOf)) : null;
   const next = series.tests.find((t) => !taken.has(t._id));
   const status = done === 0 ? 'new' : done === total ? 'completed' : 'progress';
-  const action = next ? { href: `/mock-tests/${next.slug}`, label: done ? 'Next test' : 'Start first test' } : { href: `/mock-tests/series/${series.slug}`, label: 'Practise again' };
+  const action = next ? { href: `/test/instructions/${next._id}`, label: done ? 'Next test' : 'Start first test' } : { href: `/mock-tests/series/${series.slug}`, label: 'Practise again' };
 
   return (
     <article className={card.card}>

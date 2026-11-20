@@ -11,6 +11,8 @@ import { materialPath, materialPrice, useMyStudyMaterials, useStudyMaterial, typ
 import { track } from '@/shared/lib/analytics';
 import QueryState from '@/shared/ui/QueryState';
 import { useToast } from '@/shared/ui/Toast';
+import PaymentSuccess from '@/features/enrollments/components/PaymentSuccess';
+import CheckoutFaq from '@/features/enrollments/components/CheckoutFaq';
 import OrderSummary from '@/features/enrollments/components/OrderSummary';
 import PaymentMethodPicker from '@/features/enrollments/components/PaymentMethodPicker';
 import type { PaymentMethod } from '@/features/enrollments/types';
@@ -39,20 +41,22 @@ function Checkout({ material, owned, initialCoupon }: { material: StudyMaterial;
   const checkout = useCheckout();
   const paymentErrors = usePaymentErrors();
   const [method, setMethod] = useState<PaymentMethod>('card');
+  const [paid, setPaid] = useState(false);
   const price = materialPrice(material);
   const page = materialPath(material);
   const couponState = useCouponFromLink(material._id, { enabled: !owned, linkCode: initialCoupon, kind: 'studyMaterial' });
   const { coupon } = couponState;
 
   useEffect(() => {
-    if (owned) router.replace(page);
-  }, [owned, page, router]);
+    if (owned && !paid) router.replace(page);
+  }, [owned, paid, page, router]);
 
   // For ads: checkout opened (does nothing without cookie consent).
   useEffect(() => {
     if (!owned) track({ name: 'begin_checkout', item: { id: material._id, name: material.title, price } });
   }, [material._id]); // eslint-disable-line react-hooks/exhaustive-deps -- once per material
 
+  if (paid) return <PaymentSuccess title={material.title} detail="Every PDF in it is yours to read." start={{ href: page, label: 'Start reading' }} />;
   if (owned) return null;
 
   const handlePay = () =>
@@ -61,8 +65,7 @@ function Checkout({ material, owned, initialCoupon }: { material: StudyMaterial;
       {
         onSuccess: ({ paymentId }) => {
           track({ name: 'purchase', transactionId: paymentId, coupon: coupon?.code, item: { id: material._id, name: material.title, price: coupon ? coupon.amount : price } });
-          toast.success('Payment successful. Every PDF in it is yours to read.');
-          router.replace(page);
+          setPaid(true);
         },
         onError: (error) => {
           if (paymentErrors.handle(error)) return;
@@ -85,6 +88,7 @@ function Checkout({ material, owned, initialCoupon }: { material: StudyMaterial;
           onPay={handlePay}
           coupon={coupon}
           couponField={<CouponField applied={coupon} error={couponState.error} isChecking={couponState.isChecking} onApply={couponState.apply} onRemove={couponState.remove} />}
+          methodField={<PaymentMethodPicker value={method} onChange={setMethod} />}
           className={styles.summary}
         />
 
@@ -106,9 +110,9 @@ function Checkout({ material, owned, initialCoupon }: { material: StudyMaterial;
               ))}
             </ul>
             <p className={styles.muted}>Read on the site on any device; PDFs added later are included too. They can&apos;t be downloaded or printed.</p>
-            <PaymentMethodPicker value={method} onChange={setMethod} />
             <UpdatesOptIn className={styles.optIn} />
           </div>
+          <CheckoutFaq product={{ kind: 'studyMaterial' }} />
         </div>
       </div>
     </div>

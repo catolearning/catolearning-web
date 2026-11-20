@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { notFound, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useAuth, useSignInModal } from '@/features/auth';
@@ -32,17 +33,25 @@ function Instructions({ test, live, retakeOf }: { test: InstructionsTest; live?:
   const start = useStartAttempt();
   const access = useMockTestAccess();
   const [agreed, setAgreed] = useState(false);
+  const [mustAgree, setMustAgree] = useState(false);
   const running = attemptsQuery.data?.find((a) => a.testId === test._id && !a.submittedAt);
   const now = useNow(30_000);
   const ownLines = test.instructions.split('\n').map((l) => l.replace(/^\s*[-•*\d.)]+\s*/, '').trim()).filter(Boolean);
   const multiSection = test.sections.length > 1;
+  // Known before reading a page of instructions: a test in a series the student doesn't have.
+  const locked = Boolean(user) && !live && !running && access.isSuccess && !access.canTake(test._id);
+  const seriesPage = retakeOf ? `/mock-tests/live/${retakeOf}` : `/mock-tests/${test.slug}`;
+  const needAgreement = () => {
+    setMustAgree(true);
+    document.getElementById('declaration')?.focus();
+  };
 
   const proceed = async () => {
     if (!user) return openSignIn({ reason: 'start this test' });
     if (running) return router.replace(`/test/${running._id}`);
     // A live test: the server checks its window and who may join, and sets the shared deadline.
     if (live) {
-      if (!agreed) return toast.warn('Please accept the declaration before you proceed.');
+      if (!agreed) return needAgreement();
       try {
         const attempt = await start.mutateAsync({ testId: test._id, liveTestId: live._id });
         router.replace(`/test/${attempt._id}`);
@@ -55,10 +64,10 @@ function Instructions({ test, live, retakeOf }: { test: InstructionsTest; live?:
     // A test in a series the student doesn't have: to its page, which offers the series.
     const toBuy = () => {
       toast.info('This test is part of a series. Get the series to take it.');
-      router.replace(retakeOf ? `/mock-tests/live/${retakeOf}` : `/mock-tests/${test.slug}`);
+      router.replace(seriesPage);
     };
-    if (access.isSuccess && !access.canTake(test._id)) return toBuy();
-    if (!agreed) return toast.warn('Please accept the declaration before you proceed.');
+    if (locked) return router.push(seriesPage);
+    if (!agreed) return needAgreement();
     try {
       const attempt = await start.mutateAsync(test._id);
       router.replace(`/test/${attempt._id}`);
@@ -83,6 +92,12 @@ function Instructions({ test, live, retakeOf }: { test: InstructionsTest; live?:
   return (
     <NtaFrame band={band}>
       <div className={styles.body}>
+        {locked && (
+          <p className={styles.locked} role="status">
+            {'This test is part of a series you don’t have yet. '}
+            <Link href={seriesPage}>See the series to get it</Link>, then come back to take the test.
+          </p>
+        )}
         <p className={styles.lead}>Please read the instructions carefully</p>
 
         <h2 className={styles.heading}>General Instructions:</h2>
@@ -190,16 +205,31 @@ function Instructions({ test, live, retakeOf }: { test: InstructionsTest; live?:
         <p className={styles.note}>Please note all questions will appear in English.</p>
 
         <label className={styles.declaration}>
-          <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+          <input
+            id="declaration"
+            type="checkbox"
+            checked={agreed}
+            onChange={(e) => {
+              setAgreed(e.target.checked);
+              if (e.target.checked) setMustAgree(false);
+            }}
+            aria-invalid={mustAgree}
+            aria-describedby={mustAgree ? 'declaration-error' : undefined}
+          />
           <span>
             I have read and understood the instructions. I understand that the timer starts when I proceed and keeps running even if I close this page, and
             that only saved answers are evaluated.
           </span>
         </label>
+        {mustAgree && (
+          <p id="declaration-error" className={styles.declarationError} role="alert">
+            Please tick the box above to accept the declaration before you proceed.
+          </p>
+        )}
 
         <div className={styles.proceedRow}>
           <button type="button" className={styles.proceed} onClick={proceed} disabled={start.isPending}>
-            {start.isPending ? 'Starting…' : running ? 'Resume' : user ? 'Proceed' : 'Sign in to proceed'}
+            {start.isPending ? 'Starting…' : running ? 'Resume' : !user ? 'Sign in to proceed' : locked ? 'See the series' : 'Proceed'}
           </button>
         </div>
       </div>

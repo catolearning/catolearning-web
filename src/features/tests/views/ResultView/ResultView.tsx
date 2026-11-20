@@ -10,7 +10,8 @@ import RichText from '@/features/tests/components/RichText';
 import ShareScore from '@/features/tests/components/ShareScore';
 import { formatTimeTaken } from '@/features/tests/lib/examState';
 import { OPTION_LETTERS } from '@/features/tests/lib/sections';
-import { useAttempt } from '@/features/tests/queries/attempts';
+import { useAttempt, useMyAttempts } from '@/features/tests/queries/attempts';
+import { useMockTestAccess, useTestSeriesList } from '@/features/tests/queries/mockTests';
 import type { ImagePosition, ReviewQuestion, SubmittedAttempt } from '@/features/tests/types';
 import Button from '@/shared/ui/Button';
 import QueryState from '@/shared/ui/QueryState';
@@ -137,6 +138,19 @@ function HowYouCompare({ attempt }: { attempt: SubmittedAttempt }) {
   );
 }
 
+// The next test to take after this one: the first not yet taken in a series the student owns
+// that includes this test, so practice carries on through the series instead of stopping here.
+function useNextInSeries(testId: string) {
+  const seriesQuery = useTestSeriesList();
+  const access = useMockTestAccess();
+  const attemptsQuery = useMyAttempts();
+  const series = seriesQuery.data?.find((s) => access.ownsSeries(s._id) && s.tests.some((t) => t._id === testId));
+  if (!series || !attemptsQuery.data) return null;
+  const taken = new Set(attemptsQuery.data.filter((a) => a.submittedAt).map((a) => a.testId));
+  const next = series.tests.find((t) => t._id !== testId && !taken.has(t._id));
+  return next ? { test: next, series } : null;
+}
+
 function Result({ attempt }: { attempt: SubmittedAttempt }) {
   // A live attempt before its live test ends: the time its rank opens.
   const rankAt = attempt.rankAt && new Date(attempt.rankAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
@@ -147,10 +161,14 @@ function Result({ attempt }: { attempt: SubmittedAttempt }) {
   const accuracy = answered ? Math.round(((attempt.correct ?? 0) / answered) * 100) : 0;
   const counts = { all: attempt.questions.length, correct: attempt.correct ?? 0, wrong: attempt.wrong ?? 0, skipped: attempt.unattempted ?? 0 };
   const numbered = attempt.questions.map((q, i) => ({ q, number: i + 1 })).filter(({ q }) => filter === 'all' || outcomeOf(q) === filter);
+  const next = useNextInSeries(test._id);
+  // A live test's paper may not be public: its pages are the live test's, and a retake goes through its instructions.
+  const testPage = attempt.liveTestId ? `/mock-tests/live/${attempt.liveTestId}` : `/mock-tests/${test.slug}`;
+  const retake = attempt.liveTestId ? `/test/instructions/${test._id}?live=${attempt.liveTestId}` : `/mock-tests/${test.slug}`;
 
   return (
     <div className={styles.page}>
-      <Link href={`/mock-tests/${test.slug}`} className={styles.back}>
+      <Link href={testPage} className={styles.back}>
         ← {test.title}
       </Link>
       <h1 className={styles.title}>Your result</h1>
@@ -252,7 +270,12 @@ function Result({ attempt }: { attempt: SubmittedAttempt }) {
 
       <div className={styles.cta}>
         {/* Practice on a live test's paper reopens only after the live test ends. */}
-        {!rankAt && <Button href={`/mock-tests/${test.slug}`}>Take it again</Button>}
+        {next && <Button href={`/test/instructions/${next.test._id}`}>{`Next in ${next.series.title}: ${next.test.title}`}</Button>}
+        {!rankAt && (
+          <Button variant={next ? 'secondary' : 'primary'} href={retake}>
+            Take it again
+          </Button>
+        )}
         {(attempt.wrong ?? 0) > 0 && (
           <Button variant="secondary" href="/my-mistakes">
             Revise your mistakes

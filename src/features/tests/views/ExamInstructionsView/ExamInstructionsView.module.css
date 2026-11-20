@@ -147,3 +147,23 @@
   opacity: 0.65;
   cursor: not-allowed;
 }
+
+/* Said before the instructions, not after Proceed: the test needs a series the student doesn't have. */
+.locked {
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-yellow-500);
+  background: var(--color-warning-soft);
+  color: var(--color-gray-800);
+}
+
+.locked a {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.declarationError {
+  margin-top: 8px;
+  color: var(--color-danger);
+  font-weight: 700;
+}

@@ -10,6 +10,7 @@ import { usePaymentErrors } from '@/features/enrollments/hooks/usePaymentErrors'
 import { useCheckout, useMyEnrollments } from '@/features/enrollments/queries/enrollments';
 import { useToast } from '@/shared/ui/Toast';
 import QueryState from '@/shared/ui/QueryState';
+import PaymentSuccess from '@/features/enrollments/components/PaymentSuccess';
 import OrderSummary from '@/features/enrollments/components/OrderSummary';
 import PaymentMethodPicker from '@/features/enrollments/components/PaymentMethodPicker';
 import CheckoutIncludes from '@/features/enrollments/components/CheckoutIncludes';
@@ -44,20 +45,22 @@ function CheckoutContent({ course, alreadyEnrolled, initialCoupon }: { course: C
   const checkout = useCheckout();
   const paymentErrors = usePaymentErrors();
   const [method, setMethod] = useState<PaymentMethod>('card');
+  const [paid, setPaid] = useState(false);
   const couponState = useCouponFromLink(course._id, { enabled: !alreadyEnrolled, linkCode: initialCoupon });
   const { coupon } = couponState;
 
   // Covers a visitor landing here directly (e.g. a stale link) for a
   // course they already own.
   useEffect(() => {
-    if (alreadyEnrolled) router.replace('/my-enrollments');
-  }, [alreadyEnrolled, router]);
+    if (alreadyEnrolled && !paid) router.replace('/my-enrollments');
+  }, [alreadyEnrolled, paid, router]);
 
   // For ads: checkout opened, once per course (does nothing without cookie consent).
   useEffect(() => {
     if (!alreadyEnrolled) track({ name: 'begin_checkout', item: { id: course._id, name: course.courseTitle, price: discountedPrice(course) } });
   }, [alreadyEnrolled, course._id]); // eslint-disable-line react-hooks/exhaustive-deps -- once per course
 
+  if (paid) return <PaymentSuccess title={course.courseTitle} detail="You're enrolled. Every lesson is ready to watch." start={{ href: `/player/${course._id}`, label: 'Start learning' }} />;
   if (alreadyEnrolled) return null;
 
   // The price is computed server-side at checkout; the summary only shows it.
@@ -68,8 +71,7 @@ function CheckoutContent({ course, alreadyEnrolled, initialCoupon }: { course: C
         onSuccess: ({ paymentId }) => {
           const price = coupon ? coupon.amount : discountedPrice(course);
           track({ name: 'purchase', transactionId: paymentId, coupon: coupon?.code, item: { id: course._id, name: course.courseTitle, price } });
-          toast.success('Payment successful — you are enrolled!');
-          router.replace('/my-enrollments');
+          setPaid(true);
         },
         onError: (error) => {
           if (paymentErrors.handle(error)) return;
@@ -103,6 +105,7 @@ function CheckoutContent({ course, alreadyEnrolled, initialCoupon }: { course: C
               onRemove={couponState.remove}
             />
           }
+          methodField={<PaymentMethodPicker value={method} onChange={setMethod} />}
           className={styles.summary}
         />
 
@@ -114,16 +117,15 @@ function CheckoutContent({ course, alreadyEnrolled, initialCoupon }: { course: C
                 <p className={styles.courseTitle}>{course.courseTitle}</p>
                 <p className={styles.muted}>{course.educator?.name}</p>
                 <p className={styles.stats}>
-                  {calculateNoOfLessons(course)} lessons · {calculateCourseDuration(course)}
+                  {`${calculateNoOfLessons(course)} lesson${calculateNoOfLessons(course) === 1 ? '' : 's'} · ${calculateCourseDuration(course)}`}
                 </p>
               </div>
             </div>
 
-            <PaymentMethodPicker value={method} onChange={setMethod} />
             <UpdatesOptIn className={styles.optIn} />
           </div>
           <CheckoutIncludes course={course} />
-          <CheckoutFaq />
+          <CheckoutFaq product={{ kind: 'course', validityMonths: course.validityMonths }} />
         </div>
       </div>
     </div>

@@ -327,7 +327,19 @@ function Player({ course, access, completedIds }: { course: Course; access: Acce
                 controlsRef={controls}
                 onTimeUpdate={handleTimeUpdate}
                 onEnded={handleEnded}
-                overlay={ended && <UpNext key={playing.lesson.lessonId} next={next} autoplay={autoplay} onPlayNext={playNext} onReplay={replay} />}
+                overlay={
+                  ended && (
+                    <UpNext
+                      key={playing.lesson.lessonId}
+                      next={next}
+                      autoplay={autoplay}
+                      onPlayNext={playNext}
+                      onReplay={replay}
+                      onRate={() => document.getElementById('rate-course')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+                      practice={course.includedSeries?.[0] ? { href: `/mock-tests/series/${course.includedSeries[0].slug}`, title: course.includedSeries[0].title } : null}
+                    />
+                  )
+                }
               />
             ) : (
               <Image className={styles.cover} src={course.courseThumbnail} alt="" width={1056} height={594} priority />
@@ -367,6 +379,10 @@ function Player({ course, access, completedIds }: { course: Course; access: Acce
                     Next →
                   </Button>
                   <div className={styles.tools}>
+                    {/* Phones and tablets: the lesson list sits below the course details, so a way straight to it. */}
+                    <a href="#course-contents" className={styles.jumpToLessons}>
+                      {`All lessons · ${doneCount}/${lessons.length} done`}
+                    </a>
                     <span className={styles.autoplay}>
                       <span id="autoplay-label">Autoplay next</span>
                       <Toggle checked={autoplay} onChange={changeAutoplay} aria-labelledby="autoplay-label" />
@@ -386,6 +402,7 @@ function Player({ course, access, completedIds }: { course: Course; access: Acce
           </div>
 
           <CourseContents
+            id="course-contents"
             className={styles.contents}
             lessons={lessons}
             modules={course.courseContent.map((m) => m.moduleTitle)}
@@ -409,7 +426,9 @@ function Player({ course, access, completedIds }: { course: Course; access: Acce
                 {course.courseTitle}
                 {course.educator && <> · by {course.educator.name}</>}
               </p>
-              <RateCourse course={course} className={styles.rate} />
+              <div id="rate-course">
+                <RateCourse course={course} className={styles.rate} />
+              </div>
               {/* .rich-text (styles/globals.css) owns this block's type */}
               <div className={cx('rich-text', styles.description)} dangerouslySetInnerHTML={{ __html: course.courseDescription }} />
             </section>

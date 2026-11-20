@@ -43,7 +43,7 @@ export default function BundlePurchaseCard({ bundle, onEnroll, ctaRef, coupon, c
   const includes = [
     `${bundle.courses.length} complete courses`,
     lessons.length > 0 && `${formatDurationShort(minutes)} of on-demand video`,
-    lessons.length > 0 && `${lessons.length} lessons`,
+    lessons.length > 0 && `${lessons.length} lesson${lessons.length === 1 ? '' : 's'}`,
     validity && `${validityLabel(validity)} of access to every course`,
     'Watch on phone, tablet or laptop',
   ].filter(Boolean) as string[];

@@ -5,7 +5,7 @@ import styles from './CheckoutIncludes.module.css';
 export default function CheckoutIncludes({ course }: { course: Course }) {
   const chapters = course.courseContent.length;
   const items = [
-    `${calculateNoOfLessons(course)} video lessons in ${chapters} chapter${chapters === 1 ? '' : 's'}`,
+    `${calculateNoOfLessons(course)} video lesson${calculateNoOfLessons(course) === 1 ? '' : 's'} in ${chapters} chapter${chapters === 1 ? '' : 's'}`,
     `${calculateCourseDuration(course)} of content`,
     ...(course.educator ? [`Taught by ${course.educator.name}`] : []),
     'Instant access as soon as your payment goes through',

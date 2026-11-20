@@ -17,6 +17,8 @@ interface CourseContentsProps {
   /** Hides the panel (theater mode); the button shows on wide screens only. */
   onClose?: () => void;
   className?: string;
+  /** For links straight to the list ("All lessons" on phones). */
+  id?: string;
 }
 
 const Check = () => (
@@ -28,7 +30,7 @@ const Check = () => (
 // The course's lessons beside the video: one collapsible section per module
 // (the playing lesson's opens by itself), a tick per lesson that marks it
 // done or not, and the playing lesson highlighted and kept in view.
-export default function CourseContents({ lessons, modules, currentId, completed, onPlay, onToggleComplete, onClose, className }: CourseContentsProps) {
+export default function CourseContents({ lessons, modules, currentId, completed, onPlay, onToggleComplete, onClose, className, id }: CourseContentsProps) {
   const current = lessons.find((l) => l.lessonId === currentId);
   // Sections the student opened or closed themselves; the rest follow the playing lesson.
   const [toggled, setToggled] = useState<Record<number, boolean>>({});
@@ -48,7 +50,7 @@ export default function CourseContents({ lessons, modules, currentId, completed,
   }, [currentId]);
 
   return (
-    <nav className={cx(styles.contents, className)} aria-labelledby="course-content-heading">
+    <nav id={id} className={cx(styles.contents, className)} aria-labelledby="course-content-heading">
       <div className={styles.head}>
         <h2 id="course-content-heading" className={styles.heading}>
           Course content

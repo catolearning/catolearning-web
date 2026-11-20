@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { useId } from 'react';
 import cx from '@/shared/lib/cx';
 import type { PaymentMethod } from '@/features/enrollments/types';
 import styles from './PaymentMethodPicker.module.css';
@@ -10,13 +11,17 @@ const PAYMENT_METHODS: { id: PaymentMethod; label: string }[] = [
 ];
 
 // Segmented Card / UPI / Netbanking choice; Razorpay's popup opens on that method.
-export default function PaymentMethodPicker({ value, onChange }: { value: PaymentMethod; onChange: (method: PaymentMethod) => void }) {
+// It sits in the order summary, above Pay, so on phones it's chosen before paying, not found after.
+export default function PaymentMethodPicker({ value, onChange, className }: { value: PaymentMethod; onChange: (method: PaymentMethod) => void; className?: string }) {
+  const id = useId();
   return (
-    <div className={styles.picker}>
-      <p className={styles.heading}>Payment method</p>
-      <div className={styles.options}>
+    <div className={cx(styles.picker, className)}>
+      <p id={id} className={styles.heading}>
+        Payment method
+      </p>
+      <div className={styles.options} role="group" aria-labelledby={id}>
         {PAYMENT_METHODS.map((m) => (
-          <button key={m.id} type="button" onClick={() => onChange(m.id)} className={cx(styles.option, value === m.id && styles.selected)}>
+          <button key={m.id} type="button" onClick={() => onChange(m.id)} aria-pressed={value === m.id} className={cx(styles.option, value === m.id && styles.selected)}>
             {m.label}
           </button>
         ))}

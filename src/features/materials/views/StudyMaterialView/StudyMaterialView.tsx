@@ -8,6 +8,7 @@ import { useAuth, useSignInModal } from '@/features/auth';
 import { BuyBar, plainText, teaserOf, useCourses } from '@/features/courses';
 import { CouponField, useCouponFromLink, WhatsAppPrompt, type CouponPreview } from '@/features/marketing';
 import { materialItems, materialPrice, materialReaderPath } from '@/features/materials/lib/materials';
+import { lastDocument } from '@/features/materials/lib/readerMemory';
 import { useMyStudyMaterials, useStudyMaterial } from '@/features/materials/queries/materials';
 import type { StudyMaterial } from '@/features/materials/types';
 import { track } from '@/shared/lib/analytics';
@@ -307,7 +308,12 @@ function MaterialDetails({ material }: { material: StudyMaterial }) {
     if (role !== 'student') return toast.info('Switch to a student account to buy');
     router.push(checkout);
   };
-  const read = () => first && window.open(materialReaderPath(material, first.documentId), '_blank', 'noopener');
+  // Picks up at the PDF read last in this browser, if it's still in the material.
+  const read = () => {
+    const last = lastDocument(material._id);
+    const target = (last && materialItems(material.content).some((i) => i.documentId === last) ? last : null) ?? first?.documentId;
+    if (target) window.open(materialReaderPath(material, target), '_blank', 'noopener');
+  };
 
   return (
     <div className={page.page}>

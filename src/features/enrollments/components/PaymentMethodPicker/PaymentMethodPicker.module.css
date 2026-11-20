@@ -23,6 +23,7 @@
 }
 
 .option {
+  min-height: 44px;
   padding: 10px 0;
   border: 1px solid var(--color-gray-300);
   border-radius: var(--radius-sm);

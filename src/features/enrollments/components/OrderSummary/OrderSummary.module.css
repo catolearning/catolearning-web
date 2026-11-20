@@ -74,3 +74,8 @@
 .back:hover {
   text-decoration: underline;
 }
+
+/* The payment method choice, between the total and Pay. */
+.method {
+  display: block;
+}

@@ -699,3 +699,26 @@
     padding: 10px 24px;
   }
 }
+
+/* Phones and tablets: a link down to the lesson list, which sits below the course details there. */
+.jumpToLessons {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-primary-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.contents {
+  /* Clear of the pinned top bar when "All lessons" jumps here. */
+  scroll-margin-top: 72px;
+}
+
+@media (min-width: 1024px) {
+  .jumpToLessons {
+    display: none;
+  }
+}

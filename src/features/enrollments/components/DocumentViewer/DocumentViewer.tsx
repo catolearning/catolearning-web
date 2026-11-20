@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import Spinner from '@/shared/ui/Spinner';
@@ -14,7 +15,29 @@ interface DocumentViewerProps {
   onClose: () => void;
   /** `page`: the reader fills its own tab (/read/...), so Escape doesn't close it and it isn't a dialog. */
   variant?: 'overlay' | 'page';
+  /** Remembers the page reached in this browser under this key, and opens there next time. */
+  memoryKey?: string;
+  /** The PDFs before and after this one in its study material. */
+  previous?: { href: string; title: string } | null;
+  next?: { href: string; title: string } | null;
+  /** Where to go when it can't be opened. */
+  backHref?: string;
 }
+
+const readPage = (key?: string) => {
+  try {
+    return key ? Number(localStorage.getItem(`reader:page:${key}`)) || 1 : 1;
+  } catch {
+    return 1;
+  }
+};
+const writePage = (key: string | undefined, page: number) => {
+  try {
+    if (key) localStorage.setItem(`reader:page:${key}`, String(page));
+  } catch {
+    // Private windows may refuse storage; the reader works without it.
+  }
+};
 
 const ZOOMS = [0.75, 1, 1.25, 1.5, 2];
 
@@ -92,9 +115,13 @@ function Page({ pdf, number, zoom, width }: { pdf: PDFDocumentProxy; number: num
 // email drifting across the pages so a screenshot still says who took it.
 // The file comes from an access-checked route via `load`, never a link.
 // Remount it (a new `key`) to show a different document.
-export default function DocumentViewer({ load, title, onClose, variant = 'overlay' }: DocumentViewerProps) {
+export default function DocumentViewer({ load, title, onClose, variant = 'overlay', memoryKey, previous, next, backHref }: DocumentViewerProps) {
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Bumped by Retry, to load again.
+  const [attempt, setAttempt] = useState(0);
+  const [page, setPage] = useState(1);
+  const restored = useRef(false);
   const [zoom, setZoom] = useState(1);
   const [width, setWidth] = useState(0);
   const pagesRef = useRef<HTMLDivElement>(null);
@@ -119,8 +146,38 @@ export default function DocumentViewer({ load, title, onClose, variant = 'overla
       cancelled = true;
       task?.destroy();
     };
-    // Loads once per mount; the parent remounts it for another document.
-  }, []);
+    // Loads once per mount (and again on Retry); the parent remounts it for another document.
+  }, [attempt]);
+
+  const retry = () => {
+    setError(null);
+    setPdf(null);
+    setAttempt((n) => n + 1);
+  };
+
+  // Back to the page reached last time, once the pages are laid out.
+  useEffect(() => {
+    if (!pdf || !width || restored.current) return;
+    restored.current = true;
+    const saved = Math.min(readPage(memoryKey), pdf.numPages);
+    if (saved > 1) pagesRef.current?.querySelectorAll('canvas')[saved - 1]?.scrollIntoView({ block: 'start' });
+  }, [pdf, width, memoryKey]);
+
+  // Which page is on screen: the last one whose top has scrolled past a third of the view.
+  const onScroll = () => {
+    const box = pagesRef.current;
+    if (!box) return;
+    const line = box.getBoundingClientRect().top + box.clientHeight / 3;
+    const canvases = box.querySelectorAll('canvas');
+    let current = 1;
+    canvases.forEach((c, i) => {
+      if (c.getBoundingClientRect().top <= line) current = i + 1;
+    });
+    if (current !== page) {
+      setPage(current);
+      writePage(memoryKey, current);
+    }
+  };
 
   // Page width follows the viewer; zoom scales from there.
   useEffect(() => {
@@ -156,7 +213,21 @@ export default function DocumentViewer({ load, title, onClose, variant = 'overla
     >
       <div className={styles.bar}>
         {variant === 'page' ? <h1 className={styles.title}>{title}</h1> : <h2 className={styles.title}>{title}</h2>}
-        {pdf && <span className={styles.meta}>{pdf.numPages} pages</span>}
+        {pdf && (
+          <span className={styles.meta}>
+            {`Page ${page} of ${pdf.numPages}`}
+          </span>
+        )}
+        {previous && (
+          <Link href={previous.href} className={styles.step} title={`Previous PDF: ${previous.title}`}>
+            ← <span className={styles.stepText}>Previous</span>
+          </Link>
+        )}
+        {next && (
+          <Link href={next.href} className={styles.step} title={`Next PDF: ${next.title}`}>
+            <span className={styles.stepText}>Next PDF</span> →
+          </Link>
+        )}
         <div className={styles.zoom}>
           <button type="button" onClick={() => setZoom(ZOOMS[zoomIndex - 1])} disabled={zoomIndex <= 0} aria-label="Zoom out">
             −
@@ -170,9 +241,21 @@ export default function DocumentViewer({ load, title, onClose, variant = 'overla
           <IconClose />
         </button>
       </div>
-      <div ref={pagesRef} className={styles.pages}>
+      <div ref={pagesRef} className={styles.pages} onScroll={onScroll}>
         {error ? (
-          <p className={styles.message}>{error}</p>
+          <div className={styles.message}>
+            <p>{error}</p>
+            <div className={styles.errorActions}>
+              <button type="button" className={styles.retry} onClick={retry}>
+                Try again
+              </button>
+              {backHref && (
+                <Link href={backHref} className={styles.back}>
+                  Back to the study material
+                </Link>
+              )}
+            </div>
+          </div>
         ) : pdf && width ? (
           Array.from({ length: pdf.numPages }, (_, i) => <Page key={i} pdf={pdf} number={i + 1} zoom={zoom} width={width} />)
         ) : (

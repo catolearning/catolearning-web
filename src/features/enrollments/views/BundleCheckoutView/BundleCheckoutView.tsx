@@ -12,6 +12,7 @@ import { track } from '@/shared/lib/analytics';
 import { formatPrice } from '@/shared/lib/format';
 import QueryState from '@/shared/ui/QueryState';
 import { useToast } from '@/shared/ui/Toast';
+import PaymentSuccess from '@/features/enrollments/components/PaymentSuccess';
 import OrderSummary from '@/features/enrollments/components/OrderSummary';
 import PaymentMethodPicker from '@/features/enrollments/components/PaymentMethodPicker';
 import CheckoutFaq from '@/features/enrollments/components/CheckoutFaq';
@@ -44,20 +45,22 @@ function Checkout({ bundle, initialCoupon }: { bundle: Bundle; initialCoupon?: s
   const checkout = useCheckout();
   const paymentErrors = usePaymentErrors();
   const [method, setMethod] = useState<PaymentMethod>('card');
+  const [paid, setPaid] = useState(false);
   const ownsAll = bundle.ownedCourseIds.length >= bundle.courses.length;
   const couponState = useCouponFromLink(bundle._id, { enabled: !ownsAll, linkCode: initialCoupon, kind: 'bundle' });
   const { coupon } = couponState;
 
   // Nothing left to buy: back to their courses.
   useEffect(() => {
-    if (ownsAll) router.replace('/my-enrollments');
-  }, [ownsAll, router]);
+    if (ownsAll && !paid) router.replace('/my-enrollments');
+  }, [ownsAll, paid, router]);
 
   // For ads: checkout opened (does nothing without cookie consent).
   useEffect(() => {
     if (!ownsAll) track({ name: 'begin_checkout', item: { id: bundle._id, name: bundle.title, price: bundle.myPrice } });
   }, [bundle._id]); // eslint-disable-line react-hooks/exhaustive-deps -- once per bundle
 
+  if (paid) return <PaymentSuccess title={bundle.title} detail={`You're enrolled in all ${bundle.courses.length} courses. They're waiting in My learning.`} />;
   if (ownsAll) return null;
 
   const owned = bundle.ownedCourseIds.length;
@@ -68,8 +71,7 @@ function Checkout({ bundle, initialCoupon }: { bundle: Bundle; initialCoupon?: s
         onSuccess: ({ paymentId }) => {
           const price = coupon ? coupon.amount : bundle.myPrice;
           track({ name: 'purchase', transactionId: paymentId, coupon: coupon?.code, item: { id: bundle._id, name: bundle.title, price } });
-          toast.success('Payment successful — you are enrolled in every course!');
-          router.replace('/my-enrollments');
+          setPaid(true);
         },
         onError: (error) => {
           if (paymentErrors.handle(error)) return;
@@ -100,6 +102,7 @@ function Checkout({ bundle, initialCoupon }: { bundle: Bundle; initialCoupon?: s
               onRemove={couponState.remove}
             />
           }
+          methodField={<PaymentMethodPicker value={method} onChange={setMethod} />}
           className={styles.summary}
         />
 
@@ -113,16 +116,15 @@ function Checkout({ bundle, initialCoupon }: { bundle: Bundle; initialCoupon?: s
                   <div className={styles.courseText}>
                     <p className={styles.courseTitle}>{course.courseTitle}</p>
                     <p className={styles.muted}>
-                      {bundle.ownedCourseIds.includes(course._id) ? 'You already have this course' : `${calculateNoOfLessons(course)} lessons · ${formatPrice(discountedPrice(course))} on its own`}
+                      {bundle.ownedCourseIds.includes(course._id) ? 'You already have this course' : `${calculateNoOfLessons(course)} lesson${calculateNoOfLessons(course) === 1 ? '' : 's'} · ${formatPrice(discountedPrice(course))} on its own`}
                     </p>
                   </div>
                 </li>
               ))}
             </ul>
-            <PaymentMethodPicker value={method} onChange={setMethod} />
             <UpdatesOptIn className={styles.optIn} />
           </div>
-          <CheckoutFaq />
+          <CheckoutFaq product={{ kind: 'bundle' }} />
         </div>
       </div>
     </div>

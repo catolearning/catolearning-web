@@ -66,6 +66,8 @@ function Exam({ attempt, receivedAt }: { attempt: OpenAttempt; receivedAt: numbe
   // ---- Saving -------------------------------------------------------------
   const latest = useRef(save);
   const dirty = useRef(false);
+  // A save that failed (offline, server busy): said quietly in the candidate band until one goes through.
+  const [unsent, setUnsent] = useState(false);
   const closed = useRef(false);
 
   const goToResult = useCallback(() => {
@@ -79,6 +81,7 @@ function Exam({ attempt, receivedAt }: { attempt: OpenAttempt; receivedAt: numbe
       dirty.current = false;
       try {
         await saveAttempt.mutateAsync({ id: attempt._id, save: latest.current, keepalive });
+        setUnsent(false);
       } catch (error) {
         // 409: time ran out or another tab submitted; the result is ready.
         if (error instanceof ApiError && error.status === 409) {
@@ -87,6 +90,7 @@ function Exam({ attempt, receivedAt }: { attempt: OpenAttempt; receivedAt: numbe
           return;
         }
         dirty.current = true;
+        setUnsent(true);
       }
     },
     [attempt._id, goToResult, saveAttempt],
@@ -253,6 +257,11 @@ function Exam({ attempt, receivedAt }: { attempt: OpenAttempt; receivedAt: numbe
           </tbody>
         </table>
       </div>
+      {unsent && (
+        <p className={styles.unsent} role="status">
+          Can’t reach the server right now. Your answers are kept on this device and will be sent as soon as the connection is back.
+        </p>
+      )}
       <select defaultValue="en" className={styles.language} aria-label="Question language">
         <option value="en">English</option>
       </select>

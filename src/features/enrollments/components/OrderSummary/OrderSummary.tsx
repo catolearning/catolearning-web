@@ -17,11 +17,13 @@ interface OrderSummaryProps {
   coupon?: CouponPreview | null;
   /** The coupon field, shown above the total. */
   couponField?: ReactNode;
+  /** The payment method choice, just above Pay. */
+  methodField?: ReactNode;
   back: { href: string; label: string };
   className?: string;
 }
 
-export default function OrderSummary({ price, discount, isPaying, onPay, coupon, couponField, back, className }: OrderSummaryProps) {
+export default function OrderSummary({ price, discount, isPaying, onPay, coupon, couponField, methodField, back, className }: OrderSummaryProps) {
   const hasDiscount = Boolean(discount && discount.amount > 0);
   const finalPrice = coupon ? coupon.amount : Math.round((price - (hasDiscount ? discount!.amount : 0)) * 100) / 100;
 
@@ -50,6 +52,7 @@ export default function OrderSummary({ price, discount, isPaying, onPay, coupon,
         <span>Total</span>
         <span>{formatPrice(finalPrice)}</span>
       </div>
+      {methodField && <div className={styles.method}>{methodField}</div>}
       <button type="button" onClick={onPay} disabled={isPaying} className={styles.pay}>
         {isPaying ? 'Processing…' : `Pay ${formatPrice(finalPrice)}`}
       </button>

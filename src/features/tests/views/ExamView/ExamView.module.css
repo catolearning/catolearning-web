@@ -511,3 +511,15 @@
   place-items: center;
   min-height: 100dvh;
 }
+
+/* Failed saves: a plain line in the candidate band, in keeping with the NTA screen. */
+.unsent {
+  flex: 1 1 16rem;
+  margin: 0 12px;
+  padding: 4px 8px;
+  border: 1px solid var(--nta-alert-border);
+  background: var(--nta-alert-bg);
+  color: var(--nta-alert-text);
+  font-size: 12px;
+  line-height: 1.4;
+}

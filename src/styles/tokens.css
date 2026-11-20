@@ -111,6 +111,10 @@
   --nta-badge: #18ff00;
   --nta-photo-border: #666666;
   --nta-photo-bg: #f7f7f7;
+  /* Bootstrap 3's alert-danger, for the exam's "can't reach the server" line */
+  --nta-alert-text: #a94442;
+  --nta-alert-bg: #f2dede;
+  --nta-alert-border: #ebccd1;
 
   /* Semantic */
   --color-text: var(--color-gray-800);
