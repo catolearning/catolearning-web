@@ -14,6 +14,13 @@ export const updateStudyMaterial = (id: string, input: Partial<StudyMaterialInpu
 
 export const deleteStudyMaterial = (id: string) => http.delete<BinReceipt>(`/study-materials/${id}`);
 
+/** For the Duplicate window: the title, and the courses whose students get it (titles). */
+export const getMaterialDuplicateInfo = (id: string) => http.get<{ title: string; courses: string[] }>(`/study-materials/${id}/duplicate`);
+
+/** A new draft copy; resolves to its id. */
+export const duplicateStudyMaterial = (id: string, input: { title: string; includeCourses: boolean }) =>
+  http.post<{ _id: string }>(`/study-materials/${id}/duplicate`, input);
+
 export const saveStudyMaterialOrder = (ids: string[]) => http.put<void>('/study-materials/order', { ids });
 
 export const getMyStudyMaterials = () => http.get<MaterialAccess>('/me/study-materials');

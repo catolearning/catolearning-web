@@ -23,6 +23,7 @@ import QueryState from '@/shared/ui/QueryState';
 import ThumbnailDesigner, { NamedThumbnails } from '@/shared/ui/ThumbnailDesigner';
 import { useToast } from '@/shared/ui/Toast';
 import styles from './StudyMaterialEditorView.module.css';
+import DuplicateMaterialButton from '@/features/materials/components/DuplicateMaterialButton';
 
 // The editor (TipTap, ~125 KB) loads only on this page, client-side.
 const RichTextEditor = dynamic(() => import('@/shared/ui/RichTextEditor'), { ssr: false, loading: () => <div className={styles.editorLoading} /> });
@@ -198,6 +199,7 @@ function Editor({ material, courses, exams }: { material: StudyMaterial; courses
           <Link href={materialPath(material)} target="_blank" className={styles.viewLink}>
             {material.isPublished ? 'View as student' : 'Preview page'}
           </Link>
+          <DuplicateMaterialButton materialId={material._id} className={styles.viewLink} />
           <Button variant="secondary" onClick={() => save({ isPublished: !material.isPublished })} disabled={update.isPending}>
             {material.isPublished ? 'Unpublish' : dirty ? 'Save and publish' : 'Publish'}
           </Button>

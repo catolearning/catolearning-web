@@ -33,6 +33,12 @@ export const useUpdateStudyMaterial = () =>
 
 export const useDeleteStudyMaterial = () => useApiMutation((id: string) => service.deleteStudyMaterial(id), [...AFFECTED, keys.bin.all]);
 
+export const useMaterialDuplicateInfo = (id: string, enabled: boolean) =>
+  useQuery({ queryKey: keys.studyMaterials.duplicateInfo(id), queryFn: () => service.getMaterialDuplicateInfo(id), enabled });
+
+export const useDuplicateStudyMaterial = () =>
+  useApiMutation(({ id, input }: { id: string; input: { title: string; includeCourses: boolean } }) => service.duplicateStudyMaterial(id, input), AFFECTED);
+
 export const useSaveStudyMaterialOrder = () => useApiMutation((ids: string[]) => service.saveStudyMaterialOrder(ids), [keys.studyMaterials.all]);
 
 // The viewer fetches a PDF once per open and never caches it, so this is a loader, not a query.

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useUndoDelete } from '@/features/bin';
+import DuplicateMaterialButton from '@/features/materials/components/DuplicateMaterialButton';
 import { materialItems, materialPrice } from '@/features/materials/lib/materials';
 import {
   useCreateStudyMaterial,
@@ -58,6 +59,7 @@ const COLUMNS: Column<StudyMaterial>[] = [
     ),
   },
   { key: 'isPublished', label: 'Status', render: (row) => <Badge tone={row.isPublished ? 'success' : 'neutral'}>{row.isPublished ? 'Published' : 'Draft'}</Badge> },
+  { key: 'duplicate', label: 'Copy', render: (row) => <DuplicateMaterialButton materialId={row._id} /> },
 ];
 
 // The quick fields; modules, PDFs, thumbnail and description are in the editor.

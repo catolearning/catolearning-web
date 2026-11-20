@@ -6,7 +6,7 @@ import { useDuplicateCourse, useDuplicateInfo } from '@/features/courses/queries
 import { usePageAccess } from '@/shared/lib/pageAccess';
 import { useToast } from '@/shared/ui/Toast';
 import DuplicateCourseDialog from './DuplicateCourseDialog';
-import styles from './DuplicateCourse.module.css';
+import { duplicateLinkClass } from '@/shared/ui/DuplicateDialog';
 
 // The admin's "Duplicate": on each row of Courses and in the course editor. Hidden from view-only staff.
 export default function DuplicateCourseButton({ courseId, className }: { courseId: string; className?: string }) {
@@ -19,7 +19,7 @@ export default function DuplicateCourseButton({ courseId, className }: { courseI
   if (!canManage) return null;
   return (
     <>
-      <button type="button" className={className ?? styles.link} onClick={() => setOpen(true)}>
+      <button type="button" className={className ?? duplicateLinkClass} onClick={() => setOpen(true)}>
         Duplicate
       </button>
       {open && info.data && (

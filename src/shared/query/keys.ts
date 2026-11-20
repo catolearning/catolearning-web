@@ -132,6 +132,8 @@ export const keys = {
     detail: (idOrSlug: string, role: string | null | undefined) => ['studyMaterials', 'detail', idOrSlug, role] as const,
     /** The ones the signed-in student has. */
     mine: (userId: string | undefined) => ['studyMaterials', 'mine', userId] as const,
+    /** The Duplicate window: its title and the courses it comes with. */
+    duplicateInfo: (id: string) => ['studyMaterials', 'duplicateInfo', id] as const,
   },
   testSeries: {
     all: ['testSeries'] as const,

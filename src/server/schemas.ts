@@ -856,3 +856,8 @@ export const courseDuplicateInput = z.object({
   title: z.string().trim().min(1, 'Give the copy a title').max(200),
   includeSeries: z.boolean().default(false),
 });
+
+export const materialDuplicateInput = z.object({
+  title: z.string().trim().min(1, 'Give the copy a title').max(200),
+  includeCourses: z.boolean().default(false),
+});

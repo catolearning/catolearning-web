@@ -255,6 +255,15 @@ export const CONTENT_ARTICLES: HelpArticle[] = [
         ],
       },
       {
+        title: 'Duplicate a study material',
+        steps: [
+          'Press **Duplicate** on its row (the **Copy** column), or at the top of its editor beside **Preview page**.',
+          'Change **Title of the copy** if you like. If the original comes with courses, tick **Also give the copy to the students of** to include them too.',
+          'Press **Duplicate**. The copy opens in the editor as a **Draft**, with the same description, thumbnail, exam, price and modules of PDFs, ready to change.',
+          'The PDFs are the same File Library files, so renaming one renames it in both. Buyers and payments stay with the original.',
+        ],
+      },
+      {
         title: 'Choose the order they show in',
         steps: [
           'Press **Change order** beside **New Study material**, drag rows or use ⤒ / ⤓, then **Save order**.',
