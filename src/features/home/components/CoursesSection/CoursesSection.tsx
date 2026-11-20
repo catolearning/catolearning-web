@@ -32,7 +32,7 @@ function facultyOf(courses: Course[]): Faculty[] {
   return [...byId.values()].sort((a, b) => b.courseCount - a.courseCount || a.name.localeCompare(b.name));
 }
 
-// "Practice from top faculty": the faculty as chips (pick one to see
+// "Video courses from our faculty": the faculty as chips (pick one to see
 // their courses), then the courses in a still grid (nothing moves on its own,
 // so nothing slides away mid-click), and a link to all of them.
 const CoursesSection = () => {
@@ -41,7 +41,7 @@ const CoursesSection = () => {
 
   return (
     <section className={styles.section}>
-      <SectionHeader title="Practice from top faculty">
+      <SectionHeader title="Video courses from our faculty">
         Video courses for UGC NET, Kerala SET, PSC and more, each one mapped to the exact exam syllabus.
       </SectionHeader>
 
