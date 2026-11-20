@@ -41,8 +41,8 @@ const SECTIONS: PolicySection[] = [
           <li>To answer your support requests.</li>
           <li>To email you a receipt for each course you buy.</li>
           <li>
-            Only if you ask for updates (at checkout or on My Enrollments): one reminder by email and WhatsApp when a checkout is left unpaid, and news about new
-            courses. Turn this off any time on My Enrollments or with the unsubscribe link in every such email.
+            Only if you ask for updates (at checkout or on My learning): one reminder by email and WhatsApp when a checkout is left unpaid, and news about new
+            courses. Turn this off any time on My learning or with the unsubscribe link in every such email.
           </li>
         </ul>
         <p>We don&apos;t sell your data.</p>

@@ -248,7 +248,7 @@ function MaterialContents({ material, owned }: { material: StudyMaterial; owned:
                               </a>
                             ) : (
                               // A free preview still needs an account: the reader shows the reader's name on the pages.
-                              <button type="button" className={cx(syl.lesson, syl.playable)} onClick={openSignIn}>
+                              <button type="button" className={cx(syl.lesson, syl.playable)} onClick={() => openSignIn({ reason: 'read this free preview' })}>
                                 {content}
                               </button>
                             )}
@@ -302,9 +302,10 @@ function MaterialDetails({ material }: { material: StudyMaterial }) {
   }, [owned]);
 
   const buy = () => {
-    if (!isSignedIn) return openSignIn();
+    const checkout = `/checkout/study-material/${material._id}${coupon ? `?coupon=${encodeURIComponent(coupon.code)}` : ''}`;
+    if (!isSignedIn) return openSignIn({ reason: 'buy these study materials', next: checkout });
     if (role !== 'student') return toast.info('Switch to a student account to buy');
-    router.push(`/checkout/study-material/${material._id}${coupon ? `?coupon=${encodeURIComponent(coupon.code)}` : ''}`);
+    router.push(checkout);
   };
   const read = () => first && window.open(materialReaderPath(material, first.documentId), '_blank', 'noopener');
 

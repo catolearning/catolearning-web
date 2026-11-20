@@ -104,7 +104,7 @@ export default function BundlePurchaseCard({ bundle, onEnroll, ctaRef, coupon, c
 
         {ownsAll ? (
           <Link href="/my-enrollments" className={styles.cta} ref={ctaRef as Ref<HTMLAnchorElement>}>
-            Go to my courses
+            Go to My learning
           </Link>
         ) : (
           <>

@@ -27,7 +27,7 @@ export default function WhatsAppPrompt({ className }: { className?: string }) {
   if (done === 'yes') {
     return (
       <p className={cx(styles.card, styles.thanks, className)} role="status">
-        Done. You’ll get course news on WhatsApp and email. You can change this any time under Course updates on My Enrollments.
+        Done. You’ll get course news on WhatsApp and email. You can change this any time under Course updates on My learning.
       </p>
     );
   }

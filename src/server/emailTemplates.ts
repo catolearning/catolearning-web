@@ -32,7 +32,7 @@ export const TEMPLATE_KINDS: Record<TemplateKind, KindInfo> = {
     variables: [
       NAME,
       { key: 'product', label: 'What they bought', sample: 'UGC NET/JRF Economics' },
-      { key: 'access', label: 'Where to find it', sample: 'The course is ready for you in My Enrollments.' },
+      { key: 'access', label: 'Where to find it', sample: 'The course is ready for you in My learning.' },
       { key: 'amount', label: 'Amount paid', sample: '₹8,000' },
       { key: 'paymentId', label: 'Payment ID', sample: 'pay_Q2x8LkT3mN9a' },
       { key: 'date', label: 'Date', sample: '15/11/2026' },

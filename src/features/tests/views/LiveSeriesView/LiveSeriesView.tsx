@@ -159,9 +159,10 @@ function Details({ series }: { series: LiveSeries }) {
   }, [owned]);
 
   const buy = () => {
-    if (!isSignedIn) return openSignIn();
+    const checkout = `/checkout/live-series/${series._id}${coupon ? `?coupon=${encodeURIComponent(coupon.code)}` : ''}`;
+    if (!isSignedIn) return openSignIn({ reason: 'join this live series', next: checkout });
     if (role !== 'student') return toast.info('Switch to a student account to buy');
-    router.push(`/checkout/live-series/${series._id}${coupon ? `?coupon=${encodeURIComponent(coupon.code)}` : ''}`);
+    router.push(checkout);
   };
   const go = () => (current ? router.push(`/mock-tests/live/${current._id}`) : document.getElementById('schedule-heading')?.scrollIntoView({ behavior: 'smooth' }));
 

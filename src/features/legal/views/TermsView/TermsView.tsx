@@ -28,7 +28,7 @@ const SECTIONS: PolicySection[] = [
     title: 'Delivery',
     content: (
       <p>
-        Courses are digital and streamed online: nothing is shipped. Once paid, the course appears under My Enrollments straight away. If it doesn&apos;t, contact us and
+        Courses are digital and streamed online: nothing is shipped. Once paid, the course appears under My learning straight away. If it doesn&apos;t, contact us and
         we&apos;ll sort it out within 24 hours.
       </p>
     ),

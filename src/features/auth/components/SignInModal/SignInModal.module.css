@@ -98,3 +98,15 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+.error {
+  margin-top: 12px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-danger);
+  text-align: center;
+}
+
+.error a {
+  text-decoration: underline;
+}

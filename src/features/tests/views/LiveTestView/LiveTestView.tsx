@@ -26,7 +26,10 @@ function Live({ live }: { live: LiveTest }) {
   const state = liveStateOf(live, now);
   const mine = (useMyAttempts().data ?? []).find((a) => a.liveTestId === live._id);
   const access = useMockTestAccess();
-  const join = () => (user ? router.push(`/test/instructions/${live.test._id}?live=${live._id}`) : openSignIn());
+  const join = () => {
+    const instructions = `/test/instructions/${live.test._id}?live=${live._id}`;
+    return user ? router.push(instructions) : openSignIn({ reason: 'join this live test', next: instructions });
+  };
   // A live series' live test that isn't free: for its buyers. Once over, they can retake the paper.
   const forBuyers = !live.isFree && live.series && !live.series.isFree;
   const owns = Boolean(live.series && access.isSuccess && access.ownsLiveSeries(live.series._id));

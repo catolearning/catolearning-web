@@ -75,7 +75,7 @@ function StartPanel({ test }: { test: MockTestSummary }) {
     if (live) return router.push(`/mock-tests/live/${live._id}`);
     if (mustBuy && offer) return router.push(`/mock-tests/series/${offer.slug}`);
     if (mustBuy && liveOffer) return router.push(`/mock-tests/live-series/${liveOffer.slug}`);
-    if (!user) return openSignIn();
+    if (!user) return openSignIn({ reason: 'take this mock test', next: `/test/instructions/${test._id}` });
     router.push(open ? `/test/${open._id}` : `/test/instructions/${test._id}`);
   };
 

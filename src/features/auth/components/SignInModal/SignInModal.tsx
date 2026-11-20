@@ -1,19 +1,28 @@
 'use client';
 
 // Global "Sign in with Google" modal. Any component can call
-// useSignInModal().open() to summon it. There's no role choice: the role
-// comes from the account.
+// useSignInModal().open() to summon it, with what the sign-in is for (shown as
+// the heading) and where to go once signed in (the checkout or test the
+// visitor was starting). There's no role choice: the role comes from the account.
 
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
 import Logo from '@/shared/ui/Logo';
 import Modal from '@/shared/ui/Modal';
 import { useAuth } from '@/features/auth/authStore';
 import { signInAsDemoStudent } from '@/features/auth/services/auth';
+import { whatsappLink } from '@/features/legal';
 import styles from './SignInModal.module.css';
+
+export interface SignInOptions {
+  /** Finishes "Sign in to …", e.g. "enroll in this course". */
+  reason?: string;
+  /** A path on this site to land on after signing in; else the current page. */
+  next?: string;
+}
 
 interface SignInModalContextValue {
   isOpen: boolean;
-  open: () => void;
+  open: (options?: SignInOptions) => void;
   close: () => void;
 }
 
@@ -45,20 +54,28 @@ const CloseIcon = () => (
 
 export function SignInModalProvider({ children }: { children: ReactNode }) {
   const { signInWithGoogle } = useAuth();
-  const [isOpen, setIsOpen] = useState(false);
+  const [options, setOptions] = useState<SignInOptions | null>(null);
   const [isSigningIn, setIsSigningIn] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const isOpen = options !== null;
 
-  const close = () => setIsOpen(false);
-  const open = () => setIsOpen(true);
+  const close = useCallback(() => setOptions(null), []);
+  // Called straight from onClick sometimes, so anything but an options object counts as none.
+  const open = useCallback((given?: SignInOptions) => {
+    setFailed(false);
+    setOptions(given && typeof given === 'object' && !('nativeEvent' in given) ? given : {});
+  }, []);
 
   // Navigates away to Google on success, so the button stays in its
   // "Signing in…" state until the page unloads.
   const handleSignIn = async () => {
     setIsSigningIn(true);
+    setFailed(false);
     try {
-      await signInWithGoogle();
+      await signInWithGoogle(options?.next);
     } catch {
       setIsSigningIn(false);
+      setFailed(true);
     }
   };
 
@@ -80,13 +97,22 @@ export function SignInModalProvider({ children }: { children: ReactNode }) {
             <CloseIcon />
           </button>
           <Logo className={styles.logo} />
-          <h2 className={styles.title}>Sign in to continue</h2>
-          <p className={styles.subtitle}>Use your Google account to sign in or create one.</p>
+          <h2 className={styles.title}>{`Sign in to ${options?.reason ?? 'continue'}`}</h2>
+          <p className={styles.subtitle}>Use your Google account. No password to remember, and a new account is made for you if you don’t have one.</p>
 
           <button type="button" onClick={handleSignIn} disabled={isSigningIn} className={styles.google}>
             <GoogleLogo />
             {isSigningIn ? 'Signing in…' : 'Continue with Google'}
           </button>
+          {failed && (
+            <p role="alert" className={styles.error}>
+              Couldn’t reach Google just now. Please try again, or{' '}
+              <a href={whatsappLink('Hi, I’m having trouble signing in to catolearning.')} target="_blank" rel="noopener noreferrer">
+                message us on WhatsApp
+              </a>
+              .
+            </p>
+          )}
 
           {/* Continuing after this notice is the user's agreement. New tabs, so the modal stays put. */}
           <p className={styles.consent}>

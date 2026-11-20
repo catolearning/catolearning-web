@@ -23,7 +23,7 @@ export function RemindMe({ live, className }: { live: LiveTest; className?: stri
   const register = useRegisterForLiveTest();
   const on = mine.isRegistered(live._id);
   const toggle = () => {
-    if (!user) return openSignIn();
+    if (!user) return openSignIn({ reason: 'get a reminder for this live test' });
     register.mutate(
       { id: live._id, on: !on },
       {

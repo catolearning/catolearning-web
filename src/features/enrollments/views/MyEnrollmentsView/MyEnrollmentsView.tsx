@@ -89,7 +89,7 @@ function MyEnrollments() {
         return (
           <>
             <header className={styles.header}>
-              <h1 className={styles.title}>My Enrollments</h1>
+              <h1 className={styles.title}>My learning</h1>
               {rows.length > 0 && (
                 <p className={styles.greeting}>
                   {first ? `Welcome back, ${first}. ` : 'Welcome back. '}

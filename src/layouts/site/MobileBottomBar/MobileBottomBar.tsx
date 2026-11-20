@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { assets } from '@/assets/assets';
 import { useAuth } from '@/features/auth';
-import { IconDashboard, IconFile, IconTests, type IconComponent } from '@/shared/ui/icons';
+import { IconCourses, IconDashboard, IconFile, IconTests, type IconComponent } from '@/shared/ui/icons';
 import cx from '@/shared/lib/cx';
 import type { Role } from '@/shared/types';
 import styles from './MobileBottomBar.module.css';
@@ -22,9 +22,9 @@ interface Tab {
 
 const BASE_TABS: Tab[] = [
   { name: 'Home', href: '/', icon: assets.home_icon },
-  { name: 'Courses', href: '/course-list', icon: assets.search_icon },
-  { name: 'Tests', href: '/mock-tests', Icon: IconTests },
-  { name: 'Notes', href: '/study-materials', Icon: IconFile },
+  { name: 'Courses', href: '/course-list', Icon: IconCourses },
+  { name: 'Mock tests', href: '/mock-tests', Icon: IconTests },
+  { name: 'Materials', href: '/study-materials', Icon: IconFile },
 ];
 
 // Third tab mirrors the desktop navbar's role link (My Enrollments / Admin
@@ -34,7 +34,7 @@ const ROLE_TABS: Partial<Record<Role, Tab>> = {
   admin: { name: 'Admin', href: '/admin' },
   educator: { name: 'Teach', href: '/educator' },
 };
-const DEFAULT_TAB: Tab = { name: 'Learning', href: '/my-enrollments', icon: assets.my_course_icon };
+const DEFAULT_TAB: Tab = { name: 'My learning', href: '/my-enrollments', icon: assets.my_course_icon };
 
 // Mobile-only tab bar mirroring the desktop navbar's links, since those
 // links get too cramped next to the logo on small screens.
@@ -80,6 +80,7 @@ const MobileBottomBar = () => {
   return (
     <nav
       ref={barRef}
+      aria-label="Main"
       className={cx(styles.bar, touchingHero && styles.hidden)}
     >
       {tabs.map((tab) => {
@@ -89,6 +90,7 @@ const MobileBottomBar = () => {
             key={tab.name}
             href={tab.href}
             className={cx(styles.tab, isActive && styles.active)}
+            aria-current={isActive ? 'page' : undefined}
           >
             {tab.icon ? (
               <Image src={tab.icon} alt="" width={20} height={20} className={styles.icon} />

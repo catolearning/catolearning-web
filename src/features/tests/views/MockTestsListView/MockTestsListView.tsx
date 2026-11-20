@@ -61,7 +61,7 @@ function YourPractice({ tests, attempts }: { tests: MockTestSummary[]; attempts:
         <p>
           <strong>Sign in with Google</strong> to take the free tests and keep your scores.
         </p>
-        <button type="button" className={styles.bannerButton} onClick={() => openSignIn()}>
+        <button type="button" className={styles.bannerButton} onClick={() => openSignIn({ reason: 'take free tests and keep your scores' })}>
           Sign in
         </button>
       </div>

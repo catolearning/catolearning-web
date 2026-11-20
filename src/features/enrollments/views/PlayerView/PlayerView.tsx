@@ -285,9 +285,9 @@ function Player({ course, access, completedIds }: { course: Course; access: Acce
     <div className={cx(styles.shell, theme === 'dark' && styles.dark)}>
       <header className={cx(styles.topbar, theme === 'light' && styles.ink)}>
         <div className={styles.topbarInner}>
-          <Link href="/my-enrollments" className={styles.back} aria-label="Back to My Enrollments">
+          <Link href="/my-enrollments" className={styles.back} aria-label="Back to My learning">
             <IconChevronLeft />
-            <span className={styles.backText}>My Enrollments</span>
+            <span className={styles.backText}>My learning</span>
           </Link>
           <span className={styles.divider} aria-hidden="true" />
           <p className={styles.courseTitle}>{course.courseTitle}</p>

@@ -22,7 +22,7 @@ interface Channel {
 
 // Where to look first for the questions people write in with most, so they may not need to wait.
 const SHORTCUTS = [
-  { href: '/my-enrollments', label: 'Find a course you bought', note: 'Everything you’ve paid for is under My Enrollments.' },
+  { href: '/my-enrollments', label: 'Find a course you bought', note: 'Everything you’ve paid for is under My learning (sign in first).' },
   { href: '/refund-policy', label: 'A payment went wrong', note: 'Charged twice, or charged with no access? Here’s what we do.' },
   { href: '/mock-tests', label: 'Try a mock test', note: 'Free tests are open to anyone signed in.' },
 ];

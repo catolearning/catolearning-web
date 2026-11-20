@@ -57,7 +57,7 @@ export const PEOPLE_ARTICLES: HelpArticle[] = [
       },
     ],
     notes: [
-      'An enrollment whose end date has passed stays as a record but opens nothing. The student sees **Renew access** on My Enrollments.',
+      'An enrollment whose end date has passed stays as a record but opens nothing. The student sees **Renew access** on My learning.',
       'Changing a course’s validity never changes enrollments already made.',
       'Bundles and paid payments create enrollments by themselves.',
     ],

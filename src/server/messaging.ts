@@ -140,8 +140,8 @@ export async function sendReceipt(paymentId: string) {
         : product.series
           ? 'Every test in the series is ready for you to take.'
           : product.bundleId
-            ? `Its ${product.courseIds.length} courses are ready for you in My Enrollments.`
-            : 'The course is ready for you in My Enrollments.';
+            ? `Its ${product.courseIds.length} courses are ready for you in My learning.`
+            : 'The course is ready for you in My learning.';
     const amount = `${formatCurrency(payment.amount)}${payment.couponCode ? ` (coupon ${payment.couponCode})` : ''}`;
     const paymentRef = payment.razorpayPaymentId ?? payment.id;
     const date = payment.createdAt.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' });

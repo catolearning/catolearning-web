@@ -291,9 +291,10 @@ function SeriesDetails({ series }: { series: TestSeries }) {
   }, [owned]);
 
   const buy = () => {
-    if (!isSignedIn) return openSignIn();
+    const checkout = `/checkout/test-series/${series._id}${coupon ? `?coupon=${encodeURIComponent(coupon.code)}` : ''}`;
+    if (!isSignedIn) return openSignIn({ reason: 'buy this test series', next: checkout });
     if (role !== 'student') return toast.info('Switch to a student account to buy');
-    router.push(`/checkout/test-series/${series._id}${coupon ? `?coupon=${encodeURIComponent(coupon.code)}` : ''}`);
+    router.push(checkout);
   };
   const start = () => next && router.push(`/mock-tests/${next.slug}`);
 

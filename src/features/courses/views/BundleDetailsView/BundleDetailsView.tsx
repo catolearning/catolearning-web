@@ -225,10 +225,11 @@ function BundleDetails({ bundle }: { bundle: Bundle }) {
   }, [ownsAll]);
 
   const enroll = () => {
-    if (!isSignedIn) return openSignIn();
-    if (role !== 'student') return toast.info('Switch to a student account to enroll');
     // The applied coupon goes on to checkout, which prices it again for this student.
-    router.push(`/checkout/bundle/${bundle._id}${coupon ? `?coupon=${encodeURIComponent(coupon.code)}` : ''}`);
+    const checkout = `/checkout/bundle/${bundle._id}${coupon ? `?coupon=${encodeURIComponent(coupon.code)}` : ''}`;
+    if (!isSignedIn) return openSignIn({ reason: 'enroll in this bundle', next: checkout });
+    if (role !== 'student') return toast.info('Switch to a student account to enroll');
+    router.push(checkout);
   };
 
   return (
@@ -279,7 +280,7 @@ function BundleDetails({ bundle }: { bundle: Bundle }) {
         price={ownsAll ? undefined : (coupon?.amount ?? bundle.myPrice)}
         originalPrice={bundle.ownedCourseIds.length ? bundle.price : bundle.separatePrice}
         visible={showBuyBar}
-        action={ownsAll ? { label: 'Go to my courses', href: '/my-enrollments' } : { label: 'Enroll now', onClick: enroll }}
+        action={ownsAll ? { label: 'Go to My learning', href: '/my-enrollments' } : { label: 'Enroll now', onClick: enroll }}
       />
     </div>
   );

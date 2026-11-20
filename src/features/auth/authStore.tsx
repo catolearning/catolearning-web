@@ -22,7 +22,7 @@ interface AuthContextValue {
   /** A limited admin's role name; null for full admins (and students). */
   staffRoleName: string | null;
   isSignedIn: boolean;
-  signInWithGoogle: () => Promise<void>;
+  signInWithGoogle: (next?: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
 

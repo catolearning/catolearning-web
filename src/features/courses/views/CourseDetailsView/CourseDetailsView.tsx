@@ -90,16 +90,18 @@ function CourseDetails({ course }: { course: Course }) {
   };
 
   const handleEnroll = () => {
+    // The applied coupon goes on to checkout, which prices it again for this student.
+    const checkout = `/checkout/${course._id}${coupon ? `?coupon=${encodeURIComponent(coupon.code)}` : ''}`;
     if (!isSignedIn) {
-      openSignIn();
+      // Back from Google, the student lands on checkout instead of pressing Enroll again.
+      openSignIn({ reason: 'enroll in this course', next: checkout });
       return;
     }
     if (role !== 'student') {
       toast.info('Switch to a student account to enroll');
       return;
     }
-    // The applied coupon goes on to checkout, which prices it again for this student.
-    router.push(`/checkout/${course._id}${coupon ? `?coupon=${encodeURIComponent(coupon.code)}` : ''}`);
+    router.push(checkout);
   };
 
   return (

@@ -38,7 +38,7 @@ function Instructions({ test, live, retakeOf }: { test: InstructionsTest; live?:
   const multiSection = test.sections.length > 1;
 
   const proceed = async () => {
-    if (!user) return openSignIn();
+    if (!user) return openSignIn({ reason: 'start this test' });
     if (running) return router.replace(`/test/${running._id}`);
     // A live test: the server checks its window and who may join, and sets the shared deadline.
     if (live) {

@@ -12,20 +12,19 @@ import styles from './Navbar.module.css';
 // What the primary nav link (next to the avatar) points to, once signed
 // in — keyed by role.
 const ROLE_LINKS: Record<Role, { href: string; label: string }> = {
-  student: { href: '/my-enrollments', label: 'My Enrollments' },
+  student: { href: '/my-enrollments', label: 'My learning' },
   admin: { href: '/admin', label: 'Admin Panel' },
   educator: { href: '/educator', label: 'Educator Panel' },
 };
 
 // Primary site nav on wide screens — "Courses" goes to the full catalog
-// page. Phones keep only About us and Contact us here (MOBILE_LINKS; the rest are in the bottom tab bar); Courses, Tests and Notes (study materials) are in the bottom tab bar. Anchors into home page sections (e.g. '/#testimonials') work from
+// page; the logo is the way home, so there's no Home link. Phones keep only About us and Contact us here (MOBILE_LINKS; the rest are in the bottom tab bar); Courses, Tests and Notes (study materials) are in the bottom tab bar. Anchors into home page sections (e.g. '/#testimonials') work from
 // any page since Link still navigates there first; Testimonials is left
 // out while there are none to show.
 const NAV_LINKS = [
-  { href: '/', label: 'Home' },
   { href: '/course-list', label: 'Courses' },
-  { href: '/mock-tests', label: 'Mock Tests' },
-  { href: '/study-materials', label: 'Study Materials' },
+  { href: '/mock-tests', label: 'Mock tests' },
+  { href: '/study-materials', label: 'Study materials' },
   { href: '/about', label: 'About us' },
   { href: '/contact', label: 'Contact us' },
 ];

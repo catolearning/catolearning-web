@@ -5,8 +5,11 @@ import { http } from '@/api/http';
 // back to the current page; the session lives in an httpOnly cookie and the
 // role comes from the account (see src/server/auth.ts).
 
-export async function signInWithGoogle(): Promise<void> {
-  await signIn('google', { redirectTo: window.location.href });
+// `next` is a path on this site to land on afterwards (e.g. the checkout the
+// visitor was heading to), so they don't have to press the button again.
+export async function signInWithGoogle(next?: string): Promise<void> {
+  const safe = next && next.startsWith('/') && !next.startsWith('//') ? new URL(next, window.location.origin).href : window.location.href;
+  await signIn('google', { redirectTo: safe });
 }
 
 // Dev only (see src/app/api/dev/sign-in). Reloads so the session is re-read.
