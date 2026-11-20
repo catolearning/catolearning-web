@@ -43,7 +43,6 @@ export const FOOTER_SECTIONS = [
   {
     title: 'Company',
     links: [
-      { href: '/', label: 'Home' },
       { href: '/about', label: 'About us' },
       { href: '/contact', label: 'Contact us' },
     ],

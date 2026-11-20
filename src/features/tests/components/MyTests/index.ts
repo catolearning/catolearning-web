@@ -1,1 +1,1 @@
-export { default, useMyTests } from './MyTests';
+export { default, MyLiveTests, ResumeTest, useMyTests } from './MyTests';

@@ -9,24 +9,31 @@ import styles from './UpdatesOptIn.module.css';
 // Asking for reminders and course updates by email and WhatsApp. Unticked
 // until the student ticks it (consent under the DPDP Act has to be given, not
 // assumed). Each change saves at once; the phone number saves when the field
-// is left. `card` is the My Enrollments version, with a heading.
+// is left, and says so ("Saved"). `card` is the My learning version, with a
+// heading; it waits while the one-time WhatsApp question (WhatsAppPrompt) is
+// still on the page, so the student is asked one thing at a time.
 export default function UpdatesOptIn({ variant = 'inline', className }: { variant?: 'inline' | 'card'; className?: string }) {
   const contactQuery = useMyContact();
   const update = useUpdateMyContact();
   const [phone, setPhone] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
   const id = useId();
   const contact = contactQuery.data;
-  if (!contact) return null;
+  if (!contact || (variant === 'card' && contact.askWhatsApp)) return null;
 
   const shownPhone = phone ?? contact.phone ?? '';
   const save = (input: { phone?: string | null; marketingOptIn?: boolean }) =>
     update.mutate(input, {
-      onSuccess: (saved) => {
+      onSuccess: (result) => {
         setError(null);
-        if (input.phone !== undefined) setPhone(saved.phone ?? '');
+        setSaved(true);
+        if (input.phone !== undefined) setPhone(result.phone ?? '');
       },
-      onError: (e) => setError(e.message),
+      onError: (e) => {
+        setSaved(false);
+        setError(e.message);
+      },
     });
   const savePhone = () => {
     const typed = shownPhone.trim();
@@ -70,6 +77,9 @@ export default function UpdatesOptIn({ variant = 'inline', className }: { varian
           {error}
         </p>
       )}
+      <p className={styles.saved} role="status">
+        {saved && !error ? 'Saved' : ''}
+      </p>
       <p className={styles.note}>Receipts are always emailed. You can turn this off any time here or from any email.</p>
     </section>
   );

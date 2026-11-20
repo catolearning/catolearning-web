@@ -67,3 +67,16 @@
   line-height: var(--leading-xs);
   color: var(--color-gray-500);
 }
+
+/* Always in the page (empty until a save), so screen readers hear "Saved" when it appears. */
+.saved {
+  min-height: var(--leading-xs);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-success);
+}
+
+.saved:empty {
+  min-height: 0;
+}

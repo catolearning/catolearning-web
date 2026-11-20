@@ -4,10 +4,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useMyAttempts } from '@/features/tests/queries/attempts';
-import { useMockTestAccess, useMockTests, useTestSeriesList } from '@/features/tests/queries/mockTests';
-import type { AttemptSummary, MockTestSummary, TestSeries } from '@/features/tests/types';
+import { useLiveTests, useMockTestAccess, useMockTests, useMyLiveRegistrations, useTestSeriesList } from '@/features/tests/queries/mockTests';
+import LiveTestCard from '@/features/tests/components/LiveTestCard';
+import { useNow } from '@/features/tests/lib/live';
+import type { AttemptSummary, LiveTest, MockTestSummary, TestSeries } from '@/features/tests/types';
 import cx from '@/shared/lib/cx';
-import { formatDate } from '@/shared/lib/format';
+import { formatDate, formatTime } from '@/shared/lib/format';
 import { IconArrowRight, IconTests } from '@/shared/ui/icons';
 import card from './card.module.css';
 import styles from './MyTests.module.css';
@@ -20,7 +22,12 @@ export interface MyTestsData {
   series: TestSeries[];
   tests: MockTestSummary[];
   attempts: AttemptSummary[];
+  /** Live tests still to come (or running) that the student can join: their live series', or ones they asked to be reminded of. */
+  lives: LiveTest[];
 }
+
+/** Upcoming live tests on My learning show at most this many. */
+const LIVES = 3;
 
 /**
  * Everything "My tests" needs, as one query-like value, so My Enrollments can wait for it with
@@ -30,16 +37,24 @@ export function useMyTests(): Pick<UseQueryResult<MyTestsData>, 'data' | 'error'
   const seriesQuery = useTestSeriesList();
   const testsQuery = useMockTests();
   const attemptsQuery = useMyAttempts();
+  const livesQuery = useLiveTests();
+  const registrations = useMyLiveRegistrations();
   const access = useMockTestAccess();
-  const queries = [seriesQuery, testsQuery, attemptsQuery];
+  // A minute is fine-grained enough to drop a live test once it has ended.
+  const now = useNow(60_000);
+  const queries = [seriesQuery, testsQuery, attemptsQuery, livesQuery, registrations];
   const isPending = queries.some((q) => q.isPending) || access.isPending;
+  const lives = (livesQuery.data ?? [])
+    .filter((l) => Date.parse(l.endsAt) > now && ((l.series && access.ownsLiveSeries(l.series._id)) || registrations.isRegistered(l._id)))
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
+    .slice(0, LIVES);
   return {
     isPending,
     error: queries.find((q) => q.error)?.error ?? null,
     refetch: (() => Promise.all(queries.map((q) => q.refetch()))) as unknown as UseQueryResult<MyTestsData>['refetch'],
     data: isPending
       ? undefined
-      : { series: (seriesQuery.data ?? []).filter((s) => access.ownsSeries(s._id)), tests: testsQuery.data ?? [], attempts: attemptsQuery.data ?? [] },
+      : { series: (seriesQuery.data ?? []).filter((s) => access.ownsSeries(s._id)), tests: testsQuery.data ?? [], attempts: attemptsQuery.data ?? [], lives },
   };
 }
 
@@ -186,5 +201,56 @@ export default function MyTests({ data, courseTitles, className }: MyTestsProps)
         </section>
       )}
     </>
+  );
+}
+
+/** A test the student started and hasn't submitted, with time still on its clock. */
+export function openAttemptOf(data: MyTestsData, now: number) {
+  return data.attempts.filter((a) => !a.submittedAt && Date.parse(a.deadline) > now).sort((a, b) => b.startedAt.localeCompare(a.startedAt))[0] ?? null;
+}
+
+// Top of My learning: a test left running (the tab closed mid-exam) is the most urgent thing on the
+// page, since its clock keeps going. The server owns the deadline, so the time shown is its own.
+export function ResumeTest({ data, className }: { data: MyTestsData; className?: string }) {
+  const now = useNow(30_000);
+  const open = openAttemptOf(data, now);
+  if (!open) return null;
+  const title = data.tests.find((t) => t._id === open.testId)?.title ?? 'your mock test';
+  return (
+    <div className={cx(styles.resume, className)} role="status">
+      <span className={styles.resumeIcon} aria-hidden="true">
+        <IconTests />
+      </span>
+      <p className={styles.resumeText}>
+        <strong>You have a test in progress: {title}.</strong>{' '}
+        <span>{`Its time runs until ${formatTime(open.deadline)}, so pick it up before then.`}</span>
+      </p>
+      <Link href={`/test/${open._id}`} className={styles.resumeButton}>
+        Resume test
+        <IconArrowRight className={card.actionIcon} />
+      </Link>
+    </div>
+  );
+}
+
+// Live tests the student can join next: their live series' papers and the ones they asked a reminder for.
+export function MyLiveTests({ data, className }: { data: MyTestsData; className?: string }) {
+  if (!data.lives.length) return null;
+  return (
+    <section className={cx(styles.section, className)} aria-labelledby="my-live-tests">
+      <div className={styles.head}>
+        <h2 id="my-live-tests" className={styles.title}>
+          Your live tests
+        </h2>
+        <Link href="/mock-tests" className={styles.link}>
+          All live tests
+        </Link>
+      </div>
+      <ul className={styles.liveGrid}>
+        {data.lives.map((live) => (
+          <LiveTestCard key={live._id} live={live} />
+        ))}
+      </ul>
+    </section>
   );
 }
