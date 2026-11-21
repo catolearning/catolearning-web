@@ -27,6 +27,7 @@ export const isAuditable = (req: Request) => {
 
 // The thing an API path is about, by its last resource segment: /api/mock-tests/:id/questions/:qid → question.
 const NOUNS: Record<string, string> = {
+  'view-as': 'student view',
   courses: 'course',
   bundles: 'bundle',
   libraries: 'video collection',

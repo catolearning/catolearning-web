@@ -4,13 +4,14 @@
 // httpOnly session cookie). The role comes from the account in the database.
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { SessionProvider, useSession } from 'next-auth/react';
 import * as authService from '@/features/auth/services/auth';
 import type { Permissions } from '@/shared/permissions';
 import type { Role, User } from '@/shared/types';
 import { useToast } from '@/shared/ui/Toast';
 import { track } from '@/shared/lib/analytics';
+import { keys } from '@/shared/query/keys';
 
 interface AuthContextValue {
   /** False until the session has been fetched. */
@@ -22,6 +23,11 @@ interface AuthContextValue {
   /** A limited admin's role name; null for full admins (and students). */
   staffRoleName: string | null;
   isSignedIn: boolean;
+  /**
+   * An admin viewing the site as a student: `user` and `role` are then the student's (or, for any
+   * student, the admin's own account as a student), and this says who is really looking.
+   */
+  viewingAs: { admin: User; student: User | null } | null;
   signInWithGoogle: (next?: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -112,17 +118,25 @@ function AuthStateProvider({ children }: { children: ReactNode }) {
     track({ name: 'sign_up' });
   }, [createdAt, userId]);
 
+  // An admin may be viewing the site as a student (a cookie the server reads on every request).
+  const isAdmin = session?.user?.role === 'admin';
+  const viewQuery = useQuery({ queryKey: keys.viewAs(session?.user?.id), queryFn: authService.getViewAs, enabled: isAdmin, staleTime: Infinity });
+  const view = isAdmin && viewQuery.data?.active ? viewQuery.data : null;
+
   const value = useMemo<AuthContextValue>(() => {
-    const user: User | null = session?.user
+    const own: User | null = session?.user
       ? { _id: session.user.id, name: session.user.name, email: session.user.email, imageUrl: session.user.image }
       : null;
+    const user = view && own ? (view.student ?? own) : own;
     return {
-      isReady: status !== 'loading',
+      // An admin's page waits for the view-as answer, so it never shows admin tools to then take them away.
+      isReady: status !== 'loading' && (!isAdmin || !viewQuery.isPending),
       user,
-      role: session?.user?.role ?? null,
-      permissions: session?.user?.permissions ?? null,
-      staffRoleName: session?.user?.staffRoleName ?? null,
+      role: view ? 'student' : (session?.user?.role ?? null),
+      permissions: view ? null : (session?.user?.permissions ?? null),
+      staffRoleName: view ? null : (session?.user?.staffRoleName ?? null),
       isSignedIn: Boolean(user),
+      viewingAs: view && own ? { admin: own, student: view.student } : null,
       signInWithGoogle: authService.signInWithGoogle,
       signOut: async () => {
         isSigningOut.current = true;
@@ -137,7 +151,7 @@ function AuthStateProvider({ children }: { children: ReactNode }) {
         queryClient.clear();
       },
     };
-  }, [session, status, queryClient]);
+  }, [session, status, queryClient, view, isAdmin, viewQuery.isPending]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

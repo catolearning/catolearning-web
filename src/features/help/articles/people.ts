@@ -24,6 +24,15 @@ export const PEOPLE_ARTICLES: HelpArticle[] = [
           'The same fields are on each enrollment on the Enrollments page. All the numbers appear in the enrollment emails to admins.',
         ],
       },
+      {
+        title: 'See the site as a particular student',
+        steps: [
+          'Press **View as** on the student’s row (the **See as** column; full admins only).',
+          'The site opens on their **My learning**, as they see it: their courses (you can play the lessons), test series and results, study materials and what they can buy.',
+          'It’s read-only: nothing you do is saved, bought or answered, and the video and PDF watermark shows your name, not theirs.',
+          'A yellow bar at the top says whose view it is. Press **Exit student view** to come back here. Starting and ending it are recorded on the Activity page.',
+        ],
+      },
     ],
     notes: [
       'Accounts are made when someone first signs in with Google; there are no passwords.',

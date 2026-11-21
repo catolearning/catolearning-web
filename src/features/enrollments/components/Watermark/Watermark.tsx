@@ -14,7 +14,7 @@ const randomSpot = () => ({ top: `${8 + Math.random() * 64}%`, left: `${4 + Math
 // makes it hard to crop or blur out.
 /** `dark` is for light backgrounds, such as PDF pages. */
 export default function Watermark({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
-  const { user } = useAuth();
+  const { user, viewingAs } = useAuth();
   const [spot, setSpot] = useState({ top: '12%', left: '8%' });
 
   useEffect(() => {
@@ -25,7 +25,8 @@ export default function Watermark({ tone = 'light' }: { tone?: 'light' | 'dark' 
   if (!user) return null;
   return (
     <span className={tone === 'dark' ? `${styles.mark} ${styles.dark}` : styles.mark} style={spot} aria-hidden>
-      {user.name} · {user.email}
+      {/* An admin viewing as a student: the admin, who is really looking. */}
+      {viewingAs ? `${viewingAs.admin.name} · ${viewingAs.admin.email} (admin)` : `${user.name} · ${user.email}`}
     </span>
   );
 }

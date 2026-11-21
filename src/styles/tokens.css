@@ -199,6 +199,11 @@
     border-color var(--duration) var(--ease), opacity var(--duration) var(--ease),
     box-shadow var(--duration) var(--ease), transform var(--duration) var(--ease);
 
+  /* The "Viewing as a student" bar's height (ViewAsBar), which pushes the page down while it shows */
+  --view-as-height: 40px;
+  /* What things pinned to the top move down by: 0, or the bar's height while it shows (globals.css). */
+  --view-as-offset: 0px;
+
   /* The phone tab bar's height, including the iPhone home indicator's strip below it */
   --tab-bar-height: calc(57px + env(safe-area-inset-bottom, 0px));
 

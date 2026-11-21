@@ -32,6 +32,8 @@ const RULES: Rule[] = [
   r('/api/admins', null, null),
   r('/api/staff-roles', null, null),
 
+  // Any admin may see the site as a student; seeing it as a particular student is full admins only (checked in the route).
+  r('/api/view-as', 'any', 'any'),
   r('/api/dashboard/admin', ['dashboard'], null),
   r('/api/announcement', 'any', 'dashboard'),
   r('/api/system/alerts', ['dashboard', 'server', 'bunny'], null),

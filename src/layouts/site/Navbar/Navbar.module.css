@@ -14,7 +14,8 @@
 /* Home page: out of the flow, over the hero's video (which darkens its top for these white links). */
 .overHero {
   position: absolute;
-  top: 0;
+  /* Below the "Viewing as a student" bar while it shows. */
+  top: var(--view-as-offset);
   left: 0;
   right: 0;
   z-index: 20;

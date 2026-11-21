@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { ToastProvider } from '@/shared/ui/Toast';
-import { SignInModalProvider, AuthProvider } from '@/features/auth';
+import { SignInModalProvider, AuthProvider, ViewAsBar } from '@/features/auth';
 import { CampaignVisitTracker } from '@/features/marketing';
 import QueryProvider from '@/shared/query/QueryProvider';
 import AttributionCapture from '@/shared/ui/AttributionCapture';
@@ -17,6 +17,7 @@ export default function AppProviders({ children }: { children: ReactNode }) {
             <AttributionCapture />
             <Analytics />
             <CampaignVisitTracker />
+            <ViewAsBar />
             {children}
           </SignInModalProvider>
         </AuthProvider>

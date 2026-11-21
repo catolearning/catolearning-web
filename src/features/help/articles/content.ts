@@ -29,6 +29,7 @@ export const CONTENT_ARTICLES: HelpArticle[] = [
     notes: [
       'The announcement is for real news only, like a course launch. Countdowns and fake urgency aren’t allowed on the site.',
       'Low bunny.net credit also emails the full admins (at most once a day), so videos don’t stop playing unnoticed.',
+      '**View as student** in the top bar opens the site as any signed-in student sees it: no drafts, locked lessons stay locked, no admin tools. It’s read-only; the yellow bar at the top has **Exit student view**. To see a particular student’s view, use **View as** on the Students page.',
       '**Pending payments** are checkouts that were started but not paid; its tile opens Follow-ups, which lists them by student. The other tiles open Courses, Students and Payments.',
     ],
     related: ['payments', 'follow-ups', 'bunny', 'server'],

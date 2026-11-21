@@ -24,6 +24,8 @@ export interface Caller {
   permissions: Permissions | null;
   /** For educators: the Educator profile they act as (everything they touch must be its). */
   educatorId: string | null;
+  /** An admin viewing the site as a student (VIEW_AS_COOKIE): who they really are, and the student (null: any student). */
+  viewingAs?: { adminId: string; studentId: string | null };
 }
 
 interface RouteContext<P> {
@@ -36,12 +38,21 @@ interface RouteOptions {
   roles?: Role[];
   /** Callable signed out; `caller` is null then. */
   public?: boolean;
+  /** The admin as themselves even while viewing as a student (the view-as route, to read and end it). */
+  asSelf?: boolean;
 }
+
+/**
+ * Set by an admin's "View as student" (/api/view-as): "student" to see the site as any signed-in
+ * student, or "student:<id>" (full admins only) to see it as that student. While it's set, every
+ * request is answered as that student would get it, and nothing can be changed.
+ */
+export const VIEW_AS_COOKIE = 'cl_view_as';
 
 // Auth.js's session cookie: __Secure- prefixed over HTTPS, plain on localhost.
 const SESSION_COOKIES = ['__Secure-authjs.session-token', 'authjs.session-token'];
 
-export async function getCaller(): Promise<Caller | null> {
+async function signedInCaller(): Promise<Caller | null> {
   const jar = await cookies();
   const token = SESSION_COOKIES.map((name) => jar.get(name)?.value).find(Boolean);
   const known = token ? cachedCaller(token) : undefined;
@@ -52,6 +63,19 @@ export async function getCaller(): Promise<Caller | null> {
     : null;
   if (token && caller) rememberCaller(token, caller);
   return caller;
+}
+
+/** Who the request is answered for: the signed-in user, or the student an admin is viewing as. */
+export async function getCaller({ asSelf = false } = {}): Promise<Caller | null> {
+  const caller = await signedInCaller();
+  if (!caller || asSelf || caller.role !== 'admin') return caller;
+  const view = (await cookies()).get(VIEW_AS_COOKIE)?.value;
+  if (!view) return caller;
+  const student = (id: string, studentId: string | null): Caller => ({ id, role: 'student', permissions: null, educatorId: null, viewingAs: { adminId: caller.id, studentId } });
+  if (view === 'student') return student(caller.id, null);
+  // A particular student's account: full admins only.
+  const studentId = view.startsWith('student:') ? view.slice('student:'.length) : '';
+  return studentId && !caller.permissions ? student(studentId, studentId) : caller;
 }
 
 // Every route handler goes through this: resolve the caller (401/403),
@@ -70,8 +94,10 @@ export function route<P = Record<string, never>>(
     // An admin's change: a copy of what they sent, read only if it succeeds, for the Activity page.
     let sentBody: Promise<unknown> | null = null;
     try {
-      caller = await getCaller();
+      caller = await getCaller({ asSelf: options.asSelf });
       if (!caller && !options.public) throw new ApiError(401, 'Not signed in');
+      // Viewing as a student only looks: nothing is bought, answered, saved or changed.
+      if (caller?.viewingAs && req.method !== 'GET' && req.method !== 'HEAD') throw new ApiError(403, 'Viewing as a student is read-only. Exit the student view to make changes.');
       if (caller && options.roles && !options.roles.includes(caller.role)) throw new ApiError(403, 'Forbidden');
       // An educator account with no profile linked (an admin removed it) can't act as anyone.
       if (caller?.role === 'educator' && options.roles?.includes('educator') && !caller.educatorId) throw new ApiError(403, 'This account isn’t linked to an educator profile');
@@ -100,7 +126,8 @@ export function route<P = Record<string, never>>(
     // Who changed what, for the admin Activity page.
     if (caller && sentBody && response.ok) recordActivity(caller.id, req, sentBody, response.clone());
     // Every API request ends up in the admin Logs page.
-    recordRequest(req, response.status, startedAt, caller?.id ?? null, failure);
+    // An admin viewing as a student is logged as themselves.
+    recordRequest(req, response.status, startedAt, caller?.viewingAs?.adminId ?? caller?.id ?? null, failure);
     // Bin entries older than BIN_DAYS are purged, at most hourly.
     purgeBinSoon();
     // Opted-in students with a checkout left unpaid get one reminder, checked at most every 10 minutes.

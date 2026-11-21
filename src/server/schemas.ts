@@ -861,3 +861,6 @@ export const materialDuplicateInput = z.object({
   title: z.string().trim().min(1, 'Give the copy a title').max(200),
   includeCourses: z.boolean().default(false),
 });
+
+/** Start viewing the site as a student: any student (null), or a particular one (full admins only). */
+export const viewAsInput = z.object({ studentId: z.string().min(1).nullable().default(null) });

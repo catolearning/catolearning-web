@@ -23,6 +23,15 @@ html {
   scroll-behavior: smooth;
 }
 
+/* An admin viewing as a student: room above everything for the bar that says so. */
+html[data-view-as] {
+  --view-as-offset: var(--view-as-height);
+}
+
+html[data-view-as] body {
+  padding-top: var(--view-as-height);
+}
+
 body {
   margin: 0;
   /* With viewport-fit=cover, keep content clear of a notch when a phone is held sideways. */

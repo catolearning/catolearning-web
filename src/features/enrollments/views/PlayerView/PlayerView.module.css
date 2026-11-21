@@ -190,7 +190,7 @@
 /* Full-bleed and pinned on phones and tablets. */
 .stage {
   position: sticky;
-  top: 0;
+  top: var(--view-as-offset);
   z-index: 30;
   margin: 0 -16px;
 }
@@ -567,7 +567,7 @@
 
   .topbar {
     position: sticky;
-    top: 0;
+    top: var(--view-as-offset);
     z-index: 40;
   }
 

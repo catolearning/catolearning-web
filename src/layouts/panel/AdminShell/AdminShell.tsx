@@ -37,7 +37,7 @@ import type { ReactNode } from 'react';
 import PanelShell from '../PanelShell';
 import YourRole from '../YourRole';
 import type { NavItem } from '../PanelSidebar';
-import { useAuth } from '@/features/auth';
+import { useAuth, ViewAsButton } from '@/features/auth';
 import { HelpButton, visibleArticles } from '@/features/help';
 import { ReportTicketButton } from '@/features/tickets';
 
@@ -108,6 +108,8 @@ export default function AdminShell({ children }: { children: ReactNode }) {
       sidebarFooter={<YourRole />}
       topbarActions={
         <>
+          {/* See the site as a student would: drafts and admin tools hidden, read-only. */}
+          <ViewAsButton />
           <HelpButton />
           <ReportTicketButton />
         </>

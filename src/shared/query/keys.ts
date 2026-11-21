@@ -187,6 +187,8 @@ export const keys = {
     all: ['followUps'] as const,
     list: (days: string) => ['followUps', 'list', days] as const,
   },
+  /** An admin's "View as student" (the admin's own id). */
+  viewAs: (adminId: string | undefined) => ['viewAs', adminId] as const,
   system: {
     all: ['system'] as const,
     health: ['system', 'health'] as const,

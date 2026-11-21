@@ -14,6 +14,7 @@ import { useRemoteList, type RemoteFilter } from '@/shared/data-table/Pagination
 import type { FieldSchema, FormValues } from '@/shared/data-table/RecordDrawer';
 import { assets } from '@/assets/assets';
 import { useImageUpload } from '@/features/media';
+import { useAuth, ViewAsButton } from '@/features/auth';
 import type { College, Student, StudentInput } from '@/features/people/types';
 import styles from './StudentsView.module.css';
 import { PHONE_FIELDS, phonesToText, readablePhone } from '@/features/people/lib/phones';
@@ -32,6 +33,9 @@ const fieldsFor = (upload: (file: File) => Promise<string>, colleges: College[])
   },
   ...PHONE_FIELDS,
 ];
+
+// Full admins can open the site as a particular student (their courses, progress and results), read-only.
+const VIEW_AS_COLUMN: Column<Student> = { key: 'viewAs', label: 'See as', sort: false, render: (row) => <ViewAsButton studentId={row._id} label="View as" /> };
 
 const COLUMNS: Column<Student>[] = [
   { key: 'name', label: 'Student', render: (row) => <PersonCell imageUrl={row.imageUrl || assets.default_avatar} name={row.name} /> },
@@ -75,6 +79,8 @@ export default function StudentsView({ collegeId = null }: { collegeId?: string 
   const createStudent = useCreateStudent();
   const updateStudent = useUpdateStudent();
   const deleteStudent = useDeleteStudent();
+  // A limited admin's role (null for full admins): only full admins see the View as column.
+  const { permissions } = useAuth();
   const imageUpload = useImageUpload();
   const upload = async (file: File) => (await imageUpload.mutateAsync(file)).url;
   const [onlyCollege, setOnlyCollege] = useState(collegeId);
@@ -108,7 +114,7 @@ export default function StudentsView({ collegeId = null }: { collegeId?: string 
               noun="Student"
               rows={page.rows}
               remote={{ list, total: page.total, all: page.all, isFetching: pageQuery.isPlaceholderData }}
-              columns={COLUMNS}
+              columns={permissions ? COLUMNS : [...COLUMNS, VIEW_AS_COLUMN]}
               fields={fieldsFor(upload, colleges)}
               searchPlaceholder="Search name, email, phone or college…"
               emptyLabel={onlyCollege ? 'No students from this college yet.' : 'No students yet.'}
