@@ -152,6 +152,8 @@ export interface Bundle {
   courseIds: Id[];
   isPublished: boolean;
   createdAt: ISODate;
+  /** Its last save (the sitemap's lastmod). */
+  updatedAt: ISODate;
   /** Its courses, in order. The public sees only listed ones. */
   courses: Course[];
   /** What the courses cost bought one by one (after their own discounts). */

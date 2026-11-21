@@ -42,6 +42,8 @@ export interface StudyMaterial {
   courseIds: Id[];
   isPublished: boolean;
   createdAt: ISODate;
+  /** Its last save (the sitemap's lastmod). */
+  updatedAt: ISODate;
 }
 
 /** What admins send: everything but ids and counts. */

@@ -527,6 +527,8 @@ model MockTest {
   sections        Json     @default("[]")
   isPublished     Boolean  @default(false)
   createdAt       DateTime @default(now())
+  // Its last save; the sitemap gives it to search engines as lastmod.
+  updatedAt DateTime @default(now()) @updatedAt
   /// The course offered on the result screen, with an optional coupon for it.
   courseId        String?
   course          Course?  @relation(fields: [courseId], references: [id], onDelete: SetNull)
@@ -835,6 +837,8 @@ model Bundle {
   courseIds   Json     @default("[]")
   isPublished Boolean  @default(false)
   createdAt   DateTime @default(now())
+  // Its last save; the sitemap gives it to search engines as lastmod.
+  updatedAt DateTime @default(now()) @updatedAt
 
   payments Payment[]
 }
@@ -894,6 +898,8 @@ model TestSeries {
   courseIds   Json     @default("[]")
   isPublished Boolean  @default(false)
   createdAt   DateTime @default(now())
+  // Its last save; the sitemap gives it to search engines as lastmod.
+  updatedAt DateTime @default(now()) @updatedAt
   /// Its place in every list (admin and public), set by dragging in the admin panel's Change order; new ones go last.
   position    Int      @default(0)
 
@@ -922,6 +928,8 @@ model StudyMaterial {
   courseIds   Json     @default("[]")
   isPublished Boolean  @default(false)
   createdAt   DateTime @default(now())
+  // Its last save; the sitemap gives it to search engines as lastmod.
+  updatedAt DateTime @default(now()) @updatedAt
   /// Its place in every list (admin and public), set by dragging in the admin panel's Change order; new ones go last.
   position    Int      @default(0)
 
@@ -948,6 +956,8 @@ model LiveSeries {
   courseIds   Json     @default("[]")
   isPublished Boolean  @default(false)
   createdAt   DateTime @default(now())
+  // Its last save; the sitemap gives it to search engines as lastmod.
+  updatedAt DateTime @default(now()) @updatedAt
   /// Its place in every list (admin and public), set by dragging in the admin panel's Change order; new ones go last.
   position    Int      @default(0)
 

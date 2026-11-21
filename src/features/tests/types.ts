@@ -23,6 +23,8 @@ export interface MockTestSummary {
   totalMarks: number;
   isPublished: boolean;
   createdAt: string;
+  /** Its last save (the sitemap's lastmod). */
+  updatedAt: string;
   /** The course offered on the result screen, and a coupon to link with it. */
   courseId: string | null;
   couponCode: string | null;
@@ -109,6 +111,8 @@ export interface TestSeries {
   courseIds: string[];
   isPublished: boolean;
   createdAt: string;
+  /** Its last save (the sitemap's lastmod). */
+  updatedAt: string;
 }
 
 /** What admins send: the content without the tests filled in. */
@@ -352,6 +356,8 @@ export interface LiveSeries {
   courseIds: string[];
   isPublished: boolean;
   createdAt: string;
+  /** Its last save (the sitemap's lastmod). */
+  updatedAt: string;
   /** Its live tests in start order (the public sees published ones). */
   lives: LiveTest[];
   /** Admins only: paid buyers. */

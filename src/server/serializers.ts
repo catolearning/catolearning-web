@@ -495,6 +495,7 @@ export const toMockTestSummary = (row: MockTestRow & { _count?: { attempts: numb
     totalMarks: totalMarks(sections, questions),
     isPublished: row.isPublished,
     createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
     courseId: row.courseId,
     couponCode: row.couponCode,
     exam: row.exam,
@@ -731,6 +732,7 @@ export const toBundle = (
   courseIds: idList(row.courseIds),
   isPublished: row.isPublished,
   createdAt: row.createdAt.toISOString(),
+  updatedAt: row.updatedAt.toISOString(),
   courses,
   separatePrice,
   ownedCourseIds: pricing.ownedCourseIds,
@@ -782,6 +784,7 @@ export function toTestSeries(row: Prisma.TestSeriesGetPayload<object>, tests: Ma
     courseIds: idList(row.courseIds),
     isPublished: row.isPublished,
     createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
   };
 }
 
@@ -840,6 +843,7 @@ export function toStudyMaterial(row: Prisma.StudyMaterialGetPayload<object>, fil
     courseIds: idList(row.courseIds),
     isPublished: row.isPublished,
     createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
   };
 }
 
@@ -891,6 +895,7 @@ export const toLiveSeries = (row: Prisma.LiveSeriesGetPayload<object>, lives: Li
   courseIds: idList(row.courseIds),
   isPublished: row.isPublished,
   createdAt: row.createdAt.toISOString(),
+  updatedAt: row.updatedAt.toISOString(),
   lives: [...lives].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt)),
   ...(buyerCount != null && { buyerCount }),
 });
