@@ -106,8 +106,6 @@ export default function Carousel({ label, autoplay = false, resetKey, children }
         className={cx(styles.viewport, overflows && styles.movable)}
         role="region"
         aria-roledescription="carousel"
-        // Product cards inside are stacked (picture on top) on phones too: each is most of the screen wide here.
-        data-stacked-cards=""
         aria-label={label}
         onMouseEnter={() => setHovering(true)}
         onMouseLeave={() => setHovering(false)}

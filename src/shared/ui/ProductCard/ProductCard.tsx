@@ -25,8 +25,7 @@ export interface ProductCardProps {
   eyebrow?: string;
   /** An uploaded 16:9 image... */
   image?: { src: string; sizes?: string; priority?: boolean };
-  /** ...or a cover drawn in CSS (a test's length, a live countdown). Given both, phones show the cover
-      (a small thumbnail's own text is unreadable there) and wider screens the image. */
+  /** ...or a cover drawn in CSS (a test's length, a live countdown), shown when there's no image. */
   cover?: ReactNode;
   /** A pill on the picture's top corner (right unless `side` says left): New, Free, Yours, Coming soon. */
   tag?: { label: string; tone: ProductTagTone; side?: 'left' | 'right' };
@@ -48,16 +47,14 @@ export interface ProductCardProps {
   action?: ReactNode;
 }
 
-// Matches the grids: a 128px picture in the phone row, then 2–4 columns.
-const SIZES = '(min-width: 1024px) 25vw, (min-width: 768px) 33vw, (min-width: 640px) 50vw, 128px';
-// When phones show the cover instead, the image is only ever a column wide.
-const WIDE_SIZES = '(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw';
+// Matches the grids: one card across a phone, then 2–4 columns.
+const SIZES = '(min-width: 1024px) 25vw, (min-width: 768px) 33vw, (min-width: 640px) 50vw, 100vw';
 
 /**
  * The one card for everything sold or taken on the site (courses, test series, free tests, live tests),
- * so they read as one set. Phones get a compact row (picture left, details right) so several fit on a
- * screen; from 640px it's a stacked card. The whole card opens `href` through the title link; an
- * `action` sits above that link so it can do its own thing.
+ * so they read as one set: the 16:9 picture (or drawn cover) on top and the details below, compact on
+ * phones and roomier from 640px. The whole card opens `href` through the title link; an `action` sits
+ * above that link so it can do its own thing.
  */
 export default function ProductCard({
   href,
@@ -78,47 +75,31 @@ export default function ProductCard({
   action,
 }: ProductCardProps) {
   const Title = headingLevel === 2 ? 'h2' : 'h3';
-  // An image and a cover: the cover on phones, the image from 640px.
-  const both = Boolean(image && cover);
   const off = price?.was && price.was > price.now ? Math.round((1 - price.now / price.was) * 100) : 0;
 
   return (
     <article className={styles.card}>
-      <div className={cx(styles.media, Boolean(cover) && styles.mediaCover, both && styles.mediaBoth, image && !cover && styles.mediaImage)}>
-        {/* Phones: the row is taller than a 16:9 thumbnail, so a blurred, enlarged copy of it fills the
-            space around the whole picture (same URL, so no second download). Hidden from 640px. */}
-        {image && !cover && (
+      <div className={styles.media}>
+        {/* The uploaded picture when there is one (it's 16:9, so it shows whole), else the drawn cover. */}
+        {image ? (
           <Image
-            className={styles.imageBlur}
+            className={styles.image}
             src={image.src}
             alt=""
-            aria-hidden="true"
             width={1056}
             height={594}
             sizes={image.sizes ?? SIZES}
             loading={image.priority ? 'eager' : 'lazy'}
-          />
-        )}
-        {image && (
-          <Image
-            className={cx(styles.image, both && styles.imageWide)}
-            src={image.src}
-            alt=""
-            width={1056}
-            height={594}
-            sizes={image.sizes ?? (both ? WIDE_SIZES : SIZES)}
-            loading={image.priority ? 'eager' : 'lazy'}
             fetchPriority={image.priority ? 'high' : 'auto'}
           />
+        ) : (
+          cover
         )}
-        {cover && (both ? <div className={styles.coverPhone}>{cover}</div> : cover)}
-        {/* On the picture from 640px; on phones the picture is too small, so it sits in the line above the title. */}
         {tag && <span className={cx(styles.tag, styles[`tag_${tag.tone}`], tag.side === 'left' && styles.tagLeft)}>{tag.label}</span>}
       </div>
 
       <div className={styles.body}>
         <p className={styles.eyebrow}>
-          {tag && <span className={cx(styles.tag, styles.tagInline, styles[`tag_${tag.tone}`])}>{tag.label}</span>}
           <span className={styles.kind}>{kind}</span>
           {eyebrow && <span className={styles.exam}>{eyebrow}</span>}
         </p>

@@ -1,12 +1,12 @@
-/* Phones: a compact row (picture left, details right), so several fit on one screen.
-   From 640px: a stacked card with a 16:9 picture, in grids of 2–4. */
+/* A vertical card: the 16:9 picture on top, the details below. Phones get compact text and a round
+   arrow; from 640px larger text and a labelled button, in grids of 2–4. */
 .card {
   position: relative;
   display: flex;
+  flex-direction: column;
   container-type: inline-size;
-  gap: 12px;
   height: 100%;
-  padding: 12px;
+  overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
@@ -26,54 +26,9 @@
 .media {
   position: relative;
   flex-shrink: 0;
-  align-self: flex-start;
-  width: 128px;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: var(--radius-md);
   background: var(--color-surface-muted);
-}
-
-/* A drawn cover fills the row's height, so its number and line have room. */
-.mediaCover {
-  align-self: stretch;
-  aspect-ratio: auto;
-  min-height: 96px;
-}
-
-/* An image and a cover: phones show the cover, wider screens the image. */
-.image.imageWide {
-  display: none;
-}
-
-.coverPhone {
-  height: 100%;
-}
-
-/* Phones, a picture only: it fills the row's height, whole and centred, over a blurred copy of itself. */
-.mediaImage {
-  display: flex;
-  align-self: stretch;
-  align-items: center;
-  aspect-ratio: auto;
-  min-height: 72px;
-}
-
-.mediaImage .image {
-  position: relative;
-  height: auto;
-  aspect-ratio: 16 / 9;
-}
-
-.imageBlur {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: blur(14px) saturate(1.15);
-  transform: scale(1.3);
-  opacity: 0.9;
 }
 
 .image {
@@ -102,20 +57,6 @@
   box-shadow: var(--shadow-sm);
 }
 
-.media .tag {
-  display: none;
-}
-
-/* Phones: the tag leads the line above the title. */
-.tagInline {
-  position: static;
-  display: inline-block;
-  margin-right: 6px;
-  padding: 0 6px;
-  box-shadow: none;
-  vertical-align: 1px;
-}
-
 .tag_new,
 .tag_free {
   background: var(--color-success-soft);
@@ -142,6 +83,7 @@
   flex-direction: column;
   gap: 4px;
   min-width: 0;
+  padding: 12px;
 }
 
 /* "Test series · UGC NET": what it is and for which exam, on one line. */
@@ -424,53 +366,11 @@
 
 @media (min-width: 640px) {
   .card {
-    flex-direction: column;
-    gap: 0;
-    padding: 0;
-    overflow: hidden;
     border-radius: var(--radius-xl);
   }
 
   .card:hover {
     transform: translateY(-2px);
-  }
-
-  .image.imageWide {
-    display: block;
-  }
-
-  .coverPhone {
-    display: none;
-  }
-
-  .imageBlur {
-    display: none;
-  }
-
-  .mediaImage {
-    display: block;
-  }
-
-  .mediaImage .image {
-    height: 100%;
-  }
-
-  .media,
-  .mediaCover,
-  .mediaImage {
-    align-self: stretch;
-    width: auto;
-    min-height: 0;
-    aspect-ratio: 16 / 9;
-    border-radius: 0;
-  }
-
-  .media .tag {
-    display: block;
-  }
-
-  .tagInline {
-    display: none;
   }
 
   .tag.tagLeft {
@@ -569,60 +469,6 @@
   .coverLine svg {
     width: 16px;
     height: 16px;
-  }
-}
-
-/* Phones, inside a row that asks for it (the home page's swipe rows; shared/ui/Carousel sets
-   data-stacked-cards): the same phone card turned vertical. Only the layout changes, picture on top
-   at full width and 16:9, so it shows whole; the phone card's own text sizes and round arrow stay.
-   From 640px every card is the stacked desktop card anyway. */
-@media (max-width: 639px) {
-  :global([data-stacked-cards]) .card {
-    flex-direction: column;
-    gap: 0;
-    padding: 0;
-    overflow: hidden;
-  }
-
-  :global([data-stacked-cards]) .media,
-  :global([data-stacked-cards]) .mediaCover,
-  :global([data-stacked-cards]) .mediaImage {
-    align-self: stretch;
-    width: auto;
-    min-height: 0;
-    aspect-ratio: 16 / 9;
-    border-radius: 0;
-  }
-
-  /* The thumbnail itself, not the drawn cover or a blurred backdrop: it fits now. */
-  :global([data-stacked-cards]) .image.imageWide {
-    display: block;
-  }
-
-  :global([data-stacked-cards]) .coverPhone,
-  :global([data-stacked-cards]) .imageBlur {
-    display: none;
-  }
-
-  :global([data-stacked-cards]) .mediaImage {
-    display: block;
-  }
-
-  :global([data-stacked-cards]) .mediaImage .image {
-    height: 100%;
-  }
-
-  /* The tag sits on the picture, as on wider screens. */
-  :global([data-stacked-cards]) .media .tag {
-    display: block;
-  }
-
-  :global([data-stacked-cards]) .tagInline {
-    display: none;
-  }
-
-  :global([data-stacked-cards]) .body {
-    padding: 12px;
   }
 }
 
