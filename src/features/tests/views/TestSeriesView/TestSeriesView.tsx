@@ -127,7 +127,7 @@ function SeriesPurchaseCard({ series, owned, onBuy, onStart, ctaRef, coupon, cou
         {!owned && couponField && <div className={card.coupon}>{couponField}</div>}
         {owned ? (
           <button type="button" className={card.cta} onClick={onStart} ref={ctaRef}>
-            Start practising
+            Start practicing
           </button>
         ) : (
           <>
@@ -345,7 +345,7 @@ function SeriesDetails({ series }: { series: TestSeries }) {
         price={owned ? undefined : (coupon?.amount ?? seriesPrice(series))}
         originalPrice={series.price}
         visible={showBuyBar}
-        action={owned ? { label: 'Start practising', onClick: start } : { label: 'Buy now', onClick: buy }}
+        action={owned ? { label: 'Start practicing', onClick: start } : { label: 'Buy now', onClick: buy }}
       />
     </div>
   );

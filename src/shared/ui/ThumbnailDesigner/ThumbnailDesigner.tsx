@@ -229,7 +229,7 @@ export default function ThumbnailDesigner({
       <div className={styles.body}>
         <canvas ref={canvasRef} width={width} height={height} style={{ aspectRatio: `${width} / ${height}` }} className={styles.preview} role="img" aria-label={`Thumbnail preview: ${design.title}`} />
 
-        <div className={styles.themes} role="group" aria-label="Colour">
+        <div className={styles.themes} role="group" aria-label="Color">
           {THUMBNAIL_THEMES.map((theme) => (
             <button
               key={theme.name}
@@ -243,11 +243,11 @@ export default function ThumbnailDesigner({
             />
           ))}
           {/* Any colour: the native picker (a colour wheel on most systems) behind a rainbow swatch. */}
-          <label className={cx(styles.swatch, styles.custom, isCustom && styles.selected)} title="Pick any colour">
+          <label className={cx(styles.swatch, styles.custom, isCustom && styles.selected)} title="Pick any color">
             <input
               type="color"
               value={customColor}
-              aria-label="Pick any colour"
+              aria-label="Pick any color"
               onChange={(e) => {
                 setCustomColor(e.target.value);
                 setDesign((d) => ({ ...d, theme: themeFrom(e.target.value) }));

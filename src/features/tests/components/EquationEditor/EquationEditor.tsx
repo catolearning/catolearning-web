@@ -96,7 +96,7 @@ export default function EquationEditor({ latex: initial, display: initialDisplay
             </label>
             <label className={cx(styles.mode, display && styles.modeOn)}>
               <input type="radio" checked={display} onChange={() => setDisplay(true)} />
-              On its own line, centred
+              On its own line, centered
             </label>
           </div>
         )}

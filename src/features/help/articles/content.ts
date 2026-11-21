@@ -139,7 +139,7 @@ export const CONTENT_ARTICLES: HelpArticle[] = [
     title: 'Video Library',
     group: 'Content',
     page: 'library',
-    summary: 'Your Bunny Stream videos, organised in collections like on bunny.net. Upload lesson videos here, set their chapters, captions and thumbnail, and share collections with educators.',
+    summary: 'Your Bunny Stream videos, organized in collections like on bunny.net. Upload lesson videos here, set their chapters, captions and thumbnail, and share collections with educators.',
     tasks: [
       {
         title: 'Upload videos',

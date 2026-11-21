@@ -165,7 +165,7 @@ const TABS: { type: CouponType; label: string; intro: string }[] = [
   {
     type: 'referral',
     label: 'Referral codes',
-    intro: 'Each student gets one on their My Enrollments page. A friend gets a discount on their first course, and the student gets a reward coupon per sale.',
+    intro: 'Each student gets one on their My learning page. A friend gets a discount on their first course, and the student gets a reward coupon per sale.',
   },
   { type: 'reward', label: 'Referral rewards', intro: 'Personal one-use coupons given to students whose referral code made a sale. Only that student can use one.' },
 ];

@@ -118,7 +118,7 @@ function Checkout({
     return kind === 'liveSeries' ? (
       <PaymentSuccess title={series.title} detail="You can join every live test in the series." start={{ href: page, label: 'See the schedule' }} />
     ) : (
-      <PaymentSuccess title={series.title} detail="Every test in the series is yours." start={{ href: page, label: 'Start practising' }} />
+      <PaymentSuccess title={series.title} detail="Every test in the series is yours." start={{ href: page, label: 'Start practicing' }} />
     );
   }
   if (owned) return null;

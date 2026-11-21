@@ -11,7 +11,7 @@ export const SOURCES = [
   { value: 'sms', label: 'SMS' },
   { value: 'poster', label: 'Poster or flyer' },
   { value: 'newspaper', label: 'Newspaper or magazine' },
-  { value: 'partner', label: 'Partner, influencer or coaching centre' },
+  { value: 'partner', label: 'Partner, influencer or coaching center' },
   { value: 'other', label: 'Other' },
 ];
 

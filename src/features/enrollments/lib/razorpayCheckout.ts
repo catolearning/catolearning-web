@@ -34,7 +34,7 @@ declare global {
 /** The buyer closed the widget without trying to pay: not an error to show. */
 export class PaymentCancelledError extends Error {
   constructor() {
-    super('Payment cancelled');
+    super('Payment canceled');
     this.name = 'PaymentCancelledError';
   }
 }

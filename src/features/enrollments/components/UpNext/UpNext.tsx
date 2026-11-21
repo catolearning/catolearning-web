@@ -47,7 +47,7 @@ export default function UpNext({ next, autoplay, onPlayNext, onReplay, onRate, p
         <div className={styles.actions}>
           {practice && (
             <Link href={practice.href} className={styles.primary}>
-              Start practising
+              Start practicing
             </Link>
           )}
           {onRate && (

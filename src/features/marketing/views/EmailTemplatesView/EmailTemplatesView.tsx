@@ -146,7 +146,7 @@ function Editor({ template, onDirty }: { template: MessageTemplate; onDirty: (di
         </div>
 
         {field('subject', 'Subject', 'What students see in their inbox. Keep it short and clear.')}
-        {field('preheader', 'Preview line', 'The grey text inboxes show after the subject. Optional.')}
+        {field('preheader', 'Preview line', 'The gray text inboxes show after the subject. Optional.')}
         {field('heading', 'Heading', 'The big title at the top of the email. Optional.')}
         {field('body', 'Message', 'Leave an empty line between paragraphs.', 10)}
         {field('buttonLabel', 'Button text', 'The button links to the right page by itself.')}

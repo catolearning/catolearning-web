@@ -71,7 +71,7 @@ function SeriesProgressCard({ series, attempts, includedWith }: { series: TestSe
   const best = submitted.length ? Math.max(...submitted.map(percentOf)) : null;
   const next = series.tests.find((t) => !taken.has(t._id));
   const status = done === 0 ? 'new' : done === total ? 'completed' : 'progress';
-  const action = next ? { href: `/test/instructions/${next._id}`, label: done ? 'Next test' : 'Start first test' } : { href: `/mock-tests/series/${series.slug}`, label: 'Practise again' };
+  const action = next ? { href: `/test/instructions/${next._id}`, label: done ? 'Next test' : 'Start first test' } : { href: `/mock-tests/series/${series.slug}`, label: 'Practice again' };
 
   return (
     <article className={card.card}>
@@ -136,7 +136,7 @@ export default function MyTests({ data, courseTitles, className }: MyTestsProps)
           Your test series
         </h2>
         <p className={styles.none}>
-          {'Practise with full mock tests in the real exam format. '}
+          {'Practice with full mock tests in the real exam format. '}
           <Link href="/mock-tests" className={styles.link}>
             Browse test series
           </Link>

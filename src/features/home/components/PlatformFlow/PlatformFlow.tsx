@@ -23,7 +23,7 @@ const STEPS = [
     points: ['Courses for UGC NET, Kerala SET, PSC and more', 'Mapped to the exam syllabus'],
     url: 'catolearning.com/course-list',
     clip: clip('find'),
-    alt: 'Searching the course catalogue for “economics” and opening the course',
+    alt: 'Searching the course catalog for “economics” and opening the course',
   },
   {
     tab: 'Enroll',
@@ -45,8 +45,8 @@ const STEPS = [
     phone: clip('learn-phone'),
   },
   {
-    tab: 'Practise',
-    title: 'Practise like the real exam',
+    tab: 'Practice',
+    title: 'Practice like the real exam',
     text: 'Take mock tests on a screen laid out like the NTA exam: a timer, the question palette, Save & Next and Mark for Review. Submit to see your score, your rank and every answer explained.',
     points: ['Free mock tests to start', 'Test series for UGC NET and more'],
     url: 'catolearning.com/mock-tests',
@@ -84,7 +84,7 @@ const PlatformFlow = () => {
         How it works
       </p>
       <SectionHeader title="From first look to exam ready">
-        Find your course, enroll in a minute, study on your phone or laptop, then practise with mock tests.
+        Find your course, enroll in a minute, study on your phone or laptop, then practice with mock tests.
       </SectionHeader>
 
       <div className={styles.layout}>

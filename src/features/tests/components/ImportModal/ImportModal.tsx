@@ -11,7 +11,7 @@ import styles from './ImportModal.module.css';
 
 const SAMPLE_CSV = [
   'section,question,option_a,option_b,option_c,option_d,answer,explanation',
-  '"Paper 1","Which of the following is a characteristic of good teaching?","It is authoritarian","It is learner-centred","It ignores feedback","It relies only on lectures",B,"Good teaching puts the learner at the centre."',
+  '"Paper 1","Which of the following is a characteristic of good teaching?","It is authoritarian","It is learner-centered","It ignores feedback","It relies only on lectures",B,"Good teaching puts the learner at the center."',
   '"Paper 1","Match List I with List II:\nList I: (a) Ordinal (b) Nominal\nList II: (i) Ranks (ii) Labels","(a)-(i), (b)-(ii)","(a)-(ii), (b)-(i)","Both are (i)","Both are (ii)",A,"Ordinal scales rank; nominal scales label."',
 ].join('\n');
 

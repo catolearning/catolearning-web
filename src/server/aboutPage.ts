@@ -10,7 +10,7 @@ const DEFAULTS = {
   heading: 'About catolearning',
   intro: 'A prep platform for India’s competitive exams, such as UGC NET, Kerala SET and PSC, with video courses and mock tests built around each exam’s syllabus.',
   story:
-    '<p>Every course is taught by experienced educators and organised chapter by chapter, so you always know what to study next. Buy a course once and watch it at your own pace, on any device, with your progress saved as you go.</p><p>Mock tests follow the real exam’s screen and timing, with your score, rank and every answer explained.</p>',
+    '<p>Every course is taught by experienced educators and organized chapter by chapter, so you always know what to study next. Buy a course once and watch it at your own pace, on any device, with your progress saved as you go.</p><p>Mock tests follow the real exam’s screen and timing, with your score, rank and every answer explained.</p>',
   teamHeading: 'The team behind the platform',
 };
 

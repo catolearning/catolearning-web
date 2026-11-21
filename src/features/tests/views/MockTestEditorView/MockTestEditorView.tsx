@@ -196,7 +196,7 @@ const questionFilters = (test: AdminMockTest): ListFilter<AdminQuestion>[] => [
       { value: 'figure', label: 'Says [FIGURE NEEDED]' },
       { value: 'noExplanation', label: 'No explanation' },
       { value: 'image', label: 'Has an image' },
-      { value: 'maths', label: 'Has a table or maths' },
+      { value: 'maths', label: 'Has a table or math' },
     ],
     test: (q, v) =>
       v === 'figure'

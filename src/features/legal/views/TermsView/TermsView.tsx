@@ -19,7 +19,7 @@ const SECTIONS: PolicySection[] = [
           Some courses give access for a set time (for example 1 year), shown on the course page and at checkout. It counts from the day you pay; after that the
           course is locked until you buy it again. Courses that show no period have no end date.
         </li>
-        <li>A purchase gives you a personal, non-transferable licence to watch the course online for as long as it is offered on {COMPANY.brand}.</li>
+        <li>A purchase gives you a personal, non-transferable license to watch the course online for as long as it is offered on {COMPANY.brand}.</li>
       </ul>
     ),
   },

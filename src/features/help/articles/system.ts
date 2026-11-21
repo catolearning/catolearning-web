@@ -13,7 +13,7 @@ export const SYSTEM_ARTICLES: HelpArticle[] = [
         title: 'See whether everything is up',
         steps: [
           'Under **Status and uptime**, the banner says **All systems operational**, or which part is slow or failing.',
-          'Each part (**Website**, **Database**, **Video (Bunny Stream)**, **PDF storage (Bunny Storage)**, **Payments (Razorpay)**, **Email (Resend)**) has a bar of the last 90 days: green fine, amber short problems or slow, red an outage of 5 minutes or more, grey nothing measured. Hover or tap a day to read it under the bar; phones show the last 30 days.',
+          'Each part (**Website**, **Database**, **Video (Bunny Stream)**, **PDF storage (Bunny Storage)**, **Payments (Razorpay)**, **Email (Resend)**) has a bar of the last 90 days: green fine, amber short problems or slow, red an outage of 5 minutes or more, gray nothing measured. Hover or tap a day to read it under the bar; phones show the last 30 days.',
           'The number on the right is its uptime over 90 days; the **Uptime** table gives 24 hours, 7, 30 and 90 days.',
           '**Website response time** shows how fast the site answered, over 24 hours or 7 days.',
           '**Incidents** lists each time a part failed: when, how long, and what happened. Every time the site itself was down is listed, to within a few seconds, however short: **Deploy** (it was restarting with a new release), **Restart** (it was stopped and started again), or a crash or server restart. The other parts need two failed checks in a row before one is recorded.',

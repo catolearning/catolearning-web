@@ -46,7 +46,7 @@ const NAV_ITEMS: NavItem[] = [
   { name: 'Dashboard', path: '/admin', icon: IconDashboard, exact: true, hint: 'Sales, students and what needs attention, at a glance.' },
   { group: 'Content', name: 'Courses', path: '/admin/courses', icon: IconCourses, hint: 'Courses, their lessons and prices. Filter by Waiting for review for educators’ submissions.' },
   { group: 'Content', name: 'Bundles', path: '/admin/bundles', icon: IconBundle, hint: 'Several courses sold together at one price.' },
-  { group: 'Content', name: 'Video Library', path: '/admin/library', icon: IconVideo, hint: 'Upload and organise lesson videos (synced with Bunny Stream); share collections with educators and approve their uploads.' },
+  { group: 'Content', name: 'Video Library', path: '/admin/library', icon: IconVideo, hint: 'Upload and organize lesson videos (synced with Bunny Stream); share collections with educators and approve their uploads.' },
   { group: 'Content', name: 'File Library', path: '/admin/files', icon: IconFile, hint: 'The PDF notes and slides that study materials are made of.' },
   { group: 'Content', name: 'Study Materials', path: '/admin/study-materials', icon: IconNotes, hint: 'PDF notes sold like a course: sections of PDFs from the File Library, read only on the site.' },
   { group: 'Mock tests', name: 'Mock Tests', path: '/admin/mock-tests', icon: IconTests, hint: 'Write tests and their questions, or import them from a paper.' },
