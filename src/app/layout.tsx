@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { Inter, Noto_Sans_Malayalam, Outfit } from 'next/font/google';
+import localFont from 'next/font/local';
 import '@/styles/tokens.css';
 import '@/styles/globals.css';
 import AppProviders from './providers';
@@ -12,6 +13,17 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'sw
 // Kerala SET/PSC content can be in Malayalam, which neither has. Not preloaded: the browser only
 // fetches it (by unicode-range) on a page that shows Malayalam text.
 const malayalam = Noto_Sans_Malayalam({ subsets: ['malayalam'], variable: '--font-malayalam', display: 'swap', preload: false });
+// The ₹ sign alone, cut from Inter (1 KB). It's in Inter's latin-ext file (84 KB), not latin, and Outfit has
+// none (it fell to Malayalam), so every price fetched a big font. First in both stacks, for U+20B9 only.
+const rupee = localFont({
+  src: './fonts/rupee.woff2',
+  variable: '--font-rupee',
+  weight: '100 900',
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [{ prop: 'unicode-range', value: 'U+20B9' }],
+});
 
 const TITLE = 'catolearning — Competitive exam prep: video courses and mock tests';
 const DESCRIPTION = 'catolearning helps aspirants prepare for India’s competitive exams with video courses and mock tests mapped to each exam’s syllabus.';
@@ -34,7 +46,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, view
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     // The panels' theme script sets data-panel-theme on <html> before React loads (panelThemeScript.ts).
-    <html lang="en" className={`${outfit.variable} ${inter.variable} ${malayalam.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${outfit.variable} ${inter.variable} ${malayalam.variable} ${rupee.variable}`} suppressHydrationWarning>
       <body>
         <AppProviders>{children}</AppProviders>
       </body>

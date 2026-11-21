@@ -1,6 +1,9 @@
 {
   "name": "catolearning-web",
   "private": true,
+  "sideEffects": [
+    "*.css"
+  ],
   "version": "0.1.0",
   "scripts": {
     "predev": "node scripts/copy-pdf-worker.mjs",

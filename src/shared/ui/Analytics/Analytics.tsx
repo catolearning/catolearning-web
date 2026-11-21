@@ -22,8 +22,20 @@ export default function Analytics() {
   useEffect(() => {
     if (!trackingConfigured) return;
     if (consent === 'granted') {
-      loadTracking();
       wasGranted.current = true;
+      // Once the page has loaded and gone idle: the tags are ~200 KB of script, and they never need
+      // to beat the page itself (a click on Yes still loads them at once, the page being loaded by then).
+      let handle = 0;
+      const load = () => {
+        handle = window.requestIdleCallback ? window.requestIdleCallback(loadTracking, { timeout: 4000 }) : window.setTimeout(loadTracking, 1000);
+      };
+      if (document.readyState === 'complete') load();
+      else window.addEventListener('load', load, { once: true });
+      return () => {
+        window.removeEventListener('load', load);
+        if (window.cancelIdleCallback) window.cancelIdleCallback(handle);
+        window.clearTimeout(handle);
+      };
     } else if (consent !== 'pending' && wasGranted.current) {
       // Consent withdrawn: a reload drops the tags already running.
       window.location.reload();

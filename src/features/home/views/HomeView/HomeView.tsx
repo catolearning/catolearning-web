@@ -5,8 +5,7 @@ import CoursesSection from '@/features/home/components/CoursesSection';
 import PaidTestsSection from '@/features/home/components/PaidTestsSection';
 import MaterialsSection from '@/features/home/components/MaterialsSection';
 import FreeTestsSection from '@/features/home/components/FreeTestsSection';
-import YouTubeSection from '@/features/home/components/YouTubeSection';
-import TestimonialsSection from '@/features/home/components/TestimonialsSection';
+import LaterSections from '@/features/home/components/LaterSections';
 import CallToAction from '@/features/home/components/CallToAction';
 import styles from './HomeView.module.css';
 
@@ -23,8 +22,8 @@ export default function HomeView() {
       <PaidTestsSection />
       <MaterialsSection />
       <PlatformFlow />
-      <YouTubeSection />
-      <TestimonialsSection />
+      {/* YouTube and testimonials, loaded as the visitor scrolls near them. */}
+      <LaterSections />
       <CallToAction />
     </div>
   );

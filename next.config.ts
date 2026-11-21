@@ -72,6 +72,8 @@ const nextConfig: NextConfig = {
     // Resized images are kept a week before being checked again (Next's default is 4 hours).
     // Uploads get a new random name when replaced, so a long cache never shows a stale one.
     minimumCacheTTL: 7 * 24 * 60 * 60,
+    // 75 is the default; 60 for the flat college logos.
+    qualities: [60, 75],
     // Profile photos of Google accounts.
     remotePatterns: [
       { protocol: 'https', hostname: 'lh3.googleusercontent.com' },

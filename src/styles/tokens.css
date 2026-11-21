@@ -138,9 +138,10 @@
   --page-wash: linear-gradient(to bottom, var(--color-page-wash), rgb(165 243 252 / 0));
 
   /* Fonts (variables themselves are injected by next/font in app/layout.tsx).
-     Display: headings and the brand voice. Sans: body text and UI. Malayalam falls back to Noto. */
-  --font-display: var(--font-outfit), var(--font-malayalam), system-ui, sans-serif;
-  --font-sans: var(--font-inter), var(--font-malayalam), system-ui, sans-serif;
+     Display: headings and the brand voice. Sans: body text and UI. Malayalam falls back to Noto.
+     --font-rupee covers only ₹, so prices don't download Inter's 84 KB latin-ext file. */
+  --font-display: var(--font-rupee), var(--font-outfit), var(--font-malayalam), system-ui, sans-serif;
+  --font-sans: var(--font-rupee), var(--font-inter), var(--font-malayalam), system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
 
   /* Weights by role: body, UI labels, buttons and card titles, headings */

@@ -17,13 +17,15 @@ interface Props {
 }
 
 // A short, silent screen recording that plays on a loop while it's on
-// screen. Nothing downloads until it's near the viewport (only the poster
-// shows), it pauses when scrolled away, and under prefers-reduced-motion it
-// waits with play controls instead of starting by itself.
+// screen. Nothing downloads until it's near the viewport, not even the poster;
+// it pauses when scrolled away, and under prefers-reduced-motion it waits with
+// play controls instead of starting by itself.
 export default function LoopVideo({ src, poster, label, width, height, className, loop = true, paused = false, onEnded }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
   const [near, setNear] = useState(false);
   const [still, setStill] = useState(false);
+  // Phones get the poster resized by the image optimizer (a 1280px poster in a ~380px frame wasted ~50 KB).
+  const [phone, setPhone] = useState(false);
   const visible = useRef(false);
   const held = useRef(paused);
 
@@ -32,6 +34,7 @@ export default function LoopVideo({ src, poster, label, width, height, className
     if (!video) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     setStill(reduced);
+    setPhone(window.matchMedia('(max-width: 767px)').matches);
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) setNear(true);
@@ -67,7 +70,8 @@ export default function LoopVideo({ src, poster, label, width, height, className
     <video
       ref={ref}
       src={near ? src : undefined}
-      poster={poster}
+      // The poster too waits until it's near: in the page's HTML it was fetched with everything else at the start.
+      poster={near ? (phone ? `/_next/image?url=${encodeURIComponent(poster)}&w=828&q=75` : poster) : undefined}
       width={width}
       height={height}
       muted

@@ -32,20 +32,11 @@
   top: clamp(100cqh - var(--h), calc(var(--base) / 2 - 18px) - var(--h) * 0.454, 0px);
 }
 
-/* The laptop comes first: its photo paints as soon as it arrives (no script needed), fading in, and
-   shows its own wallpaper until the screen wakes. Everything that sits on the laptop (the screen,
-   the controls under it) waits for .ready, which means the photo has loaded, so it never shows on the
-   bare wall. */
-.photo {
-  animation: laptop-in 0.6s ease-out both;
-}
-
-@keyframes laptop-in {
-  from {
-    opacity: 0;
-  }
-}
-
+/* The laptop comes first: its photo paints as soon as it arrives (no script needed) and shows its own
+   wallpaper until the screen wakes. No fade-in: it's the page's largest picture, and a fade from
+   transparent made the browser count it as painted ~0.4s later (LCP). Everything that sits on the
+   laptop (the screen, the controls under it) waits for .ready, which means the photo has loaded, so
+   it never shows on the bare wall. */
 .screen,
 .controls {
   visibility: hidden;

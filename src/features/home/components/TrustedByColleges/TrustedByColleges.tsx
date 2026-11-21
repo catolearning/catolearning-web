@@ -48,6 +48,8 @@ const CollegeLogo = ({ college, index, entered, staggerMs, size, decorative = fa
         alt={decorative ? '' : college.alt}
         width={Math.round((college.width * LOGO_HEIGHT[size]) / college.height)}
         height={LOGO_HEIGHT[size]}
+        // Flat logos on white: 60 looks the same as 75 and saves about a third.
+        quality={60}
         className={cx(styles.logo, styles[size])}
       />
     </div>
