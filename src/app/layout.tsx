@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   title: { default: TITLE, template: '%s — catolearning' },
   description: DESCRIPTION,
   applicationName: 'catolearning',
-  openGraph: { type: 'website', siteName: 'catolearning', title: TITLE, description: DESCRIPTION, locale: 'en_IN', images: [{ url: '/og-image.png', width: 1774, height: 887, alt: 'catolearning' }] },
+  openGraph: { type: 'website', siteName: 'catolearning', title: TITLE, description: DESCRIPTION, locale: 'en_IN', images: [{ url: '/og-image.png?v=2', width: 1200, height: 630, alt: 'catolearning: video courses, mock tests and study materials for UGC NET, Kerala SET, PSC and more' }] },
   twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
 };
 

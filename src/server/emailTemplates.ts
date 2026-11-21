@@ -222,7 +222,7 @@ export function renderEmail(to: string, parts: EmailParts): Email {
 <tr><td align="center" style="padding:32px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px">
 <tr><td style="padding:0 8px 18px">
-<a href="${esc(site)}" style="font-family:${FONT};font-size:26px;font-weight:800;letter-spacing:-0.5px;color:#1d4ed8;text-decoration:none">catolearning</a>
+<a href="${esc(site)}" style="font-family:${FONT};font-size:26px;font-weight:800;letter-spacing:-0.5px;color:#1d4ed8;text-decoration:none"><img src="${esc(site)}/assets/brand/logo-email.png" width="32" height="32" alt="" style="display:inline-block;width:32px;height:32px;border:0;border-radius:8px;vertical-align:-6px;margin-right:8px">catolearning</a>
 </td></tr>
 <tr><td style="background:#ffffff;border-radius:16px;border:1px solid #e2e8f0;overflow:hidden">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">

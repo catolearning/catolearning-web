@@ -78,6 +78,8 @@ export async function payWithRazorpay(order: RazorpayOrder, method: PaymentMetho
       amount: order.amount,
       currency: order.currency,
       name: 'catolearning',
+      // Shown in the popup's header (a coloured band), so it's the mark on a white tile; Razorpay wants an absolute URL.
+      image: `${window.location.origin}/assets/brand/logo-256.png`,
       description: order.courseTitle,
       prefill: { ...order.prefill, method },
       handler: (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) =>
