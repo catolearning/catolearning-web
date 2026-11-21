@@ -572,6 +572,158 @@
   }
 }
 
+/* The same stacked card on phones too, inside a row that asks for it (the home page's swipe rows,
+   shared/ui/Carousel sets data-stacked-cards): each card there is most of the screen wide, so the
+   16:9 picture shows whole. A copy of the 640px rules above: change both together. */
+:global([data-stacked-cards]) .card {
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+}
+
+:global([data-stacked-cards]) .card:hover {
+  transform: translateY(-2px);
+}
+
+:global([data-stacked-cards]) .image.imageWide {
+  display: block;
+}
+
+:global([data-stacked-cards]) .coverPhone {
+  display: none;
+}
+
+:global([data-stacked-cards]) .imageBlur {
+  display: none;
+}
+
+:global([data-stacked-cards]) .mediaImage {
+  display: block;
+}
+
+:global([data-stacked-cards]) .mediaImage .image {
+  height: 100%;
+}
+
+:global([data-stacked-cards]) .media,
+:global([data-stacked-cards]) .mediaCover,
+:global([data-stacked-cards]) .mediaImage {
+  align-self: stretch;
+  width: auto;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+  border-radius: 0;
+}
+
+:global([data-stacked-cards]) .media .tag {
+  display: block;
+}
+
+:global([data-stacked-cards]) .tagInline {
+  display: none;
+}
+
+:global([data-stacked-cards]) .tag.tagLeft {
+  right: auto;
+  left: 12px;
+}
+
+:global([data-stacked-cards]) .tag {
+  top: 12px;
+  right: 12px;
+  padding: 2px 10px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+}
+
+:global([data-stacked-cards]) .body {
+  gap: 8px;
+  padding: 16px 18px 18px;
+}
+
+:global([data-stacked-cards]) .title {
+  min-height: calc(var(--leading-base) * 2);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+}
+
+:global([data-stacked-cards]) .byline {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+:global([data-stacked-cards]) .avatar {
+  width: 22px;
+  height: 22px;
+}
+
+:global([data-stacked-cards]) .facts {
+  gap: 4px 12px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+:global([data-stacked-cards]) .footer {
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+:global([data-stacked-cards]) .priceNow {
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+}
+
+:global([data-stacked-cards]) .priceWas {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+:global([data-stacked-cards]) .cta {
+  width: auto;
+  height: auto;
+  padding: 8px 14px;
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+:global([data-stacked-cards]) .card:hover .cta {
+  background: var(--color-primary-hover);
+}
+
+:global([data-stacked-cards]) .ctaText {
+  display: inline;
+}
+
+:global([data-stacked-cards]) .cover {
+  gap: 4px;
+  padding: 16px 18px;
+}
+
+:global([data-stacked-cards]) .coverStat {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+:global([data-stacked-cards]) .coverStat strong {
+  display: inline;
+  margin-right: 4px;
+  font-size: 32px;
+}
+
+:global([data-stacked-cards]) .coverLine {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+:global([data-stacked-cards]) .coverLine svg {
+  width: 16px;
+  height: 16px;
+}
+
+
 /* Narrow cards (four to a row): the price and a round arrow share one line rather than wrapping. */
 @container (max-width: 270px) {
   .ctaText {
@@ -595,7 +747,8 @@
 
   .card:hover,
   .card:hover .image,
-  .card:hover .ctaArrow {
+  .card:hover .ctaArrow,
+  :global([data-stacked-cards]) .card:hover {
     transform: none;
   }
 }
