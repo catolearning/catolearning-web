@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useUndoDelete } from '@/features/bin';
-import { useCourses, type Course } from '@/features/courses';
+import { useCourses, type ListedCourse } from '@/features/courses';
 import { useImageUpload } from '@/features/media';
 import { liveStateOf } from '@/features/tests/lib/live';
 import { seriesPrice } from '@/features/tests/lib/series';
@@ -62,7 +62,7 @@ const COLUMNS: Column<LiveSeries>[] = [
   { key: 'isPublished', label: 'Status', render: (row) => <Badge tone={row.isPublished ? 'success' : 'neutral'}>{row.isPublished ? 'Published' : 'Draft'}</Badge> },
 ];
 
-const fieldsFor = (courses: Course[], upload: (file: File) => Promise<string>): FieldSchema[] => [
+const fieldsFor = (courses: ListedCourse[], upload: (file: File) => Promise<string>): FieldSchema[] => [
   { key: 'title', label: 'Title (e.g. "UGC NET Economics – Live Test Series 2026")', type: 'text', required: true },
   { key: 'exam', label: 'Exam (groups it on the mock tests page, e.g. "UGC NET Economics")', type: 'text' },
   { key: 'price', label: 'Price in ₹ (0: free for every signed-in student, papers included)', type: 'number', required: true },

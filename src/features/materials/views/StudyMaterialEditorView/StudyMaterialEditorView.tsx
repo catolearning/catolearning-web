@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { isNotFound } from '@/api/errors';
-import { useCourses, type Course } from '@/features/courses';
+import { useCourses, type ListedCourse } from '@/features/courses';
 import { useImageUpload } from '@/features/media';
 import { MATERIAL_THUMBNAIL, materialItems, materialPath, materialPrice } from '@/features/materials/lib/materials';
 import { useStudyMaterial, useStudyMaterials, useUpdateStudyMaterial } from '@/features/materials/queries/materials';
@@ -84,7 +84,7 @@ function publishChecklist(draft: Draft) {
   ];
 }
 
-function CourseChecks({ courses, value, onChange }: { courses: Course[]; value: string[]; onChange: (ids: string[]) => void }) {
+function CourseChecks({ courses, value, onChange }: { courses: ListedCourse[]; value: string[]; onChange: (ids: string[]) => void }) {
   const shown = courses.filter((c) => c.isPublished || c.isComingSoon || value.includes(c._id));
   return (
     <fieldset className={styles.checks}>
@@ -100,7 +100,7 @@ function CourseChecks({ courses, value, onChange }: { courses: Course[]; value: 
   );
 }
 
-function Editor({ material, courses, exams }: { material: StudyMaterial; courses: Course[]; exams: string[] }) {
+function Editor({ material, courses, exams }: { material: StudyMaterial; courses: ListedCourse[]; exams: string[] }) {
   const toast = useToast();
   const update = useUpdateStudyMaterial();
   const imageUpload = useImageUpload();

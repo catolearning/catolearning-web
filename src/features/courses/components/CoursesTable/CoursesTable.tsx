@@ -10,7 +10,7 @@ import { useDeleteCourse, useSaveCourseOrder } from '@/features/courses/queries/
 import OrderButton from '@/shared/data-table/OrderButton';
 import { calculateRating, courseStatus, discountedPrice } from '@/features/courses/lib/courseStats';
 import { formatCurrency } from '@/shared/lib/format';
-import type { Course } from '@/features/courses/types';
+import type { ListedCourse as Course } from '@/features/courses/types';
 import styles from './CoursesTable.module.css';
 import { useUndoDelete } from '@/features/bin';
 import DuplicateCourseButton from '@/features/courses/components/DuplicateCourse';

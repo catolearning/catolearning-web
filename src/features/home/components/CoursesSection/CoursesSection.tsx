@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { assets } from '@/assets/assets';
-import { CourseCard, useCourses, type Course } from '@/features/courses';
+import { CourseCard, useCourses, type ListedCourse } from '@/features/courses';
 import QueryState from '@/shared/ui/QueryState';
 import cx from '@/shared/lib/cx';
 import SectionHeader from '../SectionHeader';
@@ -22,7 +22,7 @@ interface Faculty {
 }
 
 /** Each educator who teaches a listed course, most courses first. */
-function facultyOf(courses: Course[]): Faculty[] {
+function facultyOf(courses: ListedCourse[]): Faculty[] {
   const byId = new Map<string, Faculty>();
   for (const course of courses) {
     if (!course.educator) continue;

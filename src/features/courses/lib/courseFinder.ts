@@ -1,4 +1,4 @@
-import type { Course } from '@/features/courses/types';
+import type { ListedCourse as Course } from '@/features/courses/types';
 import { discountedPrice } from './courseStats';
 import { plainText } from './courseText';
 
@@ -19,16 +19,14 @@ export interface Filters {
   sort: SortKey;
 }
 
-const lessonsOf = (course: Course) => course.courseContent.flatMap((m) => m.moduleContent.flatMap((s) => s.submoduleContent));
-
-export const hasFreePreview = (course: Course) => !course.isComingSoon && lessonsOf(course).some((l) => l.isPreviewFree);
+export const hasFreePreview = (course: Course) => !course.isComingSoon && course.outline.hasPreview;
 
 // Everything a search can match: title, educator, description and every
-// lesson title, so "elasticity" finds the course that teaches it.
+// lesson title (the list asks for them, `lessonTitles`), so "elasticity" finds the course that teaches it.
 const searchText = (course: Course) =>
-  [course.courseTitle, course.educator?.name ?? '', plainText(course.courseDescription), ...lessonsOf(course).map((l) => l.lessonTitle)].join(' ').toLowerCase();
+  [course.courseTitle, course.educator?.name ?? '', plainText(course.courseDescription), ...(course.outline.lessonTitles ?? [])].join(' ').toLowerCase();
 
-const minutesOf = (course: Course) => lessonsOf(course).reduce((total, l) => total + l.lessonDuration, 0);
+const minutesOf = (course: Course) => course.outline.minutes;
 
 /** The courses matching every filter, sorted. Recommended is the admins' order as it is (coming soon wherever they put them);
  * the other sorts put coming-soon courses last, since they can't be bought yet. */

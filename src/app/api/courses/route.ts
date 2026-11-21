@@ -6,16 +6,20 @@ import { withCurrentVideoSettings } from '@/server/library';
 import { parseBody, route, searchParams } from '@/server/guard';
 import { cachedPublic } from '@/server/publicCache';
 import { courseInput } from '@/server/schemas';
-import { courseInclude, toCourse, toCourses } from '@/server/serializers';
+import { courseInclude, toCourse, toListedCourse } from '@/server/serializers';
 import { LIST_ORDER, nextPosition } from '@/server/listOrder';
 import { setCoEducators } from '@/server/coEducators';
 import { assertApprovedMedia } from '@/server/courseReview';
 
 // Signed-out visitors and students only ever see published and coming-soon
 // courses; admins see drafts too. Everyone gets the order admins set (Change order).
+// Lists get each course without its lessons (toListedCourse: counts instead); `?lessons=titles` adds
+// the lesson titles for the Courses page's search. The lessons themselves come with the course
+// (GET /api/courses/[id]) or, for a student's own courses, GET /api/me/courses.
 export const GET = route(
   async (req, { caller }) => {
     const params = searchParams(req);
+    const withTitles = params.get('lessons') === 'titles';
     const educatorId = params.get('educatorId') || undefined;
     const search = params.get('search')?.trim();
     const listedOnly = params.get('published') === 'true' || !isContentAdmin(caller, COURSE_PAGES);
@@ -33,7 +37,8 @@ export const GET = route(
     });
     // The listed courses are the same rows for everyone; searches and the admin's list are read fresh.
     const rows = listedOnly && !search ? await cachedPublic(`courses:${educatorId ?? ''}`, load) : await load();
-    return toCourses(rows, caller);
+    const withReview = isContentAdmin(caller, COURSE_PAGES);
+    return rows.map((row) => toListedCourse(row, withReview, withTitles));
   },
   { public: true },
 );

@@ -3,8 +3,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useAuth } from '@/features/auth';
-import { hasEnded, useCourses } from '@/features/courses';
-import { useMyEnrollments } from '@/features/enrollments/queries/enrollments';
+import { hasEnded } from '@/features/courses';
+import { useMyCourses, useMyEnrollments } from '@/features/enrollments/queries/enrollments';
 import { useMyProgress } from '@/features/enrollments/queries/progress';
 import { pickContinue } from '@/features/enrollments/lib/continueLearning';
 import { IconClock, IconPlay } from '@/shared/ui/icons';
@@ -27,7 +27,7 @@ const minutes = (seconds: number) => {
 export default function ContinueLearning({ className }: { className?: string }) {
   const { role } = useAuth();
   const enrollmentsQuery = useMyEnrollments();
-  const coursesQuery = useCourses();
+  const coursesQuery = useMyCourses();
   const progressQuery = useMyProgress();
   if (role !== 'student' || !enrollmentsQuery.data || !coursesQuery.data || !progressQuery.data) return null;
 

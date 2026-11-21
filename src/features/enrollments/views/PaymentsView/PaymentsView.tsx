@@ -1,6 +1,6 @@
 'use client';
 
-import { useBundles, useCourses, type Bundle, type Course } from '@/features/courses';
+import { useBundles, useCourses, type Bundle, type ListedCourse } from '@/features/courses';
 import { useState } from 'react';
 import { useCreatePayment, useDeletePayment, usePaymentsPage, useUpdatePayment } from '@/features/enrollments/queries/payments';
 import { studentLookup } from '@/features/people';
@@ -104,7 +104,7 @@ const SERIES = 'series:';
 const LIVE = 'live:';
 const MATERIAL = 'material:';
 
-const fieldsFor = (courses: Course[], bundles: Bundle[], series: TestSeries[], liveSeries: LiveSeries[], materials: StudyMaterial[]): FieldSchema[] => [
+const fieldsFor = (courses: ListedCourse[], bundles: Bundle[], series: TestSeries[], liveSeries: LiveSeries[], materials: StudyMaterial[]): FieldSchema[] => [
   // Searched on the server as they type, so the form never loads every student.
   { key: 'studentId', label: 'Student', type: 'lookup', required: true, lookup: studentLookup },
   {

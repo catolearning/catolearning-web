@@ -1,6 +1,6 @@
 'use client';
 
-import { hasEnded, useCourses, type Course } from '@/features/courses';
+import { hasEnded, useCourses, type ListedCourse } from '@/features/courses';
 import { fromDay, toDay } from '@/features/marketing';
 import { useCreateEnrollment, useDeleteEnrollment, useEnrollmentsPage, useUpdateEnrollment } from '@/features/enrollments/queries/enrollments';
 import { phonesToText, readablePhone, studentLookup } from '@/features/people';
@@ -52,7 +52,7 @@ const COLUMNS: Column<Enrollment>[] = [
   },
 ];
 
-const fieldsFor = (courses: Course[], series: TestSeries[]): FieldSchema[] => [
+const fieldsFor = (courses: ListedCourse[], series: TestSeries[]): FieldSchema[] => [
   // Searched on the server as they type, so the form never loads every student.
   { key: 'studentId', label: 'Student', type: 'lookup', required: true, lookup: studentLookup },
   {
@@ -112,7 +112,7 @@ function toInput(values: FormValues, row?: Enrollment): EnrollmentInput {
 }
 
 // Applied by the server (src/server/adminEnrollments.ts listEnrollmentsPage), which pages through them all.
-const filtersFor = (courses: Course[], series: TestSeries[]): RemoteFilter[] => [
+const filtersFor = (courses: ListedCourse[], series: TestSeries[]): RemoteFilter[] => [
   {
     id: 'course',
     label: 'All courses and series',

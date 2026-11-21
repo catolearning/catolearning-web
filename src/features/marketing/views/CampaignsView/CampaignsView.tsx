@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useBundles, useCourses, type Bundle, type Course } from '@/features/courses';
+import { useBundles, useCourses, type Bundle, type ListedCourse } from '@/features/courses';
 import { useUndoDelete } from '@/features/bin';
 import { useCampaigns, useCreateCampaign, useDeleteCampaign, useUpdateCampaign } from '@/features/marketing/queries/campaigns';
 import { useCoupons } from '@/features/marketing/queries/coupons';
@@ -48,7 +48,7 @@ const COLUMNS: Column<Campaign>[] = [
   { key: 'return', label: 'Return', render: (row) => <span className={styles.nowrap}>{formatReturn(returnOnSpend(row.stats))}</span> },
 ];
 
-const fieldsFor = (courses: Course[], bundles: Bundle[], coupons: Coupon[]): FieldSchema[] => [
+const fieldsFor = (courses: ListedCourse[], bundles: Bundle[], coupons: Coupon[]): FieldSchema[] => [
   { key: 'name', label: 'Name (e.g. "Paper 1 – Instagram – December")', type: 'text', required: true },
   { key: 'slug', label: 'Link name, shown in the link as utm_campaign (blank: made from the name)', type: 'text' },
   { key: 'source', label: 'Where it runs', type: 'select', required: true, options: SOURCES },

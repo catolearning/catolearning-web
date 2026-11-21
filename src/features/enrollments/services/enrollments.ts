@@ -1,3 +1,4 @@
+import type { Course } from '@/features/courses';
 import type { Enrollment, EnrollmentInput, PaymentMethod } from '@/features/enrollments/types';
 import { http } from '@/api/http';
 import { pageQuery, type RemotePage, type RemoteParams } from '@/shared/data-table/Pagination';
@@ -17,6 +18,9 @@ export const deleteEnrollment = (id: string) => http.delete(`/enrollments/${id}`
 
 // The signed-in student's own enrollments.
 export const listMyEnrollments = () => http.get<Enrollment[]>('/me/enrollments');
+
+/** The student's own courses, with every lesson (the course list leaves lessons out). */
+export const listMyCourses = () => http.get<Course[]>('/me/courses');
 
 // Pays for and enrolls the signed-in student: the server prices the course
 // and opens a Razorpay order, the buyer pays in Razorpay's widget, and the

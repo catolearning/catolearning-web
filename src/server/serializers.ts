@@ -5,7 +5,7 @@ import { coursesGrantedBy } from './bundles';
 import { activeEnrollment } from './validity';
 import { ApiError } from '@/api/errors';
 import { assets } from '@/assets/assets';
-import type { Bundle, Course, Lesson, Module } from '@/features/courses/types';
+import type { Bundle, Course, CourseOutline, Lesson, ListedCourse, Module } from '@/features/courses/types';
 import type { Enrollment, Payment, PaymentMethod, PaymentStatus } from '@/features/enrollments/types';
 import type { CaptionTrack, ChapterMarker, Library, Video } from '@/features/library/types';
 import type { Announcement, Testimonial } from '@/features/home/types';
@@ -99,6 +99,44 @@ const reviewOf = (row: CourseRow) => ({
   hasPendingEdit: row.pendingEdit != null,
 });
 
+/** How much a course holds, counted from its lessons (the same counts the cards used to work out in the browser). */
+export function outlineOf(content: Module[], withTitles = false): CourseOutline {
+  const lessons = content.flatMap((m) => m.moduleContent.flatMap((s) => s.submoduleContent));
+  return {
+    lessons: lessons.length,
+    sections: content.length,
+    minutes: lessons.reduce((total, l) => total + l.lessonDuration, 0),
+    hasPreview: lessons.some((l) => l.isPreviewFree),
+    ...(withTitles && { lessonTitles: lessons.map((l) => l.lessonTitle) }),
+  };
+}
+
+/**
+ * A course for lists (GET /api/courses): no lessons, so no signed player links to build and no
+ * enrollment lookup, and the educators without their bios. `withTitles`: the lesson titles, for search.
+ */
+export const toListedCourse = (row: CourseRow, withReview: boolean, withTitles = false): ListedCourse => ({
+  _id: row.id,
+  courseTitle: row.courseTitle,
+  slug: row.slug,
+  courseDescription: row.courseDescription,
+  courseThumbnail: row.courseThumbnail,
+  coursePrice: row.coursePrice,
+  discount: row.discount,
+  validityMonths: row.validityMonths,
+  isPublished: row.isPublished,
+  isComingSoon: row.isComingSoon,
+  educatorId: row.educatorId,
+  educator: row.educator ? person(row.educator)! : null,
+  coEducators: row.coEducators.map((c) => person(c.educator)!),
+  outline: outlineOf(row.courseContent as unknown as Module[], withTitles),
+  courseRatings: row.ratings.map((r) => ({ userId: r.userId, rating: r.rating })),
+  enrollmentCount: row._count.enrollments,
+  createdAt: row.createdAt.toISOString(),
+  updatedAt: row.updatedAt.toISOString(),
+  ...(withReview && { review: reviewOf(row) }),
+});
+
 /** `withReview`: for admins (and the course's educator), where an educator's submission stands. */
 export const toCourse = (row: CourseRow, canWatch: boolean, withReview = false): Course => ({
   _id: row.id,
@@ -115,6 +153,7 @@ export const toCourse = (row: CourseRow, canWatch: boolean, withReview = false):
   educator: row.educator ? { ...person(row.educator)!, bio: row.educator.bio || undefined } : null,
   coEducators: row.coEducators.map((c) => ({ ...person(c.educator)!, bio: c.educator.bio || undefined })),
   courseContent: withLessonUrls(row.courseContent as unknown as Module[], canWatch, row.isPublished),
+  outline: outlineOf(row.courseContent as unknown as Module[]),
   courseRatings: row.ratings.map((r) => ({ userId: r.userId, rating: r.rating })),
   enrollmentCount: row._count.enrollments,
   createdAt: row.createdAt.toISOString(),

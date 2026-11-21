@@ -5,7 +5,7 @@ import { useUndoDelete } from '@/features/bin';
 import { useBundles, useCreateBundle, useDeleteBundle, useUpdateBundle } from '@/features/courses/queries/bundles';
 import { useCourses } from '@/features/courses/queries/courses';
 import { discountedPrice } from '@/features/courses/lib/courseStats';
-import type { Bundle, BundleInput, Course } from '@/features/courses/types';
+import type { Bundle, BundleInput, ListedCourse } from '@/features/courses/types';
 import type { Column } from '@/shared/data-table/CollectionTable';
 import CrudCollection from '@/shared/data-table/CrudCollection';
 import { optionsFrom } from '@/shared/data-table/FilterBar';
@@ -17,7 +17,7 @@ import styles from './BundlesAdminView.module.css';
 
 const saving = (b: Pick<Bundle, 'price' | 'separatePrice'>) => (b.separatePrice > b.price ? Math.round((1 - b.price / b.separatePrice) * 100) : 0);
 
-const columnsFor = (courses: Course[]): Column<Bundle>[] => {
+const columnsFor = (courses: ListedCourse[]): Column<Bundle>[] => {
   const titles = new Map(courses.map((c) => [c._id, c.courseTitle]));
   return [
     {
@@ -52,7 +52,7 @@ const columnsFor = (courses: Course[]): Column<Bundle>[] => {
   ];
 };
 
-const fieldsFor = (courses: Course[]): FieldSchema[] => [
+const fieldsFor = (courses: ListedCourse[]): FieldSchema[] => [
   { key: 'title', label: 'Title (e.g. "UGC NET Economics: Paper 1 + Paper 2")', type: 'text', required: true },
   { key: 'slug', label: 'URL: /bundles/… (blank: made from the title)', type: 'text' },
   {

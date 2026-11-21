@@ -10,7 +10,7 @@ import cx from '@/shared/lib/cx';
 import { IconCourses } from '@/shared/ui/icons';
 import ContinueLearning from '@/features/enrollments/components/ContinueLearning';
 import EnrolledCourseCard, { STATUS_LABEL, type CourseStatus } from '@/features/enrollments/components/EnrolledCourseCard';
-import { useMyEnrollments } from '@/features/enrollments/queries/enrollments';
+import { useMyCourses, useMyEnrollments } from '@/features/enrollments/queries/enrollments';
 import { useMyProgress } from '@/features/enrollments/queries/progress';
 import { lastLesson } from '@/features/enrollments/lib/playerMemory';
 import type { CourseProgress } from '@/features/enrollments/types';
@@ -63,6 +63,8 @@ export default function MyEnrollmentsView() {
 function MyEnrollments() {
   const { user } = useAuth();
   const enrollmentsQuery = useMyEnrollments();
+  // Their own courses come with every lesson; the course list (no lessons) is only for suggestions.
+  const myCoursesQuery = useMyCourses();
   const coursesQuery = useCourses();
   const progressQuery = useMyProgress();
   const myTestsQuery = useMyTests();
@@ -73,15 +75,15 @@ function MyEnrollments() {
   const first = firstName(user?.name);
 
   return (
-    <QueryState queries={[enrollmentsQuery, coursesQuery, progressQuery]} skeleton={<PageSkeleton />}>
-      {(enrollments, courses, progress) => {
+    <QueryState queries={[enrollmentsQuery, myCoursesQuery, progressQuery]} skeleton={<PageSkeleton />}>
+      {(enrollments, myCourses, progress) => {
         const enrolledIds = new Set(enrollments.map((e) => e.courseId));
         const expiresOf = new Map(enrollments.map((e) => [e.courseId, e.expiresAt]));
         const rows = rowsFor(
-          courses.filter((c) => enrolledIds.has(c._id)),
+          myCourses.filter((c) => enrolledIds.has(c._id)),
           progress
         );
-        const suggestions = courses.filter((c) => !enrolledIds.has(c._id) && c.isPublished).slice(0, SUGGESTIONS);
+        const suggestions = (coursesQuery.data ?? []).filter((c) => !enrolledIds.has(c._id) && c.isPublished).slice(0, SUGGESTIONS);
         const count = (status: CourseStatus) => rows.filter((r) => r.status === status).length;
         const shown = filter === 'all' ? rows : rows.filter((r) => r.status === filter);
         const lessonsDone = rows.reduce((total, r) => total + r.doneCount, 0);

@@ -1,6 +1,7 @@
 import { checkBunnyBalanceSoon } from './adminAlerts';
 import { importProviderExpensesSoon } from './providerExpenses';
 import 'server-only';
+import { createHash } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { ApiError } from '@/api/errors';
@@ -110,7 +111,14 @@ export function route<P = Record<string, never>>(
         sentBody.catch(() => null);
       }
       const result = await handler(req, { params: (await params) as P, caller });
-      response = result instanceof Response ? result : result === undefined ? new Response(null, { status: 204 }) : Response.json(result);
+      response =
+        result instanceof Response
+          ? result
+          : result === undefined
+            ? new Response(null, { status: 204 })
+            : options.public && req.method === 'GET'
+              ? withEtag(req, result)
+              : Response.json(result);
     } catch (error) {
       failure = error;
       response = errorResponse(error);
@@ -140,6 +148,19 @@ export function route<P = Record<string, never>>(
     checkBunnyBalanceSoon();
     return response;
   };
+}
+
+// Public reads (the catalogue lists, a course page) carry an ETag, so a browser that already has the
+// same reply gets an empty 304 instead of the whole list again. `private, no-cache`: the browser asks
+// every time (an edit shows at once) and nothing in between may keep a copy. nginx's gzip turns the
+// tag weak (W/"…"), so that prefix is ignored when comparing.
+function withEtag(req: Request, result: unknown): Response {
+  const body = JSON.stringify(result);
+  const etag = `"${createHash('sha1').update(body).digest('base64url')}"`;
+  const headers = { ETag: etag, 'Cache-Control': 'private, no-cache' };
+  const known = req.headers.get('if-none-match');
+  if (known && known.split(',').some((tag) => tag.trim().replace(/^W\//, '') === etag)) return new Response(null, { status: 304, headers });
+  return new Response(body, { headers: { ...headers, 'Content-Type': 'application/json' } });
 }
 
 // Shown to admins in a toast: our own rules (custom issues) are full

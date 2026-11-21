@@ -9,7 +9,7 @@ import type { Educator, Student } from '@/features/people/types';
 // reference each other by id only.
 
 // Slugs come from the titles when seeding (see seed.ts).
-type CourseRecord = Omit<Course, 'educator' | 'enrollmentCount' | 'isComingSoon' | 'slug' | 'validityMonths' | 'coEducators' | 'updatedAt'>;
+type CourseRecord = Omit<Course, 'outline' | 'educator' | 'enrollmentCount' | 'isComingSoon' | 'slug' | 'validityMonths' | 'coEducators' | 'updatedAt'>;
 type EducatorRecord = Omit<Educator, 'courseCount' | 'account' | 'abilities'>;
 // Seeded students aren't in a college.
 type StudentRecord = Omit<Student, 'enrollmentCount' | 'college' | 'collegeJoinedAt' | 'phone' | 'otherPhones'>;

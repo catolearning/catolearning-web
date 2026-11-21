@@ -59,6 +59,8 @@ export interface Course {
   /** Educators teaching it beside the main one, in order (shown after them). */
   coEducators: (PersonSummary & { bio?: string })[];
   courseContent: Module[];
+  /** Counted from courseContent on the server, so lists can show them without it. */
+  outline: CourseOutline;
   courseRatings: CourseRating[];
   enrollmentCount: number;
   createdAt: ISODate;
@@ -68,6 +70,28 @@ export interface Course {
   review?: CourseReviewInfo;
   /** Course page only: the published test series its students get with it. */
   includedSeries?: { _id: Id; title: string; slug: string; testCount: number }[];
+}
+
+/** How much a course holds, for cards, search and filters. */
+export interface CourseOutline {
+  lessons: number;
+  sections: number;
+  /** Every lesson's length together, in whole minutes. */
+  minutes: number;
+  /** A lesson is marked free preview (coming-soon courses still keep theirs closed: check isComingSoon). */
+  hasPreview: boolean;
+  /** Only when asked for (the Courses page's search matches them). */
+  lessonTitles?: string[];
+}
+
+/**
+ * A course as the course list sends it (GET /api/courses): everything but its lessons, which only the course
+ * page, the player and the student's own courses (GET /api/me/courses) need, and the educators without their bios.
+ * A full Course can be used wherever one of these is expected.
+ */
+export interface ListedCourse extends Omit<Course, 'courseContent' | 'educator' | 'coEducators' | 'includedSeries'> {
+  educator: PersonSummary | null;
+  coEducators: PersonSummary[];
 }
 
 /**

@@ -12,8 +12,7 @@ export const calculateSubmoduleTime = (submodule: Submodule) => formatDuration(s
 
 export const calculateModuleTime = (module: Module) => formatDuration(sumModuleMinutes(module));
 
-export const calculateCourseDuration = (course: Course) =>
-  formatDuration(course.courseContent.reduce((total, module) => total + sumModuleMinutes(module), 0));
+export const calculateCourseDuration = (course: Pick<Course, 'outline'>) => formatDuration(course.outline.minutes);
 
 export const calculateRating = (course: Pick<Course, 'courseRatings'>) => {
   if (!course.courseRatings || course.courseRatings.length === 0) return 0;
@@ -22,11 +21,7 @@ export const calculateRating = (course: Pick<Course, 'courseRatings'>) => {
   return Math.round((total / course.courseRatings.length) * 10) / 10;
 };
 
-export const calculateNoOfLessons = (course: Course) =>
-  course.courseContent.reduce(
-    (total, module) => total + module.moduleContent.reduce((subTotal, sub) => subTotal + (sub.submoduleContent?.length ?? 0), 0),
-    0
-  );
+export const calculateNoOfLessons = (course: Pick<Course, 'outline'>) => course.outline.lessons;
 
 // Price after the course's percentage discount (unrounded).
 export const discountedPrice = (course: Pick<Course, 'coursePrice' | 'discount'>) =>

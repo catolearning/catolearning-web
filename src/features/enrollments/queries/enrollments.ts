@@ -46,6 +46,12 @@ export function useMyEnrollments() {
   return { ...query, isEnrolledIn, enrollmentIn: (courseId: string) => byCourse.get(courseId) ?? null };
 }
 
+/** The student's own courses with their lessons (My learning, Continue learning); idle for anyone else. */
+export function useMyCourses() {
+  const { user, role } = useAuth();
+  return useQuery({ queryKey: keys.enrollments.myCourses(user?._id), queryFn: enrollmentsService.listMyCourses, enabled: role === 'student' });
+}
+
 // Buying changes bundle prices too (owned courses come off), coupon uses, and which tests
 // the student can take (bought, or with a course).
 export const useCheckout = () =>

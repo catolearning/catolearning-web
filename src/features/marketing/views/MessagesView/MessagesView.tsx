@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useCourses, type Course } from '@/features/courses';
+import { useCourses, type ListedCourse } from '@/features/courses';
 import { useAnnounceCourse, useMessages, useSentEmail, useSentMessages } from '@/features/marketing/queries/messaging';
 import Link from 'next/link';
 import Modal, { ModalHeader } from '@/shared/ui/Modal';
@@ -121,7 +121,7 @@ function Channels({ overview }: { overview: MessagesOverview }) {
   );
 }
 
-function Announce({ overview, courses }: { overview: MessagesOverview; courses: Course[] }) {
+function Announce({ overview, courses }: { overview: MessagesOverview; courses: ListedCourse[] }) {
   const toast = useToast();
   const announce = useAnnounceCourse();
   const listed = courses.filter((c) => c.isPublished || c.isComingSoon);
@@ -203,7 +203,7 @@ function Announce({ overview, courses }: { overview: MessagesOverview; courses: 
 }
 
 // Every message sent, a page at a time: the server searches and filters them all (./sent).
-function SentMessages({ courses, onView }: { courses: Course[]; onView: (id: string) => void }) {
+function SentMessages({ courses, onView }: { courses: ListedCourse[]; onView: (id: string) => void }) {
   const list = useRemoteList([
     { id: 'kind', label: 'Any kind', options: Object.entries(KIND_LABEL).map(([value, label]) => ({ value, label })) },
     {

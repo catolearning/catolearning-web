@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { isNotFound } from '@/api/errors';
-import { useCourses, type Course } from '@/features/courses';
+import { useCourses, type ListedCourse } from '@/features/courses';
 import { useImageUpload } from '@/features/media';
 import { seriesItems, seriesPrice, SERIES_THUMBNAIL } from '@/features/tests/lib/series';
 import { useMockTests, useTestSeries, useUpdateTestSeries } from '@/features/tests/queries/mockTests';
@@ -449,7 +449,7 @@ function ContentEditor({
   );
 }
 
-function CourseChecks({ courses, value, onChange }: { courses: Course[]; value: string[]; onChange: (ids: string[]) => void }) {
+function CourseChecks({ courses, value, onChange }: { courses: ListedCourse[]; value: string[]; onChange: (ids: string[]) => void }) {
   const shown = courses.filter((c) => c.isPublished || c.isComingSoon || value.includes(c._id));
   return (
     <fieldset className={styles.checks}>
@@ -465,7 +465,7 @@ function CourseChecks({ courses, value, onChange }: { courses: Course[]; value: 
   );
 }
 
-function Editor({ series, tests, courses }: { series: TestSeries; tests: MockTestSummary[]; courses: Course[] }) {
+function Editor({ series, tests, courses }: { series: TestSeries; tests: MockTestSummary[]; courses: ListedCourse[] }) {
   const toast = useToast();
   const update = useUpdateTestSeries();
   const imageUpload = useImageUpload();

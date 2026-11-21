@@ -1,12 +1,13 @@
 import { calculateRating, discountedPrice } from '@/features/courses/lib/courseStats';
 import { formatDurationShort } from '@/shared/lib/format';
-import type { Course } from '@/features/courses/types';
+import type { ListedCourse } from '@/features/courses/types';
 import { IconClock, IconVideo } from '@/shared/ui/icons';
 import ProductCard, { type ProductFact } from '@/shared/ui/ProductCard';
 import { educatorsOf, namesOf } from '@/features/courses/lib/educators';
 
 interface CourseCardProps {
-  course: Course;
+  /** A full course works too. */
+  course: ListedCourse;
   /** h3 under a section's h2 (home), h2 straight under the page's h1 (course list). */
   headingLevel?: 2 | 3;
   /** For cards in the first screen: their thumbnail is the page's largest image, so don't lazy-load it. */
@@ -16,13 +17,12 @@ interface CourseCardProps {
 // A course in the shared ProductCard: who teaches it, how much there is (lessons, hours), its
 // rating ("New" rather than zero stars) and the price. Everything shown is computed from the course.
 const CourseCard = ({ course, headingLevel = 3, priority = false }: CourseCardProps) => {
-  const lessons = course.courseContent.flatMap((m) => m.moduleContent.flatMap((s) => s.submoduleContent));
-  const minutes = lessons.reduce((total, lesson) => total + lesson.lessonDuration, 0);
+  const { lessons, minutes } = course.outline;
   // Coming-soon courses keep their previews closed until launch.
-  const hasPreview = !course.isComingSoon && lessons.some((lesson) => lesson.isPreviewFree);
+  const hasPreview = !course.isComingSoon && course.outline.hasPreview;
 
   const facts: ProductFact[] = [];
-  if (lessons.length) facts.push({ icon: <IconVideo />, label: `${lessons.length} lesson${lessons.length === 1 ? '' : 's'}` });
+  if (lessons) facts.push({ icon: <IconVideo />, label: `${lessons} lesson${lessons === 1 ? '' : 's'}` });
   if (minutes) facts.push({ icon: <IconClock />, label: formatDurationShort(minutes) });
 
   return (

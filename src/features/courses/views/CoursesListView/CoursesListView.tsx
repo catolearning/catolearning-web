@@ -21,7 +21,8 @@ const URL_DELAY_MS = 400;
 // preview only" and sorting. The search lives in the URL
 // (/course-list/<query>), so results can be shared and survive a reload.
 const CoursesListView = ({ input }: { input?: string }) => {
-  const coursesQuery = useCourses({ publishedOnly: true });
+  // With the lesson titles, which the search matches.
+  const coursesQuery = useCourses({ publishedOnly: true, lessonTitles: true });
   const [query, setQuery] = useState(input ?? '');
   const [educatorId, setEducatorId] = useState('');
   const [previewOnly, setPreviewOnly] = useState(false);

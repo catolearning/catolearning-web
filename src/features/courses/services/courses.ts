@@ -1,4 +1,4 @@
-import type { Course, CourseInput, PlatformStats, CourseAnalytics } from '@/features/courses/types';
+import type { Course, CourseInput, ListedCourse, PlatformStats, CourseAnalytics } from '@/features/courses/types';
 import { http } from '@/api/http';
 
 export interface CourseFilters {
@@ -6,10 +6,17 @@ export interface CourseFilters {
   search?: string;
   /** Storefront lists pass true so drafts stay hidden (coming-soon courses still show, last). */
   publishedOnly?: boolean;
+  /** Adds each course's lesson titles to its outline (the Courses page's search matches them). */
+  lessonTitles?: boolean;
 }
 
 export const listCourses = (filters: CourseFilters = {}) =>
-  http.get<Course[]>('/courses', { educatorId: filters.educatorId, search: filters.search, published: filters.publishedOnly || undefined });
+  http.get<ListedCourse[]>('/courses', {
+    educatorId: filters.educatorId,
+    search: filters.search,
+    published: filters.publishedOnly || undefined,
+    lessons: filters.lessonTitles ? 'titles' : undefined,
+  });
 
 /** Resolves to null when the course doesn't exist (or is a draft you can't see). */
 export const getCourse = (id: string) => http.get<Course | null>(`/courses/${id}`);

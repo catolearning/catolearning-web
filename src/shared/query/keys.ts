@@ -53,6 +53,9 @@ export const keys = {
     list: ['enrollments', 'list'] as const,
     page: (params: object) => ['enrollments', 'page', params] as const,
     mine: (userId: string | undefined) => ['enrollments', 'mine', userId] as const,
+    /** The student's own courses with their lessons (GET /api/me/courses). Under enrollments, so buying,
+     * refunds and course edits (which refresh enrollments too) refresh it. */
+    myCourses: (userId: string | undefined) => ['enrollments', 'myCourses', userId] as const,
   },
   payments: {
     all: ['payments'] as const,
