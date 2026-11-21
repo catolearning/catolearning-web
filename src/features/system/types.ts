@@ -161,7 +161,8 @@ export interface UptimeIncidentRow {
   startedAt: string;
   /** null while it's still going on. */
   endedAt: string | null;
-  minutes: number;
+  /** How long it lasted (so far, while ongoing). */
+  seconds: number;
   cause: string;
 }
 
@@ -189,7 +190,7 @@ export interface UptimeSummary {
   /** The website's response time in ms: per 10 minutes over a day, per hour over a week. */
   responseTime: { day: Series; week: Series };
   incidents: UptimeIncidentRow[];
-  /** When the app started (deploys and restarts), the last 14 days, newest first. */
+  /** When the app started again (deploys and restarts), the last 14 days, newest first. */
   restarts: string[];
   outside: OutsideStatus;
 }

@@ -1,4 +1,6 @@
 import 'server-only';
+import { realpathSync } from 'node:fs';
+import path from 'node:path';
 import type { UptimeComponent, UptimeDayState, UptimeSummary, OutsideMonitor, OutsideStatus, Series } from '@/features/system/types';
 import { prisma } from './db';
 import { emailReady, sendEmail } from './email';
@@ -8,9 +10,13 @@ import { emailReady, sendEmail } from './email';
 // From inside: a timer started with the app (instrumentation.ts) checks the website and the database
 // every minute, and Bunny Stream, Bunny Storage, Razorpay and Resend every five, writing each result
 // as an UptimeCheck row and adding it to that day's UptimeDay totals. Two failed checks in a row open
-// an incident; the next good check closes it. The website's minute checks are also the heartbeat: a
-// gap in them means the app or the server was down, found (and recorded as an incident) when the app
-// starts again. Full admins get an email once an incident has lasted five minutes, and when it ends.
+// an incident; the next good check closes it. Full admins get an email once an incident has lasted
+// five minutes, and when it ends.
+//
+// Every stretch the app itself was down is recorded too, to within a few seconds, deploys included:
+// the running app updates a heartbeat every 10 seconds (and when it's told to stop), and on start-up
+// it checks the website every second until it answers. The time from the last heartbeat to that
+// answer is an incident: "Deploy" when the release folder changed, otherwise a crash or restart.
 //
 // From outside: UptimeRobot, when UPTIMEROBOT_API_KEY is set, checks the public site from elsewhere,
 // which is the only way to see outages the app can't (the whole server, nginx, the certificate, the
@@ -21,8 +27,9 @@ const DAY_MS = 24 * 60 * MINUTE;
 /** Website responses slower than this count as slow (amber), not down. */
 const SLOW_MS = 3000;
 const TIMEOUT_MS = 10_000;
-/** A gap in the website heartbeat longer than this was downtime. */
-const GAP_MS = 3 * MINUTE;
+const HEARTBEAT_MS = 10_000;
+/** On start-up, how long to keep checking for the site to answer before giving up on timing the gap. */
+const STARTUP_PROBE_MS = 5 * MINUTE;
 /** An incident open this long emails the full admins. */
 const EMAIL_AFTER_MS = 5 * MINUTE;
 const KEEP_CHECKS_MS = 14 * DAY_MS;
@@ -174,19 +181,64 @@ async function emailAdmins(subject: string, message: string) {
   }
 }
 
-// When the app starts: a gap in the website's heartbeat since the last check was downtime (the app
-// or the server was down). It's recorded as a closed incident; a restart row marks the start-up.
-async function recordStartup() {
-  const now = new Date();
-  const last = await prisma.uptimeCheck.findFirst({ where: { component: 'website' }, orderBy: { at: 'desc' } });
-  if (last && now.getTime() - last.at.getTime() > GAP_MS) {
-    // Any incident left open when it went down ends where the gap began.
-    await prisma.uptimeIncident.updateMany({ where: { endedAt: null }, data: { endedAt: last.at } });
+/** The release folder the app runs from (/opt/app/releases/<commit>/app on the server; "dev" locally). */
+function currentRelease() {
+  try {
+    const dir = realpathSync(process.cwd());
+    const parts = dir.split(path.sep);
+    const at = parts.lastIndexOf('releases');
+    return at >= 0 && parts[at + 1] ? parts[at + 1] : dir;
+  } catch {
+    return 'unknown';
+  }
+}
+
+/** A release as people read it: a commit's first 7 characters, or a folder's name. */
+const releaseLabel = (release: string) => (/^[0-9a-f]{7,40}$/.test(release) ? release.slice(0, 7) : path.basename(release));
+
+const beat = (release: string, stopping = false) =>
+  prisma.uptimeHeartbeat.upsert({ where: { id: 1 }, create: { id: 1, at: new Date(), release, stopping }, update: { at: new Date(), release, stopping } });
+
+/** Checks the website every second until it answers; resolves with when it did (null if it never did). */
+async function firstAnswer(): Promise<Date | null> {
+  const until = Date.now() + STARTUP_PROBE_MS;
+  while (Date.now() < until) {
+    try {
+      await expectOk(`${site()}/robots.txt`);
+      return new Date();
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
+  }
+  return null;
+}
+
+// When the app starts: the site was down from the last heartbeat of the app before (or the moment it
+// was told to stop) until this app answers. Every such stretch is an incident, however short.
+async function recordStartup(release: string) {
+  const previous = await prisma.uptimeHeartbeat.findUnique({ where: { id: 1 } });
+  const back = await firstAnswer();
+  const startedAt = new Date();
+  if (previous && back && back > previous.at) {
+    // Any incident left open when it went down ends where the downtime began.
+    await prisma.uptimeIncident.updateMany({ where: { endedAt: null, startedAt: { lt: previous.at } }, data: { endedAt: previous.at } });
+    const deploy = previous.release !== release;
     await prisma.uptimeIncident.create({
-      data: { component: 'website', startedAt: last.at, endedAt: now, cause: 'No heartbeat: the app or the server was down until it started again' },
+      data: {
+        component: 'website',
+        startedAt: previous.at,
+        endedAt: back,
+        cause: deploy
+          ? `Deploy: the site was restarting with a new release (${releaseLabel(release)})`
+          : previous.stopping
+            ? 'Restart: the app was stopped and started again'
+            : 'The app or the server was down (a crash, or the server restarting) until the app started again',
+      },
     });
   }
-  await prisma.uptimeCheck.create({ data: { component: 'restart', ok: true, at: now, detail: 'The app started' } });
+  await prisma.uptimeCheck.create({
+    data: { component: 'restart', ok: true, at: back ?? startedAt, detail: previous && previous.release !== release ? `Deploy of ${releaseLabel(release)}` : 'The app started' },
+  });
 }
 
 async function prune() {
@@ -199,10 +251,11 @@ async function prune() {
 // One monitor per process, even when the dev server reloads this module.
 const globalForUptime = globalThis as unknown as { uptimeStarted?: boolean };
 
-/** Started once per process by instrumentation.ts: checks every minute until the process ends. */
+/** Started once per process by instrumentation.ts: the heartbeat, then a check every minute until the process ends. */
 export function startUptimeMonitor() {
   if (globalForUptime.uptimeStarted) return;
   globalForUptime.uptimeStarted = true;
+  const release = currentRelease();
   let tick = 0;
   const run = async () => {
     const minute = tick++;
@@ -212,13 +265,17 @@ export function startUptimeMonitor() {
     }
     if (minute % (24 * 60) === 0) await prune().catch((error) => console.error('uptime prune failed', error));
   };
-  // Give the server a moment to start answering before the first website check.
-  setTimeout(() => {
-    void recordStartup()
-      .catch((error) => console.error('uptime start-up record failed', error))
-      .then(run);
+  void (async () => {
+    // Timed first, before this app's own heartbeat replaces the previous one.
+    await recordStartup(release).catch((error) => console.error('uptime start-up record failed', error));
+    await beat(release).catch(() => {});
+    setInterval(() => void beat(release).catch(() => {}), HEARTBEAT_MS).unref?.();
+    void run();
     setInterval(() => void run(), MINUTE).unref?.();
-  }, 20_000).unref?.();
+  })();
+  // Told to stop (a deploy or a restart): note the moment, so the downtime starts there rather than
+  // at the last 10-second heartbeat. Best effort; Next.js shuts the server down on these signals.
+  for (const signal of ['SIGTERM', 'SIGINT'] as const) process.once(signal, () => void beat(release, true).catch(() => {}));
 }
 
 // ---- The summary for the Server page ---------------------------------------------------------
@@ -257,12 +314,13 @@ export async function uptimeSummary(): Promise<UptimeSummary> {
     const bars = days.map((day) => {
       const row = byDay.get(`${part.key}|${day}`);
       const start = indiaMidnight(day);
-      const downMinutes = Math.round(downIn(start, Math.min(start + DAY_MS, now)));
+      const down = downIn(start, Math.min(start + DAY_MS, now));
+      const downMinutes = Math.round(down);
       const checks = row?.checks ?? 0;
       const failed = row?.failed ?? 0;
       const slow = row?.slow ?? 0;
       const state: UptimeDayState =
-        !checks && !downMinutes ? 'none' : downMinutes >= 5 ? 'major' : downMinutes > 0 || failed > 0 || slow > checks * 0.1 ? 'minor' : 'ok';
+        !checks && !down ? 'none' : downMinutes >= 5 ? 'major' : down > 0 || failed > 0 || slow > checks * 0.1 ? 'minor' : 'ok';
       return { day, state, downMinutes, checks, failed, avgMs: checks ? Math.round((row?.totalMs ?? 0) / checks) : null };
     });
     const last = latest[i];
@@ -325,7 +383,7 @@ export async function uptimeSummary(): Promise<UptimeSummary> {
       name: names.get(x.component as Key) ?? x.component,
       startedAt: x.startedAt.toISOString(),
       endedAt: x.endedAt?.toISOString() ?? null,
-      minutes: Math.max(1, Math.round(((x.endedAt?.getTime() ?? now) - x.startedAt.getTime()) / MINUTE)),
+      seconds: Math.max(1, Math.round(((x.endedAt?.getTime() ?? now) - x.startedAt.getTime()) / 1000)),
       cause: x.cause,
     })),
     restarts: restarts.map((r) => r.at.toISOString()),

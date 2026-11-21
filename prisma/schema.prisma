@@ -1137,3 +1137,15 @@ model UptimeIncident {
   @@index([startedAt])
   @@index([component, endedAt])
 }
+
+/// The running app's heartbeat for uptime (src/server/uptime.ts): one row, updated every 10 seconds
+/// and when the app is told to stop. On start-up, the time from it to the site answering again is the
+/// downtime (a deploy, a crash, a restart), recorded as an incident.
+model UptimeHeartbeat {
+  id      Int      @id @default(1)
+  at      DateTime
+  /// The release folder the app ran from: a different one at start-up means a deploy.
+  release String
+  /// True when the last update was the app being told to stop.
+  stopping Boolean @default(false)
+}

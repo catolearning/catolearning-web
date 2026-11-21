@@ -28,7 +28,7 @@ const DAY_TEXT: Record<UptimeDayState, string> = { ok: 'No problems', minor: 'Sh
 const percent = (v: number | null) => (v == null ? '—' : v >= 99.995 ? '100%' : `${v.toFixed(2)}%`);
 const when = (iso: string) => new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 const dayLabel = (day: string) => new Date(`${day}T00:00:00+05:30`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
-const lasted = (m: number) => (m < 90 ? `${m} min` : `${(m / 60).toFixed(1)} h`);
+const lasted = (s: number) => (s < 90 ? `${s} s` : s < 90 * 60 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`);
 const ago = (iso: string | null) => {
   if (!iso) return 'never';
   const s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000));
@@ -220,18 +220,18 @@ function Status({ u }: { u: UptimeSummary }) {
                 <tr key={x.id} className={cx(!x.endedAt && styles.ongoing)}>
                   <th scope="row">{x.name}</th>
                   <td>{when(x.startedAt)}</td>
-                  <td>{x.endedAt ? lasted(x.minutes) : `Ongoing (${lasted(x.minutes)})`}</td>
+                  <td>{x.endedAt ? lasted(x.seconds) : `Ongoing (${lasted(x.seconds)})`}</td>
                   <td>{x.cause}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         ) : (
-          <p className={styles.empty}>No incidents. Each part needs two failed checks in a row before one is recorded.</p>
+          <p className={styles.empty}>No incidents. Every time the site itself was down (deploys and restarts too) is listed here; the other parts need two failed checks in a row.</p>
         )}
         {u.restarts.length > 0 && (
           <p className={styles.restarts}>
-            {`App starts in the last 14 days (deploys and restarts): ${u.restarts.length}. Latest: ${u.restarts.slice(0, 5).map(when).join(', ')}.`}
+            {`The app started again ${u.restarts.length} time${u.restarts.length === 1 ? '' : 's'} in the last 14 days (deploys and restarts). Latest: ${u.restarts.slice(0, 5).map(when).join(', ')}.`}
           </p>
         )}
       </section>
