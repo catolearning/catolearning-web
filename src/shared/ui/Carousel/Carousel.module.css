@@ -1,0 +1,172 @@
+.carousel {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.viewport {
+  position: relative;
+  width: 100%;
+}
+
+/* One row, moved by native smooth scrolling and snapped to one card at a time. */
+.track {
+  display: flex;
+  margin: 0;
+  list-style: none;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  /* Room for the cards' hover shadow, which the scroll box would otherwise clip. */
+  padding: 6px 2px 14px;
+}
+
+/* Fewer cards than fill the row: centred, not left at the start. */
+.viewport:not(.movable) .track {
+  justify-content: center;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.track:focus {
+  outline: none;
+}
+
+/* Each child of the track is one slide. Phones: one with the next peeking in, so it's clear the row goes on. */
+.track > * {
+  flex: 0 0 86%;
+  min-width: 0;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+}
+
+.track > * > * {
+  width: 100%;
+  flex: 1;
+}
+
+/* ‹ › over the row's edges: hidden until the pointer is over it or focus is inside. */
+.arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-gray-900);
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  pointer-events: none;
+  transition: var(--transition);
+}
+
+.arrow:hover {
+  background: var(--color-gray-50);
+}
+
+.arrow:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.previous {
+  left: 4px;
+  transform: translateX(-6px);
+}
+
+.next {
+  right: 4px;
+  transform: translateX(6px);
+}
+
+.movable:hover .arrow,
+.movable:focus-within .arrow {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+/* Touch screens have no hover: the row is swiped there, so the buttons stay out of the way. */
+@media (hover: none) {
+  .movable:hover .arrow {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .movable:focus-within .arrow {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.pause {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-gray-700);
+  transition: var(--transition);
+}
+
+.pause:hover {
+  background: var(--color-gray-100);
+}
+
+.pauseIcon {
+  width: 14px;
+  height: 14px;
+}
+
+@media (min-width: 640px) {
+  .track {
+    gap: 20px;
+  }
+
+  .track > * {
+    flex-basis: calc((100% - 20px) / 2);
+  }
+
+  /* Out beside the row where there's room, rather than over the cards. */
+  .previous {
+    left: -22px;
+  }
+
+  .next {
+    right: -22px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .track {
+    gap: 24px;
+  }
+
+  .track > * {
+    flex-basis: calc((100% - 48px) / 3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    scroll-behavior: auto;
+  }
+}

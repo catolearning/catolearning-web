@@ -26,10 +26,3 @@
   text-align: left;
 }
 
-/* Few series at a time: centre the cards rather than leave a lone one at the left. */
-@media (min-width: 640px) {
-  .body > ul {
-    grid-template-columns: repeat(auto-fit, minmax(18rem, 22rem));
-    justify-content: center;
-  }
-}

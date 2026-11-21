@@ -7,6 +7,7 @@ import { IconCourses, IconFile, IconTests } from '@/shared/ui/icons';
 import ProductCard, { ProductCover, type ProductFact } from '@/shared/ui/ProductCard';
 // The grid is the mock tests page's own, so the home page's lines up the same.
 import styles from '@/features/tests/views/MockTestsListView/MockTestsListView.module.css';
+import type { CarouselTrack } from '@/shared/ui/Carousel';
 
 export type Heading = 'h2' | 'h3';
 
@@ -46,10 +47,10 @@ function SeriesCard({ series, Title }: { series: TestSeries; Title: Heading }) {
   );
 }
 
-/** Test series as a grid of cards (the mock tests page, and paid series on the home page). */
-export default function SeriesCards({ series, Title }: { series: TestSeries[]; Title: Heading }) {
+/** Test series as a grid of cards (the mock tests page), or a carousel's row (`track`, the home page). */
+export default function SeriesCards({ series, Title, track }: { series: TestSeries[]; Title: Heading; track?: CarouselTrack }) {
   return (
-    <ul className={styles.grid}>
+    <ul ref={track?.ref} className={track?.className ?? styles.grid}>
       {series.map((s) => (
         <SeriesCard key={s._id} series={s} Title={Title} />
       ))}

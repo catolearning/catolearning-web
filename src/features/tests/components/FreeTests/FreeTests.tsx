@@ -5,6 +5,7 @@ import { formatDurationShort } from '@/shared/lib/format';
 import { IconChart, IconClock, IconFile } from '@/shared/ui/icons';
 import ProductCard, { ProductCover } from '@/shared/ui/ProductCard';
 import styles from './FreeTests.module.css';
+import type { CarouselTrack } from '@/shared/ui/Carousel';
 
 interface FreeTestsProps {
   tests: MockTestSummary[];
@@ -14,6 +15,8 @@ interface FreeTestsProps {
   /** At most this many. */
   limit?: number;
   headingLevel?: 'h2' | 'h3';
+  /** Render as a carousel's row (the home page) instead of a grid. */
+  track?: CarouselTrack;
 }
 
 /** Tests anyone signed in can take: free previews in a published series, and tests in no series. */
@@ -24,12 +27,12 @@ export function freeTests(tests: MockTestSummary[], series: TestSeries[], lives:
 
 // "Try a free test": the way in for new students. Each card starts the test, and a test from a
 // series also links on to the full series, which is what's for sale.
-export default function FreeTests({ tests, series, lives = [], limit = 6, headingLevel = 'h3' }: FreeTestsProps) {
+export default function FreeTests({ tests, series, lives = [], limit = 6, headingLevel = 'h3', track }: FreeTestsProps) {
   const free = freeTests(tests, series, lives).slice(0, limit);
   const Title = headingLevel;
   if (!free.length) return null;
   return (
-    <ul className={styles.grid}>
+    <ul ref={track?.ref} className={track?.className ?? styles.grid}>
       {free.map((test) => {
         const from = seriesWithTest(series, test)[0];
         return (

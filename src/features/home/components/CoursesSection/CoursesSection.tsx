@@ -8,10 +8,11 @@ import { CourseCard, useCourses, type Course } from '@/features/courses';
 import QueryState from '@/shared/ui/QueryState';
 import cx from '@/shared/lib/cx';
 import SectionHeader from '../SectionHeader';
+import Carousel from '@/shared/ui/Carousel';
 import styles from './CoursesSection.module.css';
 
-/** The home page shows this many; "See all" has the rest. */
-const SHOWN = 6;
+/** The home page's moving row shows this many; "See all" has the rest. */
+const SHOWN = 12;
 
 interface Faculty {
   id: string;
@@ -33,8 +34,9 @@ function facultyOf(courses: Course[]): Faculty[] {
 }
 
 // "Video courses from our faculty": the faculty as chips (pick one to see
-// their courses), then the courses in a still grid (nothing moves on its own,
-// so nothing slides away mid-click), and a link to all of them.
+// their courses), then the courses in a row that moves on one at a time
+// (Carousel with autoplay: it stops under the pointer or focus, with ‹ › to
+// step, and has a Pause button), and a link to all of them.
 const CoursesSection = () => {
   const coursesQuery = useCourses({ publishedOnly: true });
   const [educatorId, setEducatorId] = useState<string | null>(null);
@@ -77,10 +79,18 @@ const CoursesSection = () => {
                 </div>
               )}
 
-              <div className={styles.grid} aria-live="polite">
-                {filtered.slice(0, SHOWN).map((course) => (
-                  <CourseCard key={course._id} course={course} />
-                ))}
+              <div className={styles.row}>
+                <Carousel label="Courses" autoplay resetKey={selected?.id ?? 'all'}>
+                  {(track) => (
+                    <div ref={track.ref} className={track.className}>
+                      {filtered.slice(0, SHOWN).map((course) => (
+                        <div key={course._id}>
+                          <CourseCard course={course} />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </Carousel>
               </div>
 
               <Link href="/course-list" className={styles.showAll}>

@@ -86,14 +86,11 @@
   opacity: 0.8;
 }
 
-/* Still grid: compact rows on phones, then 2 and 3 columns. */
-.grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+/* The moving row of courses. */
+.row {
   width: 100%;
   max-width: 1100px;
-  margin: 24px 0 40px;
+  margin: 24px 0 32px;
 }
 
 .showAll {
@@ -139,21 +136,11 @@
     justify-content: center;
     overflow: visible;
   }
-
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
-  }
 }
 
 @media (min-width: 1024px) {
   .section {
     padding-left: 144px;
     padding-right: 144px;
-  }
-
-  .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
   }
 }

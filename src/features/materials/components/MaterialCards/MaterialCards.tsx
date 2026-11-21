@@ -7,6 +7,7 @@ import { IconCourses, IconFile } from '@/shared/ui/icons';
 import ProductCard, { ProductCover, type ProductFact } from '@/shared/ui/ProductCard';
 // The grid is the study materials page's own, so the home page's lines up the same.
 import styles from '@/features/materials/views/StudyMaterialsListView/StudyMaterialsListView.module.css';
+import type { CarouselTrack } from '@/shared/ui/Carousel';
 
 // A study material in the shared ProductCard, like a test series: the exam, what's inside (PDFs,
 // modules by name), whether a PDF can be read free, and the price or "You have this".
@@ -40,10 +41,10 @@ function MaterialCard({ material, Title }: { material: StudyMaterial; Title: 'h2
   );
 }
 
-/** Study materials as a grid of cards (the study materials page, and the home page). */
-export default function MaterialCards({ materials, Title }: { materials: StudyMaterial[]; Title: 'h2' | 'h3' }) {
+/** Study materials as a grid of cards (the study materials page), or a carousel's row (`track`, the home page). */
+export default function MaterialCards({ materials, Title, track }: { materials: StudyMaterial[]; Title: 'h2' | 'h3'; track?: CarouselTrack }) {
   return (
-    <ul className={styles.grid}>
+    <ul ref={track?.ref} className={track?.className ?? styles.grid}>
       {materials.map((m) => (
         <MaterialCard key={m._id} material={m} Title={Title} />
       ))}
