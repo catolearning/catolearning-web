@@ -1,0 +1,13 @@
+# /etc/logrotate.d/pm2: rotates the app's pm2 logs with the system's logrotate (run daily by its
+# systemd timer) instead of the pm2-logrotate module, which kept a ~60 MB Node process running for it.
+# copytruncate: pm2 keeps the files open, so they're copied and emptied in place.
+/root/.pm2/logs/*.log {
+  daily
+  maxsize 10M
+  rotate 14
+  missingok
+  notifempty
+  compress
+  delaycompress
+  copytruncate
+}

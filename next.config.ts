@@ -49,6 +49,8 @@ const nextConfig: NextConfig = {
   // by the workflow), so a small change rebuilds faster.
   experimental: { turbopackFileSystemCacheForBuild: true },
   poweredByHeader: false,
+  // nginx gzips responses on the way out (deploy/nginx), so the app's one CPU doesn't spend time on it.
+  compress: false,
   // Production only: the dev server needs eval and plain http.
   async headers() {
     return process.env.NODE_ENV === 'production' ? [{ source: '/:path*', headers: securityHeaders }] : [];

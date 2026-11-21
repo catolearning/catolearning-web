@@ -49,7 +49,7 @@ standalone server (Turbopack's build cache, `.next/cache`, is kept between
 runs, so small changes rebuild in about half the time), upload it to the VPS, and run `/opt/path/deploy-myapp`
 there. That script is `deploy/deploy-release.sh` (copy it over when it
 changes: `scp deploy/deploy-release.sh catolearning:/opt/path/deploy-myapp`).
-It backs up the database, runs `prisma migrate deploy` when migrations are
+It backs up the database (gzipped `pre-deploy-*.db.gz`, the newest 20 kept), runs `prisma migrate deploy` when migrations are
 pending (stopping the app for it: SQLite needs the lock; when the release's
 `prisma/migrations` matches the running one's, it skips installing Prisma
 altogether, which saves ~50s of full CPU on the server), switches
@@ -68,7 +68,11 @@ On the server:
   variables (`NEXT_PUBLIC_SITE_URL`, the Bunny ones), not server env.
 - nginx: `deploy/nginx/catolearning.com.conf` (site, TLS by Certbot) and
   `deploy/nginx/catolearning-limits.conf` (rate limits, gzip). Run
-  `nginx -t && systemctl reload nginx` after editing.
+  `nginx -t && systemctl reload nginx` after editing. nginx does all the
+  compressing: the app has `compress: false`, and the workflow gzips
+  `.next/static` at build time for `gzip_static`, so the one CPU stays free.
+- pm2's logs are rotated by the system's logrotate (`deploy/logrotate-pm2` is
+  `/etc/logrotate.d/pm2`), not the pm2-logrotate module (a ~60 MB process).
   `deploy/nginx/catolearning-www.conf` redirects `www.catolearning.com` (DNS A record
   in Namecheap) to `catolearning.com`; one certificate covers both names.
 - Firewall: ufw allows only SSH, 80 and 443.

@@ -68,6 +68,8 @@ DB_FILE="${DATABASE_URL#file:}"
 if [[ -f "$DB_FILE" ]]; then
   echo "Backing up the database before migrating..."
   sqlite3 "$DB_FILE" ".backup '$BACKUP_DIR/pre-deploy-$RELEASE_ID.db'"
+  # Compressed to about a fifth; restore with gunzip -k.
+  gzip -f "$BACKUP_DIR/pre-deploy-$RELEASE_ID.db"
 fi
 
 OLD_RELEASE=""
@@ -154,7 +156,7 @@ for _ in $(seq 1 20); do
     done
     # Keep the newest KEEP_DB_BACKUPS pre-deploy backups (one is made on every deploy, so
     # they pile up on busy days); the nightly backups (backup.sh) cover anything older.
-    ls -1t "$BACKUP_DIR"/pre-deploy-*.db 2>/dev/null | tail -n +$((KEEP_DB_BACKUPS + 1)) | xargs -r rm -f --
+    ls -1t "$BACKUP_DIR"/pre-deploy-*.db* 2>/dev/null | tail -n +$((KEEP_DB_BACKUPS + 1)) | xargs -r rm -f --
     # Resized images nobody has asked for in a month (old sizes, replaced uploads).
     find "$IMAGE_CACHE" -type f -mtime +30 -delete 2>/dev/null || true
     find "$IMAGE_CACHE" -mindepth 1 -type d -empty -delete 2>/dev/null || true

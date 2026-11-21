@@ -82,6 +82,8 @@ jobs:
           # Standalone output does not include these by default.
           mkdir -p artifact/app/.next/static
           cp -a .next/static/. artifact/app/.next/static/
+          # Gzipped once here, so nginx serves the .gz copies (gzip_static) instead of compressing on every request.
+          find artifact/app/.next/static -type f \( -name '*.js' -o -name '*.mjs' -o -name '*.css' -o -name '*.svg' -o -name '*.json' -o -name '*.txt' \) -size +1k -exec gzip -k -9 {} +
 
           if [[ -d public ]]; then
             mkdir -p artifact/app/public
