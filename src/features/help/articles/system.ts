@@ -7,8 +7,27 @@ export const SYSTEM_ARTICLES: HelpArticle[] = [
     title: 'Server',
     group: 'System',
     page: 'server',
-    summary: 'The health of the machine the site runs on: memory, CPU, disk, the database, backups and the HTTPS certificate, with DigitalOcean’s graphs and bill.',
+    summary: 'Whether every part of the platform is up, with 90 days of uptime and every incident, then the health of the machine the site runs on: memory, CPU, disk, the database, backups and the HTTPS certificate, with DigitalOcean’s graphs and bill.',
     tasks: [
+      {
+        title: 'See whether everything is up',
+        steps: [
+          'Under **Status and uptime**, the banner says **All systems operational**, or which part is slow or failing.',
+          'Each part (**Website**, **Database**, **Video (Bunny Stream)**, **PDF storage (Bunny Storage)**, **Payments (Razorpay)**, **Email (Resend)**) has a bar of the last 90 days: green fine, amber short problems or slow, red an outage of 5 minutes or more, grey nothing measured. Hover or tap a day to read it under the bar; phones show the last 30 days.',
+          'The number on the right is its uptime over 90 days; the **Uptime** table gives 24 hours, 7, 30 and 90 days.',
+          '**Website response time** shows how fast the site answered, over 24 hours or 7 days.',
+          '**Incidents** lists each time a part failed: when, how long, and what happened. A part needs two failed checks in a row before one is recorded. “No heartbeat” means the app or the whole server was down.',
+        ],
+      },
+      {
+        title: 'Add the outside check (UptimeRobot)',
+        steps: [
+          'The checks above run inside the app, so they can’t see the whole server going down while it’s down. UptimeRobot (free) checks the site from outside every 5 minutes.',
+          'Sign up at uptimerobot.com and add an **HTTP(s)** monitor for the site’s address. In UptimeRobot’s alert settings you can also have it email or message you when the site is down.',
+          'In UptimeRobot, open **Integrations & API** and create a **Read-only API key**.',
+          'Ask whoever runs the server to put it in the server’s settings as UPTIMEROBOT_API_KEY and restart the app. A **From outside** row then appears with its own 90-day bar.',
+        ],
+      },
       {
         title: 'Check the site is healthy',
         steps: [
@@ -19,7 +38,9 @@ export const SYSTEM_ARTICLES: HelpArticle[] = [
       },
     ],
     notes: [
-      'It refreshes every 15 seconds. Serious warnings also show on the Dashboard.',
+      'The website and database are checked every minute, the other parts every 5 minutes; parts whose keys aren’t set on the server show **Not set up here**. Checks are kept 14 days and daily totals about a year.',
+      'When a part has been down 5 minutes, the full admins get an email (if email is set up), and another when it works again. Anything down right now also shows on the Dashboard.',
+      'It refreshes every 15 seconds (the status section every minute). Serious warnings also show on the Dashboard.',
       '**Plan and billing** needs the DigitalOcean token in the server’s settings; without it those parts show “Not connected yet”.',
     ],
     related: ['bunny', 'logs', 'expenses'],

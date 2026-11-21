@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import LineChart from '@/features/system/components/LineChart';
+import UptimeStatus from '@/features/system/components/UptimeStatus';
 import { useServerBilling, useServerHealth, useServerHistory } from '@/features/system/queries/system';
 import type { HistoryRange, ServerBilling, ServerHealth } from '@/features/system/types';
 import cx from '@/shared/lib/cx';
@@ -243,12 +244,19 @@ function Billing({ b }: { b: ServerBilling }) {
   );
 }
 
-// Admin page: the VPS's health, live from the machine, and DigitalOcean's history graphs.
+// Admin page: uptime and incidents (a status page for the platform's parts), the VPS's health, live
+// from the machine, its plan and bill, and DigitalOcean's history graphs.
 export default function ServerView() {
   const health = useServerHealth();
   const billing = useServerBilling();
   return (
     <div className={styles.page}>
+      <section aria-labelledby="status">
+        <h2 id="status" className={styles.sectionTitle}>
+          Status and uptime
+        </h2>
+        <UptimeStatus />
+      </section>
       <section aria-labelledby="live">
         <h2 id="live" className={styles.sectionTitle}>
           Right now

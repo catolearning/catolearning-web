@@ -18,4 +18,7 @@ export const useBunnyStats = (range: BunnyRange) =>
 export const useServerBilling = () => useQuery({ queryKey: keys.system.billing, queryFn: service.getServerBilling, staleTime: 10 * 60_000 });
 
 // Checked when the Dashboard opens, then every 10 minutes.
+// Checks run every minute, so a minute's refresh keeps the status current while the page is open.
+export const useUptime = () => useQuery({ queryKey: keys.system.uptime, queryFn: service.getUptime, refetchInterval: 60_000 });
+
 export const useAdminAlerts = () => useQuery({ queryKey: keys.system.alerts, queryFn: service.getAdminAlerts, refetchInterval: 10 * 60_000 });

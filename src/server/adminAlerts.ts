@@ -4,9 +4,10 @@ import { bunnyAccountStats } from './bunnyStats';
 import { prisma } from './db';
 import { emailReady, sendEmail } from './email';
 import { serverHealth } from './serverHealth';
+import { openIncidents } from './uptime';
 
 // What needs an admin's attention, for the Dashboard: bunny.net running out of credit (it pauses
-// videos and PDFs at $0) and the server's serious warnings. When Bunny is low, the admins
+// videos and PDFs at $0), anything the uptime monitor finds down right now, and the server's serious warnings. When Bunny is low, the admins
 // (ADMIN_EMAILS) also get an email, at most once a day.
 
 const usd = (n: number) => `$${n.toFixed(2)}`;
@@ -22,8 +23,12 @@ function bunnyAlert(a: Awaited<ReturnType<typeof bunnyAccountStats>>): AdminAler
 }
 
 export async function adminAlerts(): Promise<AdminAlert[]> {
-  const [bunny, health] = await Promise.all([bunnyAccountStats('30d'), serverHealth().catch(() => null)]);
+  const [bunny, health, down] = await Promise.all([bunnyAccountStats('30d'), serverHealth().catch(() => null), openIncidents().catch(() => [])]);
   const alerts: AdminAlert[] = [];
+  for (const d of down) {
+    const since = d.since.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'short' });
+    alerts.push({ level: 'danger', message: `${d.name} is down since ${since}: ${d.cause}.`, href: '/admin/server' });
+  }
   const low = bunnyAlert(bunny);
   if (low) alerts.push(low);
   for (const w of health?.warnings ?? []) if (w.level === 'danger') alerts.push({ level: 'danger', message: w.message, href: '/admin/server' });

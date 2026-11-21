@@ -131,3 +131,65 @@ export interface ServerBilling {
   /** Past monthly invoices, newest first. */
   invoices: { period: string; amount: number }[];
 }
+
+// ---- Uptime (src/server/uptime.ts) ----
+
+/** A day's bar: fine, short blips or slow, an outage of 5 minutes or more, or nothing measured. */
+export type UptimeDayState = 'ok' | 'minor' | 'major' | 'none';
+
+export interface UptimeComponent {
+  key: 'website' | 'database' | 'video' | 'storage' | 'payments' | 'email';
+  name: string;
+  /** Minutes between checks. */
+  every: 1 | 5;
+  /** off: not set up on this server (no keys), so not checked. */
+  current: 'up' | 'slow' | 'down' | 'unknown' | 'off';
+  lastCheckedAt: string | null;
+  lastMs: number | null;
+  /** Why the last check failed. */
+  detail: string | null;
+  /** Percent of the time up over the last 1, 7, 30 and 90 days (since monitoring began); null before any check. */
+  uptime: { d1: number | null; d7: number | null; d30: number | null; d90: number | null };
+  /** The last 90 India-calendar days, oldest first. */
+  days: { day: string; state: UptimeDayState; downMinutes: number; checks: number; failed: number; avgMs: number | null }[];
+}
+
+export interface UptimeIncidentRow {
+  id: string;
+  component: string;
+  name: string;
+  startedAt: string;
+  /** null while it's still going on. */
+  endedAt: string | null;
+  minutes: number;
+  cause: string;
+}
+
+export interface OutsideMonitor {
+  name: string;
+  url: string;
+  status: 'up' | 'down' | 'paused' | 'unknown';
+  uptime: { d1: number | null; d7: number | null; d30: number | null; d90: number | null };
+  avgMs: number | null;
+  downtimes: { startedAt: string; minutes: number; reason: string }[];
+  days: { day: string; state: UptimeDayState; downMinutes: number }[];
+}
+
+/** UptimeRobot's view from outside; configured is false until UPTIMEROBOT_API_KEY is set. */
+export interface OutsideStatus {
+  configured: boolean;
+  error: string | null;
+  monitors: OutsideMonitor[];
+}
+
+export interface UptimeSummary {
+  checkedAt: string;
+  status: 'operational' | 'degraded' | 'outage' | 'unknown';
+  components: UptimeComponent[];
+  /** The website's response time in ms: per 10 minutes over a day, per hour over a week. */
+  responseTime: { day: Series; week: Series };
+  incidents: UptimeIncidentRow[];
+  /** When the app started (deploys and restarts), the last 14 days, newest first. */
+  restarts: string[];
+  outside: OutsideStatus;
+}

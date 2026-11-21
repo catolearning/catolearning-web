@@ -1,4 +1,4 @@
-import type { AdminAlert, BunnyAccountStats, BunnyRange, BunnyStreamStats, HistoryRange, ServerBilling, ServerHealth, ServerHistory } from '@/features/system/types';
+import type { AdminAlert, BunnyAccountStats, BunnyRange, BunnyStreamStats, HistoryRange, ServerBilling, ServerHealth, ServerHistory, UptimeSummary } from '@/features/system/types';
 import { http } from '@/api/http';
 
 export const getServerHealth = () => http.get<ServerHealth>('/system/health');
@@ -10,3 +10,5 @@ export const getBunnyStats = (range: BunnyRange) => http.get<{ stream: BunnyStre
 export const getServerBilling = () => http.get<ServerBilling>('/system/billing');
 
 export const getAdminAlerts = () => http.get<AdminAlert[]>('/system/alerts');
+
+export const getUptime = () => http.get<UptimeSummary>('/system/uptime');

@@ -1087,3 +1087,53 @@ model EnrollmentAlert {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 }
+
+/// Uptime monitoring for the admin Server page (src/server/uptime.ts): one row per check of one part
+/// of the platform (website every minute, the database every minute, Bunny Stream, Bunny Storage,
+/// Razorpay and Resend every five). Kept 14 days; UptimeDay keeps the per-day totals longer. A gap
+/// in the website's minute checks means the app or the server was down.
+model UptimeCheck {
+  id        String   @id @default(cuid())
+  at        DateTime @default(now())
+  /// website | database | video | storage | payments | email | restart (the app starting up)
+  component String
+  ok        Boolean
+  /// How long the check took.
+  ms        Int?
+  /// Why it failed, in plain words, or what a restart row records.
+  detail    String?
+
+  @@index([component, at])
+  @@index([at])
+}
+
+/// One part's checks on one India-calendar day ("2026-11-21"), added to as each check runs, for the
+/// 90-day bars. Kept about a year.
+model UptimeDay {
+  component String
+  day       String
+  checks    Int    @default(0)
+  failed    Int    @default(0)
+  /// Website checks slower than 3 seconds.
+  slow      Int    @default(0)
+  totalMs   Int    @default(0)
+  maxMs     Int    @default(0)
+
+  @@id([component, day])
+}
+
+/// A stretch when one part was failing: opened after two failed checks in a row (or found as a gap
+/// in the website's heartbeat after a restart), closed by the next good check. Kept a year.
+model UptimeIncident {
+  id          String    @id @default(cuid())
+  component   String
+  startedAt   DateTime
+  endedAt     DateTime?
+  cause       String
+  /// When the full admins were emailed that it's down (after 5 minutes); a recovery email follows only then.
+  emailedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([startedAt])
+  @@index([component, endedAt])
+}

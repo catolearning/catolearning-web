@@ -1,0 +1,349 @@
+.status {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ---- The overall banner -------------------------------------------------- */
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 14px 18px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.banner_operational {
+  border-color: var(--color-success);
+  background: var(--color-success-soft);
+}
+
+.banner_degraded {
+  border-color: var(--color-yellow-500);
+  background: var(--color-warning-soft);
+}
+
+.banner_outage {
+  border-color: var(--color-danger);
+  background: var(--color-danger-soft);
+}
+
+.bannerDot {
+  width: 12px;
+  height: 12px;
+}
+
+.bannerText {
+  flex: 1 1 auto;
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.bannerMeta {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-text-muted);
+}
+
+/* ---- One row per part ----------------------------------------------------- */
+
+.rows {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.row {
+  padding: 14px 18px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--color-border);
+}
+
+.rowHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.name {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-gray-300);
+}
+
+.dot_up {
+  background: var(--color-green-500);
+}
+
+.dot_slow {
+  background: var(--color-yellow-500);
+}
+
+.dot_down {
+  background: var(--color-red-500);
+}
+
+.current {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.current_up {
+  color: var(--color-success);
+}
+
+.current_slow {
+  color: var(--color-warning);
+}
+
+.current_down {
+  color: var(--color-danger);
+}
+
+.uptime {
+  min-width: 4.5em;
+  text-align: right;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+.note {
+  margin-top: 4px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-text-muted);
+}
+
+/* The 90-day bar: thin ticks, one per day. */
+.barWrap {
+  margin-top: 10px;
+}
+
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 30px;
+  padding: 0;
+  list-style: none;
+}
+
+.tick {
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: 2px;
+  background: var(--color-gray-200);
+  cursor: default;
+  transition: opacity var(--duration) var(--ease);
+}
+
+.tick_ok {
+  background: var(--color-green-500);
+}
+
+.tick_minor {
+  background: var(--color-yellow-500);
+}
+
+.tick_major {
+  background: var(--color-red-500);
+}
+
+.bar:hover .tick {
+  opacity: 0.55;
+}
+
+.bar:hover .tickPicked,
+.tickPicked {
+  opacity: 1;
+}
+
+/* Phones: the last 30 days, so each tick is wide enough to tap. */
+.tick:nth-child(-n + 60) {
+  display: none;
+}
+
+.barFoot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-text-muted);
+}
+
+.dayNote {
+  flex: 1;
+  text-align: center;
+  color: var(--color-text);
+}
+
+.wideOnly {
+  display: none;
+}
+
+.hint {
+  padding: 10px 14px;
+  border-left: 4px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text);
+}
+
+/* ---- Numbers, response time and incidents --------------------------------- */
+
+.grid {
+  display: grid;
+  gap: 16px;
+}
+
+.card {
+  padding: 16px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cardTitle {
+  margin-bottom: 10px;
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.cardHead .cardTitle {
+  margin-bottom: 0;
+}
+
+.toggle {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-muted);
+}
+
+.toggleButton {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.toggleOn {
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-sm);
+}
+
+.table {
+  width: 100%;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.table th,
+.table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table thead th {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.table tbody th {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.table td {
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.ongoing th,
+.ongoing td {
+  background: var(--color-danger-soft);
+}
+
+.empty,
+.restarts {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-muted);
+}
+
+.restarts {
+  margin-top: 10px;
+}
+
+@media (min-width: 768px) {
+  .tick:nth-child(-n + 60) {
+    display: block;
+  }
+
+  .wideOnly {
+    display: inline;
+  }
+
+  .phoneOnly {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tick {
+    transition: none;
+  }
+}

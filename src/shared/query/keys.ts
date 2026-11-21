@@ -194,6 +194,7 @@ export const keys = {
     bunny: (range: string) => ['system', 'bunny', range] as const,
     billing: ['system', 'billing'] as const,
     alerts: ['system', 'alerts'] as const,
+    uptime: ['system', 'uptime'] as const,
   },
   expenses: {
     all: ['expenses'] as const,
