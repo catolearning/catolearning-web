@@ -50,7 +50,7 @@ function SeriesCard({ series, Title }: { series: TestSeries; Title: Heading }) {
 /** Test series as a grid of cards (the mock tests page), or a carousel's row (`track`, the home page). */
 export default function SeriesCards({ series, Title, track }: { series: TestSeries[]; Title: Heading; track?: CarouselTrack }) {
   return (
-    <ul ref={track?.ref} className={track?.className ?? styles.grid}>
+    <ul ref={track?.ref} className={track?.className ?? styles.grid} data-card-rows={track ? undefined : ''}>
       {series.map((s) => (
         <SeriesCard key={s._id} series={s} Title={Title} />
       ))}

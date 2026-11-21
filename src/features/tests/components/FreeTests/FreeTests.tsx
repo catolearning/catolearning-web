@@ -32,7 +32,7 @@ export default function FreeTests({ tests, series, lives = [], limit = 6, headin
   const Title = headingLevel;
   if (!free.length) return null;
   return (
-    <ul ref={track?.ref} className={track?.className ?? styles.grid}>
+    <ul ref={track?.ref} className={track?.className ?? styles.grid} data-card-rows={track ? undefined : ''}>
       {free.map((test) => {
         const from = seriesWithTest(series, test)[0];
         return (

@@ -144,7 +144,7 @@ export default function ProductCard({
             )}
           </div>
         )}
-        {extra}
+        {extra && <div className={styles.extra}>{extra}</div>}
 
         <div className={styles.footer}>
           {status ? (

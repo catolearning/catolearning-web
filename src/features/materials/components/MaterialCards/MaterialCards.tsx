@@ -44,7 +44,7 @@ function MaterialCard({ material, Title }: { material: StudyMaterial; Title: 'h2
 /** Study materials as a grid of cards (the study materials page), or a carousel's row (`track`, the home page). */
 export default function MaterialCards({ materials, Title, track }: { materials: StudyMaterial[]; Title: 'h2' | 'h3'; track?: CarouselTrack }) {
   return (
-    <ul ref={track?.ref} className={track?.className ?? styles.grid}>
+    <ul ref={track?.ref} className={track?.className ?? styles.grid} data-card-rows={track ? undefined : ''}>
       {materials.map((m) => (
         <MaterialCard key={m._id} material={m} Title={Title} />
       ))}

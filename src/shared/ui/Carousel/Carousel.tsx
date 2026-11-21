@@ -105,6 +105,8 @@ export default function Carousel({ label, autoplay = false, resetKey, children }
       <div
         className={cx(styles.viewport, overflows && styles.movable)}
         role="region"
+        // Product cards inside become shelf cards on phones (ProductCard trims them to fit).
+        data-card-shelf=""
         aria-roledescription="carousel"
         aria-label={label}
         onMouseEnter={() => setHovering(true)}

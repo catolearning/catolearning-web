@@ -145,7 +145,7 @@ const CoursesListView = ({ input }: { input?: string }) => {
           ))}
         </div>
       ) : results.length ? (
-        <div className={styles.grid}>
+        <div className={styles.grid} data-card-rows="">
           {results.map((course, i) => (
             <CourseCard key={course._id} course={course} headingLevel={2} priority={i < 4} />
           ))}

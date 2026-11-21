@@ -472,6 +472,78 @@
   }
 }
 
+/* Phones, in the home page's swipe rows (shared/ui/Carousel sets data-card-shelf): shelf cards about 60%
+   of the screen wide, one and a half in view. The picture stays whole on top; under it only the title,
+   the educator and the price with its arrow. Facts, the rating, the kind line and extras are on the
+   item's own page. */
+@media (max-width: 639px) {
+  :global([data-card-shelf]) .body {
+    padding: 10px;
+    gap: 3px;
+  }
+
+  :global([data-card-shelf]) .eyebrow,
+  :global([data-card-shelf]) .facts,
+  :global([data-card-shelf]) .rating,
+  :global([data-card-shelf]) .extra {
+    display: none;
+  }
+
+  :global([data-card-shelf]) .tag {
+    top: 6px;
+    right: 6px;
+    padding: 0 6px;
+  }
+
+  :global([data-card-shelf]) .tag.tagLeft {
+    left: 6px;
+  }
+}
+
+/* Phones, on the catalogue pages (a list that sets data-card-rows: Courses, Mock tests, Study materials,
+   My learning's materials): a sideways row so several fit on a screen. The picture keeps its 16:9 shape
+   at about 40% of the card, shown whole and uncovered, and only what helps choose stays: the title, the
+   educator, the facts, a real rating, the price. The picture's pill (Free preview, Coming soon), the kind
+   line, the "no ratings yet" note and extras are left out. */
+@media (max-width: 639px) {
+  :global([data-card-rows]) .card {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+  }
+
+  :global([data-card-rows]) .media {
+    width: 40%;
+    max-width: 168px;
+    border-radius: var(--radius-md);
+  }
+
+  :global([data-card-rows]) .body {
+    padding: 0;
+    gap: 3px;
+  }
+
+  :global([data-card-rows]) .eyebrow,
+  :global([data-card-rows]) .newNote,
+  :global([data-card-rows]) .extra {
+    display: none;
+  }
+
+  /* Only a real rating has a line to itself; "New · no ratings yet" goes. */
+  :global([data-card-rows]) .rating:has(.newNote) {
+    display: none;
+  }
+
+  :global([data-card-rows]) .tag {
+    display: none;
+  }
+
+  :global([data-card-rows]) .footer {
+    padding-top: 2px;
+  }
+}
+
 /* Narrow cards (four to a row): the price and a round arrow share one line rather than wrapping. */
 @container (max-width: 270px) {
   .ctaText {

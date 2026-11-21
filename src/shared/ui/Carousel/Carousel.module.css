@@ -38,9 +38,9 @@
   outline: none;
 }
 
-/* Each child of the track is one slide. Phones: one with the next peeking in, so it's clear the row goes on. */
+/* Each child of the track is one slide. Phones: shelf cards, one and a half in view, so it's clear the row goes on. */
 .track > * {
-  flex: 0 0 86%;
+  flex: 0 0 62%;
   min-width: 0;
   scroll-snap-align: start;
   display: flex;
