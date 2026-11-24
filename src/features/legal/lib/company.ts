@@ -44,6 +44,7 @@ export const FOOTER_SECTIONS = [
     title: 'Company',
     links: [
       { href: '/about', label: 'About us' },
+      { href: '/testimonials', label: 'Testimonials' },
       { href: '/contact', label: 'Contact us' },
     ],
   },

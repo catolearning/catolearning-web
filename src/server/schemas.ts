@@ -254,10 +254,10 @@ export const staffRoleInput = z.object({
 // Shown on the landing page. Without a position, a new one goes last.
 const testimonialFields = {
   name: z.string().trim().min(1),
-  role: z.string().trim().max(80),
+  role: z.string().trim(),
   image: imageSrc,
   rating: z.number().min(1).max(5),
-  feedback: z.string().trim().min(1).max(600),
+  feedback: z.string().trim().min(1),
   position: z.number().int().min(0).optional(),
 };
 export const testimonialInput = z.object({

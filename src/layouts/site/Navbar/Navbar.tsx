@@ -38,7 +38,7 @@ const MOBILE_LINKS = [
 // Pages that get a plain white bar instead of the tinted home/course one.
 // The mock test pages have the course list's cyan wash, so they keep the tinted bar.
 // Pages that open with the blue heading band (AboutView, PolicyPage).
-const BLUE_BAND_PATHS = ['/about', '/contact', '/terms', '/privacy', '/refund-policy'];
+const BLUE_BAND_PATHS = ['/about', '/contact', '/terms', '/privacy', '/refund-policy', '/testimonials'];
 
 const PLAIN_NAVBAR_PATHS = ['/my-enrollments', '/checkout', '/test-results'];
 

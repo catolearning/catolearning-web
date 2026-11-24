@@ -205,7 +205,7 @@ export const SALES_ARTICLES: HelpArticle[] = [
     title: 'Testimonials',
     group: 'Marketing',
     page: 'testimonials',
-    summary: 'Student quotes shown on the home page.',
+    summary: 'Student quotes shown on the home page and the Testimonials page (/testimonials).',
     tasks: [
       {
         title: 'Add a testimonial',
@@ -215,7 +215,11 @@ export const SALES_ARTICLES: HelpArticle[] = [
         ],
       },
     ],
-    notes: ['Use real students’ words, with their permission.'],
+    notes: [
+      'Feedback has no length limit. The home page’s cards show the first few lines; clicking a card opens the whole testimonial, and /testimonials shows every one in full, in the same order. Line breaks you type are kept.',
+      'Without a **Photo**, a plain avatar is shown.',
+      'Use real students’ words, with their permission.',
+    ],
   },
   {
     slug: 'about-page',

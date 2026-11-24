@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
-const STATIC_PAGES = ['', '/course-list', '/mock-tests', '/study-materials', '/about', '/contact', '/privacy', '/terms', '/refund-policy'];
+const STATIC_PAGES = ['', '/course-list', '/mock-tests', '/study-materials', '/about', '/testimonials', '/contact', '/privacy', '/terms', '/refund-policy'];
 
 // Built per request (lists cached for an hour): what's on sale comes from our own
 // public API, which isn't running yet at build time.
