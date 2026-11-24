@@ -1,1 +1,1 @@
-export { default } from './LaterSections';
+export { default as LaterYouTube, LaterTestimonials } from './LaterSections';

@@ -297,28 +297,9 @@ video {
   animation: marquee-scroll 22s linear infinite;
 }
 
-/* Same idea, but for tracks with few enough items that a single duplicate
-   (the -50% trick above) isn't wide enough to outrun a wide desktop
-   viewport — the tail end would run out of content and show blank space
-   before the loop reset. This version expects the content duplicated 4x
-   and only travels one quarter of the track per loop, so 3x a copy's
-   width is always left to fill the screen behind it. Same 22s duration as
-   .marquee-track keeps the two at the same visual speed (each still moves
-   exactly one copy-width per loop). */
-@keyframes marquee-scroll-quarter {
-  from { transform: translateX(0); }
-  to { transform: translateX(-25%); }
-}
-
-.marquee-track-x4 {
-  animation: marquee-scroll-quarter 22s linear infinite;
-}
-
 /* Opt-in pause-on-hover, only for real pointer devices — on touch, tapping
    a card would otherwise trigger a sticky :hover state and freeze the
-   scroll. Not baked into .marquee-track itself since some rows (e.g.
-   testimonials) are meant to keep scrolling continuously regardless of
-   where the cursor is. */
+   scroll. Not baked into .marquee-track itself so a row can opt out. */
 @media (hover: hover) and (pointer: fine) {
   .marquee-pausable:hover {
     animation-play-state: paused;
@@ -333,8 +314,7 @@ video {
    width would re-run layout every frame. */
 /* Visitors who ask for less motion get still rows. */
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track,
-  .marquee-track-x4 {
+  .marquee-track {
     animation: none;
   }
 }

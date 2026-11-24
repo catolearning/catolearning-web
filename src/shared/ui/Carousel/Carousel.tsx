@@ -22,6 +22,8 @@ interface CarouselProps {
   label: string;
   /** Moves on by itself, one card every 4s, looping. Off: still, moved only by ‹ › and swiping. */
   autoplay?: boolean;
+  /** Autoplay waits while this is true (e.g. a card's window is open over the row). */
+  hold?: boolean;
   /** Re-measured, and sent back to the start, when this changes (e.g. a filter). */
   resetKey?: unknown;
   /** Renders the list of cards with the track's ref and class. */
@@ -33,7 +35,7 @@ interface CarouselProps {
 // (native scrolling with snap points). With `autoplay` it also moves on by itself, stopping under
 // the pointer or focus, for a while after a touch, off screen or in a hidden tab, and never under
 // reduced motion, and shows Pause / Play (WCAG 2.2.2). With too few cards to fill the row it's still.
-export default function Carousel({ label, autoplay = false, resetKey, children }: CarouselProps) {
+export default function Carousel({ label, autoplay = false, hold = false, resetKey, children }: CarouselProps) {
   // The list element itself, from its callback ref (state, so the effects below follow it).
   const [track, setTrack] = useState<HTMLElement | null>(null);
   const [hovering, setHovering] = useState(false);
@@ -89,7 +91,7 @@ export default function Carousel({ label, autoplay = false, resetKey, children }
     };
   }, [autoplay, track]);
 
-  const running = autoplay && overflows && onScreen && !reducedMotion && !paused && !hovering && !focused;
+  const running = autoplay && overflows && onScreen && !reducedMotion && !paused && !hold && !hovering && !focused;
 
   useEffect(() => {
     if (!running) return;

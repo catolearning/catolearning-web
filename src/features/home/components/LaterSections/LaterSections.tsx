@@ -3,21 +3,24 @@
 import dynamic from 'next/dynamic';
 import WhenNear from '@/shared/ui/WhenNear';
 
-// The YouTube and testimonials sections sit near the bottom of the home page. Their code and data
-// load once a visitor scrolls near them, so a phone starting the page spends that time on the hero
-// and the courses instead (both fetched their data in the browser anyway, so search engines lose nothing).
+// Sections below the first screens: their code and data load once a visitor scrolls near them, so a
+// phone starting the page spends that time on the hero and the courses instead (both fetch their data
+// in the browser anyway, so search engines lose nothing). Each placeholder holds about its height.
 const YouTubeSection = dynamic(() => import('@/features/home/components/YouTubeSection'));
 const TestimonialsSection = dynamic(() => import('@/features/home/components/TestimonialsSection'));
 
-export default function LaterSections() {
+export function LaterTestimonials() {
   return (
-    <>
-      <WhenNear minHeight={720}>
-        <YouTubeSection />
-      </WhenNear>
-      <WhenNear minHeight={360}>
-        <TestimonialsSection />
-      </WhenNear>
-    </>
+    <WhenNear minHeight={480}>
+      <TestimonialsSection />
+    </WhenNear>
+  );
+}
+
+export default function LaterYouTube() {
+  return (
+    <WhenNear minHeight={720}>
+      <YouTubeSection />
+    </WhenNear>
   );
 }
