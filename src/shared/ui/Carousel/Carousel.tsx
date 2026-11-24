@@ -113,7 +113,8 @@ export default function Carousel({ label, autoplay = false, hold = false, resetK
         aria-label={label}
         onMouseEnter={() => setHovering(true)}
         onMouseLeave={() => setHovering(false)}
-        onFocus={() => setFocused(true)}
+        // Keyboard focus holds the row; a tap or click leaves focus on a card without meaning to stop it.
+        onFocus={(e) => setFocused(e.target.matches(':focus-visible'))}
         onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setFocused(false)}
         onTouchStart={() => setTouchedAt(Date.now())}
       >

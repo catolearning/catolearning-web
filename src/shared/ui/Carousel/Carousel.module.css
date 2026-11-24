@@ -52,7 +52,9 @@
   flex: 1;
 }
 
-/* ‹ › over the row's edges: hidden until the pointer is over it or focus is inside. */
+/* ‹ › over the row's edges: hidden until the pointer is over it or keyboard focus is inside. Only
+   :focus-visible counts: a tapped card keeps focus (and gets it back when its window closes), and the
+   buttons would otherwise sit over the cards on a phone. */
 .arrow {
   position: absolute;
   top: 50%;
@@ -92,7 +94,7 @@
 }
 
 .movable:hover .arrow,
-.movable:focus-within .arrow {
+.movable:has(:focus-visible) .arrow {
   opacity: 1;
   pointer-events: auto;
   transform: none;
@@ -105,7 +107,7 @@
     pointer-events: none;
   }
 
-  .movable:focus-within .arrow {
+  .movable:has(:focus-visible) .arrow {
     opacity: 1;
     pointer-events: auto;
   }
