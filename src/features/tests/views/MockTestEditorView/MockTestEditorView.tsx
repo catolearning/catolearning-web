@@ -38,6 +38,7 @@ import { IconPlus, IconUpload } from '@/shared/ui/icons';
 import Input from '@/shared/ui/Input';
 import QueryState from '@/shared/ui/QueryState';
 import Select from '@/shared/ui/Select';
+import { useEducators } from '@/features/people';
 import Textarea from '@/shared/ui/Textarea';
 import { useCourses } from '@/features/courses';
 import { useToast } from '@/shared/ui/Toast';
@@ -136,6 +137,53 @@ function ExamForm({ test, onSave, isSaving, showSeries = true }: { test: AdminMo
         </div>
       )}
       {exam.trim() !== test.exam && (
+        <div className={styles.formActions}>
+          <Button type="submit" size="sm" disabled={isSaving}>
+            {isSaving ? 'Saving…' : 'Save'}
+          </Button>
+        </div>
+      )}
+    </form>
+  );
+}
+
+// Who besides admins may edit the test: an educator gets it in their panel (Mock tests), edits it while
+// it's a draft and proposes changes once it's published, always through review; publishing stays here.
+function EducatorForm({ test, onSave, isSaving }: { test: AdminMockTest; onSave: (input: Partial<MockTestInput>) => Promise<unknown>; isSaving: boolean }) {
+  const educators = useEducators().data ?? [];
+  const current = test.educator?._id ?? '';
+  const [educatorId, setEducatorId] = useState(current);
+  // Their pending working copy belongs to them, so it has to be settled before the test changes hands.
+  const locked = Boolean(test.revision);
+  const chosen = educators.find((e) => e._id === educatorId);
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    onSave({ educatorId: educatorId || null });
+  };
+  return (
+    <form onSubmit={submit} className={styles.details}>
+      <FormField
+        label="Educator"
+        htmlFor="t-educator"
+        hint={
+          locked
+            ? `${test.educator?.name ?? 'The educator'} has proposed changes to this test. Apply them or send them back before choosing someone else.`
+            : 'They can edit this test from their educator panel and submit it for your review. Only admins publish.'
+        }
+      >
+        <Select id="t-educator" value={educatorId} onChange={(e) => setEducatorId(e.target.value)} disabled={locked}>
+          <option value="">None (admins only)</option>
+          {educators.map((e) => (
+            <option key={e._id} value={e._id}>
+              {e.account ? e.name : `${e.name} (no sign-in email yet)`}
+            </option>
+          ))}
+        </Select>
+      </FormField>
+      {chosen && !chosen.account && (
+        <p className={styles.legendHint}>Give {chosen.name} a sign-in email on the Educators page so they can open their panel.</p>
+      )}
+      {educatorId !== current && (
         <div className={styles.formActions}>
           <Button type="submit" size="sm" disabled={isSaving}>
             {isSaving ? 'Saving…' : 'Save'}
@@ -351,6 +399,14 @@ function Editor({ test, scope }: { test: AdminMockTest; scope: Scope }) {
         <h2 className={styles.cardTitle}>{isEducator ? 'Exam' : 'Exam and series'}</h2>
         <ExamForm key={test.exam} test={test} onSave={saveTest} isSaving={updateTest.isPending} showSeries={!isEducator} />
       </Card>
+
+      {/* Proposed changes keep the original test's educator; it's chosen on that test. */}
+      {!isEducator && !test.revisionOf && (
+        <Card padding="md">
+          <h2 className={styles.cardTitle}>Educator</h2>
+          <EducatorForm key={test.educator?._id ?? ''} test={test} onSave={saveTest} isSaving={updateTest.isPending} />
+        </Card>
+      )}
 
       {/* Which course to offer with the score, and its coupon, is the admins' to decide. */}
       {!isEducator && (

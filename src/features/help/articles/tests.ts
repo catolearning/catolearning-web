@@ -45,6 +45,15 @@ export const TEST_ARTICLES: HelpArticle[] = [
         ],
       },
       {
+        title: 'Let an educator edit a test',
+        steps: [
+          'Open the test and, under **Educator**, pick them and press **Save**. **None (admins only)** takes it back.',
+          'It shows under **Mock tests** in their educator panel. While it’s a draft they edit it and press **Submit for review**; once it’s published they press **Make changes**, and you apply their changes (below).',
+          'They can never publish, add it to a test series or set the course offer. They see its results as counts only, never names.',
+          'The educator needs a sign-in email on the **Educators** page to open their panel.',
+        ],
+      },
+      {
         title: 'Review a test an educator wrote',
         steps: [
           'Filter the list by **Waiting for review**.',
@@ -59,6 +68,7 @@ export const TEST_ARTICLES: HelpArticle[] = [
       'A test that’s part of a published test series is locked to its buyers (except free previews); a test in no published series is free for everyone signed in.',
       'Deleting a test with attempts asks first and takes the attempts with it. It goes to the Bin for 7 days.',
       'In questions, a money sign is written \\$ (a plain $ starts an equation).',
+      'While an educator has proposed changes waiting on a test, you can’t give it to someone else: apply them, or send them back for the educator to discard, first. Changing the educator clears any review in progress.',
     ],
     related: ['test-series', 'live-tests', 'guide-run-live-test'],
   },

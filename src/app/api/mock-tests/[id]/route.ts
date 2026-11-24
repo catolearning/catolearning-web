@@ -40,6 +40,16 @@ export const PATCH = route<Params>(
     if (current.revisionOfId && parsed.isPublished) throw new ApiError(400, 'These are proposed changes to another test: apply them from the review panel instead');
     if (input.courseId && !(await prisma.course.findUnique({ where: { id: input.courseId }, select: { id: true } })))
       throw new ApiError(400, 'That course no longer exists');
+    // Giving the test to an educator (or taking it back). Their proposed changes belong to them, so
+    // those are settled first; a new owner starts with no review pending.
+    const reassigned = input.educatorId !== undefined && input.educatorId !== current.educatorId;
+    if (reassigned) {
+      if (current.revisionOfId) throw new ApiError(400, 'These are proposed changes to another test: change the educator on that test instead');
+      if (await prisma.mockTest.count({ where: { revisionOfId: current.id } }))
+        throw new ApiError(409, "The educator has proposed changes to this test. Apply them or send them back and let them discard them first");
+      if (input.educatorId && !(await prisma.educator.findUnique({ where: { id: input.educatorId }, select: { id: true } })))
+        throw new ApiError(400, 'That educator no longer exists');
+    }
     const sections = input.sections ?? sectionList(current.sections);
     // A section can only go once it's empty, so no question is left without one.
     if (input.sections) {
@@ -55,7 +65,7 @@ export const PATCH = route<Params>(
       where: { id: params.id },
       data: {
         ...input,
-        ...(approved && { review: 'none', reviewNote: '', reviewAt: null }),
+        ...((approved || reassigned) && { review: 'none', reviewNote: '', reviewAt: null }),
         sections: input.sections as unknown as Prisma.InputJsonValue | undefined,
         // The slug freezes once the test has been public (shared links keep working).
         slug: await mockTestSlug(input.title ?? current.title, { ...current, isPublished: current.isPublished || willPublish }),

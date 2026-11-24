@@ -604,6 +604,8 @@ const mockTestFields = {
     .transform((c) => c.toUpperCase() || null)
     .nullable(),
   exam: z.string().trim().max(80),
+  // The educator who may edit it from their panel (null: admins only). Admins set it; educators never can.
+  educatorId: z.string().min(1).nullable(),
 };
 // Publishing also needs questions; the route checks that against the database.
 export const mockTestInput = z.object({
@@ -615,6 +617,7 @@ export const mockTestInput = z.object({
   courseId: mockTestFields.courseId.default(null),
   couponCode: mockTestFields.couponCode.default(null),
   exam: mockTestFields.exam.default(''),
+  educatorId: mockTestFields.educatorId.default(null),
 });
 export const mockTestPatch = z.object(mockTestFields).partial();
 

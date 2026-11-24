@@ -70,6 +70,8 @@ export interface MockTestInput {
   courseId?: string | null;
   couponCode?: string | null;
   exam?: string;
+  /** The educator who may edit it from their panel (admins only; null: nobody). */
+  educatorId?: string | null;
 }
 
 /** A test's place in a series. A free preview can be taken by anyone signed in, before buying. */

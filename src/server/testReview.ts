@@ -13,8 +13,9 @@ import { assertPublishable, mockTestSlug, sectionList } from './mockTests';
 // submit; an admin applies it to the original in place, so past attempts keep their question ids.
 
 /** A test PATCH or POST without what stays with admins: publishing, the result screen's course offer and its coupon. */
-export function withoutAdminFields<T extends { isPublished?: unknown; courseId?: unknown; couponCode?: unknown }>(input: T): T {
+export function withoutAdminFields<T extends { isPublished?: unknown; courseId?: unknown; couponCode?: unknown; educatorId?: unknown }>(input: T): T {
   const copy = { ...input };
+  delete copy.educatorId;
   delete copy.isPublished;
   delete copy.courseId;
   delete copy.couponCode;
