@@ -12,7 +12,7 @@ const Footer = () => {
     <footer className={styles.footer}>
       <div className={styles.columns}>
         <div className={styles.brand}>
-          <Logo variant="light" />
+          <Logo variant="light" mark />
           <p className={styles.about}>
             catolearning helps aspirants prepare for India&apos;s competitive exams, with video courses and mock tests built around each exam&apos;s syllabus.
           </p>

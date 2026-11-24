@@ -9,6 +9,8 @@
 :root {
   /* Brand */
   --color-primary: #2563eb;
+  /* The logo's own blue (the tile's background); the wordmark beside the tile uses it too. */
+  --color-brand: #0062cd;
   --color-primary-hover: #1d4ed8;
   --color-primary-soft: #eff6ff;
   --color-primary-ring: #3b82f6;
