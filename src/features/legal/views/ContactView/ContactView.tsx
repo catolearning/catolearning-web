@@ -52,9 +52,9 @@ export default function ContactView() {
       icon: <IconMail className={styles.channelIcon} />,
       tone: styles.toneBlue,
       title: 'Email',
-      value: COMPANY.email,
+      value: COMPANY.supportEmail,
       note: 'Best for payment problems: include the email you signed in with.',
-      href: `mailto:${COMPANY.email}`,
+      href: `mailto:${COMPANY.supportEmail}`,
       action: 'Write an email',
     },
     {
@@ -149,7 +149,7 @@ export default function ContactView() {
                 <dt>Grievance officer</dt>
                 <dd>
                   {`${COMPANY.grievanceOfficer}, reachable at `}
-                  <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>. Complaints are acknowledged within 24 hours and resolved within 15 days.
+                  <a href={`mailto:${COMPANY.grievanceEmail}`}>{COMPANY.grievanceEmail}</a>. Complaints are acknowledged within 24 hours and resolved within 15 days.
                 </dd>
               </div>
             </dl>

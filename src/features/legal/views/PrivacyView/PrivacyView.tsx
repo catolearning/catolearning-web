@@ -100,7 +100,7 @@ const SECTIONS: PolicySection[] = [
     title: 'Contact',
     content: (
       <p>
-        {COMPANY.legalName}, {COMPANY.address}. Grievance officer: {COMPANY.grievanceOfficer}, <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>.
+        {COMPANY.legalName}, {COMPANY.address}. Grievance officer: {COMPANY.grievanceOfficer}, <a href={`mailto:${COMPANY.grievanceEmail}`}>{COMPANY.grievanceEmail}</a>.
       </p>
     ),
   },

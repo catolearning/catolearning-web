@@ -5,13 +5,16 @@ export const COMPANY = {
   brand: 'catolearning',
   legalName: 'catolearning',
   address: 'Kottayam, Kerala, India',
-  email: 'catolearning@gmail.com',
+  email: 'hello@catolearning.com',
+  // Payment and access problems (the refund policy's payment errors).
+  supportEmail: 'support@catolearning.com',
   phone: '+91 62383 89813',
   // The WhatsApp Business number students can chat with: country code and number, digits only (e.g. 919876543210).
   // The site's chat button and the WhatsApp links appear once it's filled in.
   whatsapp: '916238389813',
   // Grievance officer, required by the IT Rules 2021 for Indian online businesses.
   grievanceOfficer: 'Shony Dominic',
+  grievanceEmail: 'grievance@catolearning.com',
   jurisdiction: 'Kottayam, Kerala',
   updated: '6 November 2026',
 };
@@ -20,6 +23,7 @@ export const COMPANY = {
 export const SOCIAL = {
   youtube: 'https://www.youtube.com/@CATOLearning',
   instagram: 'https://www.instagram.com/catolearning/',
+  linkedin: 'https://www.linkedin.com/company/catolearning/',
   telegram: 'TODO: https://t.me/your-channel',
   facebook: 'TODO: https://www.facebook.com/your-page',
 };

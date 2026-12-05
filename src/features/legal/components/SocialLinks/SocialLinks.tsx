@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 import { COMPANY, SOCIAL, isFilledIn, whatsappLink } from '@/features/legal/lib/company';
-import { IconFacebook, IconInstagram, IconTelegram, IconWhatsApp, IconYouTube } from '@/shared/ui/brandIcons';
+import { IconFacebook, IconInstagram, IconLinkedIn, IconTelegram, IconWhatsApp, IconYouTube } from '@/shared/ui/brandIcons';
 import type { IconProps } from '@/shared/ui/icons';
 import cx from '@/shared/lib/cx';
 import styles from './SocialLinks.module.css';
@@ -14,6 +14,7 @@ export default function SocialLinks({ className }: { className?: string }) {
     isFilledIn(COMPANY.whatsapp) && { href: whatsappLink('Hi catolearning, I have a question.'), label: 'Chat with us on WhatsApp', Icon: IconWhatsApp },
     isFilledIn(SOCIAL.youtube) && { href: SOCIAL.youtube, label: 'catolearning on YouTube', Icon: IconYouTube },
     isFilledIn(SOCIAL.instagram) && { href: SOCIAL.instagram, label: 'catolearning on Instagram', Icon: IconInstagram },
+    isFilledIn(SOCIAL.linkedin) && { href: SOCIAL.linkedin, label: 'catolearning on LinkedIn', Icon: IconLinkedIn },
     isFilledIn(SOCIAL.telegram) && { href: SOCIAL.telegram, label: 'catolearning on Telegram', Icon: IconTelegram },
     isFilledIn(SOCIAL.facebook) && { href: SOCIAL.facebook, label: 'catolearning on Facebook', Icon: IconFacebook },
   ];

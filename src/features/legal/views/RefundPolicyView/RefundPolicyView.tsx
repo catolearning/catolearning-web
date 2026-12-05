@@ -20,7 +20,7 @@ const SECTIONS: PolicySection[] = [
     title: 'Payment errors',
     content: (
       <p>
-        If you were charged twice for the same course, or charged without getting access, email <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> with the email
+        If you were charged twice for the same course, or charged without getting access, email <a href={`mailto:${COMPANY.supportEmail}`}>{COMPANY.supportEmail}</a> with the email
         you signed in with and the payment details. We&apos;ll either give you access or return the extra charge to your original payment method through Razorpay
         within 5–7 working days.
       </p>
