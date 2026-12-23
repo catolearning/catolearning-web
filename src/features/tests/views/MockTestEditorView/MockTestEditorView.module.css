@@ -51,6 +51,19 @@
   gap: 8px;
 }
 
+/* "Duplicate" as a text link beside the header buttons, as in the course editor. */
+.duplicate {
+  align-self: center;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-primary-text);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .warning {
   padding: 10px 14px;
   border-radius: var(--radius-md);

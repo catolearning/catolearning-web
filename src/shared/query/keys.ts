@@ -102,6 +102,8 @@ export const keys = {
     list: ['mockTests', 'list'] as const,
     detail: (idOrSlug: string) => ['mockTests', 'detail', idOrSlug] as const,
     admin: (id: string) => ['mockTests', 'admin', id] as const,
+    /** The Duplicate window: the test's title. */
+    duplicateInfo: (id: string) => ['mockTests', 'duplicateInfo', id] as const,
     leaderboard: (id: string, userId: string | undefined) => ['mockTests', 'leaderboard', id, userId] as const,
     /** Admin: everyone's attempts at one test. */
     attempts: (id: string) => ['mockTests', 'attempts', id] as const,

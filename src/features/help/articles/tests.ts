@@ -38,6 +38,15 @@ export const TEST_ARTICLES: HelpArticle[] = [
         ],
       },
       {
+        title: 'Duplicate a test',
+        steps: [
+          'Press **Duplicate** on the test’s row (the **Copy** column), or at the top of its editor beside **Publish**.',
+          'Change **Title of the copy** if you like, then press **Duplicate**.',
+          'The copy opens in the editor as a **Draft**, with the same details, exam, duration, course offer, sections and questions, ready to change (for example, next year’s paper).',
+          'Attempts, results, test series and live tests stay with the original, and the copy is the admins’ (no educator). Add it to a series yourself if it should be sold.',
+        ],
+      },
+      {
         title: 'See who took a test',
         steps: [
           'Press **Attempts** in the editor (or the attempt count in the list).',

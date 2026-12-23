@@ -9,6 +9,7 @@ import type { Column } from '@/shared/data-table/CollectionTable';
 import CrudCollection from '@/shared/data-table/CrudCollection';
 import { dateFilter, optionsFrom, type ListFilter } from '@/shared/data-table/FilterBar';
 import type { FieldSchema, FormValues } from '@/shared/data-table/RecordDrawer';
+import DuplicateMockTestButton from '@/features/tests/components/DuplicateMockTestButton';
 import Badge from '@/shared/ui/Badge';
 import QueryState from '@/shared/ui/QueryState';
 import { formatDurationShort } from '@/shared/lib/format';
@@ -66,6 +67,7 @@ const COLUMNS: Column<MockTestSummary>[] = [
       </span>
     ),
   },
+  { key: 'duplicate', label: 'Copy', render: (row) => <DuplicateMockTestButton testId={row._id} /> },
 ];
 
 const toInput = (values: FormValues): MockTestInput => ({

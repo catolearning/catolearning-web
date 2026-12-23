@@ -27,6 +27,12 @@ export function useLeaderboard(testId: string | undefined) {
 
 export const useCreateMockTest = () => useApiMutation((input: MockTestInput) => service.createMockTest(input), AFFECTED);
 
+export const useMockTestDuplicateInfo = (id: string, enabled: boolean) =>
+  useQuery({ queryKey: keys.mockTests.duplicateInfo(id), queryFn: () => service.getMockTestDuplicateInfo(id), enabled });
+
+export const useDuplicateMockTest = () =>
+  useApiMutation(({ id, input }: { id: string; input: { title: string } }) => service.duplicateMockTest(id, input), AFFECTED);
+
 export const useUpdateMockTest = () =>
   useApiMutation(({ id, input }: { id: string; input: Partial<MockTestInput> }) => service.updateMockTest(id, input), AFFECTED);
 

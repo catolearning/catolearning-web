@@ -1,5 +1,6 @@
 'use client';
 
+import DuplicateMockTestButton from '@/features/tests/components/DuplicateMockTestButton';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
@@ -366,6 +367,8 @@ function Editor({ test, scope }: { test: AdminMockTest; scope: Scope }) {
                 View as student
               </Button>
             )}
+            {/* Proposed changes are a working copy of another test; that test is the one to duplicate. */}
+            {!test.revisionOf && <DuplicateMockTestButton testId={test._id} className={styles.duplicate} />}
             {/* Proposed changes are applied to their test from the review panel, never published themselves. */}
             {!test.revisionOf && (
               <Button

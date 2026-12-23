@@ -31,6 +31,12 @@ export const getAdminMockTest = (id: string) => http.get<AdminMockTest>(`/mock-t
 
 export const createMockTest = (input: MockTestInput) => http.post<MockTestSummary>('/mock-tests', input);
 
+/** For the Duplicate window: the test's title. */
+export const getMockTestDuplicateInfo = (id: string) => http.get<{ title: string }>(`/mock-tests/${id}/duplicate`);
+
+/** A new draft copy with the same sections and questions. */
+export const duplicateMockTest = (id: string, input: { title: string }) => http.post<{ _id: string }>(`/mock-tests/${id}/duplicate`, input);
+
 /** 400 when publishing a test with an empty section. */
 export const updateMockTest = (id: string, input: Partial<MockTestInput>) => http.patch<MockTestSummary>(`/mock-tests/${id}`, input);
 
