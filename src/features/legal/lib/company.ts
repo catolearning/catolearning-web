@@ -16,7 +16,7 @@ export const COMPANY = {
   grievanceOfficer: 'Shony Dominic',
   grievanceEmail: 'grievance@catolearning.com',
   jurisdiction: 'Kottayam, Kerala',
-  updated: '6 November 2026',
+  updated: '25 December 2026',
 };
 
 // Social profiles shown as icons in the footer and on the contact page; ones still marked TODO are left out.

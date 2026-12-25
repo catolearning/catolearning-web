@@ -224,6 +224,13 @@ export const keys = {
     /** One ticket with its comments and history. */
     detail: (id: string) => ['tickets', 'detail', id] as const,
   },
+  /** The Claude assistant: this admin's proposals and connections. */
+  assistant: {
+    all: ['assistant'] as const,
+    overview: ['assistant', 'overview'] as const,
+    change: (id: string) => ['assistant', 'change', id] as const,
+    connect: (request: string) => ['assistant', 'connect', request] as const,
+  },
   bin: {
     all: ['bin'] as const,
     list: ['bin', 'list'] as const,

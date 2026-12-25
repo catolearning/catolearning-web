@@ -66,6 +66,7 @@ function Entry({ entry }: { entry: ActivityEntry }) {
         <p className={styles.meta}>
           <time dateTime={entry.createdAt}>{span}</time>
           {entry.page && <span>· {pageLabel(entry.page)}</span>}
+          {entry.viaAssistant && <span>· via Claude</span>}
         </p>
       </div>
     </li>

@@ -26,6 +26,8 @@ export interface ActivityEntry {
   label: string;
   /** The admin page it belongs to (an ADMIN_PAGES key, "staff", or ''). */
   page: string;
+  /** Proposed by Claude and approved by this person. */
+  viaAssistant: boolean;
   changes: ActivityChange[];
 }
 

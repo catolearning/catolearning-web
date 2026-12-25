@@ -20,7 +20,7 @@ export const articleBySlug = (slug: string) => HELP_ARTICLES.find((a) => a.slug 
 export function visibleArticles(permissions: Permissions | null) {
   const opens = (a: HelpArticle) => (a.slug === 'staff-roles' ? permissions === null : !a.page || accessTo(permissions, a.page) != null);
   const pages = HELP_ARTICLES.filter((a) => a.page && opens(a));
-  return HELP_ARTICLES.filter((a) => (a.page || a.slug === 'staff-roles' ? opens(a) : (a.related ?? []).some((slug) => pages.some((p) => p.slug === slug))));
+  return HELP_ARTICLES.filter((a) => a.everyone || (a.page || a.slug === 'staff-roles' ? opens(a) : (a.related ?? []).some((slug) => pages.some((p) => p.slug === slug))));
 }
 
 /** The article a panel page's "?" opens: one written for that path, else its page's main one. */

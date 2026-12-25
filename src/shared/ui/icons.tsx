@@ -433,6 +433,13 @@ export const IconServer = (props: IconProps) => (
 );
 
 /** Help: a question mark in a circle. */
+export const IconSparkle = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M11 4l1.8 5.2L18 11l-5.2 1.8L11 18l-1.8-5.2L4 11l5.2-1.8L11 4z" />
+    <path d="M18.5 15.5v5M16 18h5" />
+  </Svg>
+);
+
 export const IconHelp = (props: IconProps) => (
   <Svg {...props}>
     <circle cx="12" cy="12" r="9" />

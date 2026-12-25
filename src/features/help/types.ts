@@ -14,6 +14,8 @@ export interface HelpArticle {
   page?: AdminPageKey;
   /** Panel paths (and everything under them) whose "?" opens this rather than the page's main article. */
   paths?: string[];
+  /** Shown to everyone in the panel: a page every role opens, so it has no `page` key. */
+  everyone?: boolean;
   /** What the page is for, in a line or two. */
   summary: string;
   tasks: { title: string; steps: string[] }[];

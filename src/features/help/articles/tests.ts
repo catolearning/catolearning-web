@@ -27,6 +27,7 @@ export const TEST_ARTICLES: HelpArticle[] = [
           '**From a spreadsheet (CSV)**: columns section, question, option_a to option_d, answer (A–D), explanation. **Download a sample CSV** shows the layout.',
           'If any row is wrong, nothing is imported and the problems are listed, so fix them and try again.',
           'New section names become sections worth 2 marks each, with no negative marking; adjust them afterwards.',
+          'Or attach the paper in Claude and let it make the whole test for you to approve: see **Claude assistant**.',
         ],
       },
       {

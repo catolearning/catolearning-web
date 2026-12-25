@@ -1,0 +1,36 @@
+.page {
+  display: grid;
+  gap: 12px;
+  max-width: 36rem;
+  color: var(--color-gray-700);
+}
+
+.title {
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
+  font-weight: 600;
+  color: var(--color-gray-800);
+}
+
+.heading {
+  margin-top: 8px;
+  font-weight: 600;
+  color: var(--color-gray-800);
+}
+
+.list {
+  display: grid;
+  gap: 6px;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.host {
+  margin-top: 8px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}

@@ -9,6 +9,7 @@ import { Prisma } from '@/generated/prisma/client';
 import type { Permissions } from '@/shared/permissions';
 import type { Role } from '@/shared/types';
 import { isAuditable, recordActivity } from './activity';
+import { assistantRun } from './assistant/context';
 import { assertStaffAccess } from './permissions';
 import { auth } from './auth';
 import { purgeBinSoon } from './bin';
@@ -68,6 +69,9 @@ async function signedInCaller(): Promise<Caller | null> {
 
 /** Who the request is answered for: the signed-in user, or the student an admin is viewing as. */
 export async function getCaller({ asSelf = false } = {}): Promise<Caller | null> {
+  // Our own server code running a route for an admin (the Claude assistant): no cookies involved.
+  const run = assistantRun();
+  if (run) return run.caller;
   const caller = await signedInCaller();
   if (!caller || asSelf || caller.role !== 'admin') return caller;
   const view = (await cookies()).get(VIEW_AS_COOKIE)?.value;

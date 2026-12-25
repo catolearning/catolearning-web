@@ -55,6 +55,13 @@ const nextConfig: NextConfig = {
   async headers() {
     return process.env.NODE_ENV === 'production' ? [{ source: '/:path*', headers: securityHeaders }] : [];
   },
+  // Where Claude looks up how to sign in to the admin connector (/api/mcp, src/server/assistant).
+  async rewrites() {
+    return [
+      { source: '/.well-known/oauth-protected-resource/:path*', destination: '/api/oauth/metadata/resource' },
+      { source: '/.well-known/oauth-authorization-server', destination: '/api/oauth/metadata/server' },
+    ];
+  },
   // Lets the dev server accept requests from other devices on the LAN
   // (e.g. testing the mobile view on a real phone via http://<your-ip>:3000)
   // instead of Next's default same-origin-only dev mode. Add your machine's

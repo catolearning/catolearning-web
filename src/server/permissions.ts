@@ -34,6 +34,10 @@ const RULES: Rule[] = [
 
   // Any admin may see the site as a student; seeing it as a particular student is full admins only (checked in the route).
   r('/api/view-as', 'any', 'any'),
+  // The Claude assistant: each admin's own connections and proposals (the routes check whose). What a
+  // proposal does is checked against the role again, action by action, when it's made and when it runs, so
+  // view-only staff may connect Claude to read, and reject or disconnect.
+  r('/api/assistant', 'any', 'any', true),
   r('/api/dashboard/admin', ['dashboard'], null),
   r('/api/announcement', 'any', 'dashboard'),
   r('/api/system/alerts', ['dashboard', 'server', 'bunny'], null),
@@ -115,7 +119,7 @@ export function assertStaffAccess(permissions: Permissions, method: string, path
     throw new ApiError(403, rule.read && rule.read !== 'any' ? `Your role doesn't include ${label(rule.read[0])}` : 'Only full admins can see this');
   }
   if (rule.write === 'any' ? hasAny(permissions, 'manage') : rule.write && accessTo(permissions, rule.write) === 'manage') return;
-  if (rule.viewersWrite && rule.write && rule.write !== 'any' && accessTo(permissions, rule.write) === 'view') return;
+  if (rule.viewersWrite && (rule.write === 'any' ? hasAny(permissions, 'view') : rule.write && accessTo(permissions, rule.write) === 'view')) return;
   if (!rule.write || rule.write === 'any') throw new ApiError(403, 'Only full admins can do this');
   throw new ApiError(403, accessTo(permissions, rule.write) === 'view' ? `Your role can only view ${label(rule.write)}` : `Your role doesn't include ${label(rule.write)}`);
 }

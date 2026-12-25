@@ -425,6 +425,7 @@ export const toActivityEntry = (
     targetId: row.targetId,
     label: row.label,
     page: row.page,
+    viaAssistant: row.assistantChangeId != null,
     changes: Array.isArray(row.changes) ? (row.changes as unknown as ActivityChange[]) : [],
   };
 };

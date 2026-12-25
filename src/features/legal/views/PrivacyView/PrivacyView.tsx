@@ -58,6 +58,10 @@ const SECTIONS: PolicySection[] = [
         <li>Razorpay, to process payments.</li>
         <li>Bunny.net, which streams the course videos.</li>
         <li>Resend, which delivers our emails, and Meta&apos;s WhatsApp Business service, which delivers WhatsApp messages.</li>
+        <li>
+          Anthropic, whose Claude assistant our team can use to run the website. It can read names, purchases, progress and test results, with email addresses,
+          phone numbers and IP addresses hidden from it. It can&apos;t change anything unless one of us approves it.
+        </li>
         <li>Google (Analytics and Ads) and Meta (Facebook and Instagram ads), only if you accept their cookies, as described below.</li>
         <li>Authorities, when the law requires it.</li>
       </ul>

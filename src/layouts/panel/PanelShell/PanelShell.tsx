@@ -30,13 +30,14 @@ interface PanelShellProps {
   children: ReactNode;
 }
 
-const HELP_PATH = '/admin/help';
+// Open to everyone in the panel, whatever their role: Help lists only articles for pages their role
+// opens, and the Claude assistant shows each admin their own connections and proposals (what those may
+// do is checked against the role on the server). Never marked view only.
+const OPEN_PATHS = ['/admin/help', '/admin/assistant'];
 
 /** What the signed-in admin may do at a panel path: null when it's closed to them. */
 function accessAt(permissions: Permissions | null, path: string) {
-  // Help is open to everyone in the panel (it lists only articles for pages their role opens), and
-  // has nothing to change, so it's never marked view only.
-  if (path === HELP_PATH || path.startsWith(`${HELP_PATH}/`)) return 'manage' as const;
+  if (OPEN_PATHS.some((open) => path === open || path.startsWith(`${open}/`))) return 'manage' as const;
   const page = pageForPath(path);
   if (permissions === null) return 'manage' as const;
   if (page === 'staff') return null;

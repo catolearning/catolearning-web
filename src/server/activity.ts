@@ -1,5 +1,6 @@
 import 'server-only';
 import type { Prisma } from '@/generated/prisma/client';
+import { assistantRun } from './assistant/context';
 import { prisma } from './db';
 import { pageOfApi } from './permissions';
 
@@ -15,8 +16,9 @@ const PRUNE_EVERY_MS = 60 * 60 * 1000;
 let lastPrune = 0;
 
 // Not changes to the platform: the admin's own student-side calls, uploads (an image is only used once
-// a form saves it) and the panel's own background calls.
-const SKIPPED = [/^\/api\/me(\/|$)/, /^\/api\/auth(\/|$)/, /^\/api\/uploads(\/|$)/, /^\/api\/presence(\/|$)/, /^\/api\/logs(\/|$)/, /^\/api\/campaign-visits/];
+// a form saves it), the panel's own background calls, and the Claude assistant's own routes (each step
+// an approved proposal runs is recorded as the change it makes).
+const SKIPPED = [/^\/api\/me(\/|$)/, /^\/api\/auth(\/|$)/, /^\/api\/uploads(\/|$)/, /^\/api\/presence(\/|$)/, /^\/api\/logs(\/|$)/, /^\/api\/campaign-visits/, /^\/api\/(assistant|mcp|oauth)(\/|$)/];
 
 /** Whether a request is an admin change worth a row (before running it, to keep a copy of its body). */
 export const isAuditable = (req: Request) => {
@@ -151,6 +153,7 @@ function titleOf(...sources: (Record<string, unknown> | null)[]) {
 type Change = { field: string; from?: Value; to?: Value };
 
 export function recordActivity(userId: string, req: Request, body: Promise<unknown>, response: Response) {
+  const assistantChangeId = assistantRun()?.changeId ?? null;
   void (async () => {
     const url = new URL(req.url);
     const { target, targetId: pathId, action } = describePath(url.pathname, req.method);
@@ -164,7 +167,7 @@ export function recordActivity(userId: string, req: Request, body: Promise<unkno
     const fields = Object.entries(sent ?? {}).filter(([key]) => !IGNORED.has(key));
     const fresh: Record<string, Value> = Object.fromEntries(fields.map(([key, value]) => [key, keep(value)]));
     const last = targetId
-      ? await prisma.adminActivity.findFirst({ where: { target, targetId }, orderBy: { createdAt: 'desc' }, select: { id: true, userId: true, action: true, createdAt: true, changes: true, state: true } })
+      ? await prisma.adminActivity.findFirst({ where: { target, targetId }, orderBy: { createdAt: 'desc' }, select: { id: true, userId: true, action: true, createdAt: true, changes: true, state: true, assistantChangeId: true } })
       : null;
     const before = (asRecord(last?.state) ?? {}) as Record<string, Value>;
     const known = Boolean(last);
@@ -179,7 +182,7 @@ export function recordActivity(userId: string, req: Request, body: Promise<unkno
 
     // The same admin saving the same thing again within FOLD_MS: one row for the whole run, each
     // field going from its first value to its latest.
-    if (last && action === 'updated' && last.action === 'updated' && last.userId === userId && Date.now() - last.createdAt.getTime() < FOLD_MS) {
+    if (last && action === 'updated' && last.action === 'updated' && last.userId === userId && last.assistantChangeId === assistantChangeId && Date.now() - last.createdAt.getTime() < FOLD_MS) {
       const merged = new Map<string, Change>(((last.changes as Change[] | null) ?? []).map((c) => [c.field, c]));
       for (const c of changes) merged.set(c.field, { ...c, ...(merged.has(c.field) ? { from: merged.get(c.field)!.from } : {}) });
       const kept = [...merged.values()].filter((c) => !('from' in c) || !same(c.from, (c.to ?? null) as Value));
@@ -202,6 +205,7 @@ export function recordActivity(userId: string, req: Request, body: Promise<unkno
         path: url.pathname.slice(0, 500),
         changes: changes as unknown as Prisma.InputJsonValue,
         state,
+        assistantChangeId,
       },
     });
 

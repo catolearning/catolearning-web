@@ -31,6 +31,7 @@ import {
   IconNotes,
   IconReceipt,
   IconServer,
+  IconSparkle,
   IconTemplate,
 } from '@/shared/ui/icons';
 import type { ReactNode } from 'react';
@@ -41,7 +42,7 @@ import { useAuth, ViewAsButton } from '@/features/auth';
 import { HelpButton, visibleArticles } from '@/features/help';
 import { ReportTicketButton } from '@/features/tickets';
 
-// Grouped by job, so the 32 pages read as a few short lists, each with its own icon for the collapsed sidebar. `hint` is the line under each page's title.
+// Grouped by job, so the 33 pages read as a few short lists, each with its own icon for the collapsed sidebar. `hint` is the line under each page's title.
 const NAV_ITEMS: NavItem[] = [
   { name: 'Dashboard', path: '/admin', icon: IconDashboard, exact: true, hint: 'Sales, students and what needs attention, at a glance.' },
   { group: 'Content', name: 'Courses', path: '/admin/courses', icon: IconCourses, hint: 'Courses, their lessons and prices. Filter by Waiting for review for educators’ submissions.' },
@@ -74,6 +75,7 @@ const NAV_ITEMS: NavItem[] = [
   { group: 'System', name: 'Logs', path: '/admin/logs', icon: IconLogs, hint: 'Recent requests and errors, kept for 7 days.' },
   { group: 'System', name: 'Tickets', path: '/admin/tickets', icon: IconTicket, hint: 'Bug reports and feature requests, on a board from Backlog to Done.' },
   { group: 'System', name: 'Bin', path: '/admin/bin', icon: IconTrash, hint: 'Deleted items, restorable for 7 days.' },
+  { group: 'System', name: 'Claude assistant', path: '/admin/assistant', icon: IconSparkle, hint: 'Ask Claude about this panel, and approve the changes it proposes.' },
   { group: 'System', name: 'Help', path: '/admin/help', icon: IconHelp, hint: 'How to use each page of this panel. The ? in the top bar opens the page you’re on.' },
 ];
 

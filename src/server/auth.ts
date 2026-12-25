@@ -44,7 +44,7 @@ export const adminEmails = () =>
  * A limited admin's pages, or null for a full admin (no staff role, or listed in ADMIN_EMAILS,
  * which can never be limited) and for students.
  */
-async function staffAccessOf(user: { role?: Role; staffRoleId?: string | null; email?: string | null }) {
+export async function staffAccessOf(user: { role?: Role; staffRoleId?: string | null; email?: string | null }) {
   const full = { permissions: null, staffRoleName: null };
   if (user.role !== 'admin' || !user.staffRoleId) return full;
   if (user.email && adminEmails().includes(user.email.toLowerCase())) return full;

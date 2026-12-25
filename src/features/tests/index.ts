@@ -7,3 +7,4 @@ export { default as FreeTests, freeTests } from './components/FreeTests';
 export { default as SeriesCards } from './components/SeriesCard';
 export { useCreateMockTest, useEducatorTests, useReviseTest, useTestStats } from './queries/mockTests';
 export { newSection } from './lib/sections';
+export { default as RichText } from './components/RichText';

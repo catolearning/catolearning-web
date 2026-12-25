@@ -81,6 +81,7 @@ export const SYSTEM_ARTICLES: HelpArticle[] = [
     ],
     notes: [
       'Saves by one person to one thing within 10 minutes fold into one row, and saves that change nothing aren’t listed.',
+      'A change Claude proposed is listed under the person who approved it, marked **via Claude**.',
       'Who is in the panel right now shows as faces in the top bar; a page someone else is on, or editing, says so above its content.',
     ],
     related: ['logs', 'staff-roles'],
@@ -132,6 +133,55 @@ export const SYSTEM_ARTICLES: HelpArticle[] = [
       'Done tickets move to **Closed** 30 days after they’re done, as do Won’t do ones at once.',
       'Staff who can only view Tickets can read and comment but not raise, move or edit.',
     ],
+  },
+  {
+    slug: 'claude-assistant',
+    title: 'Claude assistant',
+    group: 'System',
+    everyone: true,
+    paths: ['/admin/assistant'],
+    summary: 'Ask Claude about this panel, or ask it to change something, from the Claude app. Claude reads and proposes; a change happens only when you approve it here.',
+    tasks: [
+      {
+        title: 'Connect Claude',
+        steps: [
+          'In Claude, open Settings, then Connectors, and add a custom connector.',
+          'Name it catolearning and paste the address shown under **Connect Claude** (**Copy address**).',
+          'Press Connect. This site opens: check it says it returns to claude.ai, then press **Allow**.',
+          'Each admin connects their own Claude. It sees only what their role can see.',
+        ],
+      },
+      {
+        title: 'Approve a change',
+        steps: [
+          'Ask in your own words, e.g. “Make a 20% coupon for the UGC NET course until January 31”. Claude replies with a link.',
+          'Open the link, or find it under **Proposed changes**. Each step shows what it sets, or the old and new values.',
+          'Read anything in red: publishing, prices, payments, messages to students and deletions.',
+          'Press **Approve** to do it, or **Reject**. Then Claude can tell you how it went.',
+        ],
+      },
+      {
+        title: 'Make a mock test from a question paper',
+        steps: [
+          'Attach the PDF or photos in Claude and ask for a mock test. Say the duration, marks and negative marks if the paper doesn’t.',
+          'Open the link. Every question is shown as students will see it, with its answer marked.',
+          'Press **Show only those to check** for answers Claude worked out itself (the paper had no key) and questions that need a figure.',
+          'Press **Approve**. The test is made as a draft: add the figures in its editor, then publish it.',
+        ],
+      },
+      {
+        title: 'Disconnect Claude',
+        steps: ['Under **Connected to your account**, press **Disconnect**. It stops working at once.'],
+      },
+    ],
+    notes: [
+      'Claude never sees emails or phone numbers. It does see names, purchases and results, and what it reads goes to Anthropic, the company that makes Claude.',
+      'It can’t touch staff and roles, upload images, videos or PDFs to the site, or delete anything for good from the Bin.',
+      'Steps run in order and stop at the first one that fails. Steps already done stay done, and the page says which.',
+      'If something changed after Claude proposed an edit to it, approving is refused so newer work isn’t overwritten: ask Claude again.',
+      'A proposal expires after 24 hours. Only you can see and approve yours.',
+    ],
+    related: ['mock-tests', 'activity', 'coupons'],
   },
   {
     slug: 'bin',

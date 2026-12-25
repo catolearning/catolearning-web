@@ -94,6 +94,10 @@ model User {
   ticketEvents    TicketEvent[]
   enrollmentAlert EnrollmentAlert?
 
+  assistantConnections AssistantConnection[]
+  assistantCodes       AssistantAuthCode[]
+  assistantChanges     AssistantChange[]
+
   // The Students and Admins pages list one role, newest or oldest first.
   @@index([role, createdAt])
   @@index([collegeId])
@@ -506,6 +510,8 @@ model AdminActivity {
   changes   Json     @default("[]")
   /// The fields' values after this change, so the next save to it can tell what really changed.
   state     Json     @default("{}")
+  /// The approved Claude proposal (AssistantChange) that made it; null for a change made by hand.
+  assistantChangeId String?
 
   @@index([createdAt])
   @@index([userId, createdAt])
@@ -1158,4 +1164,67 @@ model UptimeHeartbeat {
   release String
   /// True when the last update was the app being told to stop.
   stopping Boolean @default(false)
+}
+
+// ---- Claude assistant (src/server/assistant) -------------------------------
+
+/// Claude (the app or Claude Code) signed in as an admin. It can read and propose, never change
+/// anything. Tokens are stored as SHA-256 hashes only.
+model AssistantConnection {
+  id               String    @id @default(cuid())
+  userId           String
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The client's metadata document address, e.g. https://claude.ai/oauth/claude-code-client-metadata.
+  clientId         String
+  accessHash       String    @unique
+  accessExpiresAt  DateTime
+  refreshHash      String    @unique
+  refreshExpiresAt DateTime
+  /// The refresh token before this one: used again after the short grace, the connection is revoked.
+  prevRefreshHash  String?   @unique
+  rotatedAt        DateTime  @default(now())
+  createdAt        DateTime  @default(now())
+  lastUsedAt       DateTime?
+  revokedAt        DateTime?
+
+  codes AssistantAuthCode[]
+
+  @@index([userId])
+}
+
+/// A sign-in code handed to Claude after the admin allows it: used once, within a few minutes.
+model AssistantAuthCode {
+  codeHash      String               @id
+  userId        String
+  user          User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clientId      String
+  redirectUri   String
+  codeChallenge String
+  expiresAt     DateTime
+  usedAt        DateTime?
+  /// What it was exchanged for, revoked if the code is ever sent again.
+  connectionId  String?
+  connection    AssistantConnection? @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([connectionId])
+}
+
+/// A change Claude proposed. It runs only when the same admin approves it in the panel.
+model AssistantChange {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  summary   String
+  /// draft (Claude is still adding to it) | pending | running | done | failed | rejected
+  status    String    @default("pending")
+  /// The steps in order: action, params, query, body, and what the approval page shows.
+  steps     Json      @default("[]")
+  /// Per step run: { ok, message, result }.
+  results   Json      @default("[]")
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  decidedAt DateTime?
+
+  @@index([userId, createdAt])
 }
