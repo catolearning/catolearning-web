@@ -319,8 +319,8 @@ export async function binCampaign(id: string, caller: Caller | null) {
 
 // ---- Restoring ------------------------------------------------------------
 
-const existingUserIds = async (ids: string[]) =>
-  new Set((await prisma.user.findMany({ where: { id: { in: [...new Set(ids)] } }, select: { id: true } })).map((u) => u.id));
+const existingUserIds = async (tx: Tx, ids: string[]) =>
+  new Set((await tx.user.findMany({ where: { id: { in: [...new Set(ids)] } }, select: { id: true } })).map((u) => u.id));
 
 type Snapshot = Record<string, unknown>;
 
@@ -337,7 +337,7 @@ const restorers: Record<BinKind, (s: Snapshot, tx: Tx) => Promise<void>> = {
     const ratings = s.ratings as Row[];
     if (ratings.length) await tx.courseRating.createMany({ data: ratings as unknown as Prisma.CourseRatingCreateManyInput[] });
     const progress = s.progress as (Row & { studentId: string })[];
-    const students = await existingUserIds(progress.map((p) => p.studentId));
+    const students = await existingUserIds(tx, progress.map((p) => p.studentId));
     const kept = progress.filter((p) => students.has(p.studentId));
     if (kept.length) await tx.progress.createMany({ data: kept as unknown as Prisma.ProgressCreateManyInput[] });
     await tx.payment.updateMany({ where: { id: { in: s.paymentIds as string[] }, courseId: null }, data: { courseId: course.id as string } });
@@ -359,7 +359,7 @@ const restorers: Record<BinKind, (s: Snapshot, tx: Tx) => Promise<void>> = {
     const questions = s.questions as Row[];
     if (questions.length) await tx.mockQuestion.createMany({ data: questions as unknown as Prisma.MockQuestionCreateManyInput[] });
     const attempts = s.attempts as (Row & { userId: string })[];
-    const users = await existingUserIds(attempts.map((a) => a.userId));
+    const users = await existingUserIds(tx, attempts.map((a) => a.userId));
     const kept = attempts.filter((a) => users.has(a.userId)).map((a) => fromSnapshot(a, ['sectionScores']));
     if (kept.length) await tx.testAttempt.createMany({ data: kept as unknown as Prisma.TestAttemptCreateManyInput[] });
   },
@@ -442,6 +442,7 @@ const restorers: Record<BinKind, (s: Snapshot, tx: Tx) => Promise<void>> = {
     const events = ((s.events as Row[] | undefined) ?? []).map((e) => fromSnapshot(e) as unknown as Prisma.TicketEventUncheckedCreateInput);
     // The admins it named may have gone meanwhile.
     const people = await existingUserIds(
+      tx,
       [ticket.reporterId, ticket.assigneeId, ...comments.map((c) => c.authorId), ...events.map((e) => e.actorId)].filter((id): id is string => Boolean(id))
     );
     const known = (id: string | null | undefined) => (id && people.has(id) ? id : null);
@@ -484,7 +485,7 @@ const restorers: Record<BinKind, (s: Snapshot, tx: Tx) => Promise<void>> = {
     // The live series it was part of may have gone since; it comes back as a one-off then.
     if (live.liveSeriesId && !(await tx.liveSeries.findUnique({ where: { id: live.liveSeriesId }, select: { id: true } }))) live.liveSeriesId = null;
     await tx.liveTest.create({ data: fromSnapshot(live) as unknown as Prisma.LiveTestUncheckedCreateInput });
-    const users = await existingUserIds((s.registrations as { userId: string }[]).map((r) => r.userId));
+    const users = await existingUserIds(tx, (s.registrations as { userId: string }[]).map((r) => r.userId));
     const registrations = (s.registrations as (Row & { userId: string })[]).filter((r) => users.has(r.userId));
     if (registrations.length) await tx.liveRegistration.createMany({ data: registrations as unknown as Prisma.LiveRegistrationCreateManyInput[] });
     await tx.testAttempt.updateMany({ where: { id: { in: s.attemptIds as string[] }, liveTestId: null }, data: { liveTestId: live.id } });

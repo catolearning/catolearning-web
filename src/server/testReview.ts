@@ -61,11 +61,12 @@ export async function revisionFor(educatorId: string, testId: string) {
   if (original.revision) return original.revision.id;
   if (!original.isPublished) throw new ApiError(400, 'This test isn’t published: edit it directly');
   if (await heldLive(original.id)) throw new ApiError(409, 'This test is scheduled as a live test, so it can’t change until that ends.');
+  const slug = await mockTestSlug(`${original.title} changes`);
   const copy = await prisma.$transaction(async (tx) => {
     const row = await tx.mockTest.create({
       data: {
         title: original.title,
-        slug: await mockTestSlug(`${original.title} changes`),
+        slug,
         description: original.description,
         instructions: original.instructions,
         durationMinutes: original.durationMinutes,
