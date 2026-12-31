@@ -5,7 +5,7 @@ import { useApiMutation } from '@/shared/query/useApiMutation';
 
 export const useAssistant = () => useQuery({ queryKey: keys.assistant.overview, queryFn: service.getOverview });
 
-/** While Claude is still adding to it, or it's running, the page keeps up by itself. */
+/** While the assistant is still adding to it, or it's running, the page keeps up by itself. */
 export const useAssistantChange = (id: string) =>
   useQuery({
     queryKey: keys.assistant.change(id),

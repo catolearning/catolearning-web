@@ -18,7 +18,7 @@ function standing(change: AssistantChange) {
   const done = change.steps.filter((s) => s.result?.ok).length;
   switch (change.status) {
     case 'draft':
-      return 'Claude is still adding to this. You can approve it once it’s complete.';
+      return 'The assistant is still adding to this. You can approve it once it’s complete.';
     case 'pending':
       return `Nothing has happened yet. Check it below, then approve or reject it. It expires ${formatDateTime(change.expiresAt)}.`;
     case 'running':
@@ -32,7 +32,7 @@ function standing(change: AssistantChange) {
     case 'rejected':
       return 'You rejected this. Nothing was changed.';
     case 'expired':
-      return 'This waited more than a day, so it can’t be approved any more. Ask Claude to propose it again.';
+      return 'This waited more than a day, so it can’t be approved any more. Ask the assistant to propose it again.';
   }
 }
 
@@ -83,7 +83,7 @@ function Step({ step, number, offset, isDecided }: { step: AssistantStep; number
   );
 }
 
-// One change Claude proposed (/admin/assistant/changes/[id]): exactly what will happen, then Approve
+// One change an AI assistant proposed (/admin/assistant/changes/[id]): exactly what will happen, then Approve
 // or Reject. The only place a proposal can be carried out.
 export default function ChangeView({ changeId }: { changeId: string }) {
   const query = useAssistantChange(changeId);

@@ -8,5 +8,5 @@ export const rejectChange = (id: string) => http.post(`/assistant/changes/${id}/
 export const disconnect = (id: string) => http.delete(`/assistant/connections/${id}`);
 
 export const checkConnectRequest = (request: Record<string, string>) => http.get<ConnectRequest>(`/assistant/connect?${new URLSearchParams(request)}`);
-/** Where to send the browser next: back to Claude, with a code or a "no". */
+/** Where to send the browser next: back to the app, with a code or a "no". */
 export const answerConnectRequest = (answer: { request: Record<string, string>; allowed: boolean }) => http.post<{ url: string }>('/assistant/connect', answer);

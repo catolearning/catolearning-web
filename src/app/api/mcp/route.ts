@@ -9,8 +9,8 @@ import { CATALOG } from '../assistant/_lib/catalog';
 import { changeLink, MAX_STEPS, ownChange, propose, resultsOf, statusOf, stepsOf } from '../assistant/_lib/changes';
 import { actionNamed, assertMay, may, readFor } from '../assistant/_lib/run';
 
-// The connector admins add in Claude (an MCP server): it can read the panel's data and propose
-// changes, nothing else. Not wrapped in route(): it's signed in by Claude's token, not a session.
+// The connector admins add in Claude or ChatGPT (an MCP server): it can read the panel's data and propose
+// changes, nothing else. Not wrapped in route(): it's signed in by the app's token, not a session.
 
 const INSTRUCTIONS = `This is the admin panel of catolearning, an exam prep platform (courses, mock tests, study materials, students, payments, marketing) in India. Prices are in rupees and times are India time (+05:30).
 
@@ -28,7 +28,7 @@ Everything people read on the site is in American English, and the brand is alwa
 
 const reply = (value: unknown) => ({ content: [{ type: 'text' as const, text: typeof value === 'string' ? value : JSON.stringify(value) }] });
 
-/** Expected problems go back to Claude as text it can act on; anything else is logged and stays vague. */
+/** Expected problems go back to the assistant as text it can act on; anything else is logged and stays vague. */
 async function answer(work: () => unknown) {
   try {
     return reply(await work());
@@ -154,16 +154,16 @@ function serverFor(caller: Caller) {
   return server;
 }
 
-const handler = createMcpHandler((ctx) => serverFor(ctx.authInfo!.extra!.caller as Caller), { onerror: (error) => console.error('Claude connector:', error.message) });
+const handler = createMcpHandler((ctx) => serverFor(ctx.authInfo!.extra!.caller as Caller), { onerror: (error) => console.error('Assistant connector:', error.message) });
 
 async function serve(req: Request) {
   const startedAt = performance.now();
   const caller = await callerFromToken(req);
   const response = caller
-    ? await handler.fetch(req, { authInfo: { token: '', clientId: 'claude', scopes: [SCOPE], extra: { caller } } })
+    ? await handler.fetch(req, { authInfo: { token: '', clientId: 'assistant', scopes: [SCOPE], extra: { caller } } })
     : Response.json(
         { error: 'invalid_token', error_description: 'Sign in as an admin' },
-        // Tells Claude where to sign the admin in.
+        // Tells the app where to sign the admin in.
         { status: 401, headers: { 'WWW-Authenticate': `Bearer resource_metadata="${SITE_URL}/.well-known/oauth-protected-resource/api/mcp", scope="${SCOPE}"${req.headers.has('authorization') ? ', error="invalid_token"' : ''}` } }
       );
   recordRequest(req, response.status, startedAt, caller?.id ?? null);

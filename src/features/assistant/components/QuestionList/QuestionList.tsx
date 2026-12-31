@@ -17,7 +17,7 @@ interface QuestionListProps {
 }
 
 // The questions a proposal adds, drawn as the exam will draw them, with the marked answer. What needs
-// a person's eye (answers Claude worked out, missing figures) can be shown on its own.
+// a person's eye (answers the AI worked out, missing figures) can be shown on its own.
 export default function QuestionList({ questions, offset }: QuestionListProps) {
   const [onlyFlagged, setOnlyFlagged] = useState(false);
   const workedOut = questions.filter((q) => q.workedOut).length;
@@ -29,7 +29,7 @@ export default function QuestionList({ questions, offset }: QuestionListProps) {
       <div className={styles.summary}>
         <p>
           <strong>{`${questions.length} question${questions.length === 1 ? '' : 's'}`}</strong>
-          {workedOut > 0 && `, ${workedOut} with an answer Claude worked out itself`}
+          {workedOut > 0 && `, ${workedOut} with an answer the AI worked out itself`}
           {figures > 0 && `, ${figures} needing a figure you add afterwards in the test editor`}
         </p>
         {workedOut + figures > 0 && (
@@ -44,7 +44,7 @@ export default function QuestionList({ questions, offset }: QuestionListProps) {
             <div className={styles.head}>
               <span className={styles.number}>{`Question ${q.number}`}</span>
               <span className={styles.section}>{q.section}</span>
-              {q.workedOut && <Badge tone="warning">Answer worked out by Claude</Badge>}
+              {q.workedOut && <Badge tone="warning">Answer worked out by AI</Badge>}
               {q.needsFigure && <Badge tone="danger">Needs a figure</Badge>}
             </div>
             <RichText text={q.text} />

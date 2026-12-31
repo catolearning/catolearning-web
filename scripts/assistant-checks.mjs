@@ -7,6 +7,7 @@ import Database from 'better-sqlite3';
 
 const CLIENT = 'https://claude.ai/oauth/claude-code-client-metadata';
 const CALLBACK = 'http://localhost:45454/callback';
+const CHATGPT = { client_id: 'https://chatgpt.com/oauth/client.json', redirect_uri: 'https://chatgpt.com/connector_platform_oauth_redirect' };
 
 export async function checkAssistant({ BASE, call, expect, who, dbFile, anyCourse }) {
   const db = new Database(dbFile);
@@ -27,20 +28,20 @@ export async function checkAssistant({ BASE, call, expect, who, dbFile, anyCours
     const res = await fetch(BASE + url, { method, headers: { Cookie: cookie, Origin: BASE, 'Content-Type': 'application/json' }, ...(body && { body: JSON.stringify(body) }) });
     return { status: res.status, body: await res.json().catch(() => null) };
   };
-  const newRequest = () => {
+  const newRequest = (app = {}) => {
     const verifier = randomBytes(32).toString('base64url');
-    const request = { response_type: 'code', client_id: CLIENT, redirect_uri: CALLBACK, code_challenge: createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256', state: 'abc', resource: `${BASE}/api/mcp` };
+    const request = { response_type: 'code', client_id: CLIENT, redirect_uri: CALLBACK, code_challenge: createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256', state: 'abc', resource: `${BASE}/api/mcp`, ...app };
     return { verifier, request };
   };
   const token = async (form) => {
     const res = await fetch(`${BASE}/api/oauth/token`, { method: 'POST', body: new URLSearchParams(form) });
     return { status: res.status, body: await res.json() };
   };
-  const codeFor = async (cookie) => {
-    const { verifier, request } = newRequest();
+  const codeFor = async (cookie, app) => {
+    const { verifier, request } = newRequest(app);
     const { body } = await send(cookie, 'POST', '/api/assistant/connect', { request, allowed: true });
     const url = new URL(body.url);
-    return { url, form: { grant_type: 'authorization_code', code: url.searchParams.get('code'), code_verifier: verifier, client_id: CLIENT, redirect_uri: CALLBACK, resource: `${BASE}/api/mcp` } };
+    return { url, form: { grant_type: 'authorization_code', code: url.searchParams.get('code'), code_verifier: verifier, client_id: request.client_id, redirect_uri: request.redirect_uri, resource: `${BASE}/api/mcp` } };
   };
   const connect = async (cookie) => (await token((await codeFor(cookie)).form)).body;
 
@@ -75,7 +76,7 @@ export async function checkAssistant({ BASE, call, expect, who, dbFile, anyCours
     const body = await res.json().catch(() => null);
     expect(res.status === 200 && (body?.resource === `${BASE}/api/mcp` || (body?.issuer === BASE && body.scopes_supported.includes('offline_access'))), `[Claude] ${path} answered ${res.status} without its details`);
   }
-  for (const [what, change] of [['an unknown client', { client_id: 'https://evil.example/oauth/client' }], ['an unknown callback', { redirect_uri: 'https://evil.example/callback' }], ['another site’s resource', { resource: 'https://evil.example/api/mcp' }], ['no PKCE', { code_challenge: '' }]]) {
+  for (const [what, change] of [['an unknown client', { client_id: 'https://evil.example/oauth/client' }], ['an unknown callback', { redirect_uri: 'https://evil.example/callback' }], ['ChatGPT returning elsewhere', { client_id: CHATGPT.client_id }], ['ChatGPT returning to Claude', { client_id: CHATGPT.client_id, redirect_uri: 'https://claude.ai/api/mcp/auth_callback' }], ['Claude returning to ChatGPT', { redirect_uri: CHATGPT.redirect_uri }], ['a lookalike of ChatGPT', { ...CHATGPT, client_id: 'https://chatgpt.com.evil.example/oauth/client.json' }], ['another site’s resource', { resource: 'https://evil.example/api/mcp' }], ['no PKCE', { code_challenge: '' }]]) {
     const { status } = await send(who.admin, 'POST', '/api/assistant/connect', { request: { ...newRequest().request, ...change }, allowed: true });
     expect(status === 400, `[Claude] signing in with ${what} answered ${status}, expected 400`);
   }
@@ -93,6 +94,16 @@ export async function checkAssistant({ BASE, call, expect, who, dbFile, anyCours
   expect(firstUse.status === 200 && firstUse.body.access_token, `[Claude] could not sign in: ${JSON.stringify(firstUse.body)}`);
   expect((await token(reused.form)).body.error === 'invalid_grant', '[Claude] a sign-in code worked twice');
   expect((await ask(firstUse.body.access_token, 'find_actions')).status === 401, '[Claude] the token from a code sent twice still works');
+
+  // ChatGPT signs in the same way, and its tokens are its own.
+  const gpt = await codeFor(who.admin, CHATGPT);
+  expect(gpt.url.href.startsWith(`${CHATGPT.redirect_uri}?`) && gpt.url.searchParams.get('iss') === BASE, `[ChatGPT] the sign-in returned to ${gpt.url.origin} or without its issuer`);
+  const gptToken = await token(gpt.form);
+  expect((await ask(gptToken.body.access_token, 'find_actions')).data.read?.length > 40, `[ChatGPT] could not sign in and read: ${JSON.stringify(gptToken.body)}`);
+  expect((await token({ grant_type: 'refresh_token', refresh_token: gptToken.body.refresh_token, client_id: CLIENT })).body.error === 'invalid_grant', '[ChatGPT] another app could use its refresh token');
+  const listed = (await send(who.admin, 'GET', '/api/assistant')).body.connections.find((c) => c.client === 'ChatGPT');
+  expect(Boolean(listed), '[ChatGPT] isn’t listed under the admin’s connections');
+  if (listed) await call(who.admin, 'DELETE', `/api/assistant/connections/${listed._id}`);
 
   const claude = await connect(who.admin);
   const refresh = (t) => token({ grant_type: 'refresh_token', refresh_token: t, client_id: CLIENT });

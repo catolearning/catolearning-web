@@ -3,7 +3,7 @@ import { recordRequest } from '@/server/logs';
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
 
-// Claude swapping its sign-in code, or an old refresh token, for new tokens. Not wrapped in route():
+// Claude or ChatGPT swapping its sign-in code, or an old refresh token, for new tokens. Not wrapped in route():
 // OAuth fixes the form body and the shape of its errors.
 export async function POST(req: Request) {
   const startedAt = performance.now();

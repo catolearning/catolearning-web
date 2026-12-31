@@ -9,7 +9,7 @@ import type { Caller } from '@/server/guard';
 import type { Action, Data, Params, StepDraft } from './catalog';
 import { actionNamed, assertMay, callRoute, failureOf, loader } from './run';
 
-// Claude proposes; the admin decides. A proposal is a list of steps, each one of the panel's own API
+// The assistant (Claude or ChatGPT) proposes; the admin decides. A proposal is a list of steps, each one of the panel's own API
 // calls. Nothing runs until the same admin presses Approve while signed in on the site, and then it
 // runs with the role they have at that moment.
 
@@ -240,7 +240,7 @@ async function outdated(steps: StoredStep[], caller: Caller): Promise<string | n
     const name = step.label ? `“${step.label}”` : `The item in step ${i + 1}`;
     if (!now) return `${name} no longer exists.`;
     const current = action.method === 'DELETE' ? plainFacts(now.before) : now.current;
-    if (Object.keys(step.before).some((key) => stored(action, key, step.before![key]) !== stored(action, key, current[key]))) return `${name} changed after Claude proposed this.`;
+    if (Object.keys(step.before).some((key) => stored(action, key, step.before![key]) !== stored(action, key, current[key]))) return `${name} changed after this was proposed.`;
   }
   return null;
 }
@@ -249,14 +249,14 @@ async function outdated(steps: StoredStep[], caller: Caller): Promise<string | n
 export async function approve(id: string, userId: string) {
   const row = await ownChange(id, userId);
   const status = statusOf(row);
-  if (status === 'expired') throw new ApiError(409, 'This proposal is more than a day old. Ask Claude to propose it again');
-  if (status !== 'pending') throw new ApiError(409, status === 'draft' ? 'Claude hasn’t finished this proposal yet' : 'This proposal was already decided');
+  if (status === 'expired') throw new ApiError(409, 'This proposal is more than a day old. Ask the assistant to propose it again');
+  if (status !== 'pending') throw new ApiError(409, status === 'draft' ? 'The assistant hasn’t finished this proposal yet' : 'This proposal was already decided');
   const caller = await adminCaller(userId);
   if (!caller) throw new ApiError(403, 'Forbidden');
 
   const steps = stepsOf(row);
   const problem = await outdated(steps, caller);
-  if (problem) throw new ApiError(409, `${problem} Nothing was done. Reject this and ask Claude to propose it again`);
+  if (problem) throw new ApiError(409, `${problem} Nothing was done. Reject this and ask the assistant to propose it again`);
 
   // Claimed once: a double tap, or another tab, finds it already running. The steps must be the ones
   // just checked (they can't change once a proposal is complete).

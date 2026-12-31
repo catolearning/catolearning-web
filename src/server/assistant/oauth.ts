@@ -6,9 +6,8 @@ import { staffAccessOf } from '@/server/auth';
 import { prisma } from '@/server/db';
 import type { Caller } from '@/server/guard';
 
-// Signing Claude in as an admin (OAuth 2.1: authorization code + PKCE, public client). Claude names
-// itself by its Client ID Metadata Document's address, and only Anthropic's own clients are accepted,
-// each with its own fixed callback, so there's no open client registration. The token it gets opens
+// Signing Claude or ChatGPT in as an admin (OAuth 2.1: authorization code + PKCE, public client). The
+// app names itself by its Client ID Metadata Document's address, and only the CLIENTS below are accepted, each with its own fixed callback, so there's no open client registration. The token it gets opens
 // /api/mcp only: reading and proposing. No other route accepts it.
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
@@ -19,7 +18,7 @@ const CODE_MS = 5 * 60_000;
 const ACCESS_MS = 60 * 60_000;
 // A connection unused this long has to be made again.
 const REFRESH_MS = 60 * 24 * 60 * 60_000;
-// If the reply with new tokens is lost, Claude may send the old refresh token once more.
+// If the reply with new tokens is lost, the app may send the old refresh token once more.
 const REFRESH_GRACE_MS = 60_000;
 
 const hash = (token: string) => createHash('sha256').update(token).digest('hex');
@@ -27,20 +26,35 @@ const newToken = () => randomBytes(32).toString('base64url');
 const ago = (ms: number) => new Date(Date.now() - ms);
 const ahead = (ms: number) => new Date(Date.now() + ms);
 
-const CLAUDE_CALLBACK = 'https://claude.ai/api/mcp/auth_callback';
 const CLAUDE_CODE_CLIENT = 'https://claude.ai/oauth/claude-code-client-metadata';
+const LOCAL_CALLBACK = /^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?\/callback$/;
 
-export const clientName = (clientId: string) => (clientId === CLAUDE_CODE_CLIENT ? 'Claude Code' : 'Claude');
+// The apps that may ask to connect. Each company publishes its app's callback at the client id's own
+// address (OpenAI: developers.openai.com/plugins/build/auth), and an app may only return to its own.
+const CLIENTS = [
+  { name: 'Claude Code', company: 'Anthropic', isLocal: true, isClient: (id: string) => id === CLAUDE_CODE_CLIENT, returnsTo: (uri: string) => LOCAL_CALLBACK.test(uri) },
+  {
+    name: 'Claude',
+    company: 'Anthropic',
+    isLocal: false,
+    isClient: (id: string) => id !== CLAUDE_CODE_CLIENT && /^https:\/\/claude\.ai\/oauth\/[A-Za-z0-9_/-]+$/.test(id),
+    returnsTo: (uri: string) => uri === 'https://claude.ai/api/mcp/auth_callback',
+  },
+  // This stable pair is what ChatGPT uses with sign-ins that return `iss`, as ours does.
+  {
+    name: 'ChatGPT',
+    company: 'OpenAI',
+    isLocal: false,
+    isClient: (id: string) => id === 'https://chatgpt.com/oauth/client.json',
+    returnsTo: (uri: string) => uri === 'https://chatgpt.com/connector_platform_oauth_redirect',
+  },
+];
 
-/** Anthropic's clients live at claude.ai/oauth/…; Claude Code returns to this computer, the rest to claude.ai. */
-function isKnownClient(clientId: string, redirectUri: string) {
-  if (!/^https:\/\/claude\.ai\/oauth\/[A-Za-z0-9_/-]+$/.test(clientId)) return false;
-  if (clientId !== CLAUDE_CODE_CLIENT) return redirectUri === CLAUDE_CALLBACK;
-  return /^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?\/callback$/.test(redirectUri);
-}
+const clientOf = (clientId: string) => CLIENTS.find((c) => c.isClient(clientId));
+export const clientName = (clientId: string) => clientOf(clientId)?.name ?? 'Unknown app';
 
 export const authorizeInput = z.object({
-  response_type: z.literal('code', 'Claude sent a sign-in request this site doesn’t support'),
+  response_type: z.literal('code', 'The app sent a sign-in request this site doesn’t support'),
   client_id: z.string().max(300),
   redirect_uri: z.string().max(300),
   code_challenge: z.string().regex(/^[A-Za-z0-9_-]{43}$/, 'The sign-in request is missing its security code'),
@@ -55,12 +69,13 @@ const isOurResource = (resource: string | null | undefined) => !resource || reso
 
 /** Checks a sign-in request before anything is shown or sent back: never redirect to an unknown address. */
 export function checkAuthorize(request: AuthorizeRequest) {
-  if (!isKnownClient(request.client_id, request.redirect_uri)) throw new ApiError(400, 'Only Claude can be connected, and this request isn’t from Claude');
+  const client = clientOf(request.client_id);
+  if (!client?.returnsTo(request.redirect_uri)) throw new ApiError(400, 'Only Claude and ChatGPT can be connected, and this request isn’t from either');
   if (!isOurResource(request.resource)) throw new ApiError(400, 'This request is for a different site');
-  return { client: clientName(request.client_id), returnsTo: new URL(request.redirect_uri).host };
+  return { client: client.name, company: client.company, isLocal: client.isLocal, returnsTo: new URL(request.redirect_uri).host };
 }
 
-const backToClaude = (request: AuthorizeRequest, params: Record<string, string>) => {
+const backToApp = (request: AuthorizeRequest, params: Record<string, string>) => {
   const url = new URL(request.redirect_uri);
   for (const [key, value] of Object.entries({ ...params, iss: SITE_URL, ...(request.state && { state: request.state }) })) url.searchParams.set(key, value);
   return url.toString();
@@ -74,12 +89,12 @@ export async function allow(request: AuthorizeRequest, userId: string) {
   await prisma.assistantAuthCode.create({
     data: { codeHash: hash(code), userId, clientId: request.client_id, redirectUri: request.redirect_uri, codeChallenge: request.code_challenge, expiresAt: ahead(CODE_MS) },
   });
-  return backToClaude(request, { code });
+  return backToApp(request, { code });
 }
 
 export function deny(request: AuthorizeRequest) {
   checkAuthorize(request);
-  return backToClaude(request, { error: 'access_denied' });
+  return backToApp(request, { error: 'access_denied' });
 }
 
 // ---- Tokens -------------------------------------------------------------------------------------
@@ -147,7 +162,7 @@ async function refreshTokens(get: (name: string) => string) {
   if (!get('refresh_token')) throw new OAuthError('invalid_request', 'refresh_token is required');
   const sent = hash(get('refresh_token'));
   const row = await prisma.assistantConnection.findFirst({ where: { OR: [{ refreshHash: sent }, { prevRefreshHash: sent }] } });
-  if (!row || row.revokedAt || row.refreshExpiresAt < new Date() || row.clientId !== get('client_id')) throw new OAuthError('invalid_grant', 'Connect Claude again');
+  if (!row || row.revokedAt || row.refreshExpiresAt < new Date() || row.clientId !== get('client_id')) throw new OAuthError('invalid_grant', 'Connect again');
   if (row.refreshHash !== sent && row.rotatedAt < ago(REFRESH_GRACE_MS)) {
     await revoke(row.id);
     throw new OAuthError('invalid_grant', 'This refresh token was already used');
@@ -160,7 +175,7 @@ async function refreshTokens(get: (name: string) => string) {
   return tokens.reply;
 }
 
-/** Claude disconnecting itself: either of its tokens ends the connection. */
+/** The app disconnecting itself: either of its tokens ends the connection. */
 export async function revokeToken(token: string) {
   const sent = hash(token);
   await prisma.assistantConnection.updateMany({ where: { OR: [{ accessHash: sent }, { refreshHash: sent }], revokedAt: null }, data: { revokedAt: new Date() } });
@@ -176,7 +191,7 @@ export async function adminCaller(userId: string): Promise<Caller | null> {
   return { id: user.id, role: 'admin', permissions, educatorId: null };
 }
 
-/** The admin behind a request to /api/mcp, or null (the route answers 401, which starts Claude's sign-in). */
+/** The admin behind a request to /api/mcp, or null (the route answers 401, which starts the app's sign-in). */
 export async function callerFromToken(req: Request): Promise<Caller | null> {
   const token = /^Bearer ([A-Za-z0-9_-]{20,200})$/i.exec(req.headers.get('authorization') ?? '')?.[1];
   if (!token) return null;

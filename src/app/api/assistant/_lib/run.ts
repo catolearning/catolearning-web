@@ -47,7 +47,7 @@ export async function callRoute(caller: Caller, action: Action, { params = {}, q
   const url = new URL(pathOf(action, params), SITE_URL);
   for (const [key, value] of Object.entries(query)) url.searchParams.set(key, value);
   if (action.name === 'get_mock_test_questions') url.searchParams.set('full', '1');
-  const headers: Record<string, string> = { 'user-agent': 'Claude assistant' };
+  const headers: Record<string, string> = { 'user-agent': 'AI assistant' };
   if (body) headers['content-type'] = 'application/json';
   const req = new Request(url, { method: action.method, headers, ...(body && { body: JSON.stringify(body) }) });
   const res = await runAsAdmin({ caller, changeId: changeId ?? null }, () => action.handler(req, { params: Promise.resolve(params) }));

@@ -21,7 +21,7 @@ const EXAMPLES = [
   'Here is a question paper (PDF). Make a mock test from it.',
 ];
 
-// The Claude assistant (/admin/assistant): what Claude proposed and what became of it, the Claude apps
+// The AI assistant (/admin/assistant): what Claude or ChatGPT proposed and what became of it, the apps
 // connected as this admin, and how to connect one.
 export default function AssistantView() {
   const query = useAssistant();
@@ -45,7 +45,7 @@ export default function AssistantView() {
           <>
             <section className={styles.section}>
               <h2 className={styles.title}>Proposed changes</h2>
-              <p className={styles.intro}>Claude can only propose. A change happens when you open it here and press Approve, and unanswered ones expire after a day.</p>
+              <p className={styles.intro}>Claude and ChatGPT can only propose. A change happens when you open it here and press Approve, and unanswered ones expire after a day.</p>
               {changes.length ? (
                 <FilteredList
                   rows={changes}
@@ -75,7 +75,7 @@ export default function AssistantView() {
                   )}
                 </FilteredList>
               ) : (
-                <EmptyState>Nothing proposed yet. Once Claude is connected, ask it for something.</EmptyState>
+                <EmptyState>Nothing proposed yet. Once an assistant is connected, ask it for something.</EmptyState>
               )}
             </section>
 
@@ -96,24 +96,31 @@ export default function AssistantView() {
                   ))}
                 </ul>
               ) : (
-                <EmptyState>Claude isn’t connected.</EmptyState>
+                <EmptyState>Nothing is connected.</EmptyState>
               )}
             </section>
 
             <section className={styles.section}>
-              <h2 className={styles.title}>Connect Claude</h2>
+              <h2 className={styles.title}>Connect Claude or ChatGPT</h2>
+              <p className={styles.intro}>Both use this address:</p>
+              <span className={styles.address}>
+                <code>{connectorUrl}</code>
+                <Button size="sm" variant="secondary" onClick={() => copy(connectorUrl)}>
+                  Copy address
+                </Button>
+              </span>
+              <h3 className={styles.app}>Claude</h3>
               <ol className={styles.steps}>
-                <li>In Claude, open Settings, then Connectors, and add a custom connector.</li>
-                <li>
-                  Name it catolearning and paste this address:
-                  <span className={styles.address}>
-                    <code>{connectorUrl}</code>
-                    <Button size="sm" variant="secondary" onClick={() => copy(connectorUrl)}>
-                      Copy address
-                    </Button>
-                  </span>
-                </li>
-                <li>Press Connect. This site opens and asks you to allow it.</li>
+                <li>Open Settings, then Connectors, and add a custom connector.</li>
+                <li>Name it catolearning, paste the address and press Connect.</li>
+                <li>This site opens. Press Allow.</li>
+              </ol>
+              <h3 className={styles.app}>ChatGPT</h3>
+              <ol className={styles.steps}>
+                <li>On chatgpt.com in a browser, open Plugins, press + and choose Add custom MCP server. OpenAI offers this on Business, Enterprise and Edu plans.</li>
+                <li>Name it catolearning, paste the address as the server URL and choose OAuth.</li>
+                <li>Create it as a plugin and install it. When this site opens, press Allow.</li>
+                <li>In a new chat, type @ and pick catolearning.</li>
               </ol>
               <p className={styles.intro}>Then ask in your own words, for example:</p>
               <ul className={styles.examples}>

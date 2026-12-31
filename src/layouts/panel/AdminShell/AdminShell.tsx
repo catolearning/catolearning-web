@@ -75,7 +75,7 @@ const NAV_ITEMS: NavItem[] = [
   { group: 'System', name: 'Logs', path: '/admin/logs', icon: IconLogs, hint: 'Recent requests and errors, kept for 7 days.' },
   { group: 'System', name: 'Tickets', path: '/admin/tickets', icon: IconTicket, hint: 'Bug reports and feature requests, on a board from Backlog to Done.' },
   { group: 'System', name: 'Bin', path: '/admin/bin', icon: IconTrash, hint: 'Deleted items, restorable for 7 days.' },
-  { group: 'System', name: 'Claude assistant', path: '/admin/assistant', icon: IconSparkle, hint: 'Ask Claude about this panel, and approve the changes it proposes.' },
+  { group: 'System', name: 'AI assistant', path: '/admin/assistant', icon: IconSparkle, hint: 'Ask Claude or ChatGPT about this panel, and approve the changes they propose.' },
   { group: 'System', name: 'Help', path: '/admin/help', icon: IconHelp, hint: 'How to use each page of this panel. The ? in the top bar opens the page you’re on.' },
 ];
 

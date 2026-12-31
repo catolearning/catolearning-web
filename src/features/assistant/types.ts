@@ -1,4 +1,4 @@
-/** draft: Claude is still adding to it. expired: nobody decided within a day. */
+/** draft: the assistant is still adding to it. expired: nobody decided within a day. */
 export type AssistantStatus = 'draft' | 'pending' | 'running' | 'done' | 'failed' | 'rejected' | 'expired';
 
 export interface AssistantChangeSummary {
@@ -24,7 +24,7 @@ export interface AssistantQuestion {
   options: string[];
   correctIndex: number;
   explanation: string;
-  /** Claude solved it: the paper gave no answer. */
+  /** The assistant solved it: the paper gave no answer. */
   workedOut: boolean;
   /** Needs a diagram added by hand in the test editor. */
   needsFigure: boolean;
@@ -58,7 +58,7 @@ export interface AssistantConnection {
 export interface AssistantOverview {
   changes: AssistantChangeSummary[];
   connections: AssistantConnection[];
-  /** The address to add in Claude as a custom connector. */
+  /** The address to add in Claude or ChatGPT. */
   connectorUrl: string;
 }
 
@@ -66,4 +66,8 @@ export interface AssistantOverview {
 export interface ConnectRequest {
   client: string;
   returnsTo: string;
+  /** Who gets what the app reads. */
+  company: string;
+  /** An app on this computer, not a website. */
+  isLocal: boolean;
 }
