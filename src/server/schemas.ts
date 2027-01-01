@@ -279,6 +279,27 @@ export const heroAnnouncementInput = z.object({
   active: z.boolean(),
 });
 
+// The home page's free YouTube lessons, the main one first; none hides the section. A link is any of YouTube's
+// own forms and comes out as the video's id. Shorts are refused: they're upright, and the player is 16:9.
+const YOUTUBE_LINK = /^(?:https?:\/\/)?(?:(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:[^#]*&)?v=|live\/|embed\/)|youtu\.be\/)([\w-]{11})(?![\w-])/;
+export const homeVideosInput = z.object({
+  videos: z
+    .array(
+      z.object({
+        url: z
+          .string()
+          .trim()
+          .max(300)
+          .refine((v) => !/youtube\.com\/shorts\//.test(v), 'Shorts don’t fit this player. Choose full-length videos.')
+          .refine((v) => v.includes('/shorts/') || YOUTUBE_LINK.test(v), 'Paste YouTube video links, like https://www.youtube.com/watch?v=…')
+          .transform((v) => v.match(YOUTUBE_LINK)?.[1] ?? ''),
+        title: z.string().trim().max(120).default(''),
+      }),
+    )
+    .max(5, 'Choose up to 5 videos')
+    .refine((list) => new Set(list.map((v) => v.url)).size === list.length, 'The same video is in the list twice'),
+});
+
 // Discount codes. Codes are letters, digits, - and _, stored uppercase.
 const couponFields = {
   code: z

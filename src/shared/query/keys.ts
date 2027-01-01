@@ -235,7 +235,7 @@ export const keys = {
     all: ['bin'] as const,
     list: ['bin', 'list'] as const,
   },
-  youtube: ['youtube'] as const,
+  homeVideos: ['home-videos'] as const,
   /** Who changed what in the admin panel. */
   activity: {
     all: ['activity'] as const,

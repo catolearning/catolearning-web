@@ -34,12 +34,6 @@
 
 /* ---- Header -------------------------------------------------------------- */
 
-.head {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
 .eyebrow {
   display: inline-flex;
   align-items: center;
@@ -74,106 +68,12 @@
   color: var(--yt-muted);
 }
 
-.channel {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 12px 12px 12px;
-  border: 1px solid var(--yt-line);
-  border-radius: var(--radius-2xl);
-  background: var(--yt-raise);
-}
-
-.avatar {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-}
-
-.channelText {
-  flex: 1;
-  min-width: 0;
-}
-
-.channelName {
-  font-size: var(--text-base);
-  line-height: var(--leading-base);
-  font-weight: 600;
-}
-
-.channelFacts {
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  color: var(--yt-muted);
-}
-
-.subscribe {
-  flex-shrink: 0;
-  padding: 9px 18px;
-  border-radius: var(--radius-full);
-  background: var(--yt-red);
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  font-weight: 600;
-  color: var(--color-white);
-  transition: var(--transition);
-}
-
-.subscribe:hover {
-  background: var(--color-red-700);
-}
-
-/* ---- Exam tabs ----------------------------------------------------------- */
-
-/* One scrolling row on phones (bleeding to the screen edges), wrapped on wider screens. */
-.shelves {
-  display: flex;
-  gap: 8px;
-  margin: 32px -16px 0;
-  padding: 2px 16px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.shelves::-webkit-scrollbar {
-  display: none;
-}
-
-.shelf {
-  flex-shrink: 0;
-  padding: 8px 16px;
-  border: 1px solid var(--yt-line);
-  border-radius: var(--radius-full);
-  background: var(--yt-raise);
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  font-weight: 600;
-  color: var(--yt-text);
-  white-space: nowrap;
-  transition: var(--transition);
-}
-
-.shelf:hover {
-  background: var(--yt-hover);
-}
-
-.shelfActive,
-.shelfActive:hover {
-  border-color: var(--color-white);
-  background: var(--color-surface);
-  color: var(--color-slate-900);
-}
-
 /* ---- Player and its details --------------------------------------------- */
 
 .stage {
   display: grid;
-  gap: 24px;
-  margin-top: 20px;
+  gap: 28px;
+  margin-top: 32px;
 }
 
 .main {
@@ -223,18 +123,18 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 76px;
-  height: 76px;
+  width: 56px;
+  height: 56px;
   border-radius: var(--radius-full);
   background: var(--yt-red);
-  box-shadow: 0 0 0 10px rgb(220 38 38 / 0.25), 0 12px 30px rgb(0 0 0 / 0.45);
+  box-shadow: 0 0 0 7px rgb(220 38 38 / 0.25), 0 12px 30px rgb(0 0 0 / 0.45);
   color: var(--color-white);
   transition: transform var(--duration) var(--ease), background-color var(--duration) var(--ease);
 }
 
 .bigPlay svg {
-  width: 32px;
-  height: 32px;
+  width: 24px;
+  height: 24px;
   margin-left: 4px;
 }
 
@@ -244,13 +144,12 @@
   transform: scale(1.06);
 }
 
+/* Phones: left out, where it would cover the thumbnail's own small text. */
 .posterHint {
+  display: none;
   position: absolute;
   left: 16px;
   bottom: 14px;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
   font-size: var(--text-base);
   line-height: var(--leading-base);
   font-weight: 600;
@@ -258,107 +157,23 @@
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
 }
 
-.posterLength,
-.length {
-  padding: 1px 6px;
-  border-radius: var(--radius-sm);
-  background: rgb(0 0 0 / 0.8);
-  font-size: var(--text-xs);
-  line-height: var(--leading-xs);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-white);
-  text-shadow: none;
-}
-
 .info {
-  margin-top: 16px;
-}
-
-.series {
-  font-size: var(--text-caption);
-  line-height: var(--leading-caption);
-  font-weight: 600;
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--color-red-300);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 18px;
 }
 
 .videoTitle {
-  margin-top: 4px;
   font-size: var(--text-xl);
   line-height: var(--leading-xl);
   font-weight: 600;
 }
 
-.meta {
-  margin-top: 4px;
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  color: var(--yt-muted);
-}
-
-.infoActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 16px;
-}
-
-.nextButton {
-  display: flex;
-  flex: 1 1 260px;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  max-width: 440px;
-  padding: 8px 16px 8px 8px;
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-  text-align: left;
-  color: var(--color-slate-900);
-  transition: var(--transition);
-}
-
-.nextButton:hover {
-  background: var(--color-gray-100);
-}
-
-.nextIcon {
-  flex-shrink: 0;
-  box-sizing: content-box;
-  width: 16px;
-  height: 16px;
-  padding: 8px;
-  border-radius: var(--radius-full);
-  background: var(--color-slate-900);
-  color: var(--color-white);
-}
-
-.nextText {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.nextLabel {
-  font-size: var(--text-xs);
-  line-height: var(--leading-xs);
-  font-weight: 600;
-  color: var(--color-gray-600);
-}
-
-.nextTitle {
-  overflow: hidden;
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .ghost {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 8px;
   padding: 10px 18px;
@@ -379,78 +194,45 @@
   height: 14px;
 }
 
-/* ---- Playlist panel ------------------------------------------------------ */
+/* ---- The other videos ---------------------------------------------------- */
 
-.panel {
+/* A bordered box with a header bar, like YouTube's playlist panel; about as tall as the player beside it. */
+.side {
+  align-self: start;
   min-width: 0;
-  border: 1px solid var(--yt-line);
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.2);
   border-radius: var(--radius-2xl);
   background: rgb(255 255 255 / 0.04);
 }
 
-.panelInner {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-.panelHead {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
+.sideTitle {
+  padding: 12px 16px;
   border-bottom: 1px solid var(--yt-line);
-}
-
-.panelText {
-  flex: 1;
-  min-width: 0;
-}
-
-.panelTitle {
-  overflow: hidden;
+  background: var(--yt-raise);
+  font-family: var(--font-sans);
   font-size: var(--text-base);
   line-height: var(--leading-base);
   font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.panelSub {
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  color: var(--yt-muted);
-}
-
-.panelLink {
-  flex-shrink: 0;
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .list {
-  position: relative;
+  display: grid;
+  gap: 4px;
   padding: 6px;
   list-style: none;
-}
-
-/* Phones: the rest of a long list waits behind "Show more". */
-.extra {
-  display: none;
 }
 
 .item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
   width: 100%;
-  padding: 6px 8px 6px 4px;
+  padding: 8px;
   border-radius: var(--radius-xl);
   text-align: left;
   color: var(--yt-text);
+  cursor: pointer;
   transition: var(--transition);
 }
 
@@ -458,26 +240,11 @@
   background: var(--yt-hover);
 }
 
-.itemActive,
-.itemActive:hover {
-  background: rgb(255 255 255 / 0.14);
-}
-
-.index {
+.itemThumb {
+  position: relative;
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: 20px;
-  font-size: var(--text-xs);
-  line-height: var(--leading-xs);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--yt-muted);
-}
-
-.itemThumb {
-  position: relative;
-  flex-shrink: 0;
   width: 128px;
   aspect-ratio: 16 / 9;
   overflow: hidden;
@@ -485,87 +252,35 @@
   background: var(--yt-raise);
 }
 
-.length {
-  position: absolute;
-  right: 4px;
-  bottom: 4px;
+.itemPlay {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-full);
+  background: rgb(0 0 0 / 0.65);
+  color: var(--color-white);
 }
 
-.itemText {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+.itemPlay svg {
+  width: 14px;
+  height: 14px;
+  margin-left: 2px;
+}
+
+.item:hover .itemPlay {
+  background: var(--yt-red);
 }
 
 .itemTitle {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
+  -webkit-line-clamp: 3;
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
   font-weight: 600;
-}
-
-.itemMeta {
-  font-size: var(--text-xs);
-  line-height: var(--leading-xs);
-  color: var(--yt-muted);
-}
-
-.nowPlaying {
-  font-weight: 600;
-  color: var(--color-red-300);
-}
-
-.eq {
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 14px;
-}
-
-.eq span {
-  width: 3px;
-  height: 100%;
-  border-radius: 1px;
-  background: var(--color-red-500);
-  transform-origin: bottom;
-  animation: eq 0.9s var(--ease) infinite alternate;
-}
-
-.eq span:nth-child(2) {
-  animation-delay: -0.3s;
-}
-
-.eq span:nth-child(3) {
-  animation-delay: -0.6s;
-}
-
-@keyframes eq {
-  from {
-    transform: scaleY(0.3);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
-
-.showAll {
-  margin: 0 12px 12px;
-  padding: 10px;
-  border: 1px solid var(--yt-line);
-  border-radius: var(--radius-lg);
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  font-weight: 600;
-  color: var(--yt-text);
-  transition: var(--transition);
-}
-
-.showAll:hover {
-  background: var(--yt-hover);
 }
 
 /* ---- Next step ----------------------------------------------------------- */
@@ -623,15 +338,25 @@
     line-height: var(--leading-4xl);
   }
 
-  .shelves {
-    flex-wrap: wrap;
-    margin: 36px 0 0;
-    padding: 2px;
-    overflow: visible;
+  .bigPlay {
+    width: 76px;
+    height: 76px;
+    box-shadow: 0 0 0 10px rgb(220 38 38 / 0.25), 0 12px 30px rgb(0 0 0 / 0.45);
   }
 
-  .itemThumb {
-    width: 152px;
+  .bigPlay svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  .posterHint {
+    display: block;
+  }
+
+  .info {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
   }
 
   .cta {
@@ -651,57 +376,12 @@
     padding: 96px 64px;
   }
 
-  .head {
-    flex-direction: row;
-    align-items: flex-end;
-    justify-content: space-between;
-  }
-
-  .channel {
-    flex-shrink: 0;
-    min-width: 340px;
-  }
-
   .stage {
-    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    max-width: 960px;
   }
 
-  /* The panel matches the player column's height and its list scrolls. */
-  .panel {
-    position: relative;
-    min-height: 360px;
-  }
-
-  .panelInner {
-    position: absolute;
-    inset: 0;
-  }
-
-  .list {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: rgb(255 255 255 / 0.25) transparent;
-  }
-
-  .extra {
-    display: list-item;
-  }
-
-  .showAll {
-    display: none;
-  }
-
-  .itemThumb {
-    width: 136px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .eq span {
-    animation: none;
-    transform: scaleY(0.7);
+  .withList {
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    max-width: none;
   }
 }

@@ -40,6 +40,7 @@ const RULES: Rule[] = [
   r('/api/assistant', 'any', 'any', true),
   r('/api/dashboard/admin', ['dashboard'], null),
   r('/api/announcement', 'any', 'dashboard'),
+  r('/api/home-videos', 'any', 'dashboard'),
   r('/api/system/alerts', ['dashboard', 'server', 'bunny'], null),
   r('/api/system/bunny', ['bunny'], null),
   r('/api/system', ['server'], null),

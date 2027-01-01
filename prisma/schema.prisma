@@ -881,6 +881,14 @@ model Announcement {
   updatedAt DateTime @updatedAt
 }
 
+/// The home page's free YouTube lessons: one row. `videos` is a list of { videoId, title }, the main one
+/// first; an empty list hides the section.
+model HomeVideos {
+  id        String   @id
+  videos    Json     @default("[]")
+  updatedAt DateTime @updatedAt
+}
+
 /// Mock tests sold together like a course: sections (e.g. "Previous year papers") hold sub-sections
 /// (e.g. "2024") that list tests. Buyers can take every test it lists, including tests added later.
 /// While a series is published, its tests are locked to its buyers, except those marked free preview.

@@ -8,7 +8,7 @@ import DashboardPanel, { type DashboardColumn } from '@/features/dashboard/compo
 import PersonCell from '@/shared/data-table/PersonCell';
 import { IconCourses, IconStudents, IconPayments, IconEnrollments } from '@/shared/ui/icons';
 import { PaymentStatusBadge, type Enrollment, type Payment } from '@/features/enrollments';
-import { AnnouncementEditor } from '@/features/home';
+import { AnnouncementEditor, HomeVideosEditor } from '@/features/home';
 import { AdminAlerts } from '@/features/system';
 import styles from './AdminDashboardView.module.css';
 
@@ -57,6 +57,7 @@ export default function AdminDashboardView() {
 
           {/* Set now and then, so below the numbers and recent activity people come here for. */}
           <AnnouncementEditor />
+          <HomeVideosEditor />
         </div>
       )}
     </QueryState>

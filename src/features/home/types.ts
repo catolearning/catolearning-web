@@ -24,33 +24,13 @@ export interface Announcement {
   active: boolean;
 }
 
-/** An upload on the CATO Learning YouTube channel. */
-export interface YouTubeVideo {
-  id: string;
-  title: string;
-  /** The exam a title starts with ("Kerala SET Economics"), shown apart from the topic. */
-  series: string | null;
-  publishedAt: string;
-  views: number;
-  /** Vertical Shorts, which don't suit a 16:9 player. */
-  isShort: boolean;
-  /** As YouTube shows it ("36:56"), or null when it couldn't be read. */
-  duration: string | null;
-}
-
-/** A playlist on the channel; they're organised by exam. */
-export interface YouTubePlaylist {
-  id: string;
-  title: string;
-  videos: YouTubeVideo[];
-}
-
-export interface YouTubeChannel {
+/** A free YouTube lesson on the home page. */
+export interface HomeVideo {
+  /** YouTube's id for it ("w6eZQndSSa0"). */
+  videoId: string;
   url: string;
-  name: string;
-  /** As YouTube shows it ("2.93K"), or null when it couldn't be read. */
-  subscribers: string | null;
-  videoCount: string | null;
-  videos: YouTubeVideo[];
-  playlists: YouTubePlaylist[];
+  title: string;
 }
+
+/** What an admin types: a link and a title (empty takes YouTube's). */
+export type HomeVideoInput = Pick<HomeVideo, 'url' | 'title'>;

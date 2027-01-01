@@ -8,7 +8,7 @@ import { assets } from '@/assets/assets';
 import type { Bundle, Course, CourseOutline, Lesson, ListedCourse, Module } from '@/features/courses/types';
 import type { Enrollment, Payment, PaymentMethod, PaymentStatus } from '@/features/enrollments/types';
 import type { CaptionTrack, ChapterMarker, Library, Video } from '@/features/library/types';
-import type { Announcement, Testimonial } from '@/features/home/types';
+import type { Announcement, HomeVideo, Testimonial } from '@/features/home/types';
 import type { Campaign, CampaignStats, Coupon } from '@/features/marketing/types';
 import type { BinEntry, BinKind } from '@/features/bin/types';
 import type { FileCollection, LibraryFile } from '@/features/files/types';
@@ -392,6 +392,13 @@ export const toAnnouncement = (row: Prisma.AnnouncementGetPayload<object> | null
   href: row?.href ?? '',
   active: row?.active ?? false,
 });
+
+export const toHomeVideos = (row: Prisma.HomeVideosGetPayload<object> | null): HomeVideo[] =>
+  ((row?.videos ?? []) as { videoId: string; title: string }[]).map(({ videoId, title }) => ({
+    videoId,
+    url: `https://www.youtube.com/watch?v=${videoId}`,
+    title,
+  }));
 
 export const toLogEntry = (row: Prisma.LogGetPayload<object>, users: Map<string, { id: string; email: string; name: string | null }>): LogEntry => {
   const user = row.userId ? users.get(row.userId) : undefined;

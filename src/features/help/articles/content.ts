@@ -7,7 +7,7 @@ export const CONTENT_ARTICLES: HelpArticle[] = [
     title: 'Dashboard',
     group: 'Overview',
     page: 'dashboard',
-    summary: 'The first page of the panel: total revenue, students and courses (each tile opens its page), the latest enrollments and payments, anything that needs your attention, and, at the bottom, the announcement on the home page.',
+    summary: 'The first page of the panel: total revenue, students and courses (each tile opens its page), the latest enrollments and payments, anything that needs your attention, and, at the bottom, the home page’s announcement and videos.',
     tasks: [
       {
         title: 'Put a short announcement on the home page',
@@ -16,6 +16,16 @@ export const CONTENT_ARTICLES: HelpArticle[] = [
           'Optionally add a **Link** to a page on this site, starting with /, e.g. /course/kerala-set-economics.',
           'Tick **Show on the home page** and save. It appears above the home page heading with a “New” badge.',
           'Untick it when the news is old.',
+        ],
+      },
+      {
+        title: 'Change the videos on the home page',
+        steps: [
+          'At the bottom of the page, under **Home page videos**, **Video 1 (main)** is the one shown large; the others are listed beside it. There can be up to five.',
+          'Press **Add a video** and paste its link in **YouTube link**. It has to be a full-length video, not a Short.',
+          'Optionally type a **Title**. Left empty, the title on YouTube is used.',
+          '**Move up** changes the order (move one to the top to make it the main video) and **Remove** takes one off.',
+          'Press **Save**. New links are checked with YouTube first, then the videos show on the home page at once. With none in the list, the section is hidden.',
         ],
       },
       {

@@ -59,6 +59,7 @@ const NOUNS: Record<string, string> = {
   spends: 'campaign spend',
   announcements: 'announcement',
   announcement: 'home announcement',
+  'home-videos': 'home page videos',
   'message-templates': 'email template',
   testimonials: 'testimonial',
   'about-page': 'About page',
